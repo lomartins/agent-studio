@@ -1,0 +1,142 @@
+{
+  "track": "track-business",
+  "worker": "W3",
+  "date": "2026-12-02",
+  "status": "re-verified 2026-12-02; OpenAI model mapping and Copilot resale open",
+  "findings": [
+    {
+      "id": "B1",
+      "claim": "Claude Team standard seat $20/seat/mo annual, $25 monthly; premium $100/$125",
+      "source": "S2",
+      "confidence": "high"
+    },
+    {
+      "id": "B2",
+      "claim": "Claude Enterprise $20/seat/mo plus usage at API rates, 20-seat minimum, annual",
+      "source": "S3",
+      "confidence": "high"
+    },
+    {
+      "id": "B3",
+      "claim": "ChatGPT Business standard $20 annual / $25 monthly; premium $100/$125; 2-200 employees",
+      "source": "S9,S12",
+      "confidence": "high"
+    },
+    {
+      "id": "B4",
+      "claim": "ChatGPT Enterprise quote-only; SCIM, EKM, custom retention",
+      "source": "S9",
+      "confidence": "high"
+    },
+    {
+      "id": "B5",
+      "claim": "Copilot Business $19/granted seat/mo, 1,900 credits per user; Enterprise $39, 3,900 credits",
+      "source": "S13",
+      "confidence": "high"
+    },
+    {
+      "id": "B6",
+      "claim": "Current API list prices (per MTok in/out): Sonnet 5.5 $2/$10; Opus 5.5 $4/$20; Haiku 5.5 $0.10/$0.50; Fable 5.2 $8/$40. Gen-5 rows also listed",
+      "source": "S18,S4",
+      "confidence": "high",
+      "note": "re-verified 2026-12-02"
+    },
+    {
+      "id": "B7",
+      "claim": "Anthropic commercial terms D.4 prohibit reselling except as approved",
+      "source": "S6",
+      "confidence": "high"
+    },
+    {
+      "id": "B8",
+      "claim": "OpenAI business terms 3.1 prohibit sharing or reselling account access",
+      "source": "S11",
+      "confidence": "high"
+    },
+    {
+      "id": "B9",
+      "claim": "Cache read price is 0.05x base for 5.5 models (Sonnet 5.5 $0.10), 0.1x for Sonnet 5",
+      "source": "S18",
+      "confidence": "high",
+      "note": "supersedes 0.1x generalisation"
+    },
+    {
+      "id": "B10",
+      "claim": "Copilot product terms: docs URL 404; customer-terms URL has no resale/BYOK clause in extract",
+      "source": "S21",
+      "confidence": "gap"
+    },
+    {
+      "id": "B11",
+      "claim": "Cost example re-priced on 5.5: Sonnet 5.5 $5.34, Opus 5.5 $10.68, Haiku 5.5 $0.27, Fable 5.2 $21.08 (2M in, 70% cache, 0.4M out)",
+      "source": "S18",
+      "confidence": "medium",
+      "note": "[INFERENCE] arithmetic, trace in REPORT section 5"
+    },
+    {
+      "id": "B12",
+      "claim": "Claude Team lists SSO; earlier SSO contradiction resolved",
+      "source": "S17",
+      "confidence": "high"
+    },
+    {
+      "id": "B13",
+      "claim": "Copilot Max $100/mo, 10,000 base credits (new tier vs Pro+ $39, 3,900)",
+      "source": "S20",
+      "confidence": "high"
+    },
+    {
+      "id": "B14",
+      "claim": "Copilot extra AI credits billed at $0.01 each beyond pool",
+      "source": "S20",
+      "confidence": "high"
+    },
+    {
+      "id": "B15",
+      "claim": "Anthropic retains Fable 5 family prompts/outputs by default for safety classifiers (Copilot terms)",
+      "source": "S21",
+      "confidence": "high",
+      "note": "privacy-relevant; verify DPA for direct API"
+    },
+    {
+      "id": "B16",
+      "claim": "ChatGPT Business promo: 2x included usage through Dec 31 if signed up by Dec 7, 2026",
+      "source": "S19",
+      "confidence": "high",
+      "note": "time-limited; excluded from list price model"
+    },
+    {
+      "id": "B17",
+      "claim": "OpenAI API per-1M rows captured but model-name mapping not verified",
+      "source": "S22",
+      "confidence": "gap"
+    }
+  ],
+  "decisions": [
+    "BYOK default; managed pool only after written partner agreement",
+    "Plans: Starter $19/seat, Team $39/seat, Enterprise from $79/seat (20 min)",
+    "Money stored as integer micro-USD with versioned price_version",
+    "Fable only on explicit user request",
+    "Copilot excluded as a backend until S16 resolved"
+  ],
+  "open_questions": [
+    "Copilot product terms: resale and third-party client use (S16 404)",
+    "Consumer subscription use via third-party apps",
+    "Team SSO and audit logs on the Team plan (contradiction S2 vs S1 matrix)",
+    "Pro+ audit logs (S14 vs S13)",
+    "Anthropic 5.5 model prices and OpenAI per-model API mapping",
+    "OpenAI per-model API mapping",
+    "Copilot resale/BYOK clause",
+    "Claude Team audit log availability"
+  ],
+  "for_other_tracks": {
+    "track-cost": "cache multiplier and escalation threshold to validate",
+    "track-chat-b": "does Claude Desktop and Codex accept BYOK keys",
+    "track-ide": "which Copilot surfaces are allowed"
+  },
+  "metrics": {
+    "tool_rounds": 9,
+    "tokens": "not measured",
+    "usd_cost": "not measured"
+  }
+}

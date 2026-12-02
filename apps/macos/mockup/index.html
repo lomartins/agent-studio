@@ -1,0 +1,1501 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-i18n="app.title"></title>
+<style>
+:root, :root[data-theme="light"] {
+  --c-bg: #F3F6F5;
+  --c-surface: #FFFFFF;
+  --c-surface-2: #E9EFED;
+  --c-surface-3: #DCE5E2;
+  --c-border: #7C8E88;
+  --c-border-subtle: #CBD6D2;
+  --c-text: #101A17;
+  --c-text-muted: #44564F;
+  --c-text-faint: #5C6E68;
+  --c-primary: #0B7A63;
+  --c-on-primary: #FFFFFF;
+  --c-primary-hover: #096650;
+  --c-secondary: #5B3FC4;
+  --c-on-secondary: #FFFFFF;
+  --c-accent: #8A5A00;
+  --c-on-accent: #FFFFFF;
+  --c-success: #1B7A2B;
+  --c-warning: #8A5A00;
+  --c-error: #B3263A;
+  --c-info: #1D5FBF;
+  --c-focus: #0B7A63;
+}
+:root[data-theme="dark"] {
+  --c-bg: #0E1312;
+  --c-surface: #151C1A;
+  --c-surface-2: #1D2724;
+  --c-surface-3: #26322F;
+  --c-border: #6B7F79;
+  --c-border-subtle: #2A3733;
+  --c-text: #E8EFED;
+  --c-text-muted: #A3B3AE;
+  --c-text-faint: #7F918B;
+  --c-primary: #34D3A5;
+  --c-on-primary: #04120D;
+  --c-primary-hover: #5FE0BB;
+  --c-secondary: #B49CFF;
+  --c-on-secondary: #140B33;
+  --c-accent: #F3BE55;
+  --c-on-accent: #1F1400;
+  --c-success: #6FD87A;
+  --c-warning: #F3BE55;
+  --c-error: #FF7A88;
+  --c-info: #79B2FF;
+  --c-focus: #7FE8C8;
+}
+
+/* Agent Studio mockup: layout + components. Colors come only from --c-* tokens. */
+:root {
+  --r-sm: 6px; --r-md: 10px; --r-lg: 16px;
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 20px; --sp-6: 24px; --sp-7: 28px; --sp-8: 32px;
+  --font-ui: -apple-system, 'SF Pro Text', system-ui, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --fs-ui: 13px; --fs-chat: 14.5px; --lh: 1.55;
+  --ease-out: cubic-bezier(.16, 1, .3, 1);
+  --dur-instant: 80ms; --dur-fast: 160ms; --dur-base: 240ms;
+  --dock-w: 440px;
+  --shadow-1: 0 1px 2px rgba(16, 26, 23, .10), 0 1px 1px rgba(16, 26, 23, .06);
+  --shadow-2: 0 8px 28px rgba(16, 26, 23, .18), 0 2px 6px rgba(16, 26, 23, .10);
+}
+:root[data-theme="dark"] {
+  --shadow-1: 0 0 0 1px var(--c-border-subtle);
+  --shadow-2: 0 0 0 1px var(--c-border-subtle), inset 0 1px 0 var(--c-surface-3), 0 12px 32px rgba(0, 0, 0, .45);
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { background: var(--c-bg); color: var(--c-text); font: var(--fs-ui)/var(--lh) var(--font-ui); overflow: hidden; -webkit-font-smoothing: antialiased; }
+h1, h2, h3, h4, p { margin: 0; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.muted { color: var(--c-text-muted); } .faint { color: var(--c-text-faint); } .small { font-size: 12px; }
+.spacer { flex: 1; } .grow { flex: 1; min-width: 0; }
+[hidden] { display: none !important; }
+.ic { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.mascot { width: 28px; height: 28px; flex: none; } .mascot.sm { width: 28px; height: 28px; } .mascot.xl { width: 80px; height: 80px; }
+kbd { font: 11px var(--font-mono); padding: 1px 5px; border: 1px solid var(--c-border-subtle); border-radius: var(--r-sm); color: var(--c-text-muted); background: var(--c-surface-2); white-space: nowrap; }
+
+/* Controls */
+.btn { display: inline-flex; align-items: center; gap: var(--sp-2); padding: 6px 12px; min-height: 30px; border: 1px solid var(--c-border); border-radius: var(--r-md); background: var(--c-surface-2); transition: background var(--dur-fast) var(--ease-out), transform var(--dur-instant); }
+.btn:hover { background: var(--c-surface-3); } .btn:active { transform: translateY(1px); }
+.btn.primary { background: var(--c-primary); color: var(--c-on-primary); border-color: transparent; font-weight: 600; }
+.btn.primary:hover { background: var(--c-primary-hover); }
+.btn.ghost { background: transparent; border-color: transparent; }
+.btn.ghost:hover { background: var(--c-surface-2); }
+.btn.danger { border-color: var(--c-error); color: var(--c-error); background: transparent; }
+.btn.small { min-height: 26px; padding: 2px 8px; font-size: 12px; }
+.btn.block { width: 100%; justify-content: center; }
+.btn:disabled, .sel:disabled, .send:disabled { opacity: .5; cursor: not-allowed; }
+.icon-btn { display: inline-grid; place-items: center; width: 30px; height: 30px; border: 0; border-radius: var(--r-md); background: transparent; color: var(--c-text-muted); }
+.icon-btn:hover { background: var(--c-surface-2); color: var(--c-text); }
+.sel, .inp, textarea { background: var(--c-surface); border: 1px solid var(--c-border); border-radius: var(--r-md); padding: 5px 8px; min-height: 30px; }
+.sel { max-width: 100%; }
+.badge { display: inline-flex; align-items: center; padding: 1px 8px; border-radius: 99px; border: 1px solid var(--c-primary); color: var(--c-primary); font-size: 11px; font-weight: 600; }
+.badge.off { visibility: hidden; }
+.toggle { display: inline-flex; align-items: center; gap: var(--sp-2); background: none; border: 0; padding: 4px; border-radius: var(--r-md); }
+.toggle i { width: 30px; height: 18px; border-radius: 99px; background: var(--c-surface-3); border: 1px solid var(--c-border); position: relative; transition: background var(--dur-fast); }
+.toggle i::after { content: ""; position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%; background: var(--c-text-muted); transition: transform var(--dur-fast) var(--ease-out); }
+.toggle[aria-checked="true"] i { background: var(--c-primary); border-color: var(--c-primary); }
+.toggle[aria-checked="true"] i::after { transform: translateX(12px); background: var(--c-on-primary); }
+
+/* Shell grid */
+.app { display: grid; height: 100vh; grid-template-columns: 56px 264px minmax(520px, 1fr) var(--dock-w); grid-template-rows: 40px minmax(0, 1fr) 24px;
+  grid-template-areas: "title title title title" "rail side chat dock" "status status status status"; }
+.app.sb-collapsed { grid-template-columns: 56px 0 minmax(520px, 1fr) var(--dock-w); }
+.app.dock-hidden { grid-template-columns: 56px 264px minmax(520px, 1fr) 0; }
+.app.sb-collapsed.dock-hidden { grid-template-columns: 56px 0 minmax(520px, 1fr) 0; }
+.app.sb-collapsed .sidebar, .app.dock-hidden .dock { display: none; }
+.titlebar { grid-area: title; display: flex; align-items: center; gap: var(--sp-2); padding: 0 var(--sp-3); background: var(--c-surface); border-bottom: 1px solid var(--c-border-subtle); -webkit-app-region: drag; }
+.titlebar > * { -webkit-app-region: no-drag; }
+.tl { display: flex; gap: 8px; margin-right: var(--sp-3); } .tl i { width: 12px; height: 12px; border-radius: 50%; background: var(--c-surface-3); border: 1px solid var(--c-border-subtle); }
+.ws-name { font-weight: 600; } .only-narrow { display: none; }
+.palette-btn { color: var(--c-text-muted); border: 1px solid var(--c-border-subtle); min-width: 180px; justify-content: space-between; }
+.rail { grid-area: rail; display: flex; flex-direction: column; align-items: center; gap: var(--sp-1); padding: var(--sp-2) 0; background: var(--c-surface); border-right: 1px solid var(--c-border-subtle); }
+.rail-btn { width: 40px; height: 40px; display: grid; place-items: center; border: 0; background: transparent; color: var(--c-text-muted); border-radius: var(--r-md); position: relative; }
+.rail-btn:hover { background: var(--c-surface-2); color: var(--c-text); }
+.rail-btn[aria-current="true"] { color: var(--c-primary); background: var(--c-surface-2); }
+.rail-btn[aria-current="true"]::before { content: ""; position: absolute; left: -8px; top: 8px; bottom: 8px; width: 3px; border-radius: 2px; background: var(--c-primary); }
+.sidebar { grid-area: side; display: flex; flex-direction: column; gap: var(--sp-3); padding: var(--sp-3); background: var(--c-surface); border-right: 1px solid var(--c-border-subtle); overflow: auto; min-width: 0; }
+.sb-head { display: flex; align-items: center; gap: var(--sp-2); }
+.mascot-btn { background: none; border: 0; padding: 2px; border-radius: var(--r-md); display: grid; place-items: center; }
+.mascot-btn:hover { background: var(--c-surface-2); }
+.sb-count { font-size: 12px; color: var(--c-text-faint); }
+.grp-head { display: flex; align-items: center; gap: var(--sp-1); width: 100%; background: none; border: 0; padding: var(--sp-1) 0; color: var(--c-text-muted); font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+.grp-head .ic { width: 14px; height: 14px; transition: transform var(--dur-fast) var(--ease-out); } .grp-head[aria-expanded="true"] .ic { transform: rotate(90deg); }
+.sess-list { list-style: none; margin: 0 0 var(--sp-2); padding: 0; }
+.sess { width: 100%; text-align: left; background: none; border: 0; padding: 6px 8px; border-radius: var(--r-md); color: var(--c-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sess:hover { background: var(--c-surface-2); } .sess[aria-current="true"] { background: var(--c-surface-3); font-weight: 600; }
+
+/* Chat */
+.chat { grid-area: chat; position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--c-bg); }
+.transcript { flex: 1; overflow: auto; padding: var(--sp-6) var(--sp-6) var(--sp-4); display: flex; flex-direction: column; gap: var(--sp-4); }
+.empty { margin: auto; text-align: center; display: flex; flex-direction: column; align-items: center; gap: var(--sp-3); max-width: 480px; }
+.empty h1 { font-size: 22px; } .empty p { font-size: var(--fs-chat); }
+.chips { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-2); margin-top: var(--sp-2); }
+.chip { padding: 6px 14px; border: 1px solid var(--c-border); border-radius: 99px; background: var(--c-surface); transition: background var(--dur-fast), border-color var(--dur-fast); }
+.chip:hover { background: var(--c-surface-2); border-color: var(--c-primary); }
+.msg { display: flex; gap: var(--sp-3); max-width: 760px; width: 100%; margin: 0 auto; font-size: var(--fs-chat); animation: rise var(--dur-base) var(--ease-out); }
+.msg .body { min-width: 0; flex: 1; }
+.msg.user { justify-content: flex-end; } .msg.user .body { flex: none; max-width: 80%; background: var(--c-surface-3); padding: var(--sp-2) var(--sp-3); border-radius: var(--r-lg) var(--r-lg) var(--sp-1) var(--r-lg); white-space: pre-wrap; overflow-wrap: anywhere; }
+.msg.sys { font-size: 12px; color: var(--c-text-muted); justify-content: center; }
+.msg.sys .body { flex: none; border: 1px dashed var(--c-border-subtle); border-radius: 99px; padding: 2px 12px; }
+.who { font-size: 12px; font-weight: 600; color: var(--c-text-muted); margin-bottom: 2px; }
+.md > * + * { margin-top: var(--sp-3); } .md ul { padding-left: var(--sp-6); } .md li + li { margin-top: var(--sp-1); }
+.md code.inline { font: 12.5px var(--font-mono); background: var(--c-surface-2); padding: 1px 5px; border-radius: var(--r-sm); border: 1px solid var(--c-border-subtle); }
+.codeblock { border: 1px solid var(--c-border-subtle); border-radius: var(--r-md); background: var(--c-surface); overflow: hidden; }
+.codeblock header { display: flex; align-items: center; justify-content: space-between; padding: 4px 8px 4px 12px; background: var(--c-surface-2); font-size: 12px; color: var(--c-text-muted); }
+.codeblock pre { margin: 0; padding: var(--sp-3); overflow: auto; font: 12.5px/1.6 var(--font-mono); }
+.tool-row { display: flex; align-items: center; gap: var(--sp-2); padding: 6px 10px; border: 1px solid var(--c-border-subtle); border-radius: var(--r-md); background: var(--c-surface); font-size: 12px; }
+.tool-row code { font-family: var(--font-mono); } .tool-row .st { margin-left: auto; color: var(--c-text-muted); }
+.tool-row.done .st { color: var(--c-success); } .tool-row.stopped .st { color: var(--c-warning); }
+.spin { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--c-border-subtle); border-top-color: var(--c-primary); animation: spin 0.8s linear infinite; }
+.tool-row.done .spin, .tool-row.stopped .spin { display: none; }
+.think { display: flex; align-items: center; gap: var(--sp-2); color: var(--c-text-muted); }
+.done-toast { display: inline-flex; align-items: center; gap: var(--sp-2); padding: 4px 12px 4px 6px; border: 1px solid var(--c-success); color: var(--c-text); border-radius: 99px; font-size: 12px; background: var(--c-surface); }
+.card { display: flex; gap: var(--sp-3); align-items: flex-start; padding: var(--sp-3) var(--sp-4); border-radius: var(--r-lg); border: 1px solid var(--c-border); background: var(--c-surface); box-shadow: var(--shadow-1); }
+.card.error { border-color: var(--c-error); } .card.warn { border-color: var(--c-warning); }
+.card h4 { font-size: 13.5px; } .card .actions { display: flex; gap: var(--sp-2); margin-top: var(--sp-2); }
+.card .txt { flex: 1; min-width: 0; }
+.composer-wrap { padding: var(--sp-2) var(--sp-4) var(--sp-3); border-top: 1px solid var(--c-border-subtle); background: var(--c-surface); display: flex; flex-direction: column; gap: var(--sp-2); }
+.rounds-strip { display: flex; align-items: center; gap: var(--sp-3); font-size: 12px; }
+.rounds-label { min-width: 90px; font-variant-numeric: tabular-nums; color: var(--c-text-muted); }
+.bar { flex: 1; height: 6px; background: var(--c-surface-3); border-radius: 99px; overflow: hidden; }
+.bar i { display: block; height: 100%; width: 0; background: var(--c-primary); border-radius: inherit; transition: width var(--dur-base) var(--ease-out); }
+.bar.warn i { background: var(--c-warning); }
+.composer { display: flex; gap: var(--sp-2); align-items: flex-end; }
+.composer textarea { flex: 1; resize: none; font-size: var(--fs-chat); line-height: var(--lh); padding: 8px 12px; border-radius: var(--r-lg); max-height: 160px; }
+.send { display: inline-flex; align-items: center; gap: var(--sp-2); padding: 0 16px; height: 40px; border: 0; border-radius: var(--r-lg); background: var(--c-primary); color: var(--c-on-primary); font-weight: 600; }
+.send:hover { background: var(--c-primary-hover); } .send.stop { background: var(--c-error); color: var(--c-bg); }
+.composer-foot { display: flex; align-items: center; gap: var(--sp-3); flex-wrap: wrap; }
+.estimate { min-height: 18px; }
+
+/* Popovers */
+.pop { position: absolute; z-index: 40; background: var(--c-surface); border: 1px solid var(--c-border); border-radius: var(--r-lg); box-shadow: var(--shadow-2); padding: var(--sp-4); font-size: 12.5px; }
+.pop-cost { right: var(--sp-4); bottom: 130px; width: min(400px, calc(100% - 32px)); max-height: 70%; overflow: auto; }
+.pop-mascot { position: fixed; width: 300px; }
+.pop h4 { font-size: 13px; margin-bottom: var(--sp-2); }
+.pop table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.pop td, .pop th { padding: 3px 4px; text-align: left; border-bottom: 1px solid var(--c-border-subtle); } .pop td.num, .pop th.num { text-align: right; }
+.pop ul { margin: 0; padding: 0; list-style: none; } .pop li { padding: 2px 0; }
+.pop .sub { padding-left: var(--sp-4); color: var(--c-text-muted); }
+.voice { display: flex; flex-direction: column; gap: var(--sp-2); }
+.voice q { display: block; font-style: italic; }
+
+/* Dock */
+.dock { grid-area: dock; position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--c-surface); border-left: 1px solid var(--c-border-subtle); }
+.dock-handle { position: absolute; left: -3px; top: 0; bottom: 0; width: 6px; cursor: col-resize; z-index: 5; }
+.dock-handle:hover, .dock-handle.drag, .dock-handle:focus-visible { background: var(--c-primary); opacity: .6; }
+.tabs { display: flex; gap: 2px; padding: 0 var(--sp-2); border-bottom: 1px solid var(--c-border-subtle); flex: none; }
+.tabs [role="tab"] { padding: 8px 12px; background: none; border: 0; border-bottom: 2px solid transparent; color: var(--c-text-muted); margin-bottom: -1px; }
+.tabs [role="tab"]:hover { color: var(--c-text); }
+.tabs [role="tab"][aria-selected="true"] { color: var(--c-text); border-bottom-color: var(--c-primary); font-weight: 600; }
+.tabs.sub { padding: 0; border: 0; gap: var(--sp-1); } .tabs.sub [role="tab"] { border: 1px solid var(--c-border-subtle); border-radius: var(--r-md); margin: 0; padding: 4px 12px; }
+.tabs.sub [role="tab"][aria-selected="true"] { background: var(--c-surface-3); border-color: var(--c-border); }
+.panel { flex: 1; min-height: 0; overflow: auto; padding: var(--sp-3); display: flex; flex-direction: column; gap: var(--sp-3); }
+.notice { font-size: 12px; padding: 4px 10px; border-radius: var(--r-md); border: 1px dashed var(--c-warning); color: var(--c-text-muted); }
+.row { display: flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap; }
+.dev-state { font-size: 12px; font-weight: 600; padding: 1px 8px; border-radius: 99px; border: 1px solid var(--c-border); }
+.dev-state[data-s="streaming"] { border-color: var(--c-success); color: var(--c-success); }
+.dev-state[data-s="booting"] { border-color: var(--c-info); color: var(--c-info); }
+.dev-state[data-s="error"] { border-color: var(--c-error); color: var(--c-error); }
+.skeleton { display: flex; flex-direction: column; gap: var(--sp-3); }
+.skeleton i { display: block; height: 14px; border-radius: var(--r-sm); background: linear-gradient(90deg, var(--c-surface-2), var(--c-surface-3), var(--c-surface-2)); background-size: 200% 100%; animation: shimmer 1.2s linear infinite; }
+.skeleton i.tall { height: 220px; border-radius: var(--r-lg); }
+.stage { display: flex; justify-content: center; padding: var(--sp-2) 0; }
+.phone { height: 300px; aspect-ratio: 9 / 19.5; border: 3px solid var(--c-border); border-radius: 28px; background: var(--c-bg); padding: 6px; position: relative; transition: transform var(--dur-base) var(--ease-out); box-shadow: var(--shadow-1); }
+.phone.landscape { transform: rotate(90deg) scale(.72); margin: 40px 0; }
+.phone::before { content: ""; position: absolute; top: 8px; left: 50%; width: 36px; height: 6px; margin-left: -18px; border-radius: 4px; background: var(--c-border); z-index: 2; }
+.screen { width: 100%; height: 100%; border-radius: 22px; overflow: hidden; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: var(--sp-2); padding: var(--sp-3); font-size: 12px; color: var(--c-text-muted); background: var(--c-surface-2); }
+.screen.live { background: linear-gradient(160deg, var(--c-primary), var(--c-secondary), var(--c-accent)); background-size: 300% 300%; animation: drift 9s ease-in-out infinite; color: var(--c-on-primary); justify-content: flex-start; padding-top: 28px; }
+.fake-card { width: 100%; background: var(--c-surface); color: var(--c-text); border-radius: var(--r-md); padding: var(--sp-3); font-weight: 600; text-align: left; }
+.fake-btn { align-self: stretch; padding: 8px; border-radius: var(--r-md); background: var(--c-surface); color: var(--c-text); font-weight: 600; }
+.shot-flash { position: absolute; inset: 0; background: var(--c-text); opacity: 0; pointer-events: none; }
+.shot-flash.go { animation: flash .4s ease-out; }
+.screen.err { background: var(--c-surface-2); color: var(--c-error); }
+.boot-bar { width: 70%; height: 4px; background: var(--c-surface-3); border-radius: 2px; overflow: hidden; } .boot-bar i { display: block; height: 100%; width: 40%; background: var(--c-info); animation: slide 1.1s ease-in-out infinite; }
+.log { border: 1px solid var(--c-border-subtle); border-radius: var(--r-md); background: var(--c-bg); height: 150px; overflow: auto; font: 11.5px/1.5 var(--font-mono); padding: var(--sp-1) var(--sp-2); flex: none; }
+.log div { white-space: pre-wrap; overflow-wrap: anywhere; } .log b { display: inline-block; width: 1.4em; font-weight: 700; }
+.lv-V { color: var(--c-text-faint); } .lv-D { color: var(--c-info); } .lv-I { color: var(--c-success); } .lv-W { color: var(--c-warning); } .lv-E { color: var(--c-error); }
+.fchip { min-width: 28px; padding: 2px 8px; border: 1px solid var(--c-border); border-radius: 99px; background: none; font: 600 11px var(--font-mono); }
+.fchip[aria-pressed="true"] { background: var(--c-surface-3); } .fchip[aria-pressed="false"] { opacity: .55; text-decoration: line-through; }
+.grow-inp { flex: 1; min-width: 100px; }
+
+/* Code tab */
+.tree { list-style: none; margin: 0; padding: 0; font-size: 12.5px; } .tree ul { list-style: none; padding-left: var(--sp-4); margin: 0; }
+.tree .dir { color: var(--c-text-muted); padding: 2px 0; font-family: var(--font-mono); }
+.tree button { background: none; border: 0; padding: 2px 6px; border-radius: var(--r-sm); font-family: var(--font-mono); font-size: 12.5px; }
+.tree button:hover { background: var(--c-surface-2); } .tree button[aria-current="true"] { background: var(--c-surface-3); color: var(--c-primary); }
+.crumbs { font: 12px var(--font-mono); color: var(--c-text-muted); }
+.code-view { border: 1px solid var(--c-border-subtle); border-radius: var(--r-md); background: var(--c-bg); overflow: auto; font: 12.5px/1.7 var(--font-mono); flex: 1; min-height: 160px; }
+.cl { display: flex; white-space: pre; } .cl:hover { background: var(--c-surface-2); }
+.ln { width: 46px; flex: none; text-align: right; padding: 0 10px 0 0; background: none; border: 0; color: var(--c-text-faint); font: inherit; position: sticky; left: 0; background: var(--c-bg); }
+.ln:hover { color: var(--c-text); } .ln[aria-pressed="true"] { color: var(--c-error); font-weight: 700; }
+.ln .dot { display: inline-block; width: 14px; text-align: center; }
+.tok-k { color: var(--c-secondary); font-weight: 600; } .tok-s { color: var(--c-success); } .tok-c { color: var(--c-text-faint); font-style: italic; }
+.tok-n { color: var(--c-accent); } .tok-t { color: var(--c-info); } .tok-a { color: var(--c-warning); } .tok-f { color: var(--c-primary); }
+
+/* GenUI */
+.gu-edit { width: 100%; min-height: 170px; font: 12px/1.5 var(--font-mono); resize: vertical; tab-size: 2; }
+.gu-sandbox { border: 1px dashed var(--c-border); border-radius: var(--r-md); padding: var(--sp-3); background: var(--c-bg); display: flex; flex-direction: column; gap: var(--sp-2); }
+.gu-stack { display: flex; flex-direction: column; gap: var(--sp-3); } .gu-stack.row { flex-direction: row; flex-wrap: wrap; align-items: stretch; } .gu-stack.gap-sm { gap: var(--sp-2); }
+.gu-text.title { font-size: 15px; font-weight: 700; } .gu-text.muted { color: var(--c-text-muted); }
+.gu-card, .gu-metric, .gu-table-wrap { border: 1px solid var(--c-border-subtle); border-radius: var(--r-md); background: var(--c-surface); padding: var(--sp-3); }
+.gu-card h4 { font-size: 13.5px; margin-bottom: var(--sp-1); } .gu-card .actions { display: flex; gap: var(--sp-2); margin-top: var(--sp-3); }
+.gu-choice { border: 1px solid var(--c-border-subtle); border-radius: var(--r-md); padding: var(--sp-2) var(--sp-3); margin: 0; }
+.gu-choice legend { padding: 0 var(--sp-1); font-weight: 600; } .gu-choice label { display: flex; align-items: center; gap: var(--sp-2); padding: 3px 0; }
+.gu-field { display: flex; flex-direction: column; gap: var(--sp-1); margin-bottom: var(--sp-2); } .gu-field.sw { flex-direction: row; align-items: center; gap: var(--sp-2); }
+.gu-metric .v { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; } .gu-metric .l { font-size: 12px; color: var(--c-text-muted); }
+.gu-metric .d { font-size: 12px; font-weight: 600; } .gu-metric .d.good { color: var(--c-success); } .gu-metric .d.bad { color: var(--c-error); }
+.gu-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; } .gu-table th, .gu-table td { text-align: left; padding: 4px 8px; border-bottom: 1px solid var(--c-border-subtle); }
+.gu-progress { display: flex; flex-direction: column; gap: var(--sp-1); } .gu-progress progress { width: 100%; height: 8px; accent-color: var(--c-primary); }
+.gu-err { border-color: var(--c-error); } .gu-err ul { margin: var(--sp-2) 0 0; padding-left: var(--sp-4); font: 12px var(--font-mono); }
+.gu-events { margin: 0; padding: var(--sp-2); list-style: none; font: 11.5px/1.5 var(--font-mono); max-height: 130px; overflow: auto; border: 1px solid var(--c-border-subtle); border-radius: var(--r-md); background: var(--c-bg); }
+.gu-events li { overflow-wrap: anywhere; }
+details > summary { cursor: pointer; font-weight: 600; } details pre, .config-pre { font: 11.5px/1.5 var(--font-mono); background: var(--c-bg); border: 1px solid var(--c-border-subtle); border-radius: var(--r-md); padding: var(--sp-2); overflow: auto; max-height: 160px; margin: var(--sp-2) 0 0; }
+.inline-gu { border: 1px solid var(--c-border-subtle); border-radius: var(--r-md); padding: var(--sp-3); background: var(--c-surface); margin-top: var(--sp-3); }
+
+/* Dialogs */
+dialog.dlg { color: var(--c-text); background: var(--c-surface); border: 1px solid var(--c-border); border-radius: var(--r-lg); box-shadow: var(--shadow-2); padding: 0; }
+dialog.dlg::backdrop { background: rgba(0, 0, 0, .45); }
+.palette { width: min(560px, 92vw); margin-top: 12vh; }
+.pal-head { display: flex; align-items: center; gap: var(--sp-2); padding: var(--sp-3) var(--sp-4); border-bottom: 1px solid var(--c-border-subtle); }
+.pal-head input { flex: 1; background: none; border: 0; font-size: 15px; outline: none; }
+.pal-head:focus-within { box-shadow: inset 0 -2px 0 var(--c-focus); }
+#pal-list { list-style: none; margin: 0; padding: var(--sp-2); max-height: 46vh; overflow: auto; }
+#pal-list li { display: flex; justify-content: space-between; align-items: center; gap: var(--sp-3); padding: 7px 10px; border-radius: var(--r-md); cursor: pointer; }
+#pal-list li[aria-selected="true"] { background: var(--c-primary); color: var(--c-on-primary); } #pal-list li[aria-selected="true"] kbd { color: var(--c-on-primary); background: transparent; border-color: var(--c-on-primary); }
+.pal-empty { padding: var(--sp-4); }
+.settings { width: min(560px, 94vw); padding: var(--sp-4) var(--sp-5) var(--sp-5) !important; max-height: 90vh; }
+.dlg-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--sp-3); } .settings h3 { margin: var(--sp-4) 0 var(--sp-1); font-size: 13px; }
+.form-grid { display: grid; grid-template-columns: 170px 1fr; gap: var(--sp-2) var(--sp-3); align-items: center; }
+
+/* Status bar */
+.statusbar { grid-area: status; display: flex; align-items: center; gap: var(--sp-4); padding: 0 var(--sp-3); background: var(--c-surface-2); border-top: 1px solid var(--c-border-subtle); font-size: 12px; color: var(--c-text-muted); white-space: nowrap; overflow: hidden; }
+.statusbar button { background: none; border: 0; padding: 0 var(--sp-1); font-size: 12px; color: inherit; border-radius: var(--r-sm); height: 20px; } .statusbar button:hover { color: var(--c-text); background: var(--c-surface-3); }
+.statusbar .badge { padding: 0 6px; font-size: 11px; }
+
+/* Motion */
+@keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes shimmer { to { background-position: -200% 0; } }
+@keyframes drift { 50% { background-position: 100% 100%; } }
+@keyframes slide { from { transform: translateX(-100%); } to { transform: translateX(260%); } }
+@keyframes flash { from { opacity: .7; } to { opacity: 0; } }
+@keyframes blink { 0%, 80%, 100% { opacity: .25; } 40% { opacity: 1; } }
+@keyframes twinkle { 50% { opacity: .3; transform: scale(.85); } }
+.think-dot { animation: blink 1.2s infinite; } .think-dot.d2 { animation-delay: .2s; } .think-dot.d3 { animation-delay: .4s; }
+.spark { transform-box: fill-box; transform-origin: center; animation: twinkle 1.6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* Responsive */
+@media (max-width: 1199px) {
+  .app, .app.sb-collapsed, .app.dock-hidden, .app.sb-collapsed.dock-hidden { grid-template-columns: 56px 264px minmax(0, 1fr); }
+  .app.sb-collapsed { grid-template-columns: 56px 0 minmax(0, 1fr); }
+  .app.dock-hidden .dock { display: flex; }
+  .dock { position: fixed; top: 40px; bottom: 24px; right: 0; width: min(var(--dock-w), 94vw); z-index: 30; box-shadow: var(--shadow-2); transform: translateX(105%); visibility: hidden; transition: transform var(--dur-base) var(--ease-out), visibility 0s var(--dur-base); }
+  .app.dock-open .dock { transform: none; visibility: visible; transition: transform var(--dur-base) var(--ease-out); }
+  .dock-handle { display: none; }
+}
+@media (max-width: 899px) {
+  .app, .app.sb-collapsed { grid-template-columns: 56px minmax(0, 1fr); grid-template-areas: "title title" "rail chat" "status status"; }
+  .only-narrow { display: inline-grid; }
+  .app .sidebar, .app.sb-collapsed .sidebar { display: none; }
+  .app.sb-open .sidebar { display: flex; position: fixed; top: 40px; bottom: 24px; left: 56px; width: 264px; z-index: 35; box-shadow: var(--shadow-2); }
+  .dock { left: 0; right: 0; top: auto; width: auto; height: 62vh; border-radius: var(--r-lg) var(--r-lg) 0 0; transform: translateY(105%); }
+  .hide-sm { display: none; } .palette-btn { min-width: 0; }
+  .transcript { padding: var(--sp-4); }
+}
+@media (max-width: 599px) {
+  .app, .app.sb-collapsed { grid-template-columns: minmax(0, 1fr); grid-template-areas: "title" "chat" "status"; }
+  .rail { display: none; } .app.sb-open .sidebar { left: 0; }
+  .tl, .ws-name { display: none; } .statusbar { gap: var(--sp-2); } .statusbar .opt { display: none; }
+  .form-grid { grid-template-columns: 1fr; }
+}
+
+/* review fixes: colored traffic lights, empty log state, face legibility */
+.tl i:nth-child(1) { background: var(--c-error); } .tl i:nth-child(2) { background: var(--c-warning); } .tl i:nth-child(3) { background: var(--c-success); }
+.tl i { border-color: transparent; opacity: .85; }
+.log:empty::before { content: attr(data-empty); color: var(--c-text-muted); font-family: var(--font-ui); font-size: 12px; }
+
+:root[data-theme="dark"] { color-scheme: dark; } :root[data-theme="light"] { color-scheme: light; }
+* { scrollbar-width: thin; scrollbar-color: var(--c-border) transparent; }
+
+.gu-choice, .gu-events { border-color: var(--c-border); }
+input[type=radio], input[type=checkbox], progress { accent-color: var(--c-primary); }
+.gu-events { min-height: 56px; } .gu-events:empty::before { content: attr(data-empty); color: var(--c-text-muted); font-family: var(--font-ui); font-size: 12px; }
+.gu-card .actions .btn:not(.primary) { border-color: var(--c-border); }
+.mascot.lg { width: 56px; height: 56px; }
+.moods { display: flex; gap: var(--sp-3); margin-top: var(--sp-3); justify-content: space-between; } .moods figure { margin: 0; text-align: center; font-size: 11.5px; color: var(--c-text-muted); } .moods figcaption { margin-top: 2px; }
+.pop-mascot { width: 320px; }
+@media (prefers-reduced-motion: no-preference) { .think-dot { animation: thinkpulse 1.2s infinite var(--ease-out); } .think-dot.d2 { animation-delay: .15s; } .think-dot.d3 { animation-delay: .3s; } .spark { transform-origin: 82px 16px; animation: sparkle 1.6s infinite; } }
+@keyframes thinkpulse { 0%,100% { opacity: .25; } 50% { opacity: 1; } } @keyframes sparkle { 0%,100% { transform: scale(.8) rotate(0); } 50% { transform: scale(1.1) rotate(15deg); } }
+
+</style>
+</head>
+<body>
+<!-- Berilo mascot: hexagonal beryl crystal, 3 moods. viewBox 0 0 96 96.
+     Colors come from CSS custom properties (themeable): --c-primary, --c-on-primary, --c-accent.
+     Facets are white/black overlays so any base hue works. Original design; shares nothing with Coucou/Mochi. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <g id="berilo-body">
+      <polygon points="48,10 81.9,29.5 81.9,68.5 48,88 14.1,68.5 14.1,29.5" fill="var(--c-primary)"/>
+      <polygon points="48,10 81.9,29.5 48,49" fill="#fff" opacity=".30"/>
+      <polygon points="14.1,29.5 48,10 48,49" fill="#fff" opacity=".16"/>
+      <polygon points="81.9,29.5 81.9,68.5 48,49" fill="#000" opacity=".06"/>
+      <polygon points="81.9,68.5 48,88 48,49" fill="#000" opacity=".22"/>
+      <polygon points="48,88 14.1,68.5 48,49" fill="#000" opacity=".14"/>
+      <polygon points="14.1,68.5 14.1,29.5 48,49" fill="#fff" opacity=".04"/>
+      <polyline points="48,10 48,49 81.9,29.5 M48,49 48,88 M48,49 14.1,29.5" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1"/>
+      <polygon points="48,10 81.9,29.5 81.9,68.5 48,88 14.1,68.5 14.1,29.5" fill="none" stroke="var(--c-on-primary)" stroke-opacity=".55" stroke-width="2" stroke-linejoin="round"/>
+      <!-- face plate: keeps the face readable on every facet -->
+      <ellipse cx="48" cy="52" rx="25" ry="18" fill="#fff" opacity=".12"/>
+    </g>
+
+    <symbol id="mascot-neutral" viewBox="0 0 96 96">
+      <use href="#berilo-body"/>
+      <circle cx="36" cy="47" r="5" fill="var(--c-on-primary)"/>
+      <circle cx="60" cy="47" r="5" fill="var(--c-on-primary)"/>
+      <path d="M38 58 Q48 67 58 58" fill="none" stroke="var(--c-on-primary)" stroke-width="3.8" stroke-linecap="round"/>
+    </symbol>
+
+    <symbol id="mascot-thinking" viewBox="0 0 96 96">
+      <use href="#berilo-body"/>
+      <!-- eyes glance up-right; left brow raised -->
+      <circle cx="38" cy="48" r="4.6" fill="#fff" opacity=".9"/>
+      <circle cx="58" cy="48" r="4.6" fill="#fff" opacity=".9"/>
+      <circle cx="39.6" cy="46.4" r="2.5" fill="var(--c-on-primary)"/>
+      <circle cx="59.6" cy="46.4" r="2.5" fill="var(--c-on-primary)"/>
+      <path d="M32 40 Q38 36 44 39" fill="none" stroke="var(--c-on-primary)" stroke-width="2.4" stroke-linecap="round"/>
+      <ellipse cx="50" cy="60" rx="3.2" ry="2.4" fill="var(--c-on-primary)"/>
+      <circle class="think-dot d1" cx="76" cy="14" r="2.6" fill="var(--c-accent)"/>
+      <circle class="think-dot d2" cx="84" cy="9" r="3.2" fill="var(--c-accent)"/>
+      <circle class="think-dot d3" cx="92" cy="4" r="3.8" fill="var(--c-accent)"/>
+    </symbol>
+
+    <symbol id="mascot-success" viewBox="0 0 96 96">
+      <use href="#berilo-body"/>
+      <path d="M32 50 Q38 42 44 50" fill="none" stroke="var(--c-on-primary)" stroke-width="4" stroke-linecap="round"/>
+      <path d="M52 50 Q58 42 64 50" fill="none" stroke="var(--c-on-primary)" stroke-width="4" stroke-linecap="round"/>
+      <path d="M38 57 Q48 69 58 57 Z" fill="var(--c-on-primary)" stroke="var(--c-on-primary)" stroke-width="2" stroke-linejoin="round"/>
+      <ellipse cx="30" cy="58" rx="4" ry="2.6" fill="var(--c-accent)" opacity=".75"/>
+      <ellipse cx="66" cy="58" rx="4" ry="2.6" fill="var(--c-accent)" opacity=".75"/>
+      <path class="spark" d="M82 8 L84 14 L90 16 L84 18 L82 24 L80 18 L74 16 L80 14 Z" fill="var(--c-accent)"/>
+    </symbol>
+  </defs>
+</svg>
+
+<!-- Icon sprite (stroke icons, 24x24) -->
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></symbol>
+  <symbol id="i-files" viewBox="0 0 24 24"><path d="M4 4h6l2 2h8v13H4z"/></symbol>
+  <symbol id="i-device" viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/></symbol>
+  <symbol id="i-genui" viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v4h-7zM13 10h7v10h-7zM4 13h7v7H4z"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/></symbol>
+  <symbol id="i-theme" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></symbol>
+  <symbol id="i-panel" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/></symbol>
+  <symbol id="i-sidebar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-3-7z"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h4l2-2h4l2 2h4v11H4z"/><circle cx="12" cy="13" r="3"/></symbol>
+  <symbol id="i-rotate" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-3-6.2M20 4v5h-5"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7M6 10v10h12V10"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z" fill="currentColor"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V4H4v12h4"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 7v10M9.5 9.5h4a1.5 1.5 0 0 1 0 3h-3a1.5 1.5 0 0 0 0 3h4"/></symbol>
+</svg>
+
+<div class="app" id="app">
+  <!-- Title bar -->
+  <header class="titlebar">
+    <div class="tl" aria-hidden="true"><i></i><i></i><i></i></div>
+    <button class="icon-btn only-narrow" id="btn-sidebar" data-i18n-attr="aria-label:tb.sidebar,title:tb.sidebar"><svg class="ic"><use href="#i-sidebar"/></svg></button>
+    <div class="ws-name" id="ws-name"></div>
+    <div class="spacer"></div>
+    <button class="btn ghost palette-btn" id="btn-palette" data-i18n-attr="aria-label:tb.palette">
+      <svg class="ic"><use href="#i-search"/></svg><span class="hide-sm" data-i18n="tb.palette"></span><kbd id="kbd-palette"></kbd>
+    </button>
+    <button class="icon-btn" id="btn-theme"><svg class="ic"><use href="#i-theme"/></svg></button>
+    <select id="sel-lang" class="sel" data-i18n-attr="aria-label:tb.lang,title:tb.lang"></select>
+    <button class="icon-btn" id="btn-dock" aria-expanded="true" data-i18n-attr="aria-label:tb.dock,title:tb.dock"><svg class="ic"><use href="#i-panel"/></svg></button>
+    <button class="icon-btn" id="btn-settings" data-i18n-attr="aria-label:tb.settings,title:tb.settings"><svg class="ic"><use href="#i-settings"/></svg></button>
+  </header>
+
+  <!-- Activity rail -->
+  <nav class="rail" id="rail" data-i18n-attr="aria-label:rail.label">
+    <button class="rail-btn" data-rail="chat" aria-current="true" data-i18n-attr="aria-label:rail.chat,title:rail.chat"><svg class="ic"><use href="#i-chat"/></svg></button>
+    <button class="rail-btn" data-rail="files" data-i18n-attr="aria-label:rail.files,title:rail.files"><svg class="ic"><use href="#i-files"/></svg></button>
+    <button class="rail-btn" data-rail="devices" data-i18n-attr="aria-label:rail.devices,title:rail.devices"><svg class="ic"><use href="#i-device"/></svg></button>
+    <button class="rail-btn" data-rail="genui" data-i18n-attr="aria-label:rail.genui,title:rail.genui"><svg class="ic"><use href="#i-genui"/></svg></button>
+    <div class="spacer"></div>
+    <button class="rail-btn" data-rail="settings" data-i18n-attr="aria-label:rail.settings,title:rail.settings"><svg class="ic"><use href="#i-settings"/></svg></button>
+  </nav>
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar" data-i18n-attr="aria-label:sb.label">
+    <div class="sb-head">
+      <button class="mascot-btn" id="btn-mascot-sb" data-i18n-attr="aria-label:mascot.open,title:mascot.open"><svg class="mascot sm"><use href="#mascot-neutral"/></svg></button>
+      <label class="sr-only" for="sel-ws" data-i18n="sb.workspace"></label>
+      <select id="sel-ws" class="sel grow"></select>
+    </div>
+    <button class="btn primary block" id="btn-new"><svg class="ic"><use href="#i-plus"/></svg><span data-i18n="sb.newChat"></span><kbd id="kbd-new"></kbd></button>
+    <div class="sb-count" id="sb-count"></div>
+    <div class="sb-groups" id="sb-groups"></div>
+  </aside>
+
+  <!-- Chat column -->
+  <main class="chat" id="chat" data-i18n-attr="aria-label:chat.region">
+    <div class="transcript" id="transcript" aria-live="polite" aria-relevant="additions text" tabindex="-1">
+      <div class="empty" id="empty">
+        <button class="mascot-btn" id="btn-mascot-empty" data-i18n-attr="aria-label:mascot.open,title:mascot.open"><svg class="mascot xl"><use href="#mascot-neutral"/></svg></button>
+        <h1 data-i18n="chat.empty.title"></h1>
+        <p class="muted" data-i18n="chat.empty.sub"></p>
+        <div class="chips" role="group" data-i18n-attr="aria-label:chat.chips.label">
+          <button class="chip" data-chip="1" data-i18n="chat.chip.1"></button>
+          <button class="chip" data-chip="2" data-i18n="chat.chip.2"></button>
+          <button class="chip" data-chip="3" data-i18n="chat.chip.3"></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="composer-wrap">
+      <div class="rounds-strip">
+        <span id="rounds-label" class="rounds-label"></span>
+        <div class="bar" id="rounds-bar" role="progressbar" aria-valuemin="0" aria-valuemax="25" aria-valuenow="0" data-i18n-attr="aria-label:rounds.aria"><i id="rounds-fill"></i></div>
+        <button class="btn small danger" id="btn-cancel" hidden data-i18n="rounds.cancel"></button>
+      </div>
+      <div class="composer">
+        <label class="sr-only" for="input" data-i18n="chat.input.label"></label>
+        <textarea id="input" rows="2" data-i18n-attr="placeholder:chat.input.placeholder"></textarea>
+        <button class="send" id="btn-send"><svg class="ic"><use href="#i-send"/></svg><span id="send-label"></span></button>
+      </div>
+      <div class="composer-foot">
+        <label class="sr-only" for="sel-model" data-i18n="model.label"></label>
+        <select id="sel-model" class="sel"></select>
+        <button class="toggle" id="btn-economy" role="switch" aria-checked="true"><i></i><span data-i18n="economy.label"></span></button>
+        <span class="badge" id="badge-economy" data-i18n="economy.badge"></span>
+        <span class="muted small" id="price-line"></span>
+        <div class="spacer"></div>
+        <button class="btn ghost small" id="btn-cost" aria-haspopup="dialog" aria-expanded="false"><svg class="ic"><use href="#i-coin"/></svg><span id="cost-line"></span></button>
+      </div>
+      <div class="estimate small muted" id="estimate"></div>
+    </div>
+    <div class="pop pop-cost" id="pop-cost" role="dialog" hidden data-i18n-attr="aria-label:cost.title"></div>
+  </main>
+
+  <!-- Right dock -->
+  <aside class="dock" id="dock" data-i18n-attr="aria-label:dock.label">
+    <div class="dock-handle" id="dock-handle" role="separator" aria-orientation="vertical" tabindex="0" aria-valuemin="320" aria-valuemax="720" aria-valuenow="440" data-i18n-attr="aria-label:dock.resize"></div>
+    <div class="tabs" role="tablist" id="dock-tabs" data-i18n-attr="aria-label:dock.label">
+      <button role="tab" id="tab-devices" aria-controls="panel-devices" aria-selected="true" data-tab="devices" data-i18n="dock.tab.devices"></button>
+      <button role="tab" id="tab-code" aria-controls="panel-code" aria-selected="false" tabindex="-1" data-tab="code" data-i18n="dock.tab.code"></button>
+      <button role="tab" id="tab-genui" aria-controls="panel-genui" aria-selected="false" tabindex="-1" data-tab="genui" data-i18n="dock.tab.genui"></button>
+    </div>
+    <section role="tabpanel" id="panel-devices" aria-labelledby="tab-devices" class="panel"></section>
+    <section role="tabpanel" id="panel-code" aria-labelledby="tab-code" class="panel" hidden></section>
+    <section role="tabpanel" id="panel-genui" aria-labelledby="tab-genui" class="panel" hidden></section>
+  </aside>
+
+  <!-- Status bar -->
+  <footer class="statusbar" id="statusbar"></footer>
+</div>
+
+<div class="pop pop-mascot" id="pop-mascot" role="dialog" hidden data-i18n-attr="aria-label:mascot.open"></div>
+
+<!-- Command palette -->
+<dialog id="dlg-palette" class="dlg palette" data-i18n-attr="aria-label:pal.title">
+  <div class="pal-head">
+    <svg class="ic"><use href="#i-search"/></svg>
+    <input id="pal-input" type="text" role="combobox" aria-expanded="true" aria-controls="pal-list" aria-autocomplete="list" autocomplete="off" data-i18n-attr="placeholder:pal.placeholder,aria-label:pal.title">
+    <kbd>Esc</kbd>
+  </div>
+  <ul id="pal-list" role="listbox" data-i18n-attr="aria-label:pal.title"></ul>
+  <div class="pal-empty muted" id="pal-empty" hidden data-i18n="pal.empty"></div>
+</dialog>
+
+<!-- Settings -->
+<dialog id="dlg-settings" class="dlg settings" aria-labelledby="set-title">
+  <div class="dlg-head"><h2 id="set-title" data-i18n="set.title"></h2>
+    <button class="icon-btn" id="set-close" data-i18n-attr="aria-label:common.close,title:common.close"><svg class="ic"><use href="#i-close"/></svg></button></div>
+  <div class="form-grid">
+    <label for="set-lang" data-i18n="set.lang"></label><select id="set-lang" class="sel"></select>
+    <label for="set-wslang" data-i18n="set.wsLocale"></label><select id="set-wslang" class="sel"></select>
+    <label for="set-theme" data-i18n="set.theme"></label><select id="set-theme" class="sel"></select>
+    <label for="set-rounds" data-i18n="set.rounds"></label><input id="set-rounds" type="number" min="1" max="200" class="inp">
+    <label for="set-wsrounds" data-i18n="set.wsRounds"></label><input id="set-wsrounds" type="number" min="1" max="200" class="inp">
+    <span data-i18n="economy.label"></span><button class="toggle" id="set-economy" role="switch" aria-checked="true"><i></i><span data-i18n="set.economy.on"></span></button>
+  </div>
+  <h3 data-i18n="set.config"></h3>
+  <pre class="config-pre" id="config-pre" tabindex="0" data-i18n-attr="aria-label:set.config"></pre>
+  <h3 data-i18n="set.selfcheck"></h3>
+  <p class="small muted" id="i18n-check" aria-live="polite"></p>
+</dialog>
+
+<script type="application/json" id="locale-en">{"meta.name":"English","app.title":"Agent Studio - Kotlin Multiplatform","common.close":"Close","tb.palette":"Command palette","tb.theme":"Theme: {theme}. Click to change","tb.lang":"Language","tb.settings":"Settings","tb.dock":"Toggle side panel","tb.sidebar":"Toggle sidebar","rail.label":"Main navigation","rail.chat":"Chat","rail.files":"Files","rail.devices":"Devices","rail.genui":"GenUI","rail.settings":"Settings","sb.label":"Sidebar","sb.workspace":"Workspace","sb.newChat":"New chat","sb.sessions":"{count, plural, =0 {No sessions} one {# session} other {# sessions}}","sb.today":"Today","sb.yesterday":"Yesterday","sb.untitled":"New chat","sb.s1":"Shared Greeting for Android and iOS","sb.s2":"Fix Gradle sync error","sb.s3":"Compose Multiplatform navigation","sb.s4":"Set up Ktor client","chat.region":"Conversation","chat.empty.title":"What are we building today?","chat.empty.sub":"Describe a task for your Kotlin Multiplatform project, or start with a suggestion.","chat.chips.label":"Suggestions","chat.chip.1":"Create a KMP project","chat.chip.2":"Run on Android and iOS","chat.chip.3":"Explain this Gradle error","chat.input.label":"Message","chat.input.placeholder":"Ask anything about your project. Enter sends, Shift+Enter adds a line.","chat.send":"Send","chat.stop":"Stop","chat.thinking":"{name} is thinking","chat.copy":"Copy","chat.copied":"Copied","chat.tool.label":"Tool call","chat.tool.running":"running","chat.tool.done":"done in {duration}","chat.done":"Finished in {rounds, plural, one {# round} other {# rounds}}. Message cost: {cost}.","chat.stopped":"Run stopped.","chat.error.title":"Something went wrong","chat.error.body":"The model hit a rate limit. Nothing was lost; try again in a moment.","chat.retry":"Retry","chat.rounds.set":"Round limit for this session is now {max}.","chat.rounds.invalid":"Usage: /rounds N (from 1 to 200).","chat.limit.title":"Round limit reached","chat.limit.body":"The run used {used} of {max} rounds. Continue with up to {next} rounds, or stop here.","chat.limit.continue":"Continue +50%","chat.limit.stop":"Stop","chat.sys.event":"GenUI event: {event} on {component} {summary}","chat.sys.run":"Run on {target}","answer.t1":"Plan: keep the shared logic in `commonMain` and put platform details behind `expect`/`actual`. I will run a quick build to check the setup first.","answer.t2":"Build is green. This is the shared declaration; each target provides its own `actual`:","answer.li1":"Add the Android `actual` in `androidMain`.","answer.li2":"Add the iOS `actual` in `iosMain`.","answer.li3":"Run the app on both targets from the side panel.","answer.t3":"That is all for now. Say the word and I will wire up both targets.","model.label":"Model","model.haiku":"Haiku 5.5 - cheap default","model.sonnet":"Sonnet 5.5 - balanced","model.opus":"Opus 5.5 - strong","model.fable":"Fable 5.2 - only on explicit request","model.price":"{in} in / {out} out per 1M tokens","economy.label":"Economy mode","economy.badge":"Economy","rounds.label":"Rounds {used}/{max}","rounds.aria":"Rounds used","rounds.cancel":"Cancel run","rounds.estimate":"Estimated up to {cost} for {count, plural, one {# round} other {# rounds}}","cost.line":"Message {msg} / Session {session}","cost.title":"Cost and usage","cost.msg":"Message","cost.session":"Session","cost.tokens":"{in} in / {out} out / {cached} cached","cost.plan":"Plan window","cost.plan.used":"{percent} of the plan window used","cost.resets":"Resets in {duration} (at {time})","cost.last":"Last 5 messages","cost.toolcalls":"{count, plural, =0 {No tool calls} one {# tool call} other {# tool calls}}","cost.empty":"No messages yet.","cost.version":"Price table {version}. Money is kept as integer micro-USD.","dock.label":"Side panel","dock.resize":"Resize side panel","dock.tab.devices":"Devices","dock.tab.code":"Code","dock.tab.genui":"GenUI","dev.android":"Android","dev.ios":"iOS","dev.desktop":"Desktop","dev.subtabs":"Platform","dev.placeholder":"Placeholder: no real device is connected.","dev.name":"Device","dev.state.idle":"Idle","dev.state.booting":"Booting","dev.state.streaming":"Streaming","dev.state.error":"Error","dev.boot":"Boot","dev.stop":"Stop","dev.idle":"{platform} is not running.","dev.booting":"Booting the device...","dev.error.title":"Device error","dev.error.msg":"The deep link could not be resolved. Boot again to recover.","dev.app.hello":"Hello, {platform}!","dev.app.body":"Shared Kotlin code, native UI.","dev.app.button":"Click me","dev.mirroring":"Mirroring (simulated)","dev.shot":"Screenshot","dev.shot.done":"Screenshot saved (simulated).","dev.rotate":"Rotate","dev.home":"Home","dev.deeplink":"Deep link (anything other than kmp:// triggers an error)","dev.open":"Open","dev.loading":"Loading devices","dev.filter":"Log level filter","dev.log.android":"Logcat","dev.log.ios":"simctl log","dev.level.V":"Verbose","dev.level.D":"Debug","dev.level.I":"Info","dev.level.W":"Warning","dev.level.E":"Error","code.tree":"Project files","code.files":"Open files","code.crumbs":"File path","code.target":"Run target","code.run":"Run","code.bp.toggle":"Toggle breakpoint on line {line}","gu.note":"The agent sends a JSON spec; the host validates it against an allow-list and renders it.","gu.preset":"Sample message","gu.preset.target":"Target picker","gu.preset.estimate":"Build estimate","gu.preset.results":"Test results","gu.preset.invalid":"Invalid (rejected)","gu.render":"Render","gu.editor":"GenUI message JSON","gu.preview":"Sandbox preview","gu.host":"Host context passed to render()","gu.events":"Event log to agent","gu.clear":"Clear","gu.submit":"Submit","gu.confirm":"Confirm","gu.cancel":"Cancel","gu.rejected":"{count, plural, one {Message rejected: # problem found} other {Message rejected: # problems found}}","gu.err.json":"Invalid JSON: {name}","gu.err.root":"{path}: the message must be an object.","gu.err.version":"{path}: version must be 1.","gu.err.missing":"{path}: required property \"{name}\" is missing.","gu.err.type":"{path}: wrong value, expected {name}.","gu.err.unknownType":"{path}: unknown component type \"{name}\".","gu.err.unknownProp":"{path}: unknown property \"{name}\".","gu.err.tooLong":"{path}: string longer than {max} characters.","gu.err.tooDeep":"{path}: nesting deeper than {depth} levels.","gu.err.forbiddenKey":"{path}: forbidden key \"{name}\" (on*, href, src, style, html are blocked).","gu.p1.title":"Pick a build target","gu.p1.choice":"Target","gu.p1.confirmTitle":"Run build?","gu.p1.confirmBody":"This runs the debug build on the chosen target.","gu.p2.title":"Build estimate","gu.p2.target":"Target","gu.p2.variant":"Variant","gu.p2.rounds":"Max rounds","gu.p2.cache":"Use cache","gu.p2.cost":"Estimated cost","gu.p2.time":"Estimated time","gu.p2.progress":"Cache warm-up","gu.p3.title":"Test results","gu.p3.module":"Module","gu.p3.passed":"Passed","gu.p3.failed":"Failed","gu.p3.time":"Time","gu.p4.title":"This message carries unsafe content","gu.p4.button":"Run","pal.title":"Command palette","pal.placeholder":"Type a command","pal.empty":"No matching command.","pal.cmd.new":"New chat","pal.cmd.theme":"Toggle theme","pal.cmd.lang":"Switch language: {lang}","pal.cmd.rounds":"Set round limit","pal.cmd.android":"Boot Android","pal.cmd.ios":"Boot iOS","pal.cmd.economy":"Toggle economy mode","pal.cmd.settings":"Open settings","pal.cmd.sidebar":"Toggle sidebar","pal.cmd.dock":"Toggle side panel","set.title":"Settings","set.lang":"Language","set.system":"System","set.wsLocale":"Workspace language","set.inherit":"Inherit","set.theme":"Theme","set.theme.dark":"Dark","set.theme.light":"Light","set.theme.auto":"Auto","set.rounds":"Default rounds (per user)","set.wsRounds":"Rounds for this workspace","set.economy.on":"Use the cheap model by default","set.config":"config.json preview (read-only)","set.selfcheck":"i18n self-check","set.check":"Locales loaded: {locales}. Keys: {keys}. Missing keys: {missing}.","set.fallback":"Fallback chain: {chain}","set.pluralDemo":"Plural check (0, 1, 2): {a} | {b} | {c}","plural.items":"{count, plural, =0 {No items} one {# item} other {# items}}","st.branch":"Branch {name}","st.device":"Target {name} ({state})","st.rounds":"Rounds {used}/{max}","st.cost":"Session {cost}","st.locale":"Locale {locale}","mascot.name":"Beryl","mascot.open":"About the mascot","mascot.voice.title":"{name} speaks like this","mascot.voice.line1":"I am Beryl. I keep it short.","mascot.voice.line2":"Your code is fine. Mostly.","mascot.voice.line3":"Ask, and I will answer without ceremony.","mascot.voice.style":"Voice: dry, concise, understated.","mascot.voice.done":"Done. Nothing exploded.","dev.log.empty":"No log lines yet. Boot the device to start streaming.","gu.events.empty":"No events yet. Interact with a component to send one to the agent.","mascot.mood.neutral":"Neutral","mascot.mood.thinking":"Thinking","mascot.mood.success":"Success"}</script>
+<script type="application/json" id="locale-es">{"meta.name":"Español","app.title":"Agent Studio - Kotlin Multiplatform","common.close":"Cerrar","tb.palette":"Paleta de comandos","tb.theme":"Tema: {theme}. Haz clic para cambiar","tb.lang":"Idioma","tb.settings":"Configuración","tb.dock":"Mostrar u ocultar el panel lateral","tb.sidebar":"Mostrar u ocultar la barra lateral","rail.label":"Navegación principal","rail.chat":"Chat","rail.files":"Archivos","rail.devices":"Dispositivos","rail.genui":"GenUI","rail.settings":"Configuración","sb.label":"Barra lateral","sb.workspace":"Espacio de trabajo","sb.newChat":"Nuevo chat","sb.sessions":"{count, plural, =0 {Sin sesiones} one {# sesión} other {# sesiones}}","sb.today":"Hoy","sb.yesterday":"Ayer","sb.untitled":"Nuevo chat","sb.s1":"Greeting compartido para Android y iOS","sb.s2":"Corregir error de sync de Gradle","sb.s3":"Navegación en Compose Multiplatform","sb.s4":"Configurar el cliente Ktor","chat.region":"Conversación","chat.empty.title":"¿Qué vamos a construir hoy?","chat.empty.sub":"Describe una tarea de tu proyecto Kotlin Multiplatform o empieza con una sugerencia.","chat.chips.label":"Sugerencias","chat.chip.1":"Crear un proyecto KMP","chat.chip.2":"Ejecutar en Android e iOS","chat.chip.3":"Explicar este error de Gradle","chat.input.label":"Mensaje","chat.input.placeholder":"Pregunta lo que quieras sobre tu proyecto. Enter envía, Shift+Enter agrega una línea.","chat.send":"Enviar","chat.stop":"Detener","chat.thinking":"{name} está pensando","chat.copy":"Copiar","chat.copied":"Copiado","chat.tool.label":"Llamada a herramienta","chat.tool.running":"en curso","chat.tool.done":"listo en {duration}","chat.done":"Terminó en {rounds, plural, one {# ronda} other {# rondas}}. Costo del mensaje: {cost}.","chat.stopped":"Ejecución detenida.","chat.error.title":"Algo salió mal","chat.error.body":"El modelo alcanzó el límite de solicitudes. No se perdió nada; inténtalo de nuevo en un momento.","chat.retry":"Reintentar","chat.rounds.set":"El límite de rondas de esta sesión ahora es {max}.","chat.rounds.invalid":"Uso: /rounds N (de 1 a 200).","chat.limit.title":"Límite de rondas alcanzado","chat.limit.body":"La ejecución usó {used} de {max} rondas. Continúa con hasta {next} rondas o detente aquí.","chat.limit.continue":"Continuar +50%","chat.limit.stop":"Detener","chat.sys.event":"Evento GenUI: {event} en {component} {summary}","chat.sys.run":"Ejecutar en {target}","answer.t1":"Plan: la lógica compartida va en `commonMain` y lo específico de cada plataforma queda detrás de `expect`/`actual`. Primero haré un build rápido para revisar la configuración.","answer.t2":"El build quedó en verde. Esta es la declaración compartida; cada destino aporta su propio `actual`:","answer.li1":"Agrega el `actual` de Android en `androidMain`.","answer.li2":"Agrega el `actual` de iOS en `iosMain`.","answer.li3":"Ejecuta la app en ambos destinos desde el panel lateral.","answer.t3":"Eso es todo por ahora. Dime y conecto ambos destinos. Después vamos a pulir esto.","model.label":"Modelo","model.haiku":"Haiku 5.5 - opción económica por defecto","model.sonnet":"Sonnet 5.5 - equilibrado","model.opus":"Opus 5.5 - el más potente","model.fable":"Fable 5.2 - solo si lo pides","model.price":"{in} entrada / {out} salida por 1M de tokens","economy.label":"Modo económico","economy.badge":"Económico","rounds.label":"Rondas {used}/{max}","rounds.aria":"Rondas usadas","rounds.cancel":"Cancelar ejecución","rounds.estimate":"Estimado hasta {cost} para {count, plural, one {# ronda} other {# rondas}}","cost.line":"Mensaje {msg} / Sesión {session}","cost.title":"Costo y uso","cost.msg":"Mensaje","cost.session":"Sesión","cost.tokens":"{in} entrada / {out} salida / {cached} en caché","cost.plan":"Ventana del plan","cost.plan.used":"{percent} de la ventana del plan usado","cost.resets":"Se reinicia en {duration} (a las {time})","cost.last":"Últimos 5 mensajes","cost.toolcalls":"{count, plural, =0 {Sin llamadas a herramientas} one {# llamada a herramienta} other {# llamadas a herramientas}}","cost.empty":"Aún no hay mensajes.","cost.version":"Tabla de precios {version}. El dinero se guarda en micro-USD enteros.","dock.label":"Panel lateral","dock.resize":"Cambiar tamaño del panel lateral","dock.tab.devices":"Dispositivos","dock.tab.code":"Código","dock.tab.genui":"GenUI","dev.android":"Android","dev.ios":"iOS","dev.desktop":"Desktop","dev.subtabs":"Plataforma","dev.placeholder":"Marcador de posición: no hay ningún dispositivo real conectado.","dev.name":"Dispositivo","dev.state.idle":"Detenido","dev.state.booting":"Iniciando","dev.state.streaming":"Transmitiendo","dev.state.error":"Error","dev.boot":"Iniciar","dev.stop":"Detener","dev.idle":"{platform} no está en ejecución.","dev.booting":"Iniciando el dispositivo...","dev.error.title":"Error del dispositivo","dev.error.msg":"No se pudo resolver el deep link. Inicia de nuevo para recuperarlo.","dev.app.hello":"¡Hola, {platform}!","dev.app.body":"Código Kotlin compartido, UI nativa.","dev.app.button":"Tócame","dev.mirroring":"Duplicando (simulado)","dev.shot":"Captura de pantalla","dev.shot.done":"Captura guardada (simulado).","dev.rotate":"Girar","dev.home":"Inicio","dev.deeplink":"Deep link (cualquier cosa distinta de kmp:// provoca un error)","dev.open":"Abrir","dev.loading":"Cargando dispositivos","dev.filter":"Filtro de nivel del registro","dev.log.android":"Logcat","dev.log.ios":"Registro de simctl","dev.level.V":"Detallado","dev.level.D":"Depuración","dev.level.I":"Información","dev.level.W":"Advertencia","dev.level.E":"Error","code.tree":"Archivos del proyecto","code.files":"Archivos abiertos","code.crumbs":"Ruta del archivo","code.target":"Destino de ejecución","code.run":"Ejecutar","code.bp.toggle":"Alternar punto de interrupción en la línea {line}","gu.note":"El agente envía una spec JSON; el host la valida contra una lista permitida y la renderiza.","gu.preset":"Mensaje de ejemplo","gu.preset.target":"Selector de destino","gu.preset.estimate":"Estimación de build","gu.preset.results":"Resultados de las pruebas","gu.preset.invalid":"Inválido (rechazado)","gu.render":"Renderizar","gu.editor":"JSON del mensaje GenUI","gu.preview":"Vista previa en el sandbox","gu.host":"Contexto del host pasado a render()","gu.events":"Registro de eventos hacia el agente","gu.clear":"Limpiar","gu.submit":"Enviar","gu.confirm":"Confirmar","gu.cancel":"Cancelar","gu.rejected":"{count, plural, one {Mensaje rechazado: # problema encontrado} other {Mensaje rechazado: # problemas encontrados}}","gu.err.json":"JSON no válido: {name}","gu.err.root":"{path}: el mensaje debe ser un objeto.","gu.err.version":"{path}: la versión debe ser 1.","gu.err.missing":"{path}: falta la propiedad obligatoria \"{name}\".","gu.err.type":"{path}: valor no válido, se esperaba {name}.","gu.err.unknownType":"{path}: tipo de componente desconocido \"{name}\".","gu.err.unknownProp":"{path}: propiedad desconocida \"{name}\".","gu.err.tooLong":"{path}: texto de más de {max} caracteres.","gu.err.tooDeep":"{path}: anidamiento de más de {depth} niveles.","gu.err.forbiddenKey":"{path}: clave prohibida \"{name}\" (on*, href, src, style y html están bloqueadas).","gu.p1.title":"Elige el destino del build","gu.p1.choice":"Destino","gu.p1.confirmTitle":"¿Ejecutar el build?","gu.p1.confirmBody":"Esto ejecuta el build debug en el destino elegido.","gu.p2.title":"Estimación de build","gu.p2.target":"Destino","gu.p2.variant":"Variante","gu.p2.rounds":"Máx. de rondas","gu.p2.cache":"Usar caché","gu.p2.cost":"Costo estimado","gu.p2.time":"Tiempo estimado","gu.p2.progress":"Calentamiento de caché","gu.p3.title":"Resultados de las pruebas","gu.p3.module":"Módulo","gu.p3.passed":"Aprobadas","gu.p3.failed":"Fallidas","gu.p3.time":"Tiempo","gu.p4.title":"Este mensaje trae contenido inseguro","gu.p4.button":"Ejecutar","pal.title":"Paleta de comandos","pal.placeholder":"Escribe un comando","pal.empty":"Ningún comando coincide.","pal.cmd.new":"Nuevo chat","pal.cmd.theme":"Cambiar tema","pal.cmd.lang":"Cambiar idioma: {lang}","pal.cmd.rounds":"Definir límite de rondas","pal.cmd.android":"Iniciar Android","pal.cmd.ios":"Iniciar iOS","pal.cmd.economy":"Cambiar modo económico","pal.cmd.settings":"Abrir configuración","pal.cmd.sidebar":"Alternar barra lateral","pal.cmd.dock":"Alternar panel lateral","set.title":"Configuración","set.lang":"Idioma","set.system":"Sistema","set.wsLocale":"Idioma de este espacio","set.inherit":"Heredar","set.theme":"Tema","set.theme.dark":"Oscuro","set.theme.light":"Claro","set.theme.auto":"Automático","set.rounds":"Rondas por defecto (por usuario)","set.wsRounds":"Rondas en este espacio","set.economy.on":"Usar el modelo económico por defecto","set.config":"Vista previa de config.json (solo lectura)","set.selfcheck":"Autoverificación de i18n","set.check":"Idiomas cargados: {locales}. Claves: {keys}. Claves faltantes: {missing}.","set.fallback":"Cadena de respaldo: {chain}","set.pluralDemo":"Prueba de plural (0, 1, 2): {a} | {b} | {c}","plural.items":"{count, plural, =0 {Ningún elemento} one {# elemento} other {# elementos}}","st.branch":"Rama {name}","st.device":"Destino {name} ({state})","st.rounds":"Rondas {used}/{max}","st.cost":"Sesión {cost}","st.locale":"Idioma {locale}","mascot.name":"Berilo","mascot.open":"Sobre la mascota","mascot.voice.title":"Así habla {name}","mascot.voice.line1":"Hola, soy Berilo. Voy directo al grano.","mascot.voice.line2":"Si hay algo por mejorar, vamos a pulir esto juntos.","mascot.voice.line3":"Pregunta lo que quieras y te respondo claro.","mascot.voice.style":"Voz: amable, neutra y clara.","mascot.voice.done":"Listo, quedó bien.","dev.log.empty":"Aún no hay líneas de log. Inicia el dispositivo para comenzar el stream.","gu.events.empty":"Aún no hay eventos. Interactúa con un componente para enviar uno al agente.","mascot.mood.neutral":"Neutral","mascot.mood.thinking":"Pensando","mascot.mood.success":"Éxito"}</script>
+<script type="application/json" id="locale-pt-BR">{"meta.name":"Português (Brasil)","app.title":"Agent Studio - Kotlin Multiplatform","common.close":"Fechar","tb.palette":"Paleta de comandos","tb.theme":"Tema: {theme}. Clique para trocar","tb.lang":"Idioma","tb.settings":"Configurações","tb.dock":"Mostrar ou ocultar o painel lateral","tb.sidebar":"Mostrar ou ocultar a barra lateral","rail.label":"Navegação principal","rail.chat":"Chat","rail.files":"Arquivos","rail.devices":"Dispositivos","rail.genui":"GenUI","rail.settings":"Configurações","sb.label":"Barra lateral","sb.workspace":"Workspace","sb.newChat":"Novo chat","sb.sessions":"{count, plural, =0 {Nenhuma sessão} one {# sessão} other {# sessões}}","sb.today":"Hoje","sb.yesterday":"Ontem","sb.untitled":"Novo chat","sb.s1":"Saudação compartilhada para Android e iOS","sb.s2":"Corrigir erro de sync do Gradle","sb.s3":"Navegação no Compose Multiplatform","sb.s4":"Configurar o cliente Ktor","chat.region":"Conversa","chat.empty.title":"O que vamos construir hoje?","chat.empty.sub":"Descreva uma tarefa do seu projeto Kotlin Multiplatform ou comece por uma sugestão.","chat.chips.label":"Sugestões","chat.chip.1":"Criar um projeto KMP","chat.chip.2":"Rodar no Android e no iOS","chat.chip.3":"Explicar este erro do Gradle","chat.input.label":"Mensagem","chat.input.placeholder":"Pergunte qualquer coisa sobre o projeto. Enter envia, Shift+Enter quebra a linha.","chat.send":"Enviar","chat.stop":"Parar","chat.thinking":"{name} está pensando","chat.copy":"Copiar","chat.copied":"Copiado","chat.tool.label":"Chamada de ferramenta","chat.tool.running":"rodando","chat.tool.done":"pronto em {duration}","chat.done":"Terminou em {rounds, plural, one {# rodada} other {# rodadas}}. Custo da mensagem: {cost}.","chat.stopped":"Execução interrompida.","chat.error.title":"Algo deu errado","chat.error.body":"O modelo atingiu o limite de requisições. Nada se perdeu; tente de novo daqui a pouco.","chat.retry":"Tentar de novo","chat.rounds.set":"O limite de rodadas desta sessão agora é {max}.","chat.rounds.invalid":"Uso: /rounds N (de 1 a 200).","chat.limit.title":"Limite de rodadas atingido","chat.limit.body":"A execução usou {used} de {max} rodadas. Continue com até {next} rodadas ou pare por aqui.","chat.limit.continue":"Continuar +50%","chat.limit.stop":"Parar","chat.sys.event":"Evento GenUI: {event} em {component} {summary}","chat.sys.run":"Rodar em {target}","answer.t1":"Plano: a lógica compartilhada fica em `commonMain` e o que depende de plataforma vai atrás de `expect`/`actual`. Antes, vou rodar um build rápido para conferir o setup.","answer.t2":"Build verde. Esta é a declaração compartilhada; cada alvo entrega o seu `actual`:","answer.li1":"Crie o `actual` do Android em `androidMain`.","answer.li2":"Crie o `actual` do iOS em `iosMain`.","answer.li3":"Rode o app nos dois alvos pelo painel da direita.","answer.t3":"Por enquanto é isso. Se quiser, eu já monto os dois alvos. O resto a gente lapida depois.","model.label":"Modelo","model.haiku":"Haiku 5.5 - padrão econômico","model.sonnet":"Sonnet 5.5 - equilibrado","model.opus":"Opus 5.5 - o mais forte","model.fable":"Fable 5.2 - só se você pedir","model.price":"{in} entrada / {out} saída por 1M de tokens","economy.label":"Modo econômico","economy.badge":"Econômico","rounds.label":"Rodadas {used}/{max}","rounds.aria":"Rodadas usadas","rounds.cancel":"Cancelar execução","rounds.estimate":"Estimativa de até {cost} para {count, plural, one {# rodada} other {# rodadas}}","cost.line":"Mensagem {msg} / Sessão {session}","cost.title":"Custo e uso","cost.msg":"Mensagem","cost.session":"Sessão","cost.tokens":"{in} entrada / {out} saída / {cached} em cache","cost.plan":"Janela do plano","cost.plan.used":"{percent} da janela do plano usado","cost.resets":"Reinicia em {duration} (às {time})","cost.last":"Últimas 5 mensagens","cost.toolcalls":"{count, plural, =0 {Nenhuma chamada de ferramenta} one {# chamada de ferramenta} other {# chamadas de ferramenta}}","cost.empty":"Nenhuma mensagem ainda.","cost.version":"Tabela de preços {version}. O dinheiro é guardado em micro-USD inteiros.","dock.label":"Painel lateral","dock.resize":"Redimensionar painel lateral","dock.tab.devices":"Dispositivos","dock.tab.code":"Código","dock.tab.genui":"GenUI","dev.android":"Android","dev.ios":"iOS","dev.desktop":"Desktop","dev.subtabs":"Plataforma","dev.placeholder":"Simulação: nenhum dispositivo real conectado.","dev.name":"Dispositivo","dev.state.idle":"Parado","dev.state.booting":"Iniciando","dev.state.streaming":"Transmitindo","dev.state.error":"Erro","dev.boot":"Iniciar","dev.stop":"Parar","dev.idle":"{platform} não está rodando.","dev.booting":"Iniciando o dispositivo...","dev.error.title":"Erro no dispositivo","dev.error.msg":"Não deu para resolver o deep link. Inicie de novo para voltar ao normal.","dev.app.hello":"Olá, {platform}!","dev.app.body":"Código Kotlin compartilhado, UI nativa.","dev.app.button":"Toque aqui","dev.mirroring":"Espelhando (simulado)","dev.shot":"Captura de tela","dev.shot.done":"Captura salva (simulado).","dev.rotate":"Girar","dev.home":"Início","dev.deeplink":"Deep link (qualquer coisa fora de kmp:// gera erro)","dev.open":"Abrir","dev.loading":"Carregando dispositivos","dev.filter":"Filtro de nível do log","dev.log.android":"Logcat","dev.log.ios":"Log do simctl","dev.level.V":"Verbose","dev.level.D":"Debug","dev.level.I":"Info","dev.level.W":"Aviso","dev.level.E":"Erro","code.tree":"Arquivos do projeto","code.files":"Arquivos abertos","code.crumbs":"Caminho do arquivo","code.target":"Alvo de execução","code.run":"Rodar","code.bp.toggle":"Alternar breakpoint na linha {line}","gu.note":"O agente envia uma spec JSON; o host valida contra uma lista permitida e renderiza.","gu.preset":"Mensagem de exemplo","gu.preset.target":"Seletor de alvo","gu.preset.estimate":"Estimativa de build","gu.preset.results":"Resultados dos testes","gu.preset.invalid":"Inválida (rejeitada)","gu.render":"Renderizar","gu.editor":"JSON da mensagem GenUI","gu.preview":"Prévia no sandbox","gu.host":"Contexto do host passado ao render()","gu.events":"Log de eventos para o agente","gu.clear":"Limpar","gu.submit":"Enviar","gu.confirm":"Confirmar","gu.cancel":"Cancelar","gu.rejected":"{count, plural, one {Mensagem rejeitada: # problema encontrado} other {Mensagem rejeitada: # problemas encontrados}}","gu.err.json":"JSON inválido: {name}","gu.err.root":"{path}: a mensagem precisa ser um objeto.","gu.err.version":"{path}: a versão precisa ser 1.","gu.err.missing":"{path}: falta a propriedade obrigatória \"{name}\".","gu.err.type":"{path}: valor inválido, esperado {name}.","gu.err.unknownType":"{path}: tipo de componente desconhecido \"{name}\".","gu.err.unknownProp":"{path}: propriedade desconhecida \"{name}\".","gu.err.tooLong":"{path}: texto com mais de {max} caracteres.","gu.err.tooDeep":"{path}: aninhamento maior que {depth} níveis.","gu.err.forbiddenKey":"{path}: chave proibida \"{name}\" (on*, href, src, style e html são bloqueadas).","gu.p1.title":"Escolha o alvo do build","gu.p1.choice":"Alvo","gu.p1.confirmTitle":"Rodar o build?","gu.p1.confirmBody":"Isso roda o build debug no alvo escolhido.","gu.p2.title":"Estimativa de build","gu.p2.target":"Alvo","gu.p2.variant":"Variante","gu.p2.rounds":"Máx. de rodadas","gu.p2.cache":"Usar cache","gu.p2.cost":"Custo estimado","gu.p2.time":"Tempo estimado","gu.p2.progress":"Aquecimento do cache","gu.p3.title":"Resultados dos testes","gu.p3.module":"Módulo","gu.p3.passed":"Passaram","gu.p3.failed":"Falharam","gu.p3.time":"Tempo","gu.p4.title":"Esta mensagem traz conteúdo inseguro","gu.p4.button":"Rodar","pal.title":"Paleta de comandos","pal.placeholder":"Digite um comando","pal.empty":"Nenhum comando encontrado.","pal.cmd.new":"Novo chat","pal.cmd.theme":"Alternar tema","pal.cmd.lang":"Trocar idioma: {lang}","pal.cmd.rounds":"Definir limite de rodadas","pal.cmd.android":"Iniciar Android","pal.cmd.ios":"Iniciar iOS","pal.cmd.economy":"Alternar modo econômico","pal.cmd.settings":"Abrir configurações","pal.cmd.sidebar":"Alternar barra lateral","pal.cmd.dock":"Alternar painel lateral","set.title":"Configurações","set.lang":"Idioma","set.system":"Sistema","set.wsLocale":"Idioma deste workspace","set.inherit":"Herdar","set.theme":"Tema","set.theme.dark":"Escuro","set.theme.light":"Claro","set.theme.auto":"Automático","set.rounds":"Rodadas padrão (por usuário)","set.wsRounds":"Rodadas neste workspace","set.economy.on":"Usar o modelo barato por padrão","set.config":"Prévia do config.json (somente leitura)","set.selfcheck":"Autoverificação de i18n","set.check":"Idiomas carregados: {locales}. Chaves: {keys}. Chaves faltando: {missing}.","set.fallback":"Cadeia de fallback: {chain}","set.pluralDemo":"Teste de plural (0, 1, 2): {a} | {b} | {c}","plural.items":"{count, plural, =0 {Nenhum item} one {# item} other {# itens}}","st.branch":"Branch {name}","st.device":"Alvo {name} ({state})","st.rounds":"Rodadas {used}/{max}","st.cost":"Sessão {cost}","st.locale":"Idioma {locale}","mascot.name":"Berilo","mascot.open":"Sobre o mascote","mascot.voice.title":"Assim fala o {name}","mascot.voice.line1":"Oi, eu sou o Berilo. Falo direto e sem enrolação.","mascot.voice.line2":"Se o código estiver bruto, a gente lapida junto.","mascot.voice.line3":"Dúvida? Pergunta, que eu respondo curto.","mascot.voice.style":"Voz: direta, calorosa, com no máximo um trocadilho de gema.","mascot.voice.done":"Ficou redondo.","dev.log.empty":"Nenhuma linha de log ainda. Inicie o dispositivo para começar a transmissão.","gu.events.empty":"Nenhum evento ainda. Interaja com um componente para enviar um ao agente.","mascot.mood.neutral":"Neutro","mascot.mood.thinking":"Pensando","mascot.mood.success":"Sucesso"}</script>
+<script>
+'use strict';
+/* Agent Studio mockup (macOS AI chat IDE for Kotlin Multiplatform).
+ * Module map (where each part would live in the real repo):
+ *   - agent loop, round counter, cost/pricing, model routing ... packages/agent
+ *   - GenUI catalog, validator, renderer, event bridge ........ packages/genui
+ *   - device boot/mirroring/log streams (Android, iOS) ........ packages/devices
+ *   - shell, chat UI, dock, palette, settings, i18n, theme .... apps/macos
+ * GenUI sandbox note: in production the renderer runs inside an iframe with sandbox="allow-scripts"
+ * only and CSP default-src 'none' (as in Paperclip ui/src/components/HtmlArtifactPreview.tsx:12 and
+ * OpenBot packages/contracts/src/chat-visual.ts). This mockup uses a DOM-builder renderer instead of
+ * an iframe (createElement/textContent only, styling only through theme-token CSS classes).
+ */
+
+// Default max rounds per run. The real counter lives in the packages/agent loop (one round = one
+// model turn or one tool call); this mockup only simulates it.
+const DEFAULT_MAX_ROUNDS = 25;
+const PRICE_TABLE_VERSION = '2026-12-02';
+// Locales are discovered from the embedded <script type="application/json" id="locale-<code>"> blocks (generated by build.py from locales/*.json).
+const LOCALES = [...document.querySelectorAll('script[type="application/json"][id^="locale-"]')].map(s => s.id.slice(7)).sort((a, b) => (a === 'pt-BR' ? -1 : b === 'pt-BR' ? 1 : a.localeCompare(b))); // default locale first
+// The mockup targets macOS: always show Cmd glyphs; handlers accept Cmd or Ctrl so it also works in Linux/Windows browsers.
+const IS_MAC = true;
+const mqReduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+/* ---------- Storage (localStorage may be blocked on file://; fall back to memory) ---------- */
+const store = (() => {
+  const mem = {}; let ls = null;
+  try { ls = window.localStorage; ls.setItem('as.t', '1'); ls.removeItem('as.t'); } catch (e) { ls = null; }
+  return {
+    get(k, d) { try { const v = ls ? ls.getItem('as.' + k) : mem[k]; return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set(k, v) { const s = JSON.stringify(v); try { if (ls) ls.setItem('as.' + k, s); else mem[k] = s; } catch (e) { mem[k] = s; } }
+  };
+})();
+
+/* ---------- i18n engine: {name} + ICU plural subset, fallback active -> en -> key ---------- */
+const dicts = {}; const langName = l => (dicts[l] && dicts[l]['meta.name']) || l; // each locale names itself in its own file
+LOCALES.forEach(l => { dicts[l] = JSON.parse(document.getElementById('locale-' + l).textContent); });
+let locale = 'en'; const warned = new Set();
+function lookup(key) {
+  const d = dicts[locale];
+  if (d && d[key] != null) return d[key];
+  if (!warned.has(locale + key)) { warned.add(locale + key); console.warn('[i18n] missing key', locale, key); }
+  return dicts.en[key] != null ? dicts.en[key] : key;
+}
+function block(s, i) { let d = 1, j = i + 1; while (j < s.length && d > 0) { if (s[j] === '{') d++; else if (s[j] === '}') d--; j++; } return j; }
+function icu(s, p) {
+  let out = '', i = 0;
+  while (i < s.length) {
+    if (s[i] !== '{') { out += s[i++]; continue; }
+    const j = block(s, i); out += expr(s.slice(i + 1, j - 1), p); i = j;
+  }
+  return out;
+}
+function expr(body, p) {
+  const m = /^\s*(\w+)\s*(?:,\s*plural\s*,([\s\S]*))?$/.exec(body);
+  if (!m) return '{' + body + '}';
+  const v = p[m[1]];
+  if (m[2] == null) return v == null ? '' : String(v);
+  const n = Number(v), rest = m[2], br = {}; let pos = 0;
+  while (pos < rest.length) {
+    const mm = /\s*(=\d+|\w+)\s*\{/.exec(rest.slice(pos)); if (!mm) break;
+    const st = pos + mm.index + mm[0].length, j = block(rest, st - 1);
+    br[mm[1]] = rest.slice(st, j - 1); pos = j;
+  }
+  let pick = br['=' + n];
+  if (pick == null && n === 0) pick = br.zero;
+  if (pick == null) pick = br[new Intl.PluralRules(locale).select(n)];
+  if (pick == null) pick = br.other || '';
+  return icu(pick.replace(/#/g, fmt.num(n)), p);
+}
+// Params are only interpolated when passed, so raw strings containing braces stay untouched.
+const t = (key, p) => { const s = lookup(key); return p === undefined ? s : icu(s, p); };
+const fmt = {
+  num: (n, o) => new Intl.NumberFormat(locale, o).format(n),
+  money: micro => new Intl.NumberFormat(locale, { style: 'currency', currency: 'USD', minimumFractionDigits: 2, maximumFractionDigits: 4 }).format(micro / 1e6),
+  time: d => new Intl.DateTimeFormat(locale, { timeStyle: 'short' }).format(d),
+  rel: (v, u) => new Intl.RelativeTimeFormat(locale, { numeric: 'auto' }).format(v, u),
+  unit: (v, u) => new Intl.NumberFormat(locale, { style: 'unit', unit: u, unitDisplay: 'narrow' }).format(v)
+};
+function applyI18n(root) {
+  (root || document).querySelectorAll('[data-i18n]').forEach(e => { e.textContent = t(e.getAttribute('data-i18n')); });
+  (root || document).querySelectorAll('[data-i18n-attr]').forEach(e => e.getAttribute('data-i18n-attr').split(',').forEach(pair => {
+    const [a, k] = pair.split(':'); e.setAttribute(a.trim(), t(k.trim()));
+  }));
+}
+
+/* ---------- DOM helpers (textContent only) ---------- */
+function h(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v == null || v === false) continue;
+    if (k === 'class') e.className = v;
+    else if (k === 'text') e.textContent = v;
+    else if (k === 'i18n') { e.setAttribute('data-i18n', v); e.textContent = t(v); }
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else e.setAttribute(k, v === true ? '' : v);
+  }
+  kids.flat().forEach(c => { if (c != null) e.append(c.nodeType ? c : document.createTextNode(c)); });
+  return e;
+}
+// SVG elements reuse the namespace of the inline sprite (no URL literal needed, no innerHTML).
+function svgUse(href, cls) {
+  const ns = document.querySelector('svg').namespaceURI, svg = document.createElementNS(ns, 'svg'), use = document.createElementNS(ns, 'use');
+  svg.setAttribute('class', cls); svg.setAttribute('aria-hidden', 'true'); use.setAttribute('href', '#' + href); svg.append(use); return svg;
+}
+const icon = n => svgUse('i-' + n, 'ic');
+const mascot = (mood, size) => svgUse('mascot-' + mood, 'mascot ' + (size || ''));
+const $ = id => document.getElementById(id);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const clamp = (n, a, b) => Math.min(b, Math.max(a, n));
+// Live bindings: nodes whose text/attrs depend on state or locale; re-run on every locale change.
+let live = [];
+function bind(node, fn) { fn(node); live.push([node, fn]); return node; }
+const onLocale = []; // render functions for permanent UI parts
+const kb = (...keys) => keys.map(k => k === 'mod' ? (IS_MAC ? '\u2318' : 'Ctrl+') : k === 'shift' ? (IS_MAC ? '\u21E7' : 'Shift+') : k).join('');
+
+/* ---------- Preferences ---------- */
+const prefs = {
+  lang: store.get('lang', 'pt-BR'), theme: store.get('theme', 'dark'), rounds: store.get('rounds', DEFAULT_MAX_ROUNDS),
+  economy: store.get('economy', true), model: 'haiku', ws: store.get('ws', 'kmp-demo'),
+  wsCfg: store.get('wsCfg', { 'kmp-demo': { locale: 'inherit' }, 'compose-notes': { locale: 'inherit' } }), dockW: store.get('dockW', 440)
+};
+const WORKSPACES = ['kmp-demo', 'compose-notes'];
+const wsCfg = () => prefs.wsCfg[prefs.ws] || (prefs.wsCfg[prefs.ws] = { locale: 'inherit' });
+const save = () => { ['lang', 'theme', 'rounds', 'economy', 'ws', 'wsCfg', 'dockW'].forEach(k => store.set(k, prefs[k])); };
+function matchLocale(tag) {
+  tag = tag || 'en';
+  const ex = LOCALES.find(l => l.toLowerCase() === tag.toLowerCase()); if (ex) return ex;
+  return LOCALES.find(l => l.split('-')[0].toLowerCase() === tag.split('-')[0].toLowerCase()) || 'en';
+}
+function effectiveLocale() {
+  const w = wsCfg().locale; if (w && w !== 'inherit') return w;
+  return prefs.lang === 'system' ? matchLocale(navigator.language) : prefs.lang;
+}
+const defaultMax = () => wsCfg().maxRounds || prefs.rounds;
+
+/* ---------- Theme ---------- */
+const mqDark = window.matchMedia('(prefers-color-scheme: dark)');
+function applyTheme() {
+  const th = prefs.theme === 'auto' ? (mqDark.matches ? 'dark' : 'light') : prefs.theme;
+  document.documentElement.setAttribute('data-theme', th);
+  return th;
+}
+function cycleTheme() { prefs.theme = { dark: 'light', light: 'auto', auto: 'dark' }[prefs.theme] || 'dark'; save(); applyTheme(); renderThemeBtn(); renderGenUI(); }
+mqDark.addEventListener('change', () => { if (prefs.theme === 'auto') { applyTheme(); renderGenUI(); } });
+function renderThemeBtn() { const b = $('btn-theme'); const s = t('tb.theme', { theme: t('set.theme.' + prefs.theme) }); b.setAttribute('aria-label', s); b.title = s; }
+
+/* ---------- Pricing: money is integer micro-USD; prices are micro-USD per 1M tokens ---------- */
+const MODELS = {
+  haiku: { key: 'model.haiku', in: 100000, out: 500000 },
+  sonnet: { key: 'model.sonnet', in: 2000000, out: 10000000 },
+  opus: { key: 'model.opus', in: 4000000, out: 20000000 },
+  fable: { key: 'model.fable', disabled: true }
+};
+const EST_IN = 6000, EST_OUT = 1000, PLAN_BUDGET_MICRO = 5000000, PLAN_BASE_PERCENT = 41;
+const RESETS_AT = Date.now() + (3 * 60 + 12) * 60000;
+// cache read = 0.05x input price, cache write = 1.25x input price (integer math only)
+function costMicro(u, m) { return Math.round((u.in * m.in + u.out * m.out + u.cr * m.in * 5 / 100 + u.cw * m.in * 125 / 100) / 1e6); }
+const zeroU = () => ({ in: 0, out: 0, cr: 0, cw: 0 });
+const addU = (a, b) => { for (const k of ['in', 'out', 'cr', 'cw']) a[k] += b[k] || 0; };
+
+/* ---------- Session state ---------- */
+const session = { used: 0, max: DEFAULT_MAX_ROUNDS, running: false, micro: 0, usage: zeroU(), msgs: [], lastPrompt: '' };
+let run = null, pending = null, msgSeq = 0;
+session.max = defaultMax();
+const model = () => MODELS[prefs.model];
+
+function updateRounds() {
+  const { used, max } = session;
+  $('rounds-label').textContent = t('rounds.label', { used, max });
+  const bar = $('rounds-bar'); bar.setAttribute('aria-valuenow', used); bar.setAttribute('aria-valuemax', max);
+  bar.classList.toggle('warn', used / max >= 0.8);
+  $('rounds-fill').style.width = clamp(used / max * 100, 0, 100) + '%';
+  $('btn-cancel').hidden = !session.running;
+  updateEstimate(); renderStatus();
+}
+function updateEstimate() {
+  const m = model(), n = session.running ? Math.max(0, session.max - session.used) : session.max;
+  const per = Math.round((EST_IN * m.in + EST_OUT * m.out) / 1e6);
+  $('estimate').textContent = t('rounds.estimate', { cost: fmt.money(per * n), count: n });
+}
+function planPercent() { return Math.min(100, PLAN_BASE_PERCENT + session.micro * 100 / PLAN_BUDGET_MICRO); }
+function lastRec() { return session.msgs[session.msgs.length - 1]; }
+function updateCost() {
+  const r = lastRec();
+  $('cost-line').textContent = t('cost.line', { msg: fmt.money(r ? r.micro : 0), session: fmt.money(session.micro) });
+  renderStatus(); if (!$('pop-cost').hidden) renderCostPop();
+}
+function tokensLine(u) { return t('cost.tokens', { in: fmt.num(u.in), out: fmt.num(u.out), cached: fmt.num(u.cr + u.cw) }); }
+function renderCostPop() {
+  const p = $('pop-cost'), r = lastRec(), pct = planPercent(), mins = Math.max(0, Math.round((RESETS_AT - Date.now()) / 60000));
+  const when = new Date(RESETS_AT);
+  const row = (k, u, m) => h('tr', null, h('th', { scope: 'row', text: t(k) }), h('td', { text: tokensLine(u) }), h('td', { class: 'num', text: fmt.money(m) }));
+  const last = session.msgs.slice(-5).reverse();
+  p.replaceChildren(
+    h('h4', { text: t('cost.title') }),
+    h('table', null, row('cost.msg', r ? r.usage : zeroU(), r ? r.micro : 0), row('cost.session', session.usage, session.micro)),
+    h('h4', { text: t('cost.plan'), style: 'margin-top:12px' }),
+    h('progress', { max: 100, value: pct.toFixed(1), 'aria-label': t('cost.plan'), class: 'gu-prog' }),
+    h('div', { text: t('cost.plan.used', { percent: fmt.num(pct / 100, { style: 'percent', maximumFractionDigits: 1 }) }) }),
+    h('div', { class: 'muted', title: fmt.rel(mins, 'minute'), text: t('cost.resets', { duration: fmt.unit(Math.floor(mins / 60), 'hour') + ' ' + fmt.unit(mins % 60, 'minute'), time: fmt.time(when) }) }),
+    h('h4', { text: t('cost.last'), style: 'margin-top:12px' }),
+    last.length ? h('ul', null, last.map(m => [
+      h('li', { text: m.preview + ' \u2014 ' + fmt.money(m.micro) }),
+      h('li', { class: 'sub', text: t('cost.toolcalls', { count: m.tools.length }) }),
+      m.tools.map(x => h('li', { class: 'sub', text: x.name + ' \u2014 ' + fmt.money(x.micro) }))
+    ])) : h('div', { class: 'muted', text: t('cost.empty') }),
+    h('div', { class: 'muted small', style: 'margin-top:12px', text: t('cost.version', { version: PRICE_TABLE_VERSION }) })
+  );
+}
+function renderModelSelect() {
+  const sel = $('sel-model'); sel.replaceChildren();
+  for (const [id, m] of Object.entries(MODELS)) sel.append(h('option', { value: id, disabled: m.disabled, text: t(m.key) + (m.disabled ? '' : ' \u00B7 ' + fmt.money(m.in) + ' / ' + fmt.money(m.out)) }));
+  sel.value = prefs.model;
+  const m = model();
+  $('price-line').textContent = t('model.price', { in: fmt.money(m.in), out: fmt.money(m.out) });
+  $('btn-economy').setAttribute('aria-checked', String(prefs.economy));
+  $('badge-economy').classList.toggle('off', !prefs.economy);
+  $('set-economy').setAttribute('aria-checked', String(prefs.economy));
+}
+function setModel(id) { prefs.model = id; if (id !== 'haiku' && prefs.economy) prefs.economy = false; save(); renderModelSelect(); updateEstimate(); renderStatus(); }
+function setEconomy(on) { prefs.economy = on; if (on) prefs.model = 'haiku'; save(); renderModelSelect(); updateEstimate(); renderStatus(); }
+
+/* ---------- Pop-overs ---------- */
+function openPop(pop, btn, fill) { pop.hidden = false; fill(); if (btn) btn.setAttribute('aria-expanded', 'true'); }
+function closePops() { $('pop-cost').hidden = true; $('btn-cost').setAttribute('aria-expanded', 'false'); $('pop-mascot').hidden = true; }
+function toggleCost() { const open = !$('pop-cost').hidden; closePops(); if (!open) openPop($('pop-cost'), $('btn-cost'), renderCostPop); }
+function renderMascotPop() {
+  const name = t('mascot.name'), p = $('pop-mascot');
+  p.replaceChildren(h('div', { class: 'row' }, mascot('neutral', 'sm'), h('h4', { text: t('mascot.voice.title', { name }) })),
+    h('div', { class: 'voice' }, [1, 2, 3].map(i => h('q', { text: t('mascot.voice.line' + i) })), h('div', { class: 'muted small', text: t('mascot.voice.style') })),
+    h('div', { class: 'moods' }, ['neutral', 'thinking', 'success'].map(k => h('figure', {}, mascot(k, 'lg'), h('figcaption', { text: t('mascot.mood.' + k) })))));
+}
+function toggleMascot(btn) {
+  const open = !$('pop-mascot').hidden; closePops(); if (open) return;
+  const r = btn.getBoundingClientRect(), p = $('pop-mascot');
+  openPop(p, null, renderMascotPop);
+  p.style.left = clamp(r.left, 8, window.innerWidth - 320) + 'px'; p.style.top = clamp(r.bottom + 8, 8, window.innerHeight - 260) + 'px';
+}
+document.addEventListener('pointerdown', e => {
+  if (!e.target.closest('.pop, #btn-cost, .mascot-btn, #st-cost, #btn-palette')) closePops();
+});
+
+/* ---------- Chat ---------- */
+const transcript = $('transcript');
+const scrollEnd = () => { transcript.scrollTop = transcript.scrollHeight; };
+function addMsg(role, node, who) {
+  $('empty').hidden = true;
+  const body = h('div', { class: 'body' }, who ? h('div', { class: 'who' }, who) : null, node);
+  const el = h('div', { class: 'msg ' + role }, role === 'assistant' ? mascot('neutral', 'sm') : null, body);
+  transcript.append(el); scrollEnd(); return { el, body };
+}
+const addSys = fn => addMsg('sys', bind(h('span'), n => { n.textContent = fn(); }));
+const whoLabel = () => bind(h('span'), n => { n.textContent = t('mascot.name'); });
+
+/* Markdown-lite: paragraphs, bullet lists, fenced code, `inline code`, **bold**. */
+function inline(parent, text) {
+  text.split(/(`[^`]+`|\*\*[^*]+\*\*)/).forEach(s => {
+    if (!s) return;
+    if (s[0] === '`') parent.append(h('code', { class: 'inline', text: s.slice(1, -1) }));
+    else if (s.startsWith('**')) parent.append(h('strong', { text: s.slice(2, -2) }));
+    else parent.append(s);
+  });
+}
+function renderMd(node, src) {
+  node.replaceChildren(); node.classList.add('md');
+  const lines = src.split('\n'); let i = 0;
+  while (i < lines.length) {
+    const ln = lines[i];
+    if (/^```/.test(ln)) {
+      const code = []; i++;
+      while (i < lines.length && !/^```/.test(lines[i])) code.push(lines[i++]);
+      i++; node.append(codeBlock(code.join('\n'), ln.slice(3).trim() || 'kotlin'));
+    } else if (/^- /.test(ln)) {
+      const ul = h('ul'); while (i < lines.length && /^- /.test(lines[i])) { const li = h('li'); inline(li, lines[i++].slice(2)); ul.append(li); } node.append(ul);
+    } else if (ln.trim() === '') i++;
+    else {
+      const buf = []; while (i < lines.length && lines[i].trim() !== '' && !/^(```|- )/.test(lines[i])) buf.push(lines[i++]);
+      const p = h('p'); inline(p, buf.join(' ')); node.append(p);
+    }
+  }
+}
+function codeBlock(code, lang) {
+  const pre = h('pre'), cd = h('code');
+  highlightInto(cd, code); pre.append(cd);
+  const btn = h('button', { class: 'btn ghost small', 'data-i18n': 'chat.copy', text: t('chat.copy') });
+  btn.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(code); } catch (e) { /* clipboard may be blocked on file:// */ }
+    btn.textContent = t('chat.copied'); setTimeout(() => { btn.textContent = t('chat.copy'); }, 1200);
+  });
+  return h('div', { class: 'codeblock' }, h('header', null, h('span', { text: lang }), btn), pre);
+}
+async function streamInto(node, full, r) {
+  if (mqReduced.matches) { renderMd(node, full); scrollEnd(); return; }
+  let acc = '';
+  for (const tok of full.split(/(\s+)/)) {
+    if (r.abort) return;
+    acc += tok;
+    if (tok.trim()) { renderMd(node, acc); scrollEnd(); await sleep(30); }
+  }
+  renderMd(node, acc);
+}
+function turnText(s) {
+  if (s === 'turn1') return t('answer.t1');
+  if (s === 'turn3') return t('answer.t3');
+  return t('answer.t2') + '\n\n```kotlin\n' + FILES[0].src + '\n```\n\n' + [1, 2, 3].map(i => '- ' + t('answer.li' + i)).join('\n');
+}
+const STEPS = ['turn1', 'tool', 'turn2', 'turn3'];
+const estTokens = s => Math.round(s.split(/\s+/).length * 1.4);
+
+function addThinking() {
+  const el = h('div', { class: 'msg assistant think', role: 'status' }, mascot('thinking', 'sm'),
+    bind(h('span'), n => { n.textContent = t('chat.thinking', { name: t('mascot.name') }); }));
+  transcript.append(el); scrollEnd(); return el;
+}
+async function doTurn(r, s) {
+  const th = addThinking(); await sleep(s === 'turn1' ? 900 : 450); th.remove();
+  if (r.abort) return;
+  const seg = h('div'); r.body.append(seg);
+  await streamInto(seg, turnText(s), r);
+  if (r.abort) return;
+  bind(seg, n => renderMd(n, turnText(s)));
+  const first = s === 'turn1';
+  const u = { in: first ? 5200 : 1800, cr: first ? 0 : 7000, cw: first ? 3000 : 0, out: estTokens(turnText(s)) + 40 };
+  addU(r.rec.usage, u); r.rec.micro += costMicro(u, MODELS[r.rec.model]); billSession(u, MODELS[r.rec.model]);
+}
+function billSession(u, m) { addU(session.usage, u); session.micro += costMicro(u, m); updateCost(); }
+function toolRow(name, ms, state) {
+  const st = bind(h('span', { class: 'st' }), n => {
+    n.textContent = state.v === 'done' ? t('chat.tool.done', { duration: fmt.num(ms.v / 1000, { maximumFractionDigits: 1 }) + ' s' }) : state.v === 'stopped' ? t('chat.stopped') : t('chat.tool.running');
+  });
+  const row = h('div', { class: 'tool-row', role: 'group', 'aria-label': t('chat.tool.label') }, h('span', { class: 'spin' }), h('code', { text: name }), st);
+  row.setState = s => { state.v = s; row.className = 'tool-row ' + s; st.textContent = ''; live.find(x => x[0] === st)[1](st); };
+  return row;
+}
+async function doTool(r, name) {
+  const state = { v: 'running' }, ms = { v: 0 }, row = toolRow(name, ms, state); r.body.append(row); scrollEnd();
+  const t0 = performance.now(); r.tool = row;
+  await sleep(1100);
+  if (r.abort) { row.setState('stopped'); return; }
+  ms.v = performance.now() - t0; row.setState('done');
+  const u = { in: 1400, out: 60, cr: 0, cw: 0 }, m = MODELS[r.rec.model], c = costMicro(u, m);
+  addU(r.rec.usage, u); r.rec.micro += c; r.rec.tools.push({ name, micro: c }); billSession(u, m);
+}
+async function loop(r) {
+  while (r.i < STEPS.length) {
+    if (r.abort) return endRun(r, 'stopped');
+    if (session.used >= session.max) { r.paused = true; session.running = false; run = null; pending = r; setRunUI(); showLimit(r); return; }
+    session.used++; updateRounds();
+    const s = STEPS[r.i];
+    if (s === 'tool') await doTool(r, 'gradle :composeApp:assembleDebug'); else await doTurn(r, s);
+    if (r.abort) return endRun(r, 'stopped');
+    r.i++;
+  }
+  endRun(r, 'done');
+}
+function endRun(r, how) {
+  session.running = false; run = null; pending = null; setRunUI();
+  if (how === 'stopped') { addSys(() => t('chat.stopped')); r.tool && r.tool.classList.contains('running') && r.tool.setState('stopped'); return; }
+  const rec = r.rec;
+  const toast = h('div', { class: 'done-toast' }, mascot('success', 'sm'), bind(h('span'), n => {
+    n.textContent = t('chat.done', { rounds: session.used, cost: fmt.money(rec.micro) }) + ' ' + t('mascot.voice.done');
+  }));
+  r.body.append(h('div', { style: 'margin-top:12px' }, toast));
+  if (r.inline) {
+    const box = h('div', { class: 'inline-gu' }); r.body.append(box);
+    inlineMounts.push({ box, id: 'chat-' + rec.id });
+    renderInline(inlineMounts[inlineMounts.length - 1]);
+  }
+  scrollEnd(); $('input').focus();
+}
+function showLimit(r) {
+  const card = h('div', { class: 'card warn', role: 'group' }, mascot('neutral', 'sm'), h('div', { class: 'txt' },
+    h('h4', { i18n: 'chat.limit.title' }),
+    bind(h('p', { class: 'muted' }), n => { n.textContent = t('chat.limit.body', { used: session.used, max: session.max, next: Math.ceil(session.max * 1.5) }); }),
+    h('div', { class: 'actions' },
+      h('button', { class: 'btn primary small', i18n: 'chat.limit.continue', onclick: () => {
+        card.querySelectorAll('button').forEach(b => { b.disabled = true; });
+        session.max = Math.ceil(session.max * 1.5); r.paused = false; pending = null;
+        session.running = true; run = r; setRunUI(); updateRounds(); loop(r);
+      } }),
+      h('button', { class: 'btn small', i18n: 'chat.limit.stop', onclick: () => { card.querySelectorAll('button').forEach(b => { b.disabled = true; }); pending = null; endRun(r, 'stopped'); } }))));
+  r.card = card; addMsg('assistant', card);
+}
+function showError() {
+  const card = h('div', { class: 'card error', role: 'alert' }, mascot('neutral', 'sm'), h('div', { class: 'txt' },
+    h('h4', { i18n: 'chat.error.title' }), h('p', { class: 'muted', i18n: 'chat.error.body' }),
+    h('div', { class: 'actions' }, h('button', { class: 'btn small', i18n: 'chat.retry', onclick: () => { card.closest('.msg').remove(); startRun(session.lastPrompt || t('chat.chip.1')); } }))));
+  addMsg('assistant', card);
+}
+function setRunUI() {
+  const b = $('btn-send'); b.classList.toggle('stop', session.running);
+  b.replaceChildren(icon(session.running ? 'stop' : 'send'), h('span', { text: t(session.running ? 'chat.stop' : 'chat.send') }));
+  b.setAttribute('aria-label', t(session.running ? 'chat.stop' : 'chat.send'));
+  $('btn-cancel').hidden = !session.running; $('transcript').setAttribute('aria-busy', String(session.running)); updateEstimate();
+}
+function stopRun() { if (run) { run.abort = true; } }
+function startRun(prompt) {
+  if (pending) { pending.card && pending.card.querySelectorAll('button').forEach(b => { b.disabled = true; }); pending = null; }
+  session.lastPrompt = prompt; session.used = 0; session.running = true;
+  const rec = { id: ++msgSeq, preview: prompt.length > 28 ? prompt.slice(0, 27) + '\u2026' : prompt, model: prefs.model, usage: zeroU(), micro: 0, tools: [] };
+  session.msgs.push(rec);
+  const m = addMsg('assistant', h('div'), whoLabel());
+  run = { rec, body: m.body, i: 0, abort: false, inline: prompt === t('chat.chip.1') };
+  setRunUI(); updateRounds(); updateCost(); loop(run);
+}
+function send(raw) {
+  const text = (raw || '').trim(); if (!text || session.running) return;
+  $('input').value = '';
+  addMsg('user', document.createTextNode(text));
+  const cmd = /^\/rounds(?:\s+(\S+))?$/.exec(text);
+  if (cmd) {
+    const n = parseInt(cmd[1], 10);
+    if (isNaN(n)) addSys(() => t('chat.rounds.invalid'));
+    else { session.max = clamp(n, 1, 200); updateRounds(); const mx = session.max; addSys(() => t('chat.rounds.set', { max: mx })); }
+    return;
+  }
+  if (text === '/error') { showError(); return; }
+  startRun(text);
+}
+function newChat() {
+  if (run) stopRun();
+  transcript.querySelectorAll('.msg').forEach(e => e.remove()); inlineMounts.length = 0; pending = null;
+  $('empty').hidden = false; Object.assign(session, { used: 0, running: false, micro: 0, usage: zeroU(), msgs: [], max: defaultMax() });
+  sessions.unshift({ id: 'n' + (++msgSeq), key: 'sb.untitled', group: 'today' }); activeSession = sessions[0].id;
+  setRunUI(); updateRounds(); updateCost(); renderSidebar(); $('input').focus();
+}
+
+/* ---------- Sidebar ---------- */
+const sessions = [{ id: 's1', key: 'sb.s1', group: 'today' }, { id: 's2', key: 'sb.s2', group: 'today' }, { id: 's3', key: 'sb.s3', group: 'yesterday' }, { id: 's4', key: 'sb.s4', group: 'yesterday' }];
+let activeSession = 's1'; const collapsed = {};
+function renderSidebar() {
+  $('sb-count').textContent = t('sb.sessions', { count: sessions.length });
+  $('sb-groups').replaceChildren(...['today', 'yesterday'].map(g => {
+    const ul = h('ul', { class: 'sess-list', id: 'grp-' + g, hidden: !!collapsed[g] });
+    sessions.filter(s => s.group === g).forEach(s => ul.append(h('li', null, h('button', { class: 'sess', 'aria-current': String(s.id === activeSession), text: t(s.key), onclick: () => { activeSession = s.id; renderSidebar(); } }))));
+    const hd = h('button', { class: 'grp-head', 'aria-expanded': String(!collapsed[g]), 'aria-controls': 'grp-' + g, onclick: () => { collapsed[g] = !collapsed[g]; renderSidebar(); } }, icon('chev'), h('span', { text: t('sb.' + g) }));
+    return h('div', null, hd, ul);
+  }));
+}
+
+/* ---------- Status bar ---------- */
+function renderStatus() {
+  const d = DEVICES[curPlatform()];
+  $('statusbar').replaceChildren(
+    h('span', { text: t('st.branch', { name: 'feat/greeting' }) }),
+    h('span', { class: 'opt', text: t('st.device', { name: d ? d.name : '-', state: d ? t('dev.state.' + d.state) : '' }) }),
+    h('span', { text: t('st.rounds', { used: session.used, max: session.max }) }),
+    h('button', { id: 'st-cost', onclick: toggleCost, 'aria-haspopup': 'dialog', text: t('st.cost', { cost: fmt.money(session.micro) }) }),
+    h('span', { class: 'spacer' }),
+    h('span', { class: 'opt', text: t('st.locale', { locale }) }),
+    prefs.economy ? h('span', { class: 'badge', text: t('economy.badge') }) : null);
+}
+
+/* ---------- Tabs helper (roving tabindex + arrows) ---------- */
+function setupTabs(list, onSel) {
+  const tabs = [...list.querySelectorAll('[role=tab]')], key = x => x.dataset.tab || x.dataset.sub || x.dataset.file;
+  const sel = (tab, focus) => {
+    tabs.forEach(x => {
+      const on = x === tab; x.setAttribute('aria-selected', String(on)); x.tabIndex = on ? 0 : -1;
+      const p = $(x.getAttribute('aria-controls')); if (p && !list.dataset.shared) p.hidden = !on;
+    });
+    if (focus) tab.focus(); if (onSel) onSel(key(tab));
+  };
+  tabs.forEach(tb => tb.addEventListener('click', () => sel(tb)));
+  list.addEventListener('keydown', e => {
+    const i = tabs.indexOf(document.activeElement); if (i < 0) return;
+    const j = { ArrowRight: (i + 1) % tabs.length, ArrowLeft: (i - 1 + tabs.length) % tabs.length, Home: 0, End: tabs.length - 1 }[e.key];
+    if (j != null) { e.preventDefault(); sel(tabs[j], true); }
+  });
+  return { select: name => { const tb = tabs.find(x => key(x) === name); if (tb) sel(tb); } };
+}
+
+/* ---------- Dock: devices ---------- */
+const DEVICES = {
+  android: { name: 'Pixel 8 API 35', state: 'idle', lines: [], filter: { V: 1, D: 1, I: 1, W: 1, E: 1 }, timer: 0, boot: 0 },
+  ios: { name: 'iPhone 16 iOS 18', state: 'idle', lines: [], filter: { V: 1, D: 1, I: 1, W: 1, E: 1 }, timer: 0, boot: 0 }
+};
+// Fake log data (not UI text): [level, message]
+const LOGSRC = {
+  android: [['I', 'ActivityManager: Start proc com.example.kmp for activity MainActivity'], ['D', 'GreetingKt: platformName() = Android 35'], ['V', 'ViewRootImpl: Relayout returned: old=(0,0,1080,2400)'], ['W', 'Choreographer: Skipped 31 frames! The application may be doing too much work'], ['I', 'Compose: recomposition count=3'], ['D', 'OkHttp: --> GET /api/greeting'], ['E', 'AndroidRuntime: Unable to resolve host (simulated)'], ['V', 'SurfaceFlinger: latch buffer ok']],
+  ios: [['I', 'KMPApp[412] Greeting().greet() -> Hello, iOS 18.0!'], ['D', 'SpringBoard: app launched com.example.kmp'], ['V', 'CoreAnimation: commit transaction'], ['W', 'UIKit: Main thread blocked for 142ms'], ['I', 'Compose: first frame rendered'], ['D', 'CFNetwork: Task <5> resumed'], ['E', 'KMPApp[412] NSURLErrorDomain -1009 (simulated)'], ['V', 'RunLoop: observer fired']]
+};
+const devEls = {};
+let curDevTab = 'android', devSkelDone = false, devTabs;
+const curPlatform = () => curDevTab;
+function buildDevice(pl) {
+  const d = DEVICES[pl], e = {};
+  e.state = h('span', { class: 'dev-state' });
+  e.boot = h('button', { class: 'btn small', i18n: 'dev.boot', onclick: () => bootDevice(pl) });
+  e.stop = h('button', { class: 'btn small', i18n: 'dev.stop', onclick: () => stopDevice(pl) });
+  e.name = h('select', { class: 'sel', 'data-i18n-attr': 'aria-label:dev.name', id: 'devname-' + pl }, h('option', { text: d.name }));
+  e.screen = h('div', { class: 'screen' }); e.flash = h('div', { class: 'shot-flash' });
+  e.phone = h('div', { class: 'phone' }, e.screen, e.flash);
+  const tb = (ic, key, fn) => h('button', { class: 'icon-btn', 'data-i18n-attr': 'aria-label:' + key + ',title:' + key, onclick: fn }, icon(ic));
+  e.tools = [tb('camera', 'dev.shot', () => { e.flash.classList.remove('go'); void e.flash.offsetWidth; e.flash.classList.add('go'); pushLog(pl, 'I', t('dev.shot.done')); }),
+    tb('rotate', 'dev.rotate', () => e.phone.classList.toggle('landscape')), tb('home', 'dev.home', () => pushLog(pl, 'D', 'KEYCODE_HOME'))];
+  e.link = h('input', { class: 'inp grow-inp', value: 'kmp://home', 'data-i18n-attr': 'aria-label:dev.deeplink,placeholder:dev.deeplink' });
+  e.open = h('button', { class: 'btn small', i18n: 'dev.open', onclick: () => {
+    if (/^kmp:\/\/\S+$/.test(e.link.value)) pushLog(pl, 'I', 'Open ' + e.link.value); else { setDevState(pl, 'error'); pushLog(pl, 'E', 'Unresolved deep link: ' + e.link.value); }
+  } });
+  e.chips = h('div', { class: 'row', role: 'group', 'data-i18n-attr': 'aria-label:dev.filter' }, ['V', 'D', 'I', 'W', 'E'].map(L => h('button', { class: 'fchip lv-' + L, 'aria-pressed': 'true', 'data-i18n-attr': 'title:dev.level.' + L + ',aria-label:dev.level.' + L, text: L,
+    onclick: ev => { d.filter[L] = d.filter[L] ? 0 : 1; ev.currentTarget.setAttribute('aria-pressed', String(!!d.filter[L])); renderLog(pl); } })));
+  e.log = h('div', { class: 'log', role: 'log', tabindex: '0', 'aria-live': 'off', 'data-i18n-attr': 'aria-label:dev.log.' + pl + ',data-empty:dev.log.empty' });
+  e.logTitle = h('h4', { i18n: 'dev.log.' + pl });
+  e.root = h('div', { id: 'dev-' + pl, role: 'tabpanel', 'aria-labelledby': 'devtab-' + pl, hidden: pl !== 'android', class: 'devpane' },
+    h('div', { class: 'row' }, e.name, e.state, h('span', { class: 'grow' }), e.boot, e.stop),
+    h('div', { class: 'stage' }, e.phone),
+    h('div', { class: 'row' }, e.tools, e.link, e.open),
+    e.logTitle, e.chips, e.log);
+  devEls[pl] = e; renderDev(pl); return e.root;
+}
+function renderDev(pl) {
+  const d = DEVICES[pl], e = devEls[pl];
+  e.state.textContent = t('dev.state.' + d.state); e.state.dataset.s = d.state;
+  e.boot.disabled = !(d.state === 'idle' || d.state === 'error'); e.stop.disabled = d.state === 'idle';
+  const on = d.state === 'streaming'; e.tools.forEach(b => { b.disabled = !on; }); e.link.disabled = !on; e.open.disabled = !on;
+  const pn = t('dev.' + pl);
+  if (d.state === 'idle') e.screen.replaceChildren(h('div', { text: t('dev.idle', { platform: pn }) }));
+  else if (d.state === 'booting') e.screen.replaceChildren(h('div', { text: t('dev.booting') }), h('div', { class: 'boot-bar' }, h('i')));
+  else if (d.state === 'error') e.screen.replaceChildren(h('strong', { text: t('dev.error.title') }), h('div', { text: t('dev.error.msg') }));
+  else e.screen.replaceChildren(h('div', { class: 'fake-card', text: t('dev.app.hello', { platform: pn }) }), h('div', { class: 'fake-card', text: t('dev.app.body') }), h('div', { class: 'fake-btn', text: t('dev.app.button') }), h('div', { text: t('dev.mirroring') }));
+  e.screen.className = 'screen' + (on ? ' live' : d.state === 'error' ? ' err' : '');
+  renderLog(pl); renderStatus();
+}
+function setDevState(pl, s) { DEVICES[pl].state = s; if (s !== 'streaming') clearInterval(DEVICES[pl].timer); renderDev(pl); }
+function bootDevice(pl) {
+  const d = DEVICES[pl]; if (d.state !== 'idle' && d.state !== 'error') return;
+  setDevState(pl, 'booting'); d.lines = [];
+  d.boot = setTimeout(() => {
+    setDevState(pl, 'streaming'); let i = 0;
+    const tick = () => { const [L, m] = LOGSRC[pl][i++ % LOGSRC[pl].length]; pushLog(pl, L, m); };
+    tick(); d.timer = setInterval(tick, 700);
+  }, 1500);
+}
+function stopDevice(pl) { const d = DEVICES[pl]; clearTimeout(d.boot); setDevState(pl, 'idle'); }
+function pushLog(pl, L, m) {
+  const d = DEVICES[pl]; d.lines.push([L, m]); if (d.lines.length > 300) d.lines.shift();
+  if (d.filter[L]) { const e = devEls[pl].log; e.append(logLine(L, m)); if (e.children.length > 300) e.firstChild.remove(); e.scrollTop = e.scrollHeight; }
+}
+const logLine = (L, m) => h('div', { class: 'lv-' + L }, h('b', { text: L }), m);
+function renderLog(pl) { const d = DEVICES[pl], e = devEls[pl].log; e.replaceChildren(...d.lines.filter(x => d.filter[x[0]]).map(x => logLine(x[0], x[1]))); e.scrollTop = e.scrollHeight; }
+function buildDevicesPanel() {
+  const p = $('panel-devices');
+  const sub = h('div', { class: 'tabs sub', role: 'tablist', 'data-i18n-attr': 'aria-label:dev.subtabs' },
+    ['android', 'ios'].map(pl => h('button', { role: 'tab', id: 'devtab-' + pl, 'aria-controls': 'dev-' + pl, 'aria-selected': String(pl === 'android'), tabindex: pl === 'android' ? '0' : '-1', 'data-sub': pl },
+      h('span', { 'data-i18n': 'dev.' + pl, text: t('dev.' + pl) }), ' ', h('kbd', { text: kb('mod', pl === 'android' ? '1' : '2') }))));
+  p.replaceChildren(h('div', { class: 'notice', role: 'note', i18n: 'dev.placeholder' }), sub,
+    h('div', { id: 'dev-skel', class: 'skeleton', role: 'status', 'aria-label': t('dev.loading') }, h('i'), h('i', { class: 'tall' }), h('i'), h('i')),
+    h('div', { id: 'dev-body', hidden: true }, buildDevice('android'), buildDevice('ios')));
+  devTabs = setupTabs(sub, pl => { curDevTab = pl; renderStatus(); });
+}
+function ensureDevices() {
+  if (devSkelDone) return; devSkelDone = true;
+  setTimeout(() => { $('dev-skel').hidden = true; $('dev-body').hidden = false; }, 1200);
+}
+
+/* ---------- Dock: code ---------- */
+const FILES = [
+  { id: 'common', path: 'composeApp/src/commonMain/kotlin/Greeting.kt', src: `package com.example.kmp\n\n// Shared code; platform details sit behind expect/actual.\nexpect fun platformName(): String\n\nclass Greeting {\n    private val platform: String = platformName()\n\n    fun greet(): String {\n        return "Hello, $platform!"\n    }\n}` },
+  { id: 'android', path: 'composeApp/src/androidMain/kotlin/Platform.android.kt', src: `package com.example.kmp\n\nimport android.os.Build\n\nactual fun platformName(): String {\n    return "Android \${Build.VERSION.SDK_INT}"\n}` },
+  { id: 'ios', path: 'composeApp/src/iosMain/kotlin/Platform.ios.kt', src: `package com.example.kmp\n\nimport platform.UIKit.UIDevice\n\nactual fun platformName(): String =\n    UIDevice.currentDevice.systemName() + " " + UIDevice.currentDevice.systemVersion` }
+];
+const KW = /^(package|import|class|fun|val|var|return|expect|actual|private|object|interface|if|else|when|is|in|null|true|false|override)$/;
+function highlightInto(node, src) {
+  const re = /(\/\/.*$)|("(?:[^"\\]|\\.)*")|(@\w+)|(\b\d+(?:\.\d+)?\b)|([A-Za-z_]\w*)/gm; let last = 0, m;
+  const put = (s, c) => node.append(c ? h('span', { class: c, text: s }) : document.createTextNode(s));
+  while ((m = re.exec(src))) {
+    if (m.index > last) put(src.slice(last, m.index));
+    const s = m[0];
+    put(s, m[1] ? 'tok-c' : m[2] ? 'tok-s' : m[3] ? 'tok-a' : m[4] ? 'tok-n' : KW.test(s) ? 'tok-k' : /^[A-Z]/.test(s) ? 'tok-t' : src[re.lastIndex] === '(' ? 'tok-f' : '');
+    last = re.lastIndex;
+  }
+  if (last < src.length) put(src.slice(last));
+}
+const bps = {}; let curFile = 'common', codeTabs;
+function renderCode() {
+  const f = FILES.find(x => x.id === curFile), set = bps[f.id] || (bps[f.id] = new Set());
+  $('code-crumbs').textContent = f.path.split('/').join(' \u203A ');
+  $('code-view').replaceChildren(...f.src.split('\n').map((ln, i) => {
+    const n = i + 1, code = h('span'); highlightInto(code, ln);
+    const b = h('button', { class: 'ln', 'aria-pressed': String(set.has(n)), 'aria-label': t('code.bp.toggle', { line: n }), onclick: () => { if (set.has(n)) set.delete(n); else set.add(n); renderCode(); } },
+      h('span', { class: 'dot', text: set.has(n) ? '\u25CF' : '' }), String(n));
+    return h('div', { class: 'cl' }, b, code);
+  }));
+  document.querySelectorAll('.tree button').forEach(b => b.setAttribute('aria-current', String(b.dataset.file === curFile)));
+}
+function buildCodePanel() {
+  const p = $('panel-code');
+  const tree = h('ul', { class: 'tree' }, h('li', { class: 'dir', text: 'composeApp/src' }, h('ul', null, FILES.map(f => h('li', null, h('span', { class: 'dir', text: f.path.split('/').slice(2, 3)[0] + '/' }), ' ', h('button', { 'data-file': f.id, text: f.path.split('/').pop(), onclick: () => codeTabs.select(f.id) }))))));
+  const tabs = h('div', { class: 'tabs sub', role: 'tablist', 'data-shared': '1', 'data-i18n-attr': 'aria-label:code.files' },
+    FILES.map(f => h('button', { role: 'tab', id: 'ctab-' + f.id, 'aria-controls': 'code-view', 'aria-selected': String(f.id === curFile), tabindex: f.id === curFile ? '0' : '-1', 'data-file': f.id, text: f.path.split('/').pop() })));
+  const sel = h('select', { class: 'sel', id: 'run-target', 'data-i18n-attr': 'aria-label:code.target' }, ['android', 'ios', 'desktop'].map(x => h('option', { value: x, text: t('dev.' + x) })));
+  const runBtn = h('button', { class: 'btn primary small', onclick: () => postRun(sel.value) }, icon('play'), h('span', { i18n: 'code.run' }));
+  p.replaceChildren(h('div', { class: 'row' }, h('strong', { i18n: 'code.tree' }), h('span', { class: 'grow' }), sel, runBtn), h('nav', { 'data-i18n-attr': 'aria-label:code.tree' }, tree), tabs,
+    h('div', { class: 'crumbs', id: 'code-crumbs', 'data-i18n-attr': 'aria-label:code.crumbs' }),
+    h('div', { class: 'code-view', id: 'code-view', role: 'tabpanel', 'aria-labelledby': 'ctab-common' }));
+  codeTabs = setupTabs(tabs, id => { curFile = id; $('code-view').setAttribute('aria-labelledby', 'ctab-' + id); renderCode(); });
+  renderCode();
+}
+function postRun(target) {
+  const label = t('dev.' + target), task = { android: ':composeApp:installDebug', ios: ':composeApp:iosSimulatorArm64Test', desktop: ':composeApp:run' }[target];
+  addSys(() => t('chat.sys.run', { target: t('dev.' + target) }));
+  const state = { v: 'running' }, ms = { v: 0 }, row = toolRow('gradle ' + task, ms, state); addMsg('assistant', row, whoLabel());
+  const t0 = performance.now();
+  setTimeout(() => { ms.v = performance.now() - t0; row.setState('done'); }, 1300);
+  if (target !== 'desktop') { openDockTab('devices'); devTabs.select(target); bootDevice(target); }
+  return label;
+}
+
+/* ---------- Dock: GenUI (catalog + validator + DOM-builder renderer + event bridge) ---------- */
+const GU = { maxString: 2000, maxDepth: 6 };
+const GU_FORBIDDEN = /^(on.*|href|src|style|html)$/i;
+// Allow-list catalog. Prop kinds: s string, n number, e enum, c children, o options, f fields, t string[], r rows.
+const CATALOG = {
+  stack: { direction: ['e', 'column', 'row'], gap: ['e', 'sm', 'md'], children: ['c', 1] },
+  text: { text: ['s', 1], variant: ['e', 'body', 'muted', 'title'] },
+  button: { label: ['s', 1], variant: ['e', 'primary', 'secondary'], action: ['s'] },
+  choice: { label: ['s', 1], options: ['o', 1] },
+  confirm: { title: ['s', 1], body: ['s'], confirmLabel: ['s'], cancelLabel: ['s'] },
+  form: { title: ['s'], fields: ['f', 1], submitLabel: ['s'] },
+  metric: { label: ['s', 1], value: ['s', 1], delta: ['s'], tone: ['e', 'good', 'bad', 'neutral'] },
+  table: { columns: ['t', 1], rows: ['r', 1] },
+  progress: { label: ['s'], value: ['n', 1] }
+};
+const isObj = v => v && typeof v === 'object' && !Array.isArray(v);
+function validateGenUI(msg) {
+  const errs = [], err = (code, path, name) => errs.push({ code, path, name: name == null ? '' : name, max: GU.maxString, depth: GU.maxDepth });
+  (function scan(v, path) { // forbidden keys + long strings anywhere in the message
+    if (typeof v === 'string') { if (v.length > GU.maxString) err('tooLong', path); }
+    else if (Array.isArray(v)) v.forEach((x, i) => scan(x, path + '[' + i + ']'));
+    else if (isObj(v)) for (const k of Object.keys(v)) { if (GU_FORBIDDEN.test(k)) err('forbiddenKey', path + '.' + k, k); scan(v[k], path + '.' + k); }
+  })(msg, '$');
+  if (!isObj(msg)) { err('root', '$'); return errs; }
+  Object.keys(msg).forEach(k => { if (!['v', 'id', 'root'].includes(k) && !GU_FORBIDDEN.test(k)) err('unknownProp', '$.' + k, k); });
+  if (msg.v !== 1) err('version', '$.v');
+  if (typeof msg.id !== 'string' || !msg.id) err('missing', '$.id', 'id');
+  const sub = (obj, allowed, path) => { if (!isObj(obj)) { err('type', path, 'object'); return false; } Object.keys(obj).forEach(k => { if (!allowed.includes(k) && !GU_FORBIDDEN.test(k)) err('unknownProp', path + '.' + k, k); }); return true; };
+  (function node(n, path, depth) {
+    if (!isObj(n)) { err('type', path, 'object'); return; }
+    if (depth > GU.maxDepth) { err('tooDeep', path); return; }
+    const sch = CATALOG[n.type];
+    if (!sch) { err('unknownType', path, String(n.type)); return; }
+    Object.keys(n).forEach(k => { if (k !== 'type' && k !== 'id' && !sch[k] && !GU_FORBIDDEN.test(k)) err('unknownProp', path + '.' + k, k); });
+    if (n.id != null && typeof n.id !== 'string') err('type', path + '.id', 'string');
+    for (const [k, [kind, a, ...rest]] of Object.entries(sch)) {
+      const v = n[k], p = path + '.' + k, req = kind === 'e' ? false : a === 1;
+      if (v == null) { if (req) err('missing', p, k); continue; }
+      if (kind === 's' && typeof v !== 'string') err('type', p, 'string');
+      else if (kind === 'n' && (typeof v !== 'number' || v < 0 || v > 100)) err('type', p, 'number 0-100');
+      else if (kind === 'e' && ![a, ...rest].includes(v)) err('type', p, [a, ...rest].join('|'));
+      else if (kind === 'c') { if (!Array.isArray(v)) err('type', p, 'array'); else v.forEach((c, i) => node(c, p + '[' + i + ']', depth + 1)); }
+      else if (kind === 'o') { if (!Array.isArray(v)) err('type', p, 'array'); else v.forEach((o, i) => { if (sub(o, ['value', 'label'], p + '[' + i + ']') && (typeof o.value !== 'string' || typeof o.label !== 'string')) err('type', p + '[' + i + ']', 'value,label'); }); }
+      else if (kind === 'f') { if (!Array.isArray(v)) err('type', p, 'array'); else v.forEach((f, i) => { const fp = p + '[' + i + ']'; if (sub(f, ['name', 'label', 'kind', 'options', 'value', 'min', 'max'], fp) && (typeof f.name !== 'string' || !['text', 'select', 'number', 'switch'].includes(f.kind))) err('type', fp, 'name,kind'); }); }
+      else if (kind === 't') { if (!Array.isArray(v) || v.some(x => typeof x !== 'string')) err('type', p, 'string[]'); }
+      else if (kind === 'r') { if (!Array.isArray(v) || v.some(r => !Array.isArray(r))) err('type', p, 'array[]'); }
+    }
+  })(msg.root, '$.root', 1);
+  return errs;
+}
+const bridge = {
+  events: [],
+  emit(evt) {
+    this.events.push(evt); renderEvents();
+    if (['confirm', 'submit', 'choose'].includes(evt.event)) { const s = JSON.stringify(evt.payload); addSys(() => t('chat.sys.event', { event: evt.event, component: evt.componentId, summary: s })); }
+  }
+};
+let guUid = 0;
+function guEl(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = String(text); return e; }
+const GU_RENDER = {
+  stack: (n, c, path) => { const e = guEl('div', 'gu-stack' + (n.direction === 'row' ? ' row' : '') + (n.gap === 'sm' ? ' gap-sm' : '')); n.children.forEach((ch, i) => e.append(renderNode(ch, c, path + '.' + i))); return e; },
+  text: n => guEl('p', 'gu-text ' + (n.variant || 'body'), n.text),
+  button: (n, c, path) => { const b = guEl('button', 'btn ' + (n.variant === 'secondary' ? '' : 'primary'), n.label); b.type = 'button'; b.addEventListener('click', () => c.emit(n.id || path, 'choose', { action: n.action || n.label })); return b; },
+  choice: (n, c, path) => {
+    const cid = n.id || path, fs = guEl('fieldset', 'gu-choice'); fs.append(guEl('legend', '', n.label)); const name = 'gu' + (++guUid);
+    n.options.forEach(o => { const l = guEl('label'), r = guEl('input'); r.type = 'radio'; r.name = name; r.value = o.value; r.addEventListener('change', () => c.emit(cid, 'choose', { value: o.value })); l.append(r, guEl('span', '', o.label)); fs.append(l); });
+    return fs;
+  },
+  confirm: (n, c, path) => {
+    const cid = n.id || path, box = guEl('div', 'gu-card'); box.setAttribute('role', 'group'); box.append(guEl('h4', '', n.title)); if (n.body) box.append(guEl('p', 'muted', n.body));
+    const act = guEl('div', 'actions'), ok = guEl('button', 'btn primary', n.confirmLabel || t('gu.confirm')), no = guEl('button', 'btn', n.cancelLabel || t('gu.cancel'));
+    ok.type = no.type = 'button'; ok.addEventListener('click', () => c.emit(cid, 'confirm', { confirmed: true })); no.addEventListener('click', () => c.emit(cid, 'cancel', { confirmed: false }));
+    act.append(ok, no); box.append(act); return box;
+  },
+  form: (n, c, path) => {
+    const cid = n.id || path, f = guEl('form', 'gu-card'), ctl = {}; if (n.title) f.append(guEl('h4', '', n.title));
+    n.fields.forEach(fd => {
+      const id = 'gu' + (++guUid), w = guEl('div', 'gu-field' + (fd.kind === 'switch' ? ' sw' : '')), lab = guEl('label', '', fd.label || fd.name); lab.htmlFor = id; let inp;
+      if (fd.kind === 'select') { inp = guEl('select', 'sel'); (fd.options || []).forEach(o => { const op = guEl('option', '', o.label); op.value = o.value; inp.append(op); }); if (fd.value != null) inp.value = fd.value; }
+      else { inp = guEl('input', fd.kind === 'switch' ? '' : 'inp'); inp.type = fd.kind === 'switch' ? 'checkbox' : fd.kind; if (fd.kind === 'switch') { inp.setAttribute('role', 'switch'); inp.checked = !!fd.value; } else if (fd.value != null) inp.value = fd.value; if (fd.min != null) inp.min = fd.min; if (fd.max != null) inp.max = fd.max; }
+      inp.id = id; ctl[fd.name] = [inp, fd.kind];
+      if (fd.kind === 'switch') w.append(inp, lab); else w.append(lab, inp);
+      f.append(w);
+    });
+    const sb = guEl('button', 'btn primary', n.submitLabel || t('gu.submit')); sb.type = 'submit'; f.append(sb);
+    f.addEventListener('submit', ev => { ev.preventDefault(); const vals = {}; for (const [k, [el, kind]] of Object.entries(ctl)) vals[k] = kind === 'switch' ? el.checked : kind === 'number' ? Number(el.value) : el.value; c.emit(cid, 'submit', vals); });
+    return f;
+  },
+  metric: n => {
+    const m = guEl('div', 'gu-metric'); m.append(guEl('div', 'l', n.label), guEl('div', 'v', n.value));
+    if (n.delta) { const sign = n.delta[0]; m.append(guEl('div', 'd ' + (n.tone || 'neutral').replace('neutral', ''), (sign === '+' ? '\u25B2 ' : sign === '-' ? '\u25BC ' : '') + n.delta)); }
+    return m;
+  },
+  table: n => {
+    const w = guEl('div', 'gu-table-wrap'), tb = guEl('table', 'gu-table'), hd = guEl('tr');
+    n.columns.forEach(cn => { const th = guEl('th', '', cn); th.scope = 'col'; hd.append(th); }); const th = guEl('thead'); th.append(hd); tb.append(th);
+    const body = guEl('tbody'); n.rows.forEach(r => { const tr = guEl('tr'); r.forEach(v => tr.append(guEl('td', '', v))); body.append(tr); }); tb.append(body); w.append(tb); return w;
+  },
+  progress: n => {
+    const w = guEl('div', 'gu-progress'), p = guEl('progress'); p.max = 100; p.value = n.value; if (n.label) p.setAttribute('aria-label', n.label);
+    w.append(guEl('div', '', (n.label || '') + ' ' + n.value + '%'), p); return w;
+  }
+};
+function renderNode(n, ctx, path) { return GU_RENDER[n.type](n, ctx, path); }
+// render(spec, host, container): host = { theme, locale, tokens }; rebuilt on theme/locale change.
+function renderGenUIInto(spec, host, container, messageId) {
+  container.replaceChildren(); container.dataset.theme = host.theme; container.dataset.locale = host.locale;
+  const ctx = { emit: (componentId, event, payload) => bridge.emit({ type: 'genui.event', messageId, componentId, event, payload }) };
+  container.append(renderNode(spec.root, ctx, 'root'));
+}
+const TOKEN_NAMES = ['bg', 'surface', 'surface-2', 'border', 'text', 'text-muted', 'primary', 'secondary', 'accent', 'success', 'warning', 'error', 'info', 'focus'];
+function buildHost() {
+  const cs = getComputedStyle(document.documentElement), tokens = {};
+  TOKEN_NAMES.forEach(n => { tokens[n] = cs.getPropertyValue('--c-' + n).trim(); });
+  // MCP Apps-compatible alias map (names seen in VS Code mcpToolCallUI.ts:313-330); values are ours.
+  const variables = { '--color-background-primary': tokens.surface, '--color-background-secondary': tokens.bg, '--color-background-tertiary': tokens['surface-2'],
+    '--color-background-inverse': tokens.text, '--color-background-ghost': 'transparent', '--color-background-info': tokens.info, '--color-background-danger': tokens.error,
+    '--color-background-success': tokens.success, '--color-background-warning': tokens.warning, '--color-text-primary': tokens.text, '--color-text-secondary': tokens['text-muted'] };
+  return { theme: document.documentElement.getAttribute('data-theme'), locale, displayMode: 'inline', platform: 'desktop', styles: { variables }, tokens };
+}
+const tgt = () => ['android', 'ios', 'desktop'].map(x => ({ value: x, label: t('dev.' + x) }));
+function presetSpec(name) {
+  const root = {
+    target: { type: 'stack', children: [{ type: 'text', variant: 'title', text: t('gu.p1.title') }, { type: 'choice', id: 'target', label: t('gu.p1.choice'), options: tgt() }, { type: 'confirm', id: 'run-build', title: t('gu.p1.confirmTitle'), body: t('gu.p1.confirmBody') }] },
+    estimate: { type: 'stack', children: [{ type: 'text', variant: 'title', text: t('gu.p2.title') },
+      { type: 'form', id: 'estimate', fields: [{ name: 'target', label: t('gu.p2.target'), kind: 'select', options: tgt() }, { name: 'variant', label: t('gu.p2.variant'), kind: 'select', options: [{ value: 'debug', label: 'debug' }, { value: 'release', label: 'release' }] }, { name: 'rounds', label: t('gu.p2.rounds'), kind: 'number', value: 25, min: 1, max: 200 }, { name: 'cache', label: t('gu.p2.cache'), kind: 'switch', value: true }] },
+      { type: 'stack', direction: 'row', children: [{ type: 'metric', label: t('gu.p2.cost'), value: fmt.money(27500), delta: '-12%', tone: 'good' }, { type: 'metric', label: t('gu.p2.time'), value: fmt.unit(4, 'minute') }] },
+      { type: 'progress', label: t('gu.p2.progress'), value: 40 }] },
+    results: { type: 'stack', children: [{ type: 'text', variant: 'title', text: t('gu.p3.title') },
+      { type: 'table', columns: [t('gu.p3.module'), t('gu.p3.passed'), t('gu.p3.failed'), t('gu.p3.time')], rows: [['commonMain', '42', '0', '1.8 s'], ['androidMain', '17', '1', '3.2 s'], ['iosMain', '15', '0', '2.9 s']] },
+      { type: 'stack', direction: 'row', children: [{ type: 'metric', label: t('gu.p3.passed'), value: '74', delta: '+12', tone: 'good' }, { type: 'metric', label: t('gu.p3.failed'), value: '1', delta: '-2', tone: 'good' }, { type: 'metric', label: t('gu.p3.time'), value: '7.9 s', delta: '+0.6 s', tone: 'bad' }] }] },
+    invalid: { type: 'stack', children: [{ type: 'text', text: t('gu.p4.title') }, { type: 'button', label: t('gu.p4.button'), onClick: 'fetch(1)' }, { type: 'iframe', src: 'x' }, { type: 'text', text: 'x', style: 'position:fixed' }] }
+  }[name];
+  return { v: 1, id: 'msg-' + name, root };
+}
+const PRESETS = ['target', 'estimate', 'results', 'invalid'];
+let guDirty = false;
+const inlineMounts = [];
+function renderInline(m) { renderGenUIInto(presetSpec('target'), buildHost(), m.box, m.id); }
+function renderEvents() {
+  const ul = $('gu-events'); if (!ul) return;
+  ul.replaceChildren(...bridge.events.map(e => h('li', null, h('code', { text: JSON.stringify(e) }))));
+  ul.scrollTop = ul.scrollHeight;
+}
+function renderGenUI() {
+  if (!$('gu-edit')) return;
+  const host = buildHost(); $('gu-host').textContent = JSON.stringify(host, null, 2);
+  let spec, errs;
+  try { spec = JSON.parse($('gu-edit').value); errs = validateGenUI(spec); } catch (e) { errs = [{ code: 'json', path: '$', name: String(e.message).slice(0, 120) }]; }
+  const box = $('gu-errors'), sb = $('gu-sandbox');
+  if (errs.length) {
+    sb.replaceChildren(); box.hidden = false;
+    box.replaceChildren(mascot('neutral', 'sm'), h('div', { class: 'txt' }, h('h4', { text: t('gu.rejected', { count: errs.length }) }),
+      h('ul', null, errs.map(e => h('li', { text: t('gu.err.' + e.code, e) })))));
+  } else { box.hidden = true; box.replaceChildren(); renderGenUIInto(spec, host, sb, spec.id); }
+  inlineMounts.forEach(m => { if (m.box.isConnected) renderInline(m); });
+}
+function loadPreset(name) { $('gu-edit').value = JSON.stringify(presetSpec(name), null, 2); guDirty = false; renderGenUI(); }
+function buildGenUIPanel() {
+  const p = $('panel-genui');
+  const sel = h('select', { class: 'sel', id: 'gu-preset', 'data-i18n-attr': 'aria-label:gu.preset' });
+  sel.addEventListener('change', () => loadPreset(sel.value));
+  p.replaceChildren(h('div', { class: 'notice', i18n: 'gu.note' }),
+    h('div', { class: 'row' }, h('label', { for: 'gu-preset', i18n: 'gu.preset' }), sel, h('span', { class: 'grow' }), h('button', { class: 'btn primary small', i18n: 'gu.render', onclick: renderGenUI })),
+    h('label', { class: 'sr-only', for: 'gu-edit', i18n: 'gu.editor' }),
+    h('textarea', { id: 'gu-edit', class: 'gu-edit', spellcheck: 'false', oninput: () => { guDirty = true; } }),
+    h('div', { id: 'gu-errors', class: 'card error gu-err', role: 'alert', hidden: true }),
+    h('h4', { i18n: 'gu.preview' }), h('div', { id: 'gu-sandbox', class: 'gu-sandbox', role: 'region', 'data-i18n-attr': 'aria-label:gu.preview' }),
+    h('details', null, h('summary', { i18n: 'gu.host' }), h('pre', { id: 'gu-host' })),
+    h('div', { class: 'row' }, h('h4', { i18n: 'gu.events' }), h('span', { class: 'grow' }), h('button', { class: 'btn ghost small', i18n: 'gu.clear', onclick: () => { bridge.events.length = 0; renderEvents(); } })),
+    h('ol', { id: 'gu-events', class: 'gu-events', tabindex: '0', 'aria-live': 'off', 'data-i18n-attr': 'aria-label:gu.events,data-empty:gu.events.empty' }));
+  fillPresetSelect(); loadPreset('target');
+}
+function fillPresetSelect() { const s = $('gu-preset'); if (!s) return; const v = s.value || 'target'; s.replaceChildren(...PRESETS.map(x => h('option', { value: x, text: t('gu.preset.' + x) }))); s.value = v; }
+
+/* ---------- Dock plumbing ---------- */
+let dockTabs;
+function openDockTab(name) {
+  if (isNarrow(1200)) $('app').classList.add('dock-open'); else $('app').classList.remove('dock-hidden');
+  dockTabs.select(name); $('btn-dock').setAttribute('aria-expanded', 'true');
+}
+const isNarrow = w => window.innerWidth < w;
+function toggleDock() {
+  const a = $('app'), cls = isNarrow(1200) ? 'dock-open' : 'dock-hidden'; a.classList.toggle(cls);
+  $('btn-dock').setAttribute('aria-expanded', String(cls === 'dock-open' ? a.classList.contains(cls) : !a.classList.contains(cls)));
+}
+function toggleSidebar() { $('app').classList.toggle(isNarrow(900) ? 'sb-open' : 'sb-collapsed'); }
+function setupResize() {
+  const hd = $('dock-handle'), root = document.documentElement;
+  const setW = w => { prefs.dockW = clamp(Math.round(w), 320, 720); root.style.setProperty('--dock-w', prefs.dockW + 'px'); hd.setAttribute('aria-valuenow', prefs.dockW); store.set('dockW', prefs.dockW); };
+  setW(prefs.dockW);
+  hd.addEventListener('pointerdown', e => { hd.setPointerCapture(e.pointerId); hd.classList.add('drag'); });
+  hd.addEventListener('pointermove', e => { if (hd.classList.contains('drag')) setW(window.innerWidth - e.clientX); });
+  hd.addEventListener('pointerup', () => hd.classList.remove('drag'));
+  hd.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') { e.preventDefault(); setW(prefs.dockW + 16); } else if (e.key === 'ArrowRight') { e.preventDefault(); setW(prefs.dockW - 16); } });
+}
+
+/* ---------- Command palette ---------- */
+const COMMANDS = [
+  { id: 'new', label: () => t('pal.cmd.new'), hint: kb('mod', 'N'), run: () => newChat() },
+  { id: 'theme', label: () => t('pal.cmd.theme'), run: cycleTheme },
+  ...LOCALES.map(l => ({ id: 'lang-' + l, label: () => t('pal.cmd.lang', { lang: langName(l) }), run: () => { prefs.lang = l; save(); refresh(); } })),
+  { id: 'rounds', label: () => t('pal.cmd.rounds'), run: () => { $('input').value = '/rounds '; $('input').focus(); } },
+  { id: 'android', label: () => t('pal.cmd.android'), hint: kb('mod', '1'), run: () => { openDockTab('devices'); devTabs.select('android'); bootDevice('android'); } },
+  { id: 'ios', label: () => t('pal.cmd.ios'), hint: kb('mod', '2'), run: () => { openDockTab('devices'); devTabs.select('ios'); bootDevice('ios'); } },
+  { id: 'economy', label: () => t('pal.cmd.economy'), run: () => setEconomy(!prefs.economy) },
+  { id: 'settings', label: () => t('pal.cmd.settings'), run: () => openSettings() },
+  { id: 'sidebar', label: () => t('pal.cmd.sidebar'), hint: kb('mod', 'B'), run: toggleSidebar },
+  { id: 'dock', label: () => t('pal.cmd.dock'), hint: kb('mod', 'J'), run: toggleDock }
+];
+const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+function fuzzy(q, s) { // subsequence score; 0 = no match
+  q = norm(q); s = norm(s); if (!q) return 1;
+  let qi = 0, score = 0, run = 0;
+  for (let i = 0; i < s.length && qi < q.length; i++) { if (s[i] === q[qi]) { qi++; run++; score += run * 2; } else run = 0; }
+  return qi === q.length ? score + (s.startsWith(q) ? 20 : 0) : 0;
+}
+let palItems = [], palIdx = 0;
+function renderPalette() {
+  const q = $('pal-input').value;
+  palItems = COMMANDS.map(c => ({ c, label: c.label(), s: 0 })).map(x => ({ ...x, s: fuzzy(q, x.label) })).filter(x => x.s > 0).sort((a, b) => b.s - a.s);
+  palIdx = clamp(palIdx, 0, Math.max(0, palItems.length - 1));
+  $('pal-list').replaceChildren(...palItems.map((x, i) => h('li', { role: 'option', id: 'pal-' + i, 'aria-selected': String(i === palIdx), onclick: () => runPal(i) }, h('span', { text: x.label }), x.c.hint ? h('kbd', { text: x.c.hint }) : null)));
+  $('pal-empty').hidden = palItems.length > 0;
+  $('pal-input').setAttribute('aria-activedescendant', palItems.length ? 'pal-' + palIdx : '');
+}
+function runPal(i) { const x = palItems[i]; if (!x) return; $('dlg-palette').close(); x.c.run(); }
+function openPalette() { const d = $('dlg-palette'); if (d.open) return; $('pal-input').value = ''; palIdx = 0; d.showModal(); renderPalette(); $('pal-input').focus(); }
+function setupPalette() {
+  const inp = $('pal-input');
+  inp.addEventListener('input', () => { palIdx = 0; renderPalette(); });
+  $('dlg-palette').addEventListener('keydown', e => {
+    if (e.key === 'ArrowDown') { e.preventDefault(); palIdx = (palIdx + 1) % Math.max(1, palItems.length); renderPalette(); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); palIdx = (palIdx - 1 + palItems.length) % Math.max(1, palItems.length); renderPalette(); }
+    else if (e.key === 'Enter') { e.preventDefault(); runPal(palIdx); }
+    else if (e.key === 'Tab') { e.preventDefault(); inp.focus(); } // focus trap: the input is the only tab stop
+  });
+  $('dlg-palette').addEventListener('click', e => { if (e.target === $('dlg-palette')) $('dlg-palette').close(); });
+  $('dlg-palette').addEventListener('close', () => { const b = $('btn-palette'); if (b) b.focus(); });
+}
+
+/* ---------- Settings ---------- */
+function configJson() {
+  const ws = {}; for (const [k, v] of Object.entries(prefs.wsCfg)) { const o = {}; if (v.maxRounds) o.maxRounds = v.maxRounds; o.locale = v.locale || 'inherit'; ws[k] = o; }
+  return JSON.stringify({ agent: { maxRounds: prefs.rounds }, workspaces: ws }, null, 2);
+}
+function renderSettings() {
+  const lang = $('set-lang'), wl = $('set-wslang'), th = $('set-theme');
+  lang.replaceChildren(h('option', { value: 'system', text: t('set.system') }), ...LOCALES.map(l => h('option', { value: l, text: langName(l) }))); lang.value = prefs.lang;
+  wl.replaceChildren(h('option', { value: 'inherit', text: t('set.inherit') }), ...LOCALES.map(l => h('option', { value: l, text: langName(l) }))); wl.value = wsCfg().locale || 'inherit';
+  th.replaceChildren(...['dark', 'light', 'auto'].map(x => h('option', { value: x, text: t('set.theme.' + x) }))); th.value = prefs.theme;
+  $('set-rounds').value = prefs.rounds; $('set-wsrounds').value = wsCfg().maxRounds || '';
+  $('config-pre').textContent = configJson();
+  const keys = new Set(); LOCALES.forEach(l => Object.keys(dicts[l]).forEach(k => keys.add(k)));
+  const miss = LOCALES.map(l => l + ': ' + [...keys].filter(k => dicts[l][k] == null).length).join(' \u00B7 ');
+  $('i18n-check').replaceChildren(
+    h('div', { text: t('set.check', { locales: LOCALES.join(', '), keys: keys.size, missing: miss }) }),
+    h('div', { text: t('set.fallback', { chain: (locale === 'en' ? 'en' : locale + ' \u2192 en') + ' \u2192 key' }) }),
+    h('div', { 'data-testid': 'plural', text: t('set.pluralDemo', { a: t('plural.items', { count: 0 }), b: t('plural.items', { count: 1 }), c: t('plural.items', { count: 2 }) }) }));
+}
+function openSettings() { renderSettings(); $('dlg-settings').showModal(); }
+function setupSettings() {
+  $('set-lang').addEventListener('change', e => { prefs.lang = e.target.value; save(); refresh(); });
+  $('set-wslang').addEventListener('change', e => { wsCfg().locale = e.target.value; save(); refresh(); });
+  $('set-theme').addEventListener('change', e => { prefs.theme = e.target.value; save(); applyTheme(); renderThemeBtn(); renderGenUI(); renderSettings(); });
+  $('set-rounds').addEventListener('input', e => { const n = clamp(parseInt(e.target.value, 10) || DEFAULT_MAX_ROUNDS, 1, 200); prefs.rounds = n; save(); if (!session.running) { session.max = defaultMax(); updateRounds(); } $('config-pre').textContent = configJson(); });
+  $('set-wsrounds').addEventListener('input', e => { const n = parseInt(e.target.value, 10); if (n) wsCfg().maxRounds = clamp(n, 1, 200); else delete wsCfg().maxRounds; save(); if (!session.running) { session.max = defaultMax(); updateRounds(); } $('config-pre').textContent = configJson(); });
+  $('set-economy').addEventListener('click', () => setEconomy(!prefs.economy));
+  $('set-close').addEventListener('click', () => $('dlg-settings').close());
+  $('dlg-settings').addEventListener('click', e => { if (e.target === $('dlg-settings')) $('dlg-settings').close(); });
+}
+
+/* ---------- Locale application ---------- */
+function renderTitlebar() {
+  const sl = $('sel-lang'); sl.replaceChildren(...LOCALES.map(l => h('option', { value: l, text: langName(l) }))); sl.value = locale;
+  $('ws-name').textContent = prefs.ws;
+  const sw = $('sel-ws'); sw.replaceChildren(...WORKSPACES.map(w => h('option', { value: w, text: w }))); sw.value = prefs.ws;
+  $('kbd-palette').textContent = kb('mod', 'shift', 'P'); $('kbd-new').textContent = kb('mod', 'N');
+  renderThemeBtn();
+}
+function refresh() {
+  locale = effectiveLocale(); document.documentElement.lang = locale;
+  document.title = t('app.title'); applyI18n();
+  renderTitlebar(); renderModelSelect(); renderSidebar(); updateRounds(); updateCost(); setRunUI();
+  DEVICES && ['android', 'ios'].forEach(pl => devEls[pl] && renderDev(pl)); renderCode && $('code-crumbs') && renderCode();
+  fillPresetSelect(); if (!guDirty) loadPreset($('gu-preset').value); else renderGenUI();
+  if ($('dlg-settings').open) renderSettings(); if ($('dlg-palette').open) renderPalette();
+  if (!$('pop-mascot').hidden) renderMascotPop();
+  live = live.filter(([n, fn]) => n.isConnected && (fn(n), true));
+}
+
+/* ---------- Init ---------- */
+function init() {
+  applyTheme();
+  locale = effectiveLocale();
+  buildDevicesPanel(); buildCodePanel(); buildGenUIPanel(); setupResize(); setupPalette(); setupSettings();
+  dockTabs = setupTabs($('dock-tabs'), name => { if (name === 'devices') ensureDevices(); });
+  ensureDevices();
+  // chat events
+  const input = $('input');
+  input.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(input.value); } });
+  $('btn-send').addEventListener('click', () => { if (session.running) stopRun(); else send(input.value); });
+  $('btn-cancel').addEventListener('click', stopRun);
+  document.querySelectorAll('.chip').forEach(c => c.addEventListener('click', () => send(t('chat.chip.' + c.dataset.chip))));
+  $('sel-model').addEventListener('change', e => setModel(e.target.value));
+  $('btn-economy').addEventListener('click', () => setEconomy(!prefs.economy));
+  $('btn-cost').addEventListener('click', toggleCost);
+  $('btn-new').addEventListener('click', newChat);
+  $('btn-palette').addEventListener('click', openPalette);
+  $('btn-theme').addEventListener('click', cycleTheme);
+  $('btn-dock').addEventListener('click', toggleDock);
+  $('btn-sidebar').addEventListener('click', toggleSidebar);
+  $('btn-settings').addEventListener('click', openSettings);
+  $('sel-lang').addEventListener('change', e => { prefs.lang = e.target.value; save(); refresh(); });
+  $('sel-ws').addEventListener('change', e => { prefs.ws = e.target.value; save(); if (!session.running) session.max = defaultMax(); refresh(); });
+  $('btn-mascot-sb').addEventListener('click', e => toggleMascot(e.currentTarget));
+  $('btn-mascot-empty').addEventListener('click', e => toggleMascot(e.currentTarget));
+  document.querySelectorAll('.rail-btn').forEach(b => b.addEventListener('click', () => {
+    const k = b.dataset.rail;
+    if (k === 'settings') return openSettings();
+    document.querySelectorAll('.rail-btn').forEach(x => x.setAttribute('aria-current', String(x === b)));
+    if (k === 'chat') input.focus(); else openDockTab(k === 'files' ? 'code' : k);
+  }));
+  document.addEventListener('keydown', e => {
+    const mod = e.metaKey || e.ctrlKey, k = e.key.toLowerCase();
+    if (mod && e.shiftKey && k === 'p') { e.preventDefault(); openPalette(); }
+    else if (mod && !e.shiftKey && k === 'n') { e.preventDefault(); newChat(); }
+    else if (mod && !e.shiftKey && k === 'b') { e.preventDefault(); toggleSidebar(); }
+    else if (mod && !e.shiftKey && k === 'j') { e.preventDefault(); toggleDock(); }
+    else if (mod && (k === '1' || k === '2')) { e.preventDefault(); openDockTab('devices'); devTabs.select(k === '1' ? 'android' : 'ios'); }
+    else if (e.key === 'Escape') { if (!document.querySelector('dialog[open]')) { if (!$('pop-cost').hidden || !$('pop-mascot').hidden) closePops(); else if (session.running) stopRun(); } }
+  });
+  refresh();
+}
+window.studio = { t, dicts, session, prefs, bridge, validateGenUI, costMicro, MODELS, PRICE_TABLE_VERSION, DEFAULT_MAX_ROUNDS, refresh };
+init();
+
+</script>
+</body>
+</html>

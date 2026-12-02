@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "id": "msg-device-action",
+  "threadId": "thr-1",
+  "turnId": "turn-1",
+  "component": "device_action",
+  "props": {
+    "platform": "ios",
+    "deviceId": "SIM-UDID-1",
+    "action": "open_url",
+    "label": "Open deep link",
+    "url": "javascript:alert(1)"
+  },
+  "state": "complete",
+  "a11yLabel": "GenUI device action"
+}

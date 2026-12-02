@@ -1,0 +1,46 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "metrics": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "label": {
+            "type": "string",
+            "maxLength": 60
+          },
+          "value": {
+            "type": "string",
+            "maxLength": 60
+          },
+          "delta": {
+            "type": "string",
+            "maxLength": 30
+          },
+          "tone": {
+            "enum": [
+              "good",
+              "bad",
+              "neutral"
+            ]
+          }
+        },
+        "required": [
+          "label",
+          "value"
+        ]
+      },
+      "maxItems": 6
+    }
+  },
+  "required": [
+    "metrics"
+  ],
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kmp-ai-studio.local/schema/components/metric_row.schema.json",
+  "title": "metric_row",
+  "description": "Row of up to 6 metrics."
+}

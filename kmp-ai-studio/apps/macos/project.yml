@@ -1,0 +1,75 @@
+# XcodeGen spec for the macOS app.
+# [UNVERIFIED on Linux] Validate on a Mac:
+#   brew install xcodegen
+#   cd apps/macos && xcodegen generate && xcodebuild -scheme KMPAIStudio -destination 'platform=macOS' build
+# Spec reference: https://github.com/yonaskolb/XcodeGen/blob/master/Docs/ProjectSpec.md
+name: KMPAIStudio
+options:
+  bundleIdPrefix: dev.kmpaistudio
+  deploymentTarget:
+    macOS: "14.0"
+  developmentLanguage: pt-BR
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    MACOSX_DEPLOYMENT_TARGET: "14.0"
+    ENABLE_HARDENED_RUNTIME: YES
+    # No App Sandbox: the app spawns adb, emulator, xcrun simctl, idb_companion and user CLIs (ADR 0001, docs/architecture.md section 5).
+packages:
+  AgentKit:
+    path: ../../packages/agent
+  GenUIKit:
+    path: ../../packages/genui
+  DeviceKit:
+    path: ../../packages/devices
+  L10nKit:
+    path: ../../packages/i18n
+  # Added in M1 (specs/M1-chat.md step 2); pick the latest tag before enabling.
+  # GRDB:
+  #   url: https://github.com/groue/GRDB.swift
+  #   from: "7.0.0"
+targets:
+  KMPAIStudio:
+    type: application
+    platform: macOS
+    sources:
+      - path: KMPAIStudio
+    resources:
+      # Single source of truth for UI strings (ADR 0011); bundled as a folder: Contents/Resources/locales/*.json
+      - path: ../../locales
+        type: folder
+    dependencies:
+      - package: AgentKit
+      - package: GenUIKit
+      - package: DeviceKit
+      - package: L10nKit
+    info:
+      path: KMPAIStudio/Info.plist
+      properties:
+        CFBundleDisplayName: KMP AI Studio
+        LSApplicationCategoryType: public.app-category.developer-tools
+        NSScreenCaptureUsageDescription: "Mirrors the iOS Simulator window inside the app."
+        NSAppleEventsUsageDescription: "Optional: brings the Simulator window to the front when you pick an iOS device."
+    entitlements:
+      path: KMPAIStudio/KMPAIStudio.entitlements
+      properties:
+        com.apple.security.cs.disable-library-validation: false
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.kmpaistudio.app
+        CODE_SIGN_STYLE: Automatic
+  KMPAIStudioTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - path: KMPAIStudioTests
+    dependencies:
+      - target: KMPAIStudio
+schemes:
+  KMPAIStudio:
+    build:
+      targets:
+        KMPAIStudio: all
+    test:
+      targets:
+        - KMPAIStudioTests

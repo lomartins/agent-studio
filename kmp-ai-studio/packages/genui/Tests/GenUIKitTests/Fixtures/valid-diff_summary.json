@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "id": "msg-diff-summary",
+  "threadId": "thr-1",
+  "turnId": "turn-1",
+  "component": "diff_summary",
+  "props": {
+    "files": [
+      {
+        "path": "shared/src/commonMain/kotlin/App.kt",
+        "status": "modified",
+        "added": 10,
+        "deleted": 2
+      }
+    ],
+    "totalAdded": 10,
+    "totalDeleted": 2
+  },
+  "state": "complete",
+  "a11yLabel": "GenUI diff summary"
+}

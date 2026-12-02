@@ -1,0 +1,234 @@
+{
+ "track": "track-chat-b",
+ "date": "2026-12-02",
+ "pins": {
+  "codex": "76d282a",
+  "coucou": "f374e781",
+  "ext-apps": "87bcdc8",
+  "claude-cli": "2.1.333",
+  "codex-cli": "0.128.0"
+ },
+ "run_log": {
+  "tool_call_rounds_approx": 55,
+  "tokens": "not measurable in-session",
+  "cost_usd": "not measurable in-session"
+ },
+ "findings": [
+  {
+   "id": "F1",
+   "tool": "codex",
+   "claim": "Codex core has no max_turns/max_steps; limits are TokenBudgetConfig, RolloutBudgetConfig, work_budget, agent_max_threads=6, agent_max_depth=1, exec timeout 10s",
+   "evidence": "codex-rs/core/src/config/mod.rs:285,295,1323,1432; session/turn.rs:564; exec.rs:67",
+   "type": "code",
+   "confidence": "high"
+  },
+  {
+   "id": "F2",
+   "tool": "codex",
+   "claim": "app-server JSON-RPC: thread/start, turn/start, turn/steer, turn/interrupt; server requests for command/file approvals, user input, dynamic tool calls; delta notifications",
+   "evidence": "codex-rs/app-server-protocol/src/protocol/common.rs:583,1145-1164,1956-1987,2135-2183",
+   "type": "code",
+   "confidence": "high"
+  },
+  {
+   "id": "F3",
+   "tool": "codex",
+   "claim": "codex app-server can generate TS bindings and JSON schema (experimental)",
+   "evidence": "codex app-server --help (0.128.0)",
+   "type": "local run",
+   "confidence": "high"
+  },
+  {
+   "id": "F4",
+   "tool": "codex",
+   "claim": "Codex IDE ext for VS Code/Cursor/Windsurf; Xcode and JetBrains own integrations; docs moved to learn.chatgpt.com; desktop app merges ChatGPT and Codex with Chat/Work toggle",
+   "evidence": "learn.chatgpt.com/docs/codex/ide.md, /docs/app.md",
+   "type": "doc",
+   "confidence": "medium"
+  },
+  {
+   "id": "F5",
+   "tool": "claude",
+   "claim": "Claude Code limits: --max-turns (print only, default none), --max-budget-usd (client estimate), SDK max_turns/max_budget_usd, subtype error_max_turns",
+   "evidence": "code.claude.com cli-reference, agent-sdk/agent-loop; claude --help 2.1.333",
+   "type": "doc+local run",
+   "confidence": "high"
+  },
+  {
+   "id": "F6",
+   "tool": "claude",
+   "claim": "Claude Desktop Code tab: sessions in parallel, 5 permission modes, worktree toggle, Browser pane, iOS Simulator pane (beta, macOS, local only, Xcode 26.x/27)",
+   "evidence": "code.claude.com/docs/en/desktop, desktop-ios-simulator",
+   "type": "doc",
+   "confidence": "high"
+  },
+  {
+   "id": "F7",
+   "tool": "claude",
+   "claim": "[SUPERSEDED by F20] Docs read mention only an iOS pane; the app bundle also contains an Android emulator driver",
+   "evidence": "desktop-ios-simulator",
+   "type": "doc (absence)",
+   "confidence": "medium"
+  },
+  {
+   "id": "F8",
+   "tool": "claude",
+   "claim": "Hooks fire in terminal, IDE, Desktop and cloud sessions; PermissionRequest answered with hookSpecificOutput.decision.behavior",
+   "evidence": "code.claude.com/docs/en/hooks; coucou HookServer.swift:4215-4233",
+   "type": "doc+code",
+   "confidence": "high"
+  },
+  {
+   "id": "F9",
+   "tool": "claude",
+   "claim": "MCPB: zip with manifest.json plus local MCP server, used by Claude for macOS/Windows; CLI @anthropic-ai/mcpb",
+   "evidence": "modelcontextprotocol/mcpb README",
+   "type": "doc",
+   "confidence": "high"
+  },
+  {
+   "id": "F10",
+   "tool": "claude",
+   "claim": "Claude Desktop is Electron (@ant/desktop 1.24012.9, app.asar, Vite bundles)",
+   "evidence": "/opt/claude-desktop AppImage extract: resources/app.asar package.json",
+   "type": "static read",
+   "confidence": "high"
+  },
+  {
+   "id": "F11",
+   "tool": "coucou",
+   "claim": "Coucou observes agents via hooks over unix socket nb.sock (0600, same-UID check, 32 conns); holds fd open for PermissionRequest; 115s timeout; max 5 queued",
+   "evidence": "HookServer.swift:22-25,36,530,1053-1200; ApprovalQueue.swift:37",
+   "type": "code",
+   "confidence": "high"
+  },
+  {
+   "id": "F12",
+   "tool": "coucou",
+   "claim": "Mochi repo agents: turnLimit read 25 / write 80, time 20/60 min, error_max_turns recovery with REPORT_AGAIN (3 turns), git worktree per run, deny list for network/push",
+   "evidence": "brain/src/agents.ts:225-250,322-400",
+   "type": "code",
+   "confidence": "high"
+  },
+  {
+   "id": "F13",
+   "tool": "coucou",
+   "claim": "CLI relay runs user subscription CLIs headless with read-only flags (claude --tools, --setting-sources '', --strict-mcp-config, --no-session-persistence; codex exec --sandbox read-only --ephemeral)",
+   "evidence": "NotchBuddy/Sources/App/CLIRelay.swift:130-178",
+   "type": "code",
+   "confidence": "high"
+  },
+  {
+   "id": "F14",
+   "tool": "coucou",
+   "claim": "BYOK direct chat in Keychain for Anthropic, Google, OpenAI, OpenAI-compatible, Ollama, LM Studio, DeepSeek, Qwen, Moonshot; streaming only for local/DeepSeek/Qwen/Moonshot in chatOpenAICompatible",
+   "evidence": "ClaudeService.swift:6,130-215,399,486,558",
+   "type": "code",
+   "confidence": "high"
+  },
+  {
+   "id": "F15",
+   "tool": "coucou",
+   "claim": "Plan gauge parses statusline rate_limits five_hour/seven_day used_percentage and resets_at",
+   "evidence": "ClaudePlanGauge.swift:20-50",
+   "type": "code",
+   "confidence": "high"
+  },
+  {
+   "id": "F16",
+   "tool": "coucou",
+   "claim": "Settings merge safety: preview, dated backup, refuse if changed since preview, never replace unknown hooks shape",
+   "evidence": "ClaudeSettingsFile.swift:5-60; HookServer.swift:1817-1870",
+   "type": "code",
+   "confidence": "high"
+  },
+  {
+   "id": "F17",
+   "tool": "coucou",
+   "claim": "Code MIT; name, Mochi and sounds (c) Louis Raillé: mascot must be original",
+   "evidence": "LICENSE, LICENSE-ASSETS.md",
+   "type": "code",
+   "confidence": "high"
+  },
+  {
+   "id": "F18",
+   "tool": "genui",
+   "claim": "MCP Apps (SEP-1865): ui:// HTML resources, sandbox proxy, default restrictive CSP, host context with theme, style variables and locale, app-provided tools",
+   "evidence": "ext-apps specification/draft/apps.mdx:284,489,618-700,911,1782,2546",
+   "type": "code/spec",
+   "confidence": "high"
+  },
+  {
+   "id": "F19",
+   "tool": "rounds",
+   "claim": "No tool offers a user-facing round setting except Claude Code CLI/SDK; our own counter is required",
+   "evidence": "synthesis of F1,F5,F6,F12",
+   "type": "synthesis",
+   "confidence": "high"
+  },
+  {
+   "id": "F20",
+   "tool": "claude",
+   "claim": "Desktop Android emulator driver: adb exec-out screenrecord --output-format=h264 --bit-rate=4M piped; screencap -p; input tap/swipe/motionevent; emulator -avd; emulator serials only; no scrcpy",
+   "evidence": "app.asar .vite/build/index.chunk-BxTLqf6I.js @39068-46689",
+   "type": "static read",
+   "confidence": "high"
+  },
+  {
+   "id": "F21",
+   "tool": "claude",
+   "claim": "Desktop iOS driver: xcrun simctl boot (120s timeout, poll Booted), simctl io recordVideo --codec h264; live frame source not in JS (native binding or flag iosSimulatorH264)",
+   "evidence": "index.chunk-BxTLqf6I.js @18000,@20606; index.chunk-BOXWZA6T.js flags",
+   "type": "static read",
+   "confidence": "medium"
+  },
+  {
+   "id": "F22",
+   "tool": "claude",
+   "claim": "Built-in MCP servers 'Claude Code iOS Simulator' (control, build) and 'Claude Code Android Emulator' (control); auto-open pane on simctl/adb/gradlew install; per-device consent setting; toggles default true",
+   "evidence": "index.chunk-BOXWZA6T.js @4643414-4644000, @1752707",
+   "type": "static read",
+   "confidence": "high"
+  },
+  {
+   "id": "F23",
+   "tool": "claude",
+   "claim": "Embedded Agent SDK forwards --max-turns, --max-budget-usd, --task-budget, --permission-prompt-tool stdio, --include-partial-messages, --include-hook-events when options set; approvals via stdio permission-prompt tool",
+   "evidence": "index.chunk-41sTXhtI.js @879545-882074",
+   "type": "static read",
+   "confidence": "high"
+  },
+  {
+   "id": "F24",
+   "tool": "claude",
+   "claim": "claude -p --max-turns 1 with a tool call ends with subtype error_max_turns, num_turns 2, terminal_reason max_turns, exit code 1, cost still reported",
+   "evidence": "local probe 2026-12-02 (haiku-5-5)",
+   "type": "live run",
+   "confidence": "high"
+  },
+  {
+   "id": "F25",
+   "tool": "codex",
+   "claim": "codex app-server stdio handshake works locally; thread/start returns thread, sandbox, permissionProfile; turn emits hook/started events; token expiry surfaces as turn/completed status failed codexErrorInfo unauthorized",
+   "evidence": "local probe 2026-12-02 codex-cli 0.128.0",
+   "type": "live run",
+   "confidence": "high"
+  },
+  {
+   "id": "F26",
+   "tool": "claude",
+   "claim": "Desktop 3p mode: inferenceProvider in {anthropic,gateway,vertex,bedrock,mantle,foundry}; injects ANTHROPIC_API_KEY or ANTHROPIC_AUTH_TOKEN, ANTHROPIC_BASE_URL, CLAUDE_CODE_USE_BEDROCK/MANTLE/VERTEX into the engine; own-subscription path uses CLAUDE_CODE_OAUTH_TOKEN",
+   "evidence": "app.asar index.chunk-BOXWZA6T.js (inferenceProvider, vWt, sessionEnvVars)",
+   "type": "static read",
+   "confidence": "high"
+  },
+  {
+   "id": "F27",
+   "tool": "codex",
+   "claim": "AuthMode: ApiKey, Chatgpt (OAuth managed by Codex), ChatgptAuthTokens (supplied by external host app), Headers",
+   "evidence": "codex-rs/protocol/src/auth.rs:9-21",
+   "type": "code",
+   "confidence": "high"
+  }
+ ]
+}

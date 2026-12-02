@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "id": "msg-confirm",
+  "threadId": "thr-1",
+  "turnId": "turn-1",
+  "component": "confirm",
+  "props": {
+    "title": "Run build?",
+    "body": "Build :composeApp:assembleDebug",
+    "confirmLabel": "Run",
+    "cancelLabel": "Skip",
+    "onClick": "fetch(1)"
+  },
+  "state": "complete",
+  "a11yLabel": "GenUI confirm"
+}

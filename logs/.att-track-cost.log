@@ -1,0 +1,19 @@
+W6 (track-cost) is complete. This was a resume: the previous run had already finished all four deliverables; I verified they're intact and consistent rather than redoing work.
+
+Recovered state (5 lines):
+- REPORT.md: complete, 491 lines, sections 1–15 covering all of PART E (routing, cache, quotas, metering, benchmarks, economical defaults) plus the configurable-round-limit section.
+- findings.json: 18 findings C01–C18, every one with evidence pointers and a confidence value.
+- sources.md: S1–S9 with exact HEADs (OpenBot 0d2cf1e, Paperclip 0abb783, Coucou f374e781) and two live provider docs.
+- shared/from-track-cost.md: written, consistent with business/chat-a/chat-b/devices.
+- progress.md: had stale lines (said REPORT.md "MISSING", 16 findings); fixed to the true final state.
+
+Verification this run:
+- All three local clones still at the recorded HEADs (git rev-parse confirmed: 0d2cf1e / 0abb7834f7 / f374e781).
+- findings.json parses clean, 18 findings, zero missing evidence and zero missing confidence.
+- Cross-track consistency checked: track-business's open question (adopt 0.05x cache-read for 5.5 models, not 0.1x) is answered by my C01/C02; my open questions back to business/chat-b/design are already filed in shared/from-track-cost.md.
+
+Key deliverables to synthesis: cache-write surcharge (1.25x/2x) corrects track-business's worked example; Coucou's 25/80 turn budget as the safe default; Paperclip's MIT cost-event schema + versioned pricingProvenance as the metering model; escalation threshold 0.7 flagged as a design parameter to calibrate via an eval harness (M7), not a provider fact.
+
+Nothing left for W6. Ready for synthesis (W8).
+
+session_id: local-3295f76c91438fd4992f4b105bdde3a640dd684880482beaa8b5c9808383a42a

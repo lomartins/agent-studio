@@ -1,0 +1,72 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "target": {
+      "type": "string",
+      "maxLength": 100
+    },
+    "variant": {
+      "enum": [
+        "debug",
+        "release"
+      ]
+    },
+    "status": {
+      "enum": [
+        "running",
+        "success",
+        "failed"
+      ]
+    },
+    "durationMs": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 86400000
+    },
+    "warningCount": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100000
+    },
+    "errors": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "file": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "line": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10000000
+          },
+          "message": {
+            "type": "string",
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "message"
+        ]
+      },
+      "maxItems": 20
+    },
+    "reportUrl": {
+      "type": "string",
+      "maxLength": 2000,
+      "pattern": "^https://"
+    }
+  },
+  "required": [
+    "target",
+    "status"
+  ],
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kmp-ai-studio.local/schema/components/build_result.schema.json",
+  "title": "build_result",
+  "description": "Gradle/Xcode build outcome."
+}

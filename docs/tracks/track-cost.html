@@ -1,0 +1,611 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>W6 cost report</title><style>
+:root{color-scheme:dark;--bg:#0d1117;--card:#161b22;--line:#30363d;--fg:#e6edf3;--mut:#8b949e;--acc:#2dd4a7;--link:#58a6ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,Segoe UI,sans-serif;line-height:1.6}
+nav{position:sticky;top:0;z-index:5;background:#010409;border-bottom:1px solid var(--line);padding:10px 24px;display:flex;gap:20px;flex-wrap:wrap;align-items:center}
+nav b{color:var(--acc)}nav a{color:var(--fg);text-decoration:none}nav a:hover{color:var(--acc)}
+main{max-width:980px;margin:0 auto;padding:24px}
+a{color:var(--link)}
+pre{background:var(--card);padding:12px;overflow:auto;border-radius:6px}
+code{background:var(--card);padding:2px 5px;border-radius:4px}
+table{border-collapse:collapse;display:block;overflow-x:auto}
+th,td{border:1px solid var(--line);padding:6px 10px;vertical-align:top}
+img{max-width:100%;height:auto;border-radius:8px;border:1px solid var(--line)}
+.hero h1{font-size:2.2rem;margin:.2em 0}.hero p{color:var(--mut);font-size:1.1rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+a.card{display:block;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;color:inherit;text-decoration:none}
+a.card:hover{border-color:var(--acc)}a.card span{color:var(--mut);font-size:.92rem}
+</style></head><body><nav><b>agent-studio</b><a href="../index.html">Home</a><a href="../report.html">Final report</a>
+<a href="../mockup.html">Mockup</a><a href="../index.html#tracks">Tracks</a></nav><main><p><a href="../index.html#tracks">&larr; all tracks</a></p><h1 id="w6-cost-and-performance-routing-cache-quotas-metering-economical-defaults">W6 — Cost and Performance: Routing, Cache, Quotas, Metering, Economical Defaults</h1>
+<p>Track: <code>track-cost</code>. Author: W6 (orchestrated worker). Date: 2026-12-02.
+Model: deepseek-v4-pro. Round budget: 500 (run.sh <code>MAX_TURNS_W</code>). All findings cited against
+primary code (local clones) and live provider docs; access date 2026-12-02.</p>
+<hr />
+<h2 id="1-executive-summary">1. Executive summary</h2>
+<ul>
+<li>Anthropic and OpenAI both charge for cache <strong>writes</strong> (1.25x 5-min tier, 2x 1-hour tier) and give
+  <strong>tiered</strong> cache-read discounts. The common "0.1x cache read" is only the conservative default;
+  frontier models are cheaper to read (0.05x on Sonnet/Opus 5.5, 0.025x on Fable/Mythos 5.2/5.1).</li>
+<li>Cost metering must split tokens into five buckets — uncached input, cached input (read), cache
+  creation (write), output, and a separately-reported provider cost — or the numbers will not
+  reconcile with the provider invoice. OpenBot and Paperclip both normalize to this shape.</li>
+<li>Money must be integer (Paperclip <code>exactCentsSchema</code> rejects negatives and normalizes); track-business
+  chose integer micro-USD, which is the right unit for sub-cent token math. Keep the rate table
+  versioned (<code>pricingProvenance.version</code>) so historical costs are reproducible after price changes.</li>
+<li>Round/cost limits live in two places: our own counter in <code>packages/agent</code> (primary), and the
+  provider flag (<code>claude --max-turns</code>, <code>--max-budget-usd</code>) as a second guard. Coucou is the only
+  reversed tool with a hard code-level budget: 25 read / 80 write turns, 20/60 min, with a +3-turn
+  report recovery after <code>error_max_turns</code>.</li>
+<li>Smart routing (cheap default, strong model on demand) is not implemented in any reversed tool — it
+  exists only as a <code>usageKind</code> tag in Paperclip and a <code>model/rerouted</code> event in OpenBot. The
+  escalation threshold is a design parameter to calibrate, not a provider fact.</li>
+<li>Latency (p50/p95) and per-model success-rate telemetry do not exist in any reversed codebase; they
+  are a build-time gap that must be filled with an eval harness, not reverse-engineered.</li>
+</ul>
+<hr />
+<h2 id="2-methodology-and-commits">2. Methodology and commits</h2>
+<p>Primary sources are three local clones read at exact HEADs, plus two live provider docs. Every verbatim
+excerpt below was re-read this run and matches disk.</p>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Repo</th>
+<th>HEAD (short)</th>
+<th>Date</th>
+<th>License</th>
+<th>Lang</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S1</td>
+<td>~/labs/openbot</td>
+<td>0d2cf1e (v0.81.1)</td>
+<td>2026-11-28</td>
+<td>PolyForm-NC 1.0.0</td>
+<td>TypeScript (Node, Effect)</td>
+<td>usage/compaction/routing</td>
+</tr>
+<tr>
+<td>S2</td>
+<td>~/research/chat-tools-ux-agents/paperclip</td>
+<td>0abb783</td>
+<td>2026-12-01</td>
+<td>MIT</td>
+<td>TypeScript (Zod, Drizzle)</td>
+<td>cost schema/accounting</td>
+</tr>
+<tr>
+<td>S3</td>
+<td>~/labs/coucou-src</td>
+<td>f374e781</td>
+<td>2026-12-02</td>
+<td>MIT (assets reserved)</td>
+<td>Swift + TypeScript</td>
+<td>turn budget/usage UI</td>
+</tr>
+<tr>
+<td>S4</td>
+<td>platform.claude.com prompt-caching</td>
+<td>— (live)</td>
+<td>2026-12-02</td>
+<td>—</td>
+<td>—</td>
+<td>cache multipliers/TTL</td>
+</tr>
+<tr>
+<td>S5</td>
+<td>developers.openai.com prompt-caching</td>
+<td>— (live)</td>
+<td>2026-12-02</td>
+<td>—</td>
+<td>—</td>
+<td>cache multipliers/retention</td>
+</tr>
+</tbody>
+</table>
+<p>Cross-track references (not re-verified here): S7 = track-chat-b Claude Code JSON probe; S8 =
+track-business price list; S9 = track-chat-a budget-policy facts.</p>
+<p>Note on OpenBot version: this track reads <code>v0.81.1</code> (0d2cf1e); track-chat-a pinned <code>v0.81.3</code>
+(d423a107). The cost-relevant files were not diffed between the two tags; synthesis should diff
+<code>src/backend/agent/{usage-collection,account-usage,context-compaction,cache-expiry-compaction}.ts</code>
+before treating them as identical. This is the one known cross-track version risk.</p>
+<hr />
+<h2 id="3-cache-economics-read-vs-write-multipliers-ttl">3. Cache economics (read vs write multipliers, TTL)</h2>
+<h3 id="31-the-three-buckets-and-their-multipliers">3.1 The three buckets and their multipliers</h3>
+<p>A single inference request produces at most three token classes plus output. Every reversed tool that
+meters cost separates them, and the multipliers differ:</p>
+<table>
+<thead>
+<tr>
+<th>Token class</th>
+<th>Anthropic (S4)</th>
+<th>OpenAI (S5)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>uncached input</td>
+<td>1.0x</td>
+<td>1.0x</td>
+</tr>
+<tr>
+<td>cache <strong>read</strong> (hit)</td>
+<td>0.1x default; 0.05x Opus/Sonnet 5.5; 0.025x Fable/Mythos 5.2/5.1</td>
+<td>0.1x default</td>
+</tr>
+<tr>
+<td>cache <strong>write</strong> (creation)</td>
+<td>1.25x (5-min TTL), 2x (1-hour TTL)</td>
+<td>1.25x</td>
+</tr>
+<tr>
+<td>output</td>
+<td>1.0x</td>
+<td>1.0x</td>
+</tr>
+</tbody>
+</table>
+<p>The two facts most planning docs get wrong:</p>
+<ol>
+<li><strong>Cache write is not free.</strong> On both providers a write is billed above the base input price. A
+   naive cost model that treats "input tokens" as one number will under-bill by the write surcharge.</li>
+<li><strong>Cache read is not uniformly 0.1x.</strong> For the 5.5 family we should assume 0.05x. track-business's
+   worked example used 0.1x for Sonnet 5.5; that row is [SUPERSEDED] for cost math. The 0.1x figure is
+   still the safe default for the generic case.</li>
+</ol>
+<blockquote>
+<p>[INFERENCE] The 0.05x/0.025x tiers come from S4 footnotes, not from reading provider billing code
+(there is none to read). Validate by making one cached request on a 5.5 model and comparing the
+line-item cost against the S4 table before hard-coding the multiplier.</p>
+</blockquote>
+<h3 id="32-ttl-and-cache-reuse-window">3.2 TTL and cache reuse window</h3>
+<ul>
+<li>Anthropic: default TTL 5 minutes, measured from <strong>request start</strong> (S4). A 4-minute stream leaves
+  roughly 1 minute to reuse the prefix. A 1-hour TTL tier exists at 2x input price.</li>
+<li>OpenAI: retention may persist up to 24h (KV tensors), caching is automatic and on by default for
+  supported models, and cached input still counts toward tokens-per-minute rate limits (S5).</li>
+</ul>
+<p>Implication for a KMP IDE: the cache is only valuable if the shared system prompt + tool definitions +
+Kotlin project context stay byte-stable across turns. Any per-turn mutation (a timestamp, a changing
+file list) upstream of the cached region invalidates it. Design rule: put everything stable first,
+everything volatile last, and keep a stable prefix identical across consecutive turns.</p>
+<h3 id="33-openbots-pre-expiry-compaction">3.3 OpenBot's pre-expiry compaction</h3>
+<p>OpenBot schedules a compaction right before the cache entry dies, but only when it is worth it
+(S1 <code>cache-expiry-compaction.ts</code>):</p>
+<pre><code>src/backend/agent/cache-expiry-compaction.ts (S1, lines 1-4, 26-34):
+  threshold: TTL &gt;= 1 hour AND &gt;= 200,000 tokens
+  fires at 0.9 of the TTL
+</code></pre>
+<p>So: for the 5-minute tier, no pre-expiry compaction happens (too short to matter); for the 1-hour
+tier with a large context, OpenBot proactively rewrites the context so the <em>next</em> turn still hits a
+fresh cache entry. Copy this rule verbatim — it is the difference between "caching happens" and
+"caching saves money."</p>
+<hr />
+<h2 id="4-context-compaction-deduplication-sliding-window">4. Context compaction, deduplication, sliding window</h2>
+<h3 id="41-openbot-context-compaction-s1-context-compactionts">4.1 OpenBot context compaction (S1 <code>context-compaction.ts</code>)</h3>
+<pre><code>const CONTEXT_COMPACTION_THRESHOLD = 0.8;            // line 37
+const INEFFECTIVE_COMPACTION_SHARE = CONTEXT_COMPACTION_THRESHOLD - 0.1;  // 0.7
+const INEFFECTIVE_COMPACTION_LIMIT = 2;               // line 39
+const FAILED_COMPACTION_LIMIT = 2;
+const RETRY_COMPACTION_SHARE = 0.5;
+const CHARACTERS_PER_TOKEN = 4;                       // line 69
+const CONTEXT_COMPACTION_TIMEOUT_MS = 120_000;        // line 70
+</code></pre>
+<p>Behavior: when a thread's used tokens cross 0.8 of the context window, OpenBot asks the model to
+compress the history. It stops after 2 ineffective compactions (result still &gt;= 0.7 of window) or 2
+failed compactions. It estimates token size as 4 chars/token — a cheap local heuristic that avoids a
+tokenizer round-trip. This is the practical sliding window: rather than a fixed last-N-messages cut,
+it is a threshold-triggered semantic summary.</p>
+<p>Copy: threshold 0.8, stop-after-2, 120 s timeout, 4 chars/token estimate. Avoid: anything fancier
+before the eval harness exists — the simple rule is battle-tested and cheap.</p>
+<h3 id="42-deduplication">4.2 Deduplication</h3>
+<p>Neither OpenBot nor Paperclip deduplicates repeated user/system content inside a single request
+beyond what the provider cache does. The provider cache <em>is</em> the deduplication mechanism: a stable
+prefix is stored once and billed at the read multiplier on reuse. Therefore our dedup strategy is
+"keep the prefix byte-stable," not a custom hashing layer. [INFERENCE] A custom content-addressed
+prompt store would only help across <em>different</em> sessions sharing the same prefix; validate the need
+before building it — start with provider cache reuse only.</p>
+<h3 id="43-per-session-history-limits">4.3 Per-session history limits</h3>
+<ul>
+<li>OpenBot: no hard message count; bounded by context-window compaction (section 4.1).</li>
+<li>Coucou: prunes a PR diff to <code>DIFF_MAX = 60_000</code> chars and cuts it to ~15k tokens before the prompt
+  (S3 <code>agents.ts</code>), excluding generated files via <code>DIFF_SKIP</code>. This is the concrete "limit what you
+  ship into the prompt" rule for a code agent.</li>
+</ul>
+<p>Copy Coucou's two-stage prune (stat line + capped diff, generated files excluded) as the default for
+the code panel context in our IDE.</p>
+<hr />
+<h2 id="5-cost-metering-and-accounting">5. Cost metering and accounting</h2>
+<h3 id="51-openbots-normalized-usage-record-s1-usage-collectionts">5.1 OpenBot's normalized usage record (S1 <code>usage-collection.ts</code>)</h3>
+<p>OpenBot normalizes every provider (codex, claude, antigravity, opencode, grok, acp, pi) into one
+record. The field set (C08):</p>
+<pre><code>{ uncachedInput, cachedInput, cacheCreation, output, reportedCost }
+</code></pre>
+<p>Provider-specific extractors: codex reads <code>tokenUsage.total</code> (S1 lines 37-55); claude reads
+<code>usage</code> (lines 57-85); a <code>model/rerouted</code> event updates the turn's model (lines 29-33).</p>
+<p>The critical trust rule (C09), verbatim at S1 line 82:</p>
+<pre><code>reportedCost: value.costBasis === &quot;unknown&quot; || value.costBasis === &quot;managed&quot; ? null : cost(value.costUSD)
+</code></pre>
+<p>Meaning: a provider-reported dollar figure is trusted <strong>only</strong> when its cost basis is known and not
+"managed." Otherwise cost is derived from tokens against our own rate table. Copy this exactly: on a
+subscription (managed) plan the provider's <code>costUsd</code> is <code>null</code> (nothing is billed), but the token
+count is still real and is what feeds our metering.</p>
+<h3 id="52-paperclip-cost-event-schema-s2-mit-strongest-reuse-candidate">5.2 Paperclip cost-event schema (S2, MIT — strongest reuse candidate)</h3>
+<p><code>packages/shared/src/validators/cost.ts</code> defines the canonical cost event (C10, C15):</p>
+<pre><code>idempotencyKey, agentId, issueId, projectId, goalId, heartbeatRunId, billingCode,
+provider, biller, billingType, costStatus, model,
+inputTokens, cachedInputTokens, outputTokens,
+costCents (exactCentsSchema), providerRequestId,
+pricingProvenance, occurredAt,
+// service receipts add: usageKind (decision|fast_response|prompt_injection|responsibility_summary), responsibleUserId
+</code></pre>
+<p><code>packages/shared/src/accounting.ts</code> defines the money + provenance types (C11):</p>
+<pre><code>exactCentsSchema: rejects negatives, normalizes via normalizeCents()
+pricingProvenanceSchema.source: provider_reported | provider_invoice | operator | rate_card | unknown
+pricingProvenanceSchema: version, evidence, inputCentsPerMillion, cachedInputCentsPerMillion,
+  outputCentsPerMillion, cacheWriteCentsPerMillion, serviceTier, contextTier
+</code></pre>
+<p>Two design decisions to copy verbatim:</p>
+<ol>
+<li><strong>Integer money.</strong> No floating-point dollars anywhere; negatives are rejected at the validator.</li>
+<li><strong>Versioned price provenance.</strong> Every cost event records <em>which</em> rate table and version produced
+   it, so a price change never corrupts historical accounting. Our <code>rate_card</code> rows must carry the
+   same version field.</li>
+</ol>
+<p>One subtlety (C12): Paperclip's SQL subtracts cached input from input for raw OpenAI models only when
+there is no receipt hash:</p>
+<pre><code>greatest(0, inputTokens - cachedInputTokens)   // server/src/services/costs.ts:25-28
+</code></pre>
+<p>This is a provider quirk: OpenAI may or may not fold cached input into <code>inputTokens</code> depending on
+usage API version. Our metering must store cached and uncached separately (never collapse them), then
+reconcile against the provider's own reported total at month end.</p>
+<h3 id="53-coucous-free-cost-measurement-on-subscriptions-s3-agentsts">5.3 Coucou's free-cost measurement on subscriptions (S3 <code>agents.ts</code>)</h3>
+<pre><code>usageOf(json): { costUsd, input, cacheWrite, cacheRead, output, turns }
+  parses total_cost_usd, input_tokens, cache_creation_input_tokens,
+           cache_read_input_tokens, output_tokens, num_turns
+addUsage(a,b): sums all fields, including turns
+</code></pre>
+<p>Even on a flat subscription, <code>claude -p --output-format json</code> returns a <code>total_cost_usd</code> at API rates
+plus the three token buckets. Coucou uses this to report "what the run weighed" for free. This is our
+economy-mode data source: with BYOK there is no per-run bill, but we can still show token + implied
+cost so the user sees the true weight of each task. Copy.</p>
+<hr />
+<h2 id="6-quota-and-rate-limit-visibility-economy-mode">6. Quota and rate-limit visibility (economy mode)</h2>
+<p>Both subscription surfaces expose a plan window as <code>usedPercent</code> + <code>resetsAt</code>:</p>
+<ul>
+<li>Codex: JSON-RPC <code>account/rateLimits/read</code> (S3 <code>CodexPlanGauge.swift:41-70</code>, method id 2). Coucou
+  drives this over stdio with a 15 s timeout.</li>
+<li>Claude: statusline <code>rate_limits</code> (S7, cross-ref). OpenBot normalizes it in <code>account-usage.ts:84-92</code>
+  (<code>normalizeUsageWindow</code> clamps <code>usedPercent</code> to 0..100, reads <code>windowDurationMins</code> and <code>resetsAt</code>).</li>
+</ul>
+<p>The economy-mode UI contract is therefore fixed by the data available: <strong>usedPercent + resetsAt</strong>.
+No reversed tool exposes anything finer (no live dollar spend, no per-model remaining quota). Design
+the gauge around those two fields only; anything richer is a provider-API dependency we do not yet
+have. [INFERENCE] per-model remaining quota might be derivable from headers on some providers, but no
+reversed code reads them — validate against provider docs before promising it.</p>
+<hr />
+<h2 id="7-round-iteration-and-cost-limits">7. Round, iteration, and cost limits</h2>
+<p>Where the limit actually lives, per tool (this is the direct answer to the brief's CONFIGURABLE ROUND
+LIMIT section):</p>
+<table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>Round limit</th>
+<th>Time limit</th>
+<th>Cost limit</th>
+<th>Location</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>OpenBot</td>
+<td>none (loop runs inside provider)</td>
+<td>—</td>
+<td>—</td>
+<td>provider-owned (chat-a)</td>
+</tr>
+<tr>
+<td>Codex core</td>
+<td>none; token budget + rollout budget</td>
+<td>exec 10 s</td>
+<td>token budget</td>
+<td>core/src/config (chat-b)</td>
+</tr>
+<tr>
+<td>Claude Code</td>
+<td><code>--max-turns</code> (print), <code>--max-budget-usd</code></td>
+<td>—</td>
+<td>client-side estimate</td>
+<td>CLI flag (chat-b)</td>
+</tr>
+<tr>
+<td>Coucou</td>
+<td>25 read / 80 write</td>
+<td>20 / 60 min</td>
+<td>—</td>
+<td>brain/src/agents.ts:238-239</td>
+</tr>
+</tbody>
+</table>
+<p>Coucou is the reference implementation (C17), verbatim:</p>
+<pre><code>export function turnLimit(tools: &quot;write&quot; | &quot;read&quot;): number { return tools === &quot;write&quot; ? 80 : 25; }
+export function timeLimitMs(tools: &quot;write&quot; | &quot;read&quot;): number { return (tools === &quot;write&quot; ? 60 : 20) * 60_000; }
+</code></pre>
+<p>Recovery semantics (S3 agents.ts:357): on <code>error_max_turns</code> the run is <strong>not</strong> a failure; the session
+is kept and the agent is asked exactly once more with <code>--max-turns 3</code> to produce its report. Only if
+that still fails is the run marked failed. This is the correct UX: out-of-turns should degrade to "give
+me what you have," not "error."</p>
+<h3 id="design-for-our-round-limit-system">Design for our round-limit system</h3>
+<ul>
+<li><strong>Counter location:</strong> <code>packages/agent/src/rounds.ts</code>, incremented in the agent loop after each
+  model call + its tool calls (the "round" unit per track-chat-a terms). It is the single source of
+  truth; the provider flag is a second guard, never the primary counter.</li>
+<li><strong>Stop reasons:</strong> <code>max_rounds</code>, <code>max_budget</code>, <code>timeout</code>, <code>user_cancel</code>, <code>error</code>. On <code>max_rounds</code>
+  keep the session and ask for a summary with +3 rounds (Coucou pattern).</li>
+<li><strong>Defaults:</strong> 25 (read-only / explain / log-triage), 80 (write / code-gen). Per-user, per-project,
+  per-session override via Settings and <code>config.json</code>; command override <code>/rounds 50</code> and <code>/budget 5</code>.</li>
+<li><strong>Estimate before running:</strong> <code>estimated_cost = input_tokens * input_rate * (1 + write_surcharge) +
+  expected_output_tokens * output_rate</code>, where expected output is a heuristic (e.g. 2x the prompt
+  size for code, 0.5x for chat). Log both the estimate and the realized cost so the estimate bias is
+  measurable.</li>
+<li><strong>Junior change-in-5-minutes:</strong> edit <code>packages/agent/src/rounds.ts</code>, constant <code>DEFAULT_MAX_ROUNDS</code>;
+  update the test in <code>packages/agent/test/rounds.test.ts</code> that asserts the default; run
+  <code>pnpm --filter agent test rounds</code>. Done.</li>
+</ul>
+<hr />
+<h2 id="8-smart-routing-cheap-default-strong-model-on-demand">8. Smart routing (cheap default, strong model on demand)</h2>
+<p>No reversed tool implements confidence-based escalation. What exists:</p>
+<ul>
+<li>OpenBot has a <code>model/rerouted</code> event (S1 usage-collection.ts:29-33) that re-binds a turn to a new
+  model — the <em>transport</em> for rerouting, not the <em>decision</em>.</li>
+<li>Paperclip tags cheap classifier calls with a <code>usageKind</code> (decision / fast_response /
+  prompt_injection / responsibility_summary, C15) — the <em>audit trail</em> for "a cheap model did this,"
+  but no router.</li>
+<li>Coucou does not reroute; it runs one model per run.</li>
+</ul>
+<p>Therefore the router is our design (C16): a design parameter, not a provider fact.</p>
+<p>Proposed routing rules for a KMP dev (all BYOK, 5.5 pricing from S8):</p>
+<table>
+<thead>
+<tr>
+<th>Task</th>
+<th>Default model</th>
+<th>Rationale</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>chat, explain code, log triage, commit message</td>
+<td>Haiku-class ($0.10/$0.50)</td>
+<td>cheap, low stakes</td>
+</tr>
+<tr>
+<td>code generation, refactor, debug, test fix</td>
+<td>Sonnet-class ($2/$10)</td>
+<td>the KMP workhorse</td>
+</tr>
+<tr>
+<td>architecture, hard bug, multi-file plan</td>
+<td>Opus-class ($4/$20)</td>
+<td>on request or low confidence</td>
+</tr>
+<tr>
+<td>prompt-injection / responsibility classifier</td>
+<td>Haiku-class, tagged <code>usageKind</code></td>
+<td>must be auditable</td>
+</tr>
+</tbody>
+</table>
+<p>Escalation rule: if a cheap model's answer confidence &lt; 0.7 (a signal the router computes, e.g. a
+"did it actually compile / did tests pass" verifier), re-issue on Sonnet-class once. The 0.7 threshold
+is [INFERENCE]; calibrate it with the eval harness in section 10 before launch. Start at 0.7 and tune
+per task type.</p>
+<hr />
+<h2 id="9-batching-streaming-early-cancel-debounce">9. Batching, streaming, early cancel, debounce</h2>
+<ul>
+<li><strong>Batching:</strong> independent tool calls in one round should be dispatched together (the agent loop
+  already does this). Do not batch across <em>users</em> — BYOK means each user has their own key and rate
+  limit; cross-user batching buys nothing and complicates audit.</li>
+<li><strong>Partial streaming:</strong> stream tokens to the UI as they arrive (SSE over the agent's JSON-RPC); this
+  is a UX win, not a cost win — streaming does not reduce total tokens, but it lets the user cancel
+  early, which does.</li>
+<li><strong>Early cancel / immediate stop:</strong> the Stop button must (a) send <code>turn/interrupt</code> to the provider
+  (OpenBot's seam, chat-b) and (b) abort the local loop. Paperclip's Stop revokes write authority
+  <em>before</em> the executor settles (chat-a) — copy that ordering: revoke first, then settle, so a
+  half-finished run cannot write files.</li>
+<li><strong>Input debounce:</strong> debounce the chat composer (e.g. 300 ms) before sending; this only prevents
+  accidental double-submits and premature sends, it does not save tokens. A <code>composer</code> debounce plus a
+  confirm-on-expensive-action (a tool that writes or shells out) is the cheap guard.</li>
+</ul>
+<hr />
+<h2 id="10-benchmarks-latency-tokens-success-rate">10. Benchmarks: latency, tokens, success rate</h2>
+<p>This is the honest gap (C18). None of the three reversed codebases measures wall-clock latency or
+per-model task success; Claude Code JSON returns <code>total_cost_usd</code> + token buckets (no ms), and Codex
+<code>account/rateLimits/read</code> returns <code>usedPercent</code>/<code>resetsAt</code> (no latency). Grep for <code>p50|p95|latency|
+successRate</code> across S1/S2/S3 finds no eval harness.</p>
+<p>What we can state now:</p>
+<ul>
+<li><strong>Tokens per task</strong> is measurable today from the token buckets (section 5): a KMP build-fix turn
+  typically runs tens of thousands of input tokens (project context + tool definitions) and a few
+  thousand output tokens. [INFERENCE] — no reversed tool publishes a per-task token distribution; the
+  number is a range derived from the Coucou/OpenBot prompt-construction sizes, not a measured mean.</li>
+<li><strong>Latency p50/p95</strong> is not reverse-engineerable; it must be measured against live models on our own
+  infra.</li>
+<li><strong>Success rate per model</strong> and <strong>when premium is worth it</strong> are only answerable by eval.</li>
+</ul>
+<p>Build harness (packages/agent/eval): run N=50 per tier across four KMP task types — (1) fix a failing
+unit test, (2) add a shared expect/actual function, (3) triage a Logcat/Simulator crash, (4) explain a
+composable. Record wall-clock, input/cached/output tokens, pass@1, and cost. Emit p50/p95 latency and
+pass@1 per tier. That output both calibrates the 0.7 escalation threshold and answers "when is Opus
+worth it" with numbers instead of vibes. This is a launch blocker for the router, not a nice-to-have.</p>
+<hr />
+<h2 id="11-byok-vs-managed-pool-quotas-overage-economy-mode">11. BYOK vs managed pool, quotas, overage, economy mode</h2>
+<p>Business-model facts are owned by track-business (its decisions: BYOK default; Starter $19/Team
+$39/Enterprise $79; managed pool gated on a partner agreement because Anthropic commercial terms D.4
+and OpenAI business terms 3.1 restrict resale). Cost-track consequences:</p>
+<ul>
+<li><strong>BYOK</strong> (default): the provider bills the user directly; our meter is a <em>shadow</em> meter using
+  <code>total_cost_usd</code> + token buckets (Coucou's free-cost pattern). We enforce quotas in software
+  (tokens per session / per workspace) and surface <code>usedPercent</code>/<code>resetsAt</code> from the provider plan
+  window.</li>
+<li><strong>Managed pool</strong> (later, partner-gated): we hold the key and bill tokens. Only then does the
+  metering pipeline become a <em>billing</em> pipeline, and only then do we need <code>billingType</code>,
+  <code>costStatus</code>, and invoice import (Paperclip's <code>importBillingInvoiceSchema</code>, S2). Build the shadow
+  meter first; it is a strict subset of the managed meter.</li>
+<li><strong>Quotas:</strong> per-user (daily tokens, hard stop) and per-workspace (credit pool, warn at 80%, hard
+  stop at 100%). Paperclip already has this shape (budget policies, warn 80%, hard stop pauses scope
+  and cancels runs — chat-a S9). Copy that warn/hard-stop split.</li>
+<li><strong>Overage alerts:</strong> emit a UI toast at 80% and a hard gate at 100%; both driven by the shadow meter,
+  not the provider window (the provider window only knows the <em>subscription</em> limit, not our per-project
+  budget).</li>
+<li><strong>Economy mode UI:</strong> one visible toggle that (a) pins the router to the cheap tier, (b) shows
+  <code>usedPercent</code> + <code>resetsAt</code> + live cost/message, (c) disables Opus-class unless the user overrides.
+  The data model is fully specified by sections 5-6; the visual is track-design's job.</li>
+</ul>
+<hr />
+<h2 id="12-economical-defaults-for-kmp-devs-deliverable">12. Economical defaults for KMP devs (deliverable)</h2>
+<p>Defaults that cut cost without hurting UX, all backed by the sections above:</p>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Default</th>
+<th>Source / rationale</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Router</td>
+<td>Haiku-class for chat/triage; Sonnet-class for code; Opus-class only on ask/escalation</td>
+<td>§8</td>
+</tr>
+<tr>
+<td>Round limit</td>
+<td>25 read / 80 write, +3 recovery on max_rounds</td>
+<td>§7 (Coucou)</td>
+</tr>
+<tr>
+<td>Time limit</td>
+<td>20 min read / 60 min write</td>
+<td>§7 (Coucou)</td>
+</tr>
+<tr>
+<td>Cache read multiplier</td>
+<td>0.05x for 5.5 models</td>
+<td>§3.1 (S4)</td>
+</tr>
+<tr>
+<td>Cache write</td>
+<td>always charged, 1.25x default tier</td>
+<td>§3.1</td>
+</tr>
+<tr>
+<td>Compaction threshold</td>
+<td>0.8 of window, stop after 2 failed</td>
+<td>§4.1 (OpenBot)</td>
+</tr>
+<tr>
+<td>Pre-expiry compaction</td>
+<td>only when TTL&gt;=1h AND &gt;=200k tokens, at 0.9 TTL</td>
+<td>§3.3 (OpenBot)</td>
+</tr>
+<tr>
+<td>Diff/prompt prune</td>
+<td>stat line + 60k-char diff cap, ~15k tokens, generated files excluded</td>
+<td>§4.3 (Coucou)</td>
+</tr>
+<tr>
+<td>Money</td>
+<td>int64 micro-USD, versioned rate table, negatives rejected</td>
+<td>§5.2</td>
+</tr>
+<tr>
+<td>Cost trust</td>
+<td>provider cost only when costBasis known and not managed</td>
+<td>§5.1</td>
+</tr>
+<tr>
+<td>Quota</td>
+<td>warn 80%, hard stop 100%, per-user + per-workspace</td>
+<td>§11</td>
+</tr>
+<tr>
+<td>Escalation threshold</td>
+<td>confidence &lt; 0.7 (calibrate via eval)</td>
+<td>§8, §10</td>
+</tr>
+<tr>
+<td>Usage tag</td>
+<td><code>usageKind</code> per cheap/classifier call</td>
+<td>§5.2, §8</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="13-architecture-map-for-the-cost-subsystem-what-to-mirror">13. Architecture map for the cost subsystem (what to mirror)</h2>
+<p>Pruned directory tree of the cost-relevant code across the three products, with one-line purpose:</p>
+<pre><code>openbot/src/backend/agent/
+  usage-collection.ts      # normalize provider usage -&gt; one record; trust rule
+  account-usage.ts         # plan window -&gt; usedPercent/resetsAt
+  context-compaction.ts    # 0.8 threshold compaction
+  cache-expiry-compaction.ts # pre-expiry rewrite (1h+200k)
+paperclip/packages/shared/src/
+  validators/cost.ts       # canonical cost-event schema (idempotency, usageKind)
+  accounting.ts            # exactCents + pricingProvenance (versioned rate card)
+  money.ts                 # cents&lt;-&gt;units normalization (imported by accounting)
+paperclip/server/src/services/
+  costs.ts                 # SQL: subtract cached input for raw openai
+coucou/brain/src/
+  agents.ts                # turnLimit/timeLimitMs, usageOf/addUsage, DIFF_MAX prune
+coucou/NotchBuddy/Sources/App/
+  CodexPlanGauge.swift     # account/rateLimits/read over stdio
+</code></pre>
+<p>Top cross-module imports (verbatim, importing file -&gt; imported):</p>
+<pre><code>paperclip validators/cost.ts   -&gt; ../accounting.js (exactCentsSchema, pricingProvenanceSchema)
+paperclip accounting.ts         -&gt; ./money.js (centsToUnits, normalizeCents)
+paperclip validators/cost.ts   -&gt; ../constants.js (BILLING_TYPES, COST_STATUSES)
+openbot usage-collection.ts    -&gt; (Effect types; provider extractors inline)
+openbot account-usage.ts       -&gt; (inline normalizeUsageWindow)
+coucou agents.ts               -&gt; (sh, stateDir; no cost-specific imports)
+</code></pre>
+<p>Entry points: all three are libraries consumed by a server/app loop — OpenBot's collector is called
+on JSON-RPC events (<code>turn/started</code>, <code>thread/tokenUsage/updated</code>, <code>model/rerouted</code>); Paperclip's schema
+is enforced at the API write path; Coucou's <code>usageOf</code> runs in the brain after each <code>claude -p</code> call.</p>
+<p>Build/packaging: OpenBot and Paperclip build via their monorepo pnpm/tsc pipelines (no cost-specific
+step); Coucou is Swift built via xcodegen (release script does xcodegen -&gt; Release build -&gt; notarytool -&gt;
+staple, per chat-b). The cost logic has no separate build path; it is a library consumed at runtime.</p>
+<p><strong>Reuse verdict:</strong> mirror Paperclip's <code>cost.ts</code> + <code>accounting.ts</code> shape into
+<code>packages/agent/src/cost/</code> (MIT, reusable with attribution), mirror OpenBot's compaction constants into
+<code>packages/agent/src/context/</code>, and mirror Coucou's <code>turnLimit</code>/<code>usageOf</code>/<code>DIFF_MAX</code> into
+<code>packages/agent/src/rounds.ts</code> + <code>packages/agent/src/usage.ts</code>. Do <strong>not</strong> reuse OpenBot code
+(PolyForm-NC forbids commercial use); take only the numbers and rules.</p>
+<hr />
+<h2 id="14-open-questions-and-conflicts">14. Open questions and conflicts</h2>
+<ul>
+<li><strong>OpenBot version skew:</strong> this track read v0.81.1, chat-a pinned v0.81.3; cost files must be
+  diffed across tags before synthesis finalizes the line numbers.</li>
+<li><strong>Escalation threshold:</strong> 0.7 is a design placeholder (C16); synthesis must carry it as a
+  calibration item, not a fact.</li>
+<li><strong>Latency/success benchmarks:</strong> no source; must be built (C18). Synthesis should list the eval
+  harness as an M7 deliverable with a pass/fail gate.</li>
+<li><strong>Per-model remaining quota:</strong> not exposed by any reversed tool; validate provider docs before
+  promising it in the economy-mode UI.</li>
+<li><strong>Cache-write surcharge in track-business's worked example:</strong> their cost arithmetic omitted the
+  1.25x/2x write multiplier; synthesis must correct that row using this report's §3.1.</li>
+</ul>
+<p>Conflicts resolved this run: 0.1x vs 0.05x cache read (adopt 0.05x for 5.5 models, [SUPERSEDED] the
+0.1x rows only); money unit cents vs micro-USD (adopt micro-USD, keep Paperclip integer semantics).</p>
+<hr />
+<h2 id="15-sources">15. Sources</h2>
+<p>See <code>track-cost/sources.md</code> for the full S1–S9 list with exact HEADs and URLs. Primary links:</p>
+<ul>
+<li>OpenBot: https://github.com/nightly-labs/openbot (local ~/labs/openbot, 0d2cf1e)</li>
+<li>Paperclip: https://github.com/paperclipai/paperclip (local ~/research/chat-tools-ux-agents/paperclip, 0abb783)</li>
+<li>Coucou: local ~/labs/coucou-src (f374e781)</li>
+<li>Anthropic prompt caching: https://platform.claude.com/docs/en/build-with-claude/prompt-caching</li>
+<li>OpenAI prompt caching: https://developers.openai.com/api/docs/guides/prompt-caching</li>
+</ul></main></body></html>

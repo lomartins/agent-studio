@@ -1,0 +1,27 @@
+# CI for kmp-ai-studio. Runs the same checks as a developer: ./scripts/test-all.sh.
+# [UNVERIFIED] Not run yet: the repo is not pushed. Validate on the first push (M0).
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  linux:
+    # Packages are Foundation-only; test-all.sh uses Docker swift:latest when swift is absent.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run all checks
+        run: ./scripts/test-all.sh
+
+  macos:
+    # Uses the runner's Xcode toolchain (local swift). App target build is added in M1.
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - name: Swift version
+        run: swift --version
+      - name: Run all checks
+        run: ./scripts/test-all.sh

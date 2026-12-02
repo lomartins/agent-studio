@@ -1,0 +1,317 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kmp-ai-studio.local/schema/genui-message.schema.json",
+  "title": "GenUI message envelope v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "id",
+    "component",
+    "props",
+    "state",
+    "a11yLabel"
+  ],
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$",
+      "description": "Must not start with \"_\" (OpenBot ui-blocks rule)."
+    },
+    "threadId": {
+      "type": "string",
+      "maxLength": 64
+    },
+    "turnId": {
+      "type": "string",
+      "maxLength": 64
+    },
+    "component": {
+      "enum": [
+        "confirm",
+        "quick_replies",
+        "choice",
+        "form",
+        "metric_row",
+        "table",
+        "progress",
+        "build_result",
+        "device_action",
+        "logs_excerpt",
+        "diff_summary"
+      ]
+    },
+    "props": {
+      "type": "object"
+    },
+    "state": {
+      "enum": [
+        "partial",
+        "complete"
+      ]
+    },
+    "a11yLabel": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "component": {
+            "const": "confirm"
+          },
+          "state": {
+            "const": "complete"
+          }
+        },
+        "required": [
+          "component",
+          "state"
+        ]
+      },
+      "then": {
+        "properties": {
+          "props": {
+            "$ref": "components/confirm.schema.json"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "component": {
+            "const": "quick_replies"
+          },
+          "state": {
+            "const": "complete"
+          }
+        },
+        "required": [
+          "component",
+          "state"
+        ]
+      },
+      "then": {
+        "properties": {
+          "props": {
+            "$ref": "components/quick_replies.schema.json"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "component": {
+            "const": "choice"
+          },
+          "state": {
+            "const": "complete"
+          }
+        },
+        "required": [
+          "component",
+          "state"
+        ]
+      },
+      "then": {
+        "properties": {
+          "props": {
+            "$ref": "components/choice.schema.json"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "component": {
+            "const": "form"
+          },
+          "state": {
+            "const": "complete"
+          }
+        },
+        "required": [
+          "component",
+          "state"
+        ]
+      },
+      "then": {
+        "properties": {
+          "props": {
+            "$ref": "components/form.schema.json"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "component": {
+            "const": "metric_row"
+          },
+          "state": {
+            "const": "complete"
+          }
+        },
+        "required": [
+          "component",
+          "state"
+        ]
+      },
+      "then": {
+        "properties": {
+          "props": {
+            "$ref": "components/metric_row.schema.json"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "component": {
+            "const": "table"
+          },
+          "state": {
+            "const": "complete"
+          }
+        },
+        "required": [
+          "component",
+          "state"
+        ]
+      },
+      "then": {
+        "properties": {
+          "props": {
+            "$ref": "components/table.schema.json"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "component": {
+            "const": "progress"
+          },
+          "state": {
+            "const": "complete"
+          }
+        },
+        "required": [
+          "component",
+          "state"
+        ]
+      },
+      "then": {
+        "properties": {
+          "props": {
+            "$ref": "components/progress.schema.json"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "component": {
+            "const": "build_result"
+          },
+          "state": {
+            "const": "complete"
+          }
+        },
+        "required": [
+          "component",
+          "state"
+        ]
+      },
+      "then": {
+        "properties": {
+          "props": {
+            "$ref": "components/build_result.schema.json"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "component": {
+            "const": "device_action"
+          },
+          "state": {
+            "const": "complete"
+          }
+        },
+        "required": [
+          "component",
+          "state"
+        ]
+      },
+      "then": {
+        "properties": {
+          "props": {
+            "$ref": "components/device_action.schema.json"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "component": {
+            "const": "logs_excerpt"
+          },
+          "state": {
+            "const": "complete"
+          }
+        },
+        "required": [
+          "component",
+          "state"
+        ]
+      },
+      "then": {
+        "properties": {
+          "props": {
+            "$ref": "components/logs_excerpt.schema.json"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "component": {
+            "const": "diff_summary"
+          },
+          "state": {
+            "const": "complete"
+          }
+        },
+        "required": [
+          "component",
+          "state"
+        ]
+      },
+      "then": {
+        "properties": {
+          "props": {
+            "$ref": "components/diff_summary.schema.json"
+          }
+        }
+      }
+    }
+  ]
+}

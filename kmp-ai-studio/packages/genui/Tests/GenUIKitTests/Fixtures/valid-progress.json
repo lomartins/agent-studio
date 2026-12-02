@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "id": "msg-progress",
+  "threadId": "thr-1",
+  "turnId": "turn-1",
+  "component": "progress",
+  "props": {
+    "label": "Estimate",
+    "value": 40
+  },
+  "state": "complete",
+  "a11yLabel": "GenUI progress"
+}

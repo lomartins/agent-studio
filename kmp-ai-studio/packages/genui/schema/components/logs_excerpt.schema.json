@@ -1,0 +1,55 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "source": {
+      "enum": [
+        "logcat",
+        "simctl-log",
+        "gradle",
+        "app"
+      ]
+    },
+    "lines": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "level": {
+            "enum": [
+              "V",
+              "D",
+              "I",
+              "W",
+              "E"
+            ]
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "ts": {
+            "type": "string",
+            "maxLength": 40
+          }
+        },
+        "required": [
+          "text"
+        ]
+      },
+      "maxItems": 200
+    },
+    "truncated": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "source",
+    "lines"
+  ],
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kmp-ai-studio.local/schema/components/logs_excerpt.schema.json",
+  "title": "logs_excerpt",
+  "description": "Up to 200 log lines, rendered as plain text."
+}

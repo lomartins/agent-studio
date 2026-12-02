@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "id": "msg-form",
+  "threadId": "thr-1",
+  "turnId": "turn-1",
+  "component": "form",
+  "props": {
+    "title": "Estimate",
+    "submitLabel": "Estimate",
+    "fields": [
+      {
+        "name": "variant",
+        "label": "Variant",
+        "kind": "select",
+        "options": [
+          {
+            "value": "debug",
+            "label": "debug"
+          },
+          {
+            "value": "release",
+            "label": "release"
+          }
+        ]
+      },
+      {
+        "name": "rounds",
+        "label": "Rounds",
+        "kind": "number",
+        "value": 25,
+        "min": 1,
+        "max": 200
+      },
+      {
+        "name": "cache",
+        "label": "Cache",
+        "kind": "switch",
+        "value": true
+      }
+    ]
+  },
+  "state": "complete",
+  "a11yLabel": "GenUI form"
+}

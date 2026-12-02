@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "id": "msg-metric-row",
+  "threadId": "thr-1",
+  "turnId": "turn-1",
+  "component": "metric_row",
+  "props": {
+    "metrics": [
+      {
+        "label": "Cost",
+        "value": "$0.03",
+        "delta": "-12%",
+        "tone": "good"
+      },
+      {
+        "label": "Time",
+        "value": "4 min"
+      }
+    ]
+  },
+  "state": "complete",
+  "a11yLabel": "GenUI metric row"
+}

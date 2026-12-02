@@ -1,0 +1,140 @@
+# agent-studio: seven AI researchers, one blackboard, one verdict
+
+> A resumable multi-agent deep-research harness, and the study it produced: how to build a native macOS AI coding studio for Kotlin Multiplatform developers.
+
+English | [Português (BR)](README.pt-BR.md)
+
+![Mockup, dark theme, pt-BR](docs/assets/mockup-dark-pt.png)
+
+*The W7 prototype: a self-contained HTML file, dark theme, pt-BR. Open [`apps/macos/mockup/index.html`](apps/macos/mockup/index.html) in any browser. It also runs in English and Spanish, in light and dark.*
+
+## What this is
+
+Two things in one repo:
+
+1. **A harness** (`run.sh`) that splits one research brief across 7 parallel agent workers, then runs a synthesis worker over their output. Everything lives on disk, so a crash, a rate limit or a reboot costs minutes, not the run.
+2. **The first study it ran**: an AI platform for KMP developers on macOS. Chat with agents that have a configurable round limit and a visible cost meter, run Android and iOS devices in the same window, render agent-generated UI, ship in pt-BR, en and es.
+
+Swap `research-brief.md` and the same harness serves any other topic. Briefs and reports are in English; the product UI it designs ships pt-BR (default), en and es.
+
+## What was researched
+
+The brief asked seven questions. Each got its own worker and its own folder.
+
+| Track | Worker | Question | Main outcome |
+|---|---|---|---|
+| [`track-chat-a`](track-chat-a/REPORT.md) | W1 | How do Paperclip and OpenBot build agent chat? | OpenBot is PolyForm-Noncommercial, so ideas only, no code. Paperclip is MIT and reusable with attribution. Neither bounds rounds by default. |
+| [`track-chat-b`](track-chat-b/REPORT.md) | W2 | How do Claude Desktop, Codex and Coucou do it? | Claude Desktop is Electron and already ships iOS and Android drivers. Codex has no max-turns flag. Coucou proves SwiftUI covers this class of app. |
+| [`track-business`](track-business/REPORT.md) | W3 | What plans can we sell on top of Claude, OpenAI and Copilot? | BYOK on every plan. Starter $19, Team $39, Enterprise from $79 per seat. Reselling provider capacity needs a written agreement (OpenAI terms 3.1, Anthropic terms D.4). |
+| [`track-ide`](track-ide/REPORT.md) | W4 | VS Code, Kotlin LSP, Android Studio, Xcode: what to copy? | kotlin-lsp is alpha and gated by an EULA. The MVP ships no embedded editor and uses "Open in Android Studio / Xcode" for debugging. |
+| [`track-devices`](track-devices/REPORT.md) | W5 | How do we embed Android and iOS devices in a native Mac app? | Android: headless AVD plus adb polling first. iOS: `simctl` polling plus idb for input. No public Apple API embeds the Simulator view. |
+| [`track-cost`](track-cost/REPORT.md) | W6 | How do we keep cost and latency under control? | Cache writes are billed (1.25x and 2x), cache reads are 0.05x to 0.1x. Money is int64 micro-USD. Haiku 5.5 is the default, escalation is rule-based. |
+| [`track-design`](track-design/REPORT.md) | W7 | Design system, layout, mockup, mascot, UI i18n | "Stone + jewel" tokens with 58 measured contrast pairs and 0 WCAG AA failures. Original mascot Berilo / Beryl. 226 i18n keys in each of 3 locales. |
+| [`synth/FINAL-REPORT.md`](synth/FINAL-REPORT.md) | W8 | Reconcile everything | 234 KB report, a conflict register, 12 ADRs, 10 milestone specs and a generated repo skeleton. |
+
+The synthesis recommends a native SwiftUI app (macOS 14+), its own agent loop that counts rounds (25 for read and chat, 80 for write, overridable per session with `/rounds N`), a closed catalog of 11 native GenUI components, and about 40 to 47 junior-days for milestones M0 to M9.
+
+![Architecture overview](docs/assets/architecture-overview.svg)
+
+## Method
+
+![Method pipeline](docs/assets/method-pipeline.svg)
+
+- **7 parallel workers plus 1 synthesis.** Workers run in waves of three (`--onda1`, `--onda2`, `--onda3`). Synthesis (`--sintese`) starts only when all 7 tracks are ready.
+- **A budget per worker.** `--max-turns 500` and a 4-hour wall-clock budget for each worker; 500 turns and 6 hours for synthesis. These are ceilings, not targets (see the stats below).
+- **Isolation.** A worker writes only inside its own `track-*/` folder: `REPORT.md`, `sources.md`, `findings.json`, `progress.md`.
+- **Shared blackboard.** `shared/from-track-*.md`, one owner per file. Workers read each other's notes and post requests and answers (for example, design asked cost for the meter contract, and cost answered in its own file).
+- **Evidence rules.** Every claim carries `path:line` at a pinned commit, or a source id. Inference is tagged `[INFERENCE]` with a validation command. Unchecked items are `[UNVERIFIED]` and collected in Appendix A of the report.
+- **Conflict register.** [`synth/decisions.md`](synth/decisions.md) lists 9 factual conflicts between tracks. Rule: cited source code wins, the loser is marked `[SUPERSEDED]`.
+- **Resume from disk.** Rerun `./run.sh`: finished tracks are skipped, unfinished ones restart with the full brief and continue from their own `progress.md`, `REPORT.md`, `findings.json` and `shared/`. Quota and network errors enter backoff and retry by themselves. Hermes rejects model overrides on `--continue`, so session resume is not used; the disk is the memory.
+
+### Models (per-run flags, global config untouched)
+
+| Worker | Provider | Model | Reasoning |
+|---|---|---|---|
+| W1 chat-a, W2 chat-b, W4 ide, W7 design | Anthropic | claude-sonnet-5-5 | high |
+| W3 business | Anthropic | claude-haiku-5-5 | medium |
+| W5 devices, W6 cost | opencode-go | deepseek-v4-pro | medium |
+| W8 synthesis | Anthropic | claude-opus-5-5 | xhigh |
+
+## Cost and rounds
+
+Measured from the Hermes session store and reported in section 2.1 of the final report. The Anthropic figure is an API-equivalent estimate (usage ran on a Max subscription, so it is not an invoice).
+
+| Track | Model | API calls | Tool calls | Output tokens | Est. USD |
+|---|---|---:|---:|---:|---:|
+| business | haiku-5-5 | 10 | 10 | 14.7k | 0.02 |
+| chat-a | sonnet-5-5 | 16 | 20 | 18.6k | 0.49 |
+| chat-b | sonnet-5-5 | 13 | 16 | 11.5k | 0.32 |
+| ide | sonnet-5-5 | 109 | 105 | 80.4k | 3.09 |
+| devices | deepseek-v4-pro | 28 | 42 | 31.1k | n/a |
+| cost | deepseek-v4-pro | 5 | 16 | 4.4k | n/a |
+| design | sonnet-5-5 | 91 | 94 | 180.8k | 3.76 |
+| synthesis | opus-5-5 + sonnet-5-5 | 187 | 108 | 385.5k | 14.79 |
+| earlier attempts and setup | mixed | 206 | 290 | 187.0k | 4.24 |
+| **Total** | | **665** | **701** | **914k** | **26.72 + n/a** |
+
+- About 70.3M input tokens, 94% of them cache reads.
+- The 500-round cap never came close to binding. The busiest worker (synthesis) made 187 API calls.
+- DeepSeek usage is token-exact but has no USD figure (flat subscription).
+- Counts a worker reported about itself differ slightly; the table above is the measured one.
+
+## Look around
+
+| | |
+|---|---|
+| ![Mockup, light theme, English](docs/assets/mockup-light-en.png) | ![Rendered final report](docs/assets/report.png) |
+| Mockup in light theme and English | The rendered final report |
+
+## Repo map
+
+```
+research-brief.md        master brief of the current study
+run.sh                   runs everything: waves of 3, retry, resume
+status.sh                progress of all tracks
+serve.sh                 local preview of report + mockup (port 8771)
+track-*/                 one worker per folder (REPORT, sources, findings, progress)
+shared/                  blackboard: from-track-*.md, from-orchestrator.md, from-synth.md
+synth/                   FINAL-REPORT.md, decisions.md (conflict register), sections/
+kmp-ai-studio/           generated product skeleton: 12 ADRs, 10 specs, 4 Swift packages (78 tests)
+apps/macos/mockup/       self-contained HTML prototype (W7)
+logs/                    raw worker logs
+docs/                    GitHub Pages site (built by scripts/build-docs.py)
+```
+
+## Usage
+
+```bash
+./run.sh                      # everything, in waves
+./run.sh --onda1              # one wave (also --onda2, --onda3, --sintese)
+FORCE=1 ./run.sh --onda1      # rerun a finished wave
+MAX_ATTEMPTS=100 RETRY_BASE=300 ./run.sh   # tune backoff
+./status.sh                   # where are we
+tail -f logs/*.log
+./serve.sh                    # report + mockup on http://localhost:8771
+```
+
+To research another topic, replace `research-brief.md` and the track definitions in `run.sh`. Deep runs consume many tokens: watch `status.sh` and the per-track cost logs.
+
+## Publish the site (GitHub Pages)
+
+The `docs/` folder is the site: home, final report, mockup and the 7 track reports. The workflow [`.github/workflows/pages.yml`](.github/workflows/pages.yml) deploys it.
+
+1. Create the GitHub repo and push `main`.
+2. In the repo, open Settings, then Pages, and set Source to **GitHub Actions**.
+3. The next push to `main` that touches `docs/` deploys. You can also run the workflow by hand from the Actions tab.
+4. The site appears at `https://<user>.github.io/<repo>/`.
+
+Rebuild the pages after changing a report: `pip install markdown && python3 scripts/build-docs.py`.
+
+## Limits of the study
+
+- No Mac was available: `simctl`, idb, ScreenCaptureKit and the SwiftUI app build are untested. Every iOS runtime claim is tagged `[INFERENCE]`.
+- kotlin-lsp needs EULA acceptance; Copilot third-party terms and Claude Team audit logs are unverified.
+- Prices and plan terms are as of 2026-12-02. Re-check before relying on them.
+
+Full list: Appendix A of [`synth/FINAL-REPORT.md`](synth/FINAL-REPORT.md).
+
+## Licensing note
+
+The mascot, palette, mockup and diagrams are original work. The research cites third-party projects (OpenBot is PolyForm-Noncommercial; Coucou's art is not licensed for reuse) strictly as references; no third-party code or assets were copied.

@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-i18n="app.title"></title>
+<style>
+/*@@TOKENS@@*/
+/*@@CSS@@*/
+</style>
+</head>
+<body>
+<!--@@MASCOT@@-->
+<!-- Icon sprite (stroke icons, 24x24) -->
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></symbol>
+  <symbol id="i-files" viewBox="0 0 24 24"><path d="M4 4h6l2 2h8v13H4z"/></symbol>
+  <symbol id="i-device" viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/></symbol>
+  <symbol id="i-genui" viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v4h-7zM13 10h7v10h-7zM4 13h7v7H4z"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/></symbol>
+  <symbol id="i-theme" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></symbol>
+  <symbol id="i-panel" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/></symbol>
+  <symbol id="i-sidebar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-3-7z"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h4l2-2h4l2 2h4v11H4z"/><circle cx="12" cy="13" r="3"/></symbol>
+  <symbol id="i-rotate" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-3-6.2M20 4v5h-5"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7M6 10v10h12V10"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z" fill="currentColor"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V4H4v12h4"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 7v10M9.5 9.5h4a1.5 1.5 0 0 1 0 3h-3a1.5 1.5 0 0 0 0 3h4"/></symbol>
+</svg>
+
+<div class="app" id="app">
+  <!-- Title bar -->
+  <header class="titlebar">
+    <div class="tl" aria-hidden="true"><i></i><i></i><i></i></div>
+    <button class="icon-btn only-narrow" id="btn-sidebar" data-i18n-attr="aria-label:tb.sidebar,title:tb.sidebar"><svg class="ic"><use href="#i-sidebar"/></svg></button>
+    <div class="ws-name" id="ws-name"></div>
+    <div class="spacer"></div>
+    <button class="btn ghost palette-btn" id="btn-palette" data-i18n-attr="aria-label:tb.palette">
+      <svg class="ic"><use href="#i-search"/></svg><span class="hide-sm" data-i18n="tb.palette"></span><kbd id="kbd-palette"></kbd>
+    </button>
+    <button class="icon-btn" id="btn-theme"><svg class="ic"><use href="#i-theme"/></svg></button>
+    <select id="sel-lang" class="sel" data-i18n-attr="aria-label:tb.lang,title:tb.lang"></select>
+    <button class="icon-btn" id="btn-dock" aria-expanded="true" data-i18n-attr="aria-label:tb.dock,title:tb.dock"><svg class="ic"><use href="#i-panel"/></svg></button>
+    <button class="icon-btn" id="btn-settings" data-i18n-attr="aria-label:tb.settings,title:tb.settings"><svg class="ic"><use href="#i-settings"/></svg></button>
+  </header>
+
+  <!-- Activity rail -->
+  <nav class="rail" id="rail" data-i18n-attr="aria-label:rail.label">
+    <button class="rail-btn" data-rail="chat" aria-current="true" data-i18n-attr="aria-label:rail.chat,title:rail.chat"><svg class="ic"><use href="#i-chat"/></svg></button>
+    <button class="rail-btn" data-rail="files" data-i18n-attr="aria-label:rail.files,title:rail.files"><svg class="ic"><use href="#i-files"/></svg></button>
+    <button class="rail-btn" data-rail="devices" data-i18n-attr="aria-label:rail.devices,title:rail.devices"><svg class="ic"><use href="#i-device"/></svg></button>
+    <button class="rail-btn" data-rail="genui" data-i18n-attr="aria-label:rail.genui,title:rail.genui"><svg class="ic"><use href="#i-genui"/></svg></button>
+    <div class="spacer"></div>
+    <button class="rail-btn" data-rail="settings" data-i18n-attr="aria-label:rail.settings,title:rail.settings"><svg class="ic"><use href="#i-settings"/></svg></button>
+  </nav>
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar" data-i18n-attr="aria-label:sb.label">
+    <div class="sb-head">
+      <button class="mascot-btn" id="btn-mascot-sb" data-i18n-attr="aria-label:mascot.open,title:mascot.open"><svg class="mascot sm"><use href="#mascot-neutral"/></svg></button>
+      <label class="sr-only" for="sel-ws" data-i18n="sb.workspace"></label>
+      <select id="sel-ws" class="sel grow"></select>
+    </div>
+    <button class="btn primary block" id="btn-new"><svg class="ic"><use href="#i-plus"/></svg><span data-i18n="sb.newChat"></span><kbd id="kbd-new"></kbd></button>
+    <div class="sb-count" id="sb-count"></div>
+    <div class="sb-groups" id="sb-groups"></div>
+  </aside>
+
+  <!-- Chat column -->
+  <main class="chat" id="chat" data-i18n-attr="aria-label:chat.region">
+    <div class="transcript" id="transcript" aria-live="polite" aria-relevant="additions text" tabindex="-1">
+      <div class="empty" id="empty">
+        <button class="mascot-btn" id="btn-mascot-empty" data-i18n-attr="aria-label:mascot.open,title:mascot.open"><svg class="mascot xl"><use href="#mascot-neutral"/></svg></button>
+        <h1 data-i18n="chat.empty.title"></h1>
+        <p class="muted" data-i18n="chat.empty.sub"></p>
+        <div class="chips" role="group" data-i18n-attr="aria-label:chat.chips.label">
+          <button class="chip" data-chip="1" data-i18n="chat.chip.1"></button>
+          <button class="chip" data-chip="2" data-i18n="chat.chip.2"></button>
+          <button class="chip" data-chip="3" data-i18n="chat.chip.3"></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="composer-wrap">
+      <div class="rounds-strip">
+        <span id="rounds-label" class="rounds-label"></span>
+        <div class="bar" id="rounds-bar" role="progressbar" aria-valuemin="0" aria-valuemax="25" aria-valuenow="0" data-i18n-attr="aria-label:rounds.aria"><i id="rounds-fill"></i></div>
+        <button class="btn small danger" id="btn-cancel" hidden data-i18n="rounds.cancel"></button>
+      </div>
+      <div class="composer">
+        <label class="sr-only" for="input" data-i18n="chat.input.label"></label>
+        <textarea id="input" rows="2" data-i18n-attr="placeholder:chat.input.placeholder"></textarea>
+        <button class="send" id="btn-send"><svg class="ic"><use href="#i-send"/></svg><span id="send-label"></span></button>
+      </div>
+      <div class="composer-foot">
+        <label class="sr-only" for="sel-model" data-i18n="model.label"></label>
+        <select id="sel-model" class="sel"></select>
+        <button class="toggle" id="btn-economy" role="switch" aria-checked="true"><i></i><span data-i18n="economy.label"></span></button>
+        <span class="badge" id="badge-economy" data-i18n="economy.badge"></span>
+        <span class="muted small" id="price-line"></span>
+        <div class="spacer"></div>
+        <button class="btn ghost small" id="btn-cost" aria-haspopup="dialog" aria-expanded="false"><svg class="ic"><use href="#i-coin"/></svg><span id="cost-line"></span></button>
+      </div>
+      <div class="estimate small muted" id="estimate"></div>
+    </div>
+    <div class="pop pop-cost" id="pop-cost" role="dialog" hidden data-i18n-attr="aria-label:cost.title"></div>
+  </main>
+
+  <!-- Right dock -->
+  <aside class="dock" id="dock" data-i18n-attr="aria-label:dock.label">
+    <div class="dock-handle" id="dock-handle" role="separator" aria-orientation="vertical" tabindex="0" aria-valuemin="320" aria-valuemax="720" aria-valuenow="440" data-i18n-attr="aria-label:dock.resize"></div>
+    <div class="tabs" role="tablist" id="dock-tabs" data-i18n-attr="aria-label:dock.label">
+      <button role="tab" id="tab-devices" aria-controls="panel-devices" aria-selected="true" data-tab="devices" data-i18n="dock.tab.devices"></button>
+      <button role="tab" id="tab-code" aria-controls="panel-code" aria-selected="false" tabindex="-1" data-tab="code" data-i18n="dock.tab.code"></button>
+      <button role="tab" id="tab-genui" aria-controls="panel-genui" aria-selected="false" tabindex="-1" data-tab="genui" data-i18n="dock.tab.genui"></button>
+    </div>
+    <section role="tabpanel" id="panel-devices" aria-labelledby="tab-devices" class="panel"></section>
+    <section role="tabpanel" id="panel-code" aria-labelledby="tab-code" class="panel" hidden></section>
+    <section role="tabpanel" id="panel-genui" aria-labelledby="tab-genui" class="panel" hidden></section>
+  </aside>
+
+  <!-- Status bar -->
+  <footer class="statusbar" id="statusbar"></footer>
+</div>
+
+<div class="pop pop-mascot" id="pop-mascot" role="dialog" hidden data-i18n-attr="aria-label:mascot.open"></div>
+
+<!-- Command palette -->
+<dialog id="dlg-palette" class="dlg palette" data-i18n-attr="aria-label:pal.title">
+  <div class="pal-head">
+    <svg class="ic"><use href="#i-search"/></svg>
+    <input id="pal-input" type="text" role="combobox" aria-expanded="true" aria-controls="pal-list" aria-autocomplete="list" autocomplete="off" data-i18n-attr="placeholder:pal.placeholder,aria-label:pal.title">
+    <kbd>Esc</kbd>
+  </div>
+  <ul id="pal-list" role="listbox" data-i18n-attr="aria-label:pal.title"></ul>
+  <div class="pal-empty muted" id="pal-empty" hidden data-i18n="pal.empty"></div>
+</dialog>
+
+<!-- Settings -->
+<dialog id="dlg-settings" class="dlg settings" aria-labelledby="set-title">
+  <div class="dlg-head"><h2 id="set-title" data-i18n="set.title"></h2>
+    <button class="icon-btn" id="set-close" data-i18n-attr="aria-label:common.close,title:common.close"><svg class="ic"><use href="#i-close"/></svg></button></div>
+  <div class="form-grid">
+    <label for="set-lang" data-i18n="set.lang"></label><select id="set-lang" class="sel"></select>
+    <label for="set-wslang" data-i18n="set.wsLocale"></label><select id="set-wslang" class="sel"></select>
+    <label for="set-theme" data-i18n="set.theme"></label><select id="set-theme" class="sel"></select>
+    <label for="set-rounds" data-i18n="set.rounds"></label><input id="set-rounds" type="number" min="1" max="200" class="inp">
+    <label for="set-wsrounds" data-i18n="set.wsRounds"></label><input id="set-wsrounds" type="number" min="1" max="200" class="inp">
+    <span data-i18n="economy.label"></span><button class="toggle" id="set-economy" role="switch" aria-checked="true"><i></i><span data-i18n="set.economy.on"></span></button>
+  </div>
+  <h3 data-i18n="set.config"></h3>
+  <pre class="config-pre" id="config-pre" tabindex="0" data-i18n-attr="aria-label:set.config"></pre>
+  <h3 data-i18n="set.selfcheck"></h3>
+  <p class="small muted" id="i18n-check" aria-live="polite"></p>
+</dialog>
+
+<!--@@LOCALES@@-->
+<script>
+/*@@JS@@*/
+</script>
+</body>
+</html>

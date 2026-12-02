@@ -1,0 +1,240 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kmp-ai-studio.local/schema/config.schema.json",
+  "title": "KMP AI Studio config",
+  "description": "Layered config. Resolution: session (/rounds, /budget) > project .kmp-ai-studio/config.json > user ~/Library/Application Support/KMPAIStudio/config.json > built-in default. Rounds are clamped to [1, min(200, agent.adminCeiling)]. See docs/adr/0003 and 0009.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "schemaVersion": {
+      "const": 1
+    },
+    "agent": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "maxRounds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
+          "default": 25,
+          "description": "Rounds per turn in read/chat mode. One round = one model call plus its tool calls."
+        },
+        "maxRoundsWrite": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
+          "default": 80,
+          "description": "Rounds per turn in write/code-generation mode."
+        },
+        "adminCeiling": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
+          "default": 200,
+          "description": "Workspace admin ceiling (Team/Enterprise). Effective cap = min(200, adminCeiling)."
+        },
+        "maxBudgetUsd": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "default": null,
+          "description": "Per-turn hard stop in USD (max_budget). null = no per-turn budget."
+        },
+        "timeoutSecondsRead": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1200
+        },
+        "timeoutSecondsWrite": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 3600
+        },
+        "wrapUpRounds": {
+          "const": 3,
+          "description": "Fixed: tool-less summary rounds at the limit."
+        },
+        "continueMultiplier": {
+          "const": 1.5,
+          "description": "Fixed: Continue sets max = min(ceil(max*1.5), cap)."
+        }
+      }
+    },
+    "routing": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "default": {
+          "enum": [
+            "haiku-5.5",
+            "sonnet-5.5",
+            "opus-5.5",
+            "fable-5.2"
+          ],
+          "default": "haiku-5.5",
+          "description": "Chat, explain, log triage, commit message."
+        },
+        "code": {
+          "enum": [
+            "haiku-5.5",
+            "sonnet-5.5",
+            "opus-5.5",
+            "fable-5.2"
+          ],
+          "default": "sonnet-5.5",
+          "description": "Code generation, refactor, debug, test fix."
+        },
+        "escalation": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "default": true
+            },
+            "model": {
+              "enum": [
+                "haiku-5.5",
+                "sonnet-5.5",
+                "opus-5.5",
+                "fable-5.2"
+              ],
+              "default": "opus-5.5"
+            },
+            "confidenceThreshold": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "default": 0.7,
+              "description": "Design parameter [INFERENCE]; calibrate with the M7 eval harness."
+            }
+          }
+        },
+        "explicitOnly": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "haiku-5.5",
+              "sonnet-5.5",
+              "opus-5.5",
+              "fable-5.2"
+            ]
+          },
+          "default": [
+            "fable-5.2"
+          ],
+          "description": "Models used only when the user asks for them."
+        },
+        "apiModelIds": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Map display key -> provider API model id. [UNVERIFIED] no track source lists these strings; fill from the provider models endpoint."
+        }
+      }
+    },
+    "economy": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "mode": {
+          "enum": [
+            "auto",
+            "on",
+            "off"
+          ],
+          "default": "auto"
+        },
+        "autoThresholdPercent": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "default": 90,
+          "description": "Auto-enable at this % of pool or plan window."
+        },
+        "warnPercent": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "default": 80
+        },
+        "hardStopPercent": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "default": 100
+        }
+      }
+    },
+    "cache": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "default": true
+        },
+        "ttl": {
+          "enum": [
+            "5m",
+            "1h"
+          ],
+          "default": "5m"
+        }
+      }
+    },
+    "compaction": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "threshold": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "default": 0.8
+        },
+        "maxIneffective": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 2
+        },
+        "timeoutSeconds": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 120
+        }
+      }
+    },
+    "locale": {
+      "type": "string",
+      "default": "auto",
+      "anyOf": [
+        {
+          "const": "auto"
+        },
+        {
+          "pattern": "^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$"
+        }
+      ],
+      "description": "\"auto\" or a BCP-47 tag (pt-BR, en, es). Resolution: workspace > user > system > pt-BR."
+    },
+    "telemetry": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "default": false,
+          "description": "Opt-in product telemetry, counters only (ADR 0008)."
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,353 @@
+{
+ "track": "track-chat-a",
+ "tools": {
+  "openbot": {
+   "repo": "https://github.com/nightly-labs/openbot",
+   "commit": "d423a107d95c1c067b6501ab90f0e2b9d18bb513",
+   "date": "2026-12-02",
+   "version": "0.81.3",
+   "license": "PolyForm-Noncommercial-1.0.0",
+   "language": "TypeScript (Electron, SolidJS, Bun, Effect)",
+   "maintenance": "very active (README: release almost every day)"
+  },
+  "paperclip": {
+   "repo": "https://github.com/paperclipai/paperclip",
+   "commit": "debfa75a7a851efa92a3757572c1669008e73776",
+   "date": "2026-12-02",
+   "license": "MIT",
+   "language": "TypeScript (pnpm monorepo, Postgres/drizzle, React)",
+   "maintenance": "very active (commit on analysis day)"
+  }
+ },
+ "findings": [
+  {
+   "id": "F1",
+   "tool": "openbot",
+   "topic": "round_limit",
+   "claim": "No internal max steps/turns; loop delegated to provider runtimes",
+   "evidence": [
+    "src/backend/app-server-client.ts:98",
+    "src/backend/app-server-client.ts:898"
+   ],
+   "confidence": "high for absence in src/backend grep; medium overall"
+  },
+  {
+   "id": "F2",
+   "tool": "paperclip",
+   "topic": "round_limit",
+   "claim": "maxTurnsPerRun forwarded as --max-turns to Claude CLI; UI default 1000; 0 = unset",
+   "evidence": [
+    "packages/adapters/claude-local/src/server/execute.ts:448",
+    "packages/adapters/claude-local/src/server/execute.ts:897",
+    "packages/adapters/claude-local/src/ui/build-config.test.ts:32"
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "F3",
+   "tool": "paperclip",
+   "topic": "budget",
+   "claim": "Budget policies scope company|agent|project, window calendar_month_utc|lifetime, warnPercent default 80, hardStopEnabled default true; hard stop pauses scope and cancels runs; admission check before run",
+   "evidence": [
+    "packages/shared/src/constants.ts:1056-1066",
+    "packages/db/src/schema/budget_policies.ts:10-17",
+    "server/src/services/budgets.ts:99-103",
+    "server/src/services/budgets.ts:407",
+    "server/src/services/budgets.ts:805"
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "F4",
+   "tool": "paperclip",
+   "topic": "stop",
+   "claim": "Stop revokes run write authority before executor settles",
+   "evidence": [
+    "server/src/agent-run-cancellation.ts:6-47"
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "F5",
+   "tool": "paperclip",
+   "topic": "run_model",
+   "claim": "Runs are finite heartbeat runs; scheduler default 30s, min 10s; continuation = new run",
+   "evidence": [
+    "doc/architecture/durable-continuation-scheduler.md"
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "F6",
+   "tool": "paperclip",
+   "topic": "adapter_contract",
+   "claim": "ServerAdapterModule.execute returns usage, usageByModel, usageBasis, costUsd, sessionId",
+   "evidence": [
+    "packages/adapter-utils/src/types.ts:102-149",
+    "packages/adapter-utils/src/types.ts:508-511"
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "F7",
+   "tool": "openbot",
+   "topic": "compaction",
+   "claim": "Compaction at 0.8 of context; cache-expiry compaction at 0.9 TTL when >=200k tokens and TTL>=1h; modes native|events|request|handoff",
+   "evidence": [
+    "src/backend/agent/context-compaction.ts:39",
+    "src/backend/agent/context-compaction.ts:99-113",
+    "src/backend/agent/cache-expiry-compaction.ts:1-4"
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "F8",
+   "tool": "openbot",
+   "topic": "genui",
+   "claim": "Typed UI blocks confirm|quick_replies|choice|form with status pending|answered|expired|closed",
+   "evidence": [
+    "packages/contracts/src/ui-blocks.ts:143-158"
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "F9",
+   "tool": "openbot",
+   "topic": "genui_sandbox",
+   "claim": "HTML visual iframe sandbox 'allow-scripts allow-forms', 512000 char cap, height 80-2000, theme via URL fragment",
+   "evidence": [
+    "packages/contracts/src/chat-visual.ts:9-12",
+    "packages/contracts/src/chat-visual.ts:40-45"
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "F10",
+   "tool": "paperclip",
+   "topic": "genui_sandbox",
+   "claim": "HTML artifact iframe sandbox allow-scripts only, never allow-same-origin",
+   "evidence": [
+    "ui/src/components/HtmlArtifactPreview.tsx:12"
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "F11",
+   "tool": "openbot",
+   "topic": "tools",
+   "claim": "11 direct tools + 3 discovery tools (tool_search, tool_describe, tool_call); fewer model steps preferred over smaller schemas",
+   "evidence": [
+    "docs/architecture/providers.md (Built-in tool discovery)"
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "F12",
+   "tool": "openbot",
+   "topic": "queue",
+   "claim": "Per-agent lanes (main, task, messaging) drained by DrainScheduler; idempotent sends via userSendKey",
+   "evidence": [
+    "src/backend/agent/drain-scheduler.ts:140-172",
+    "src/backend/agent-service.ts:7319-7321"
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "F13",
+   "tool": "openbot",
+   "topic": "safety",
+   "claim": "Default agents run danger-full-access with approvalPolicy never after first-launch consent",
+   "evidence": [
+    "README.md warning block"
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "F14",
+   "tool": "openbot",
+   "topic": "i18n",
+   "claim": "Typed per-locale per-area catalogs, English source, missing -> English, CI check, untranslated.json; pt-BR stored as 'pt'",
+   "evidence": [
+    "docs/i18n.md",
+    "packages/i18n/untranslated.json"
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "F15",
+   "tool": "paperclip",
+   "topic": "i18n",
+   "claim": "i18next, one JSON per locale auto-globbed, validated at load, fallbackLng en, includes pt-BR.json and es.json",
+   "evidence": [
+    "ui/src/i18n/locales.ts",
+    "ui/src/i18n/index.ts:9",
+    "ui/src/i18n/locales/"
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "F16",
+   "tool": "openbot",
+   "topic": "license",
+   "claim": "PolyForm Noncommercial: do not copy source into a commercial product",
+   "evidence": [
+    "LICENSE",
+    "package.json license field"
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "F17",
+   "tool": "paperclip",
+   "topic": "circuit_breaker",
+   "claim": "Per-company automatic run brake with closed|open|half_open",
+   "evidence": [
+    "packages/db/src/schema/automatic_run_brakes.ts"
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "F20",
+   "tool": "openbot",
+   "topic": "persistence",
+   "claim": "Store is SQLite via Node built-in node:sqlite DatabaseSync; extensions off, trusted_schema OFF, max_page_count, setAuthorizer required, user_version gate",
+   "evidence": [
+    "src/backend/agent-data/agent-database-host.ts:4",
+    "src/backend/agent-data/agent-database-host.ts:113-127",
+    "src/backend/openbot-database.ts:2"
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "F21",
+   "tool": "paperclip",
+   "topic": "board_chat_flow",
+   "claim": "BoardChat.tsx POST /api/board/chat/stream -> board-chat.ts spawns `claude -p - --output-format stream-json --include-partial-messages --verbose --append-system-prompt --model sonnet --dangerously-skip-permissions`; SSE events start/chunk/status/error/done",
+   "evidence": [
+    "ui/src/pages/BoardChat.tsx:548-600",
+    "server/src/routes/board-chat.ts:99",
+    "server/src/routes/board-chat.ts:215",
+    "server/src/routes/board-chat.ts:228-255"
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "F22",
+   "tool": "paperclip",
+   "topic": "board_chat_limits",
+   "claim": "Board chat has no --max-turns or budget flag; bounds are 120000 ms SIGTERM timer, 3 concurrent chats (429), kill on client disconnect, UI abort at 130000 ms; gated to deploymentMode local_trusted and experimental flag; UI has no Stop button",
+   "evidence": [
+    "server/src/routes/board-chat.ts:65",
+    "server/src/routes/board-chat.ts:273",
+    "server/src/routes/board-chat.ts:280",
+    "ui/src/pages/BoardChat.tsx:549"
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "F23",
+   "tool": "openbot",
+   "topic": "visual_csp",
+   "claim": "Interactive visual document injects no CSP (preamble: meta charset, viewport, style, bootstrap script); only static path (chat-visual.ts:598) prepends CHAT_HTML_PREVIEW_POLICY. Iframe sandbox 'allow-scripts allow-forms' (static: empty string)",
+   "evidence": [
+    "packages/contracts/src/chat-visual.ts:40",
+    "packages/contracts/src/chat-visual.ts:551-559",
+    "packages/contracts/src/chat-visual.ts:577",
+    "packages/contracts/src/chat-visual.ts:598",
+    "packages/contracts/src/chat-preview.ts:16-24",
+    "packages/ui/src/features/conversation/ChatVisual.tsx:138-141"
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "F24",
+   "tool": "openbot",
+   "topic": "bridge_security",
+   "claim": "Host message handler drops messages whose event.source is not the iframe window; open-link and open-file require userActed(); URLs pass safeBrowserUrl()",
+   "evidence": [
+    "packages/ui/src/features/conversation/ChatVisual.tsx:185-204"
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "F25",
+   "tool": "openbot",
+   "topic": "host_csp",
+   "claim": "Host window CSP: default-src 'self'; script-src 'self'; object-src 'none'; frame-src includes openbot-visual: and localhost; base-uri 'none'",
+   "evidence": [
+    "src/main/content-security-policy.ts:15-27"
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "F26",
+   "tool": "openbot",
+   "topic": "step_cap",
+   "claim": "Only step cap found in src/backend is BROWSER_SCRIPT_MAX_STEPS = 200 for browser scripts (result step_limit); no agent-loop cap",
+   "evidence": [
+    "src/backend/browser-tools.ts:179",
+    "src/backend/browser-script.ts:508-509"
+   ],
+   "confidence": "medium (grep-based absence)"
+  },
+  {
+   "id": "F27",
+   "tool": "openbot",
+   "topic": "architecture",
+   "claim": "contracts package is the hub: backend 684, main 1888, renderer 1287 imports of @openbot/contracts; renderer imports @openbot/ui 1604; main imports ../backend 419; renderer never imports backend",
+   "evidence": [
+    "grep -rhoE on src/{backend,main,renderer,preload}"
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "F28",
+   "tool": "paperclip",
+   "topic": "architecture",
+   "claim": "server imports @paperclipai/db 2935, shared 1550, adapter-utils 381; ui imports shared 1303; adapters are separate packages under packages/adapters/*",
+   "evidence": [
+    "grep -rhoE on server/src and ui/src",
+    "pnpm-workspace.yaml"
+   ],
+   "confidence": "high"
+  }
+ ],
+ "inferences": [
+  {
+   "id": "I1",
+   "claim": "OpenBot database engine is SQLite",
+   "validate": "grep -rn sqlite src/backend",
+   "status": "RESOLVED: SQLite confirmed (F20)"
+  },
+  {
+   "id": "I2",
+   "claim": "OpenBot bridge method names follow MCP Apps convention",
+   "validate": "compare with MCP Apps spec"
+  },
+  {
+   "id": "I3",
+   "claim": "Paperclip chat message creates a wakeup request",
+   "validate": "read server/src/routes chat routes and ChatComposer.tsx",
+   "status": "RESOLVED: board chat does not use wakeups for the reply; spawns claude CLI over SSE (F21); agent chats still use heartbeat path"
+  },
+  {
+   "id": "I4",
+   "claim": "Round limits in OpenBot are delegated to provider CLIs",
+   "validate": "check each provider adapter for turn-limit flags",
+   "status": "RESOLVED for OpenBot backend: grep finds no agent-loop cap (F26); per-provider flags not individually verified"
+  },
+  {
+   "id": "I5",
+   "claim": "srcdoc visual iframe egress limited by inherited host CSP connect-src",
+   "validate": "load a visual running fetch('https://example.com') and read renderer console",
+   "status": "open"
+  }
+ ],
+ "run_log": {
+  "round_budget": 40,
+  "rounds_used_exact": null,
+  "tokens": null,
+  "cost_usd": null,
+  "note": "tokens/cost not exposed to worker process; not estimated. Pass 1 about 25 tool calls, hardening pass about 12 tool calls."
+ }
+}

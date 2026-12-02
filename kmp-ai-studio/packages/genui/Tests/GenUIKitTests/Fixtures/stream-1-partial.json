@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "id": "stream-1",
+  "threadId": "thr-1",
+  "turnId": "turn-1",
+  "component": "build_result",
+  "props": {
+    "target": ":composeApp"
+  },
+  "state": "partial",
+  "a11yLabel": "GenUI build result"
+}

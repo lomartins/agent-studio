@@ -1,0 +1,44 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "label": {
+      "type": "string",
+      "maxLength": 200
+    },
+    "options": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "value": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "label": {
+            "type": "string",
+            "maxLength": 100
+          }
+        },
+        "required": [
+          "value",
+          "label"
+        ]
+      },
+      "maxItems": 12
+    },
+    "selected": {
+      "type": "string",
+      "maxLength": 100
+    }
+  },
+  "required": [
+    "label",
+    "options"
+  ],
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kmp-ai-studio.local/schema/components/choice.schema.json",
+  "title": "choice",
+  "description": "Single choice from a list."
+}

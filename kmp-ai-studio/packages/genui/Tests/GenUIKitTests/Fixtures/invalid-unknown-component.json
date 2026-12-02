@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "id": "msg-iframe-embed",
+  "threadId": "thr-1",
+  "turnId": "turn-1",
+  "component": "iframe_embed",
+  "props": {
+    "src": "x"
+  },
+  "state": "complete",
+  "a11yLabel": "GenUI iframe embed"
+}

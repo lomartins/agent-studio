@@ -1,0 +1,28 @@
+=== [run] track-business tentativa 1 (anthropic/claude-haiku-5-5 medium) ===
+Track-business re-verified and updated. Everything is in `track-business/`, and `shared/from-track-business.md` is rewritten (my file only).
+
+**Recovered state:** the prior run had REPORT.md, sources.md, findings.json and progress.md. I kept them and only did the missing verification.
+
+**Corrections from live pages (2026-12-02):**
+- Claude 5.5 API prices (per MTok in/out): Sonnet 5.5 $2/$10, Opus 5.5 $4/$20, Haiku 5.5 $0.10/$0.50, Fable 5.2 $8/$40. The draft used 5-generation prices.
+- Cache read is 0.05x base on 5.5 models, not 0.1x. The 0.1x ratio applied only to Sonnet 5. This affects track-cost.
+- Cost example re-priced on 5.5 (2M input, 70% cached, 0.4M output): Sonnet 5.5 $5.34, Opus 5.5 $10.68, Haiku 5.5 $0.27, Fable 5.2 $21.08. Arithmetic is in REPORT section 5.
+- Claude Team lists SSO. The earlier contradiction is resolved. Team audit logs remain unverified.
+- Copilot has a new Max tier ($100, 10,000 base credits). Extra credits cost $0.01 each.
+- Copilot docs URL returns 404; the customer-terms URL has no resale or BYOK clause in the extract.
+- Anthropic retains Fable 5 prompts and outputs by default for safety classifiers, per the Copilot terms. This matters for the privacy design.
+
+**Plans (unchanged):** Starter $19/seat, Team $39/seat, Enterprise from $79/seat, BYOK default, managed pool only after a partner agreement.
+
+**Still open ([UNVERIFIED]):**
+- OpenAI API per-model price mapping (the page extract has no model names).
+- Copilot resale and BYOK terms.
+- Consumer subscription use in third-party apps (needs a legal check).
+- SOC 2 or other attestations.
+
+**Cost and rounds:** about 6 tool rounds (limit 25). Token and USD cost are not reported by this runtime, so none is quoted.
+
+**Note:** deja reports another session edited REPORT.md about 14 minutes before this run. I rewrote the file from a read taken moments earlier, so the other session's changes should be intact. Check the file before synthesis.
+
+session_id: local-6d989ff2a231242f21e011162d21a53c6a7abb861a8a50211fe8757469e3aa96
+[ok] track-business (processo encerrado, REPORT.md entregue)

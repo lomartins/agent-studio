@@ -1,0 +1,122 @@
+{
+  "track": "cost",
+  "generated": "2026-12-02",
+  "findings": [
+    {
+      "id": "C01",
+      "claim": "Anthropic prompt cache read multiplier is NOT uniform: default 0.1x, but Opus/Sonnet 5.5 = 0.05x and Fable/Mythos 5.2/5.1 = 0.025x.",
+      "evidence": ["S4 pricing table + footnotes 1 and 2 verbatim"],
+      "confidence": "high",
+      "answers": "track-business open question (0.1x is the conservative default, not the frontier-model truth)"
+    },
+    {
+      "id": "C02",
+      "claim": "Cache WRITE is not free: 1.25x base input for the 5-minute TTL tier, 2x for the 1-hour tier (Anthropic and OpenAI both).",
+      "evidence": ["S4 '1-hour cache duration' text + pricing table", "S5 cache_write_multiplier = 1.25 in official code snippet"],
+      "confidence": "high",
+      "answers": "cache write multiplier was missing from track-business worked example"
+    },
+    {
+      "id": "C03",
+      "claim": "OpenAI cached-input multiplier defaults to 0.1x and cache-write to 1.25x; caching is automatic (no opt-in) and enabled by default for supported models.",
+      "evidence": ["S5 official Python snippet cache_input_multiplier=0.1, cache_write_multiplier=1.25", "S5 'Prompt caching is enabled by default'"],
+      "confidence": "high"
+    },
+    {
+      "id": "C04",
+      "claim": "Anthropic cache TTL is 5 minutes by default; a 1-hour TTL exists at 2x input price. TTL is measured from request start, so a 4-min stream leaves ~1 min to reuse the prefix.",
+      "evidence": ["S4 'By default, the cache has a 5-minute lifetime' + '1-hour cache duration' + lifetime-from-request-start paragraph"],
+      "confidence": "high",
+      "answers": "track-chat-a open question on cache TTL tiers"
+    },
+    {
+      "id": "C05",
+      "claim": "OpenAI cache lifetime is model-specific and the KV tensors may persist up to 24h; cached input still counts toward tokens-per-minute rate limits; compaction reduces cache reuse.",
+      "evidence": ["S5 'Data retention' + 'Compaction can reduce cache reuse' + 'Do cached prompts count toward rate limits? Yes'"],
+      "confidence": "high"
+    },
+    {
+      "id": "C06",
+      "claim": "OpenBot compacts context at 0.8 of the context window, stops after 2 ineffective or 2 failed compactions, timeout 120 s, estimates chars at 4 chars/token.",
+      "evidence": ["S1 context-compaction.ts:37-45,63-70 verbatim"],
+      "confidence": "high"
+    },
+    {
+      "id": "C07",
+      "claim": "OpenBot schedules a pre-cache-expiry compaction only when TTL >= 1h AND >= 200 000 tokens, firing at 0.9 of the TTL.",
+      "evidence": ["S1 cache-expiry-compaction.ts:1-4,26-34 verbatim"],
+      "confidence": "high"
+    },
+    {
+      "id": "C08",
+      "claim": "A canonical per-provider usage record is {uncachedInput, cachedInput, cacheCreation, output, reportedCost}; OpenBot normalizes codex/claude/antigravity/opencode/grok/acp/pi into it and routes on a model/rerouted event.",
+      "evidence": ["S1 usage-collection.ts:17-175 verbatim (codex 37-55, claude 57-85, reroute 29-33)"],
+      "confidence": "high"
+    },
+    {
+      "id": "C09",
+      "claim": "OpenBot only trusts a provider-reported cost when costBasis is known and not 'managed'; otherwise it derives cost from tokens.",
+      "evidence": ["S1 usage-collection.ts:82 `value.costBasis === 'unknown' || value.costBasis === 'managed' ? null : cost(value.costUSD)`"],
+      "confidence": "high"
+    },
+    {
+      "id": "C10",
+      "claim": "Paperclip's cost-event schema is the strongest reuse candidate (MIT): idempotencyKey, provider, model, inputTokens, cachedInputTokens, outputTokens, costCents (integer), pricingProvenance, billingType, costStatus, usageKind.",
+      "evidence": ["S2 validators/cost.ts:5-37 verbatim", "S2 accounting.ts pricingProvenanceSchema source enum"],
+      "confidence": "high"
+    },
+    {
+      "id": "C11",
+      "claim": "Money must be integer cents (Paperclip exactCentsSchema rejects negatives and normalizes); price provenance is versioned with source provider_reported|provider_invoice|operator|rate_card|unknown.",
+      "evidence": ["S2 accounting.ts:4-24 verbatim"],
+      "confidence": "high",
+      "matches": "track-business decision 'integer micro-USD with versioned price table' (cents vs micro-USD: pick one, see REPORT §5)"
+    },
+    {
+      "id": "C12",
+      "claim": "OpenAI usage may fold cached input into inputTokens; Paperclip subtracts cachedInputTokens only for raw openai models when there is no receipt hash.",
+      "evidence": ["S2 costs.ts:25-28 SQL `greatest(0, inputTokens - cachedInputTokens)`"],
+      "confidence": "high"
+    },
+    {
+      "id": "C13",
+      "claim": "A subscription plan's live usage window is readable via Codex JSON-RPC `account/rateLimits/read` and Claude statusline rate_limits; both expose usedPercent + resetsAt.",
+      "evidence": ["S3 CodexPlanGauge.swift:41-70 (method id 2, 'account/rateLimits/read')", "S1 account-usage.ts:84-92 normalizeUsageWindow usedPercent/resetsAt"],
+      "confidence": "high"
+    },
+    {
+      "id": "C14",
+      "claim": "Coucou sums Claude Code usage across resumed runs and still counts failed runs; on error_max_turns it keeps the session and asks once more with +3 turns.",
+      "evidence": ["S3 agents.ts:211-232, 334-351, 347 (outOfTurns), 357 (REPORT_AGAIN, 3)"],
+      "confidence": "high"
+    },
+    {
+      "id": "C15",
+      "claim": "Cheap-service cost tiering exists in practice: Paperclip tracks decision / fast_response / prompt_injection / responsibility_summary as separate usageKind on top of the same schema.",
+      "evidence": ["S2 validators/cost.ts:33-37 usageKind enum"],
+      "confidence": "high",
+      "relevance": "our routing classifier should log a usageKind so cheap classifier calls are auditable"
+    },
+    {
+      "id": "C16",
+      "claim": "Escalation threshold (confidence < 0.7) is a DESIGN parameter, not a provider fact; no reversed tool exposes such a threshold.",
+      "evidence": ["none (grep of S1/S2/S3 for fallback/escalation found only model/rerouted and connection routing, no confidence gate)"],
+      "confidence": "low (design proposal)",
+      "validation": "calibrate with an eval harness measuring task success vs model tier; start at 0.7 and tune"
+    },
+    {
+      "id": "C17",
+      "claim": "Coucou is the only reversed tool with a hard, code-level round AND time budget: turnLimit('read')=25 / turnLimit('write')=80 turns, timeLimitMs 20 / 60 min; on error_max_turns it keeps the session and asks for the report once more with exactly 3 extra turns.",
+      "evidence": ["S3 agents.ts:238-239 verbatim 'function turnLimit(tools)' and 'function timeLimitMs(tools)'", "S3 agents.ts:357 'ask(REPORT_AGAIN, session, 3)'"],
+      "confidence": "high",
+      "relevance": "adopt 25/80 as the safe default and the +3-recovery pattern for our round-limit system"
+    },
+    {
+      "id": "C18",
+      "claim": "No reversed tool exposes per-message or per-model latency (p50/p95) or task success-rate telemetry in code; Claude Code JSON returns only total_cost_usd + token buckets, and Codex account/rateLimits/read returns only usedPercent/resetsAt. Latency/success benchmarks are therefore a build-time gap, not a reverse-engineering finding.",
+      "evidence": ["S3 usageOf() parses costUsd/input/cacheWrite/cacheRead/output/turns, no latency field", "S3 CodexPlanGauge.swift:41-70 reads usedPercent/resetsAt only", "grep of S1/S2/S3 for p50|p95|latency|successRate found no eval harness"],
+      "confidence": "high (absence)",
+      "validation": "build an eval harness in packages/agent: run N=50 KMP tasks (build fix, test fail, log triage, refactor) per model tier, record wall-clock and tokens, compute p50/p95 and pass@1 per tier"
+    }
+  ]
+}

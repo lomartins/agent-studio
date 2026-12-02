@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "msg-table",
+  "threadId": "thr-1",
+  "turnId": "turn-1",
+  "component": "table",
+  "props": {
+    "columns": [
+      "Module",
+      "Passed",
+      "Failed"
+    ],
+    "rows": [
+      [
+        "commonMain",
+        "42",
+        "0"
+      ],
+      [
+        "androidMain",
+        "17",
+        "1"
+      ]
+    ]
+  },
+  "state": "complete",
+  "a11yLabel": "GenUI table"
+}

@@ -1,0 +1,25 @@
+{
+  "version": "2026-12-02",
+  "currency": "USD",
+  "unit": "micro-USD per MTok (1 USD = 1000000)",
+  "multiplierUnit": "permille of input price (50 = 0.05x)",
+  "sources": [
+    "per-MTok prices: track-business/REPORT.md S18, re-verified 2026-12-02 (decisions.md B10)",
+    "cache multipliers: track-cost/REPORT.md section 3.1 (platform.claude.com prompt-caching, 2026-12-02)",
+    "OpenAI rows: [UNVERIFIED] not copied; add only after track-business verification"
+  ],
+  "rows": [
+    {"key": "haiku-5.5",  "displayName": "Haiku 5.5",  "provider": "anthropic", "apiModelId": null,
+     "inputMicroPerMTok": 100000,  "outputMicroPerMTok": 500000,
+     "cacheReadPermille": 100, "cacheWrite5mPermille": 1250, "cacheWrite1hPermille": 2000},
+    {"key": "sonnet-5.5", "displayName": "Sonnet 5.5", "provider": "anthropic", "apiModelId": null,
+     "inputMicroPerMTok": 2000000, "outputMicroPerMTok": 10000000,
+     "cacheReadPermille": 50, "cacheWrite5mPermille": 1250, "cacheWrite1hPermille": 2000},
+    {"key": "opus-5.5",   "displayName": "Opus 5.5",   "provider": "anthropic", "apiModelId": null,
+     "inputMicroPerMTok": 4000000, "outputMicroPerMTok": 20000000,
+     "cacheReadPermille": 50, "cacheWrite5mPermille": 1250, "cacheWrite1hPermille": 2000},
+    {"key": "fable-5.2",  "displayName": "Fable 5.2",  "provider": "anthropic", "apiModelId": null,
+     "inputMicroPerMTok": 8000000, "outputMicroPerMTok": 40000000,
+     "cacheReadPermille": 25, "cacheWrite5mPermille": 1250, "cacheWrite1hPermille": 2000}
+  ]
+}

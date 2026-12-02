@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "id": "msg-quick-replies",
+  "threadId": "thr-1",
+  "turnId": "turn-1",
+  "component": "quick_replies",
+  "props": {
+    "options": [
+      {
+        "id": "yes",
+        "label": "Yes"
+      },
+      {
+        "id": "no",
+        "label": "No"
+      }
+    ]
+  },
+  "state": "complete",
+  "a11yLabel": "GenUI quick replies"
+}

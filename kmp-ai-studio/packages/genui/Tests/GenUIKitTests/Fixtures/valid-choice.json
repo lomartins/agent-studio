@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "id": "msg-choice",
+  "threadId": "thr-1",
+  "turnId": "turn-1",
+  "component": "choice",
+  "props": {
+    "label": "Target",
+    "options": [
+      {
+        "value": "android",
+        "label": "Android"
+      },
+      {
+        "value": "ios",
+        "label": "iOS"
+      }
+    ],
+    "selected": "android"
+  },
+  "state": "complete",
+  "a11yLabel": "GenUI choice"
+}

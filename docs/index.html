@@ -1,0 +1,36 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>agent-studio</title><style>
+:root{color-scheme:dark;--bg:#0d1117;--card:#161b22;--line:#30363d;--fg:#e6edf3;--mut:#8b949e;--acc:#2dd4a7;--link:#58a6ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,Segoe UI,sans-serif;line-height:1.6}
+nav{position:sticky;top:0;z-index:5;background:#010409;border-bottom:1px solid var(--line);padding:10px 24px;display:flex;gap:20px;flex-wrap:wrap;align-items:center}
+nav b{color:var(--acc)}nav a{color:var(--fg);text-decoration:none}nav a:hover{color:var(--acc)}
+main{max-width:980px;margin:0 auto;padding:24px}
+a{color:var(--link)}
+pre{background:var(--card);padding:12px;overflow:auto;border-radius:6px}
+code{background:var(--card);padding:2px 5px;border-radius:4px}
+table{border-collapse:collapse;display:block;overflow-x:auto}
+th,td{border:1px solid var(--line);padding:6px 10px;vertical-align:top}
+img{max-width:100%;height:auto;border-radius:8px;border:1px solid var(--line)}
+.hero h1{font-size:2.2rem;margin:.2em 0}.hero p{color:var(--mut);font-size:1.1rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+a.card{display:block;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;color:inherit;text-decoration:none}
+a.card:hover{border-color:var(--acc)}a.card span{color:var(--mut);font-size:.92rem}
+</style></head><body><nav><b>agent-studio</b><a href="index.html">Home</a><a href="report.html">Final report</a>
+<a href="mockup.html">Mockup</a><a href="index.html#tracks">Tracks</a></nav><main>
+<div class="hero"><h1>agent-studio</h1>
+<p>One brief, seven parallel research agents, one synthesis. Resumable from disk, with a shared blackboard.
+The first study: an AI coding studio for Kotlin Multiplatform developers on macOS.</p></div>
+<div class="grid">
+<a class="card" href="report.html"><b>Final report</b><br><span>234 KB synthesis, 13 sections, 12 ADRs</span></a>
+<a class="card" href="mockup.html"><b>Interactive mockup</b><br><span>Self-contained macOS UI prototype (pt-BR, en, es; dark and light)</span></a>
+</div>
+<h2>Screens</h2>
+<p><a href="mockup.html"><img src="assets/mockup-dark-pt.png" alt="Mockup, dark theme, pt-BR"></a></p>
+<p><a href="mockup.html"><img src="assets/mockup-light-en.png" alt="Mockup, light theme, English"></a></p>
+<h2>How it was made</h2>
+<p><img src="assets/method-pipeline.svg" alt="Method pipeline"></p>
+<h2>What the research recommends building</h2>
+<p><img src="assets/architecture-overview.svg" alt="Architecture overview"></p>
+<h2 id="tracks">Track reports</h2>
+<div class="grid"><a class="card" href="tracks/track-chat-a.html"><b>W1 chat-a</b><br><span>Paperclip and OpenBot</span></a><a class="card" href="tracks/track-chat-b.html"><b>W2 chat-b</b><br><span>Claude Desktop, Codex, Coucou</span></a><a class="card" href="tracks/track-business.html"><b>W3 business</b><br><span>Plans, BYOK, provider terms</span></a><a class="card" href="tracks/track-ide.html"><b>W4 ide</b><br><span>VS Code, Kotlin LSP, Android Studio, Xcode</span></a><a class="card" href="tracks/track-devices.html"><b>W5 devices</b><br><span>Android and iOS device embedding</span></a><a class="card" href="tracks/track-cost.html"><b>W6 cost</b><br><span>Routing, cache, quotas, metering</span></a><a class="card" href="tracks/track-design.html"><b>W7 design</b><br><span>Tokens, layout, mockup, mascot, i18n</span></a></div>
+</main></body></html>

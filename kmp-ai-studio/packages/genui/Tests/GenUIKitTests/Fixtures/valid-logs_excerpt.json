@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "id": "msg-logs-excerpt",
+  "threadId": "thr-1",
+  "turnId": "turn-1",
+  "component": "logs_excerpt",
+  "props": {
+    "source": "logcat",
+    "lines": [
+      {
+        "level": "E",
+        "text": "AndroidRuntime: FATAL EXCEPTION: main <init>",
+        "ts": "12-02 14:00:01.123"
+      },
+      {
+        "level": "I",
+        "text": "ActivityManager: Start proc"
+      }
+    ],
+    "truncated": true
+  },
+  "state": "complete",
+  "a11yLabel": "GenUI logs excerpt"
+}

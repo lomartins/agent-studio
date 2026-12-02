@@ -1,0 +1,150 @@
+{
+ "track": "track-design",
+ "date": "2026-12-02",
+ "findings": [
+  {
+   "id": "pal-1",
+   "claim": "Palette passes WCAG 2.2 AA in light and dark: 58 checks, 0 FAIL (text >=4.5, UI >=3)",
+   "evidence": "track-design/contrast-report.json; tools/contrast.py",
+   "confidence": "high"
+  },
+  {
+   "id": "pal-2",
+   "claim": "Initial dark border #3B4B47 measured 1.88:1 on surface (FAIL); fixed to #6B7F79 = 4.07:1; border split into control and subtle tokens",
+   "evidence": "tools/contrast.py PALETTE",
+   "confidence": "high"
+  },
+  {
+   "id": "ref-1",
+   "claim": "Paperclip tokens are shadcn-style oklch with chroma 0; --radius 0.5rem; composer radius 16px",
+   "evidence": "paperclip ui/src/index.css:227-251,513",
+   "confidence": "high"
+  },
+  {
+   "id": "ref-2",
+   "claim": "Paperclip dark border is oklch(1 0 0 / 10%); likely below 3:1 for UI boundaries",
+   "evidence": "paperclip ui/src/index.css:713",
+   "confidence": "medium [INFERENCE]; validate by flattening alpha and computing ratio"
+  },
+  {
+   "id": "ref-3",
+   "claim": "Paperclip motion numbers live in CSS tokens (ease-out-expo cubic-bezier(.16,1,.3,1), 80/160 ms)",
+   "evidence": "paperclip ui/src/motion-tokens.css:4-8",
+   "confidence": "high"
+  },
+  {
+   "id": "ref-4",
+   "claim": "OpenBot dark canvas #141414, grouped surface #212121, 16px grouped radius, accent #007cf7",
+   "evidence": "openbot packages/brand/src/tokens.css:4-10,132",
+   "confidence": "high"
+  },
+  {
+   "id": "ref-5",
+   "claim": "OpenBot passes theme to sandboxed visuals via fragment 'openbot-theme=' and host-context-changed notification",
+   "evidence": "openbot packages/contracts/src/chat-visual.ts:12,15",
+   "confidence": "high"
+  },
+  {
+   "id": "ref-6",
+   "claim": "Coucou draws its mascot in code (TimelineView + Canvas); art/name reserved by LICENSE-ASSETS.md",
+   "evidence": "coucou NotchBuddy/Sources/App/BotCanvasView.swift:4,24,29; LICENSE-ASSETS.md",
+   "confidence": "high"
+  },
+  {
+   "id": "lay-1",
+   "claim": "Layout grid 56 / 264 / flex(min 520) / dock 440 with 40px titlebar and 24px status bar; no overflow at 1440x900",
+   "evidence": "mockup-src/styles.css:57-58; browser probe scrollWidth=1440",
+   "confidence": "high"
+  },
+  {
+   "id": "lay-2",
+   "claim": "Responsive breakpoints 1199 / 899 / 599 px (dock drawer, bottom sheet, single column)",
+   "evidence": "mockup-src/styles.css:248,256,265",
+   "confidence": "medium (child verified 1100/800/500, not re-run by orchestrator)"
+  },
+  {
+   "id": "rnd-1",
+   "claim": "DEFAULT_MAX_ROUNDS=25 at app.js:16; /rounds N clamp 1..200; limit card Continue = ceil(max*1.5)",
+   "evidence": "mockup-src/app.js:16,410-414,374-378; browser probe 'Rodadas 3/3'",
+   "confidence": "high"
+  },
+  {
+   "id": "cost-1",
+   "claim": "Cost in integer micro-USD; cache read 0.05x, write 1.25x; Haiku 4-round message observed US$ 0,0016",
+   "evidence": "mockup-src/app.js:157; browser probe",
+   "confidence": "high"
+  },
+  {
+   "id": "gui-1",
+   "claim": "GenUI validator: 9-type allow-list, maxString 2000, maxDepth 6, forbidden keys on*/href/src/style/html; probe returned forbiddenKey+unknownType",
+   "evidence": "mockup-src/app.js:611-647; browser probe",
+   "confidence": "high"
+  },
+  {
+   "id": "gui-2",
+   "claim": "Host context = {theme, locale, displayMode, platform, styles.variables(--color-*), tokens}; --color-* mapping is ours",
+   "evidence": "mockup-src/app.js:721; vscode mcpToolCallUI.ts:313-330",
+   "confidence": "medium [INFERENCE]; validate against MCP Apps McpUiHostContext schema"
+  },
+  {
+   "id": "i18n-1",
+   "claim": "3 locales x 226 flat keys, key/placeholder parity enforced by test; 6 plural keys; pt-BR 1->'1 rodada', 2->'2 rodadas'",
+   "evidence": "mockup-src/test_i18n.py; browser probe",
+   "confidence": "high"
+  },
+  {
+   "id": "i18n-2",
+   "claim": "Fallback chain active->en->key proven at runtime; missing key warns once",
+   "evidence": "browser probe studio.t()",
+   "confidence": "high"
+  },
+  {
+   "id": "i18n-3",
+   "claim": "Adding a locale needs zero code changes: dropped fr.json, build+test passed, option appeared; file removed afterwards",
+   "evidence": "build.py glob; app.js LOCALES from DOM; meta.name key",
+   "confidence": "high"
+  },
+  {
+   "id": "mas-1",
+   "claim": "Mascot Berilo/Beryl: 3 SVG moods themed by CSS vars; face contrast 10.03:1 dark / 5.28:1 light",
+   "evidence": "mockup-src/mascot.svg.html; contrast-report.json",
+   "confidence": "high"
+  },
+  {
+   "id": "mas-2",
+   "claim": "Mascot face unreadable below ~24px (review finding); minimum size 24px",
+   "evidence": "vision review of screenshots",
+   "confidence": "medium [INFERENCE]; validate by 16px render"
+  },
+  {
+   "id": "mas-3",
+   "claim": "Brand clearance for Berilo/Beryl not performed",
+   "evidence": "n/a",
+   "confidence": "UNVERIFIED"
+  },
+  {
+   "id": "sec-1",
+   "claim": "No innerHTML/outerHTML/insertAdjacentHTML/eval in app.js; build fails on any external URL",
+   "evidence": "grep; build.py guard",
+   "confidence": "high"
+  }
+ ],
+ "open_questions": [
+  "Validate Paperclip dark border contrast after alpha flatten",
+  "Render mascot at 16px",
+  "Trademark search for Berilo/Beryl",
+  "MCP Apps McpUiHostContext schema vs our --color-* aliases",
+  "SwiftUI token port generated from contrast.py",
+  "Human QA on a Retina Mac display"
+ ],
+ "run_log": {
+  "orchestrator_tool_calls_approx": 50,
+  "subagent": {
+   "calls": 23,
+   "seconds": 882,
+   "input_tokens": 2417673,
+   "output_tokens": 117023,
+   "cost_usd_est": 1.97
+  }
+ }
+}

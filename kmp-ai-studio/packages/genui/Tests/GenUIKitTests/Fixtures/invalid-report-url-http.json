@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "id": "msg-build-result",
+  "threadId": "thr-1",
+  "turnId": "turn-1",
+  "component": "build_result",
+  "props": {
+    "target": ":composeApp",
+    "variant": "debug",
+    "status": "failed",
+    "durationMs": 18400,
+    "warningCount": 2,
+    "errors": [
+      {
+        "file": "shared/src/commonMain/kotlin/App.kt",
+        "line": 12,
+        "message": "Unresolved reference: foo"
+      }
+    ],
+    "reportUrl": "http://example.com/x"
+  },
+  "state": "complete",
+  "a11yLabel": "GenUI build result"
+}

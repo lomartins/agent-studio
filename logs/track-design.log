@@ -1,0 +1,277 @@
+=== [run] track-design tentativa 1 (anthropic/claude-sonnet-5-5 high) ===
+│ track-design/tools/contrast.py
+│ @@ -0,0 +1,91 @@
+│ +#!/usr/bin/env python3
+│ +"""WCAG 2.2 contrast checker for track-design tokens.
+│ +Source of truth for the palette: PALETTE below. tokens.css is generated from it (--emit-css).
+│ +Rules: text pairs >= 4.5:1 (SC 1.4.3); UI/graphic pairs >= 3:1 (SC 1.4.11).
+│ +Usage: python3 contrast.py [--emit-css] [--json]
+│ +"""
+│ +import json, sys
+│ +
+│ +def lin(c):
+│ +    c /= 255
+│ +    return c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4
+│ +
+│ +def lum(h):
+│ +    h = h.lstrip('#'); r, g, b = (int(h[i:i+2], 16) for i in (0, 2, 4))
+│ +    return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b)
+│ +
+│ +def ratio(a, b):
+│ +    la, lb = sorted((lum(a), lum(b)), reverse=True)
+│ +    return (la + 0.05) / (lb + 0.05)
+│ +
+│ +# Stone (basalt/marble) neutrals + jade primary + amethyst secondary + citrine accent
+│ +PALETTE = {
+│ + 'dark': {
+│ +  'bg': '#0E1312', 'surface': '#151C1A', 'surface-2': '#1D2724', 'surface-3': '#26322F',
+│ +  'border': '#3B4B47', 'border-subtle': '#2A3733',
+│ +  'text': '#E8EFED', 'text-muted': '#A3B3AE', 'text-faint': '#7F918B',
+│ +  'primary': '#34D3A5', 'on-primary': '#04120D', 'primary-hover': '#5FE0BB',
+│ +  'secondary': '#B49CFF', 'on-secondary': '#140B33',
+│ +  'accent': '#F3BE55', 'on-accent': '#1F1400',
+│ +  'success': '#6FD87A', 'warning': '#F3BE55', 'error': '#FF7A88', 'info': '#79B2FF',
+│ +  'focus': '#7FE8C8',
+│ + },
+│ + 'light': {
+│ +  'bg': '#F3F6F5', 'surface': '#FFFFFF', 'surface-2': '#E9EFED', 'surface-3': '#DCE5E2',
+│ +  'border': '#7C8E88', 'border-subtle': '#CBD6D2',
+│ +  'text': '#101A17', 'text-muted': '#44564F', 'text-faint': '#5C6E68',
+│ +  'primary': '#0B7A63', 'on-primary': '#FFFFFF', 'primary-hover': '#096650',
+│ +  'secondary': '#5B3FC4', 'on-secondary': '#FFFFFF',
+│ +  'accent': '#8A5A00', 'on-accent': '#FFFFFF',
+│ +  'success': '#1B7A2B', 'warning': '#8A5A00', 'error': '#B3263A', 'info': '#1D5FBF',
+│ +  'focus': '#0B7A63',
+│ + },
+│ +}
+│ +
+│ +# (fg, bg, min, label)
+│ +def checks(t):
+│ +    P = []
+│ +    for bg in ('bg', 'surface', 'surface-2'):
+│ +        P += [('text', bg, 4.5, 'body text'), ('text-muted', bg, 4.5, 'secondary text')]
+│ +    P += [('text-faint', 'surface', 4.5, 'placeholder / hint (kept AA)')]
+│ +    P += [('on-primary', 'primary', 4.5, 'primary button label'),
+│ +          ('on-secondary', 'secondary', 4.5, 'secondary button label'),
+│ +          ('on-accent', 'accent', 4.5, 'accent chip label')]
+│ +    for k in ('primary', 'secondary', 'accent', 'success', 'warning', 'error', 'info'):
+│ +        P += [(k, 'surface', 4.5, f'{k} as text/link on surface'), (k, 'bg', 4.5, f'{k} as text on bg')]
+│ +    P += [('border', 'surface', 3.0, 'input/control boundary (SC 1.4.11)'),
+│ +          ('border', 'bg', 3.0, 'control boundary on bg'),
+│ +          ('focus', 'surface', 3.0, 'focus ring'), ('focus', 'bg', 3.0, 'focus ring on bg'),
+│ +          ('primary', 'surface-2', 3.0, 'primary icon on surface-2')]
+│ +    return P
+│ +
+│ +def run():
+│ +    out, fails = {}, 0
+│ +    for mode, t in PALETTE.items():
+│ +        rows = []
+│ +        for fg, bg, mn, label in checks(t):
+│ +            r = ratio(t[fg], t[bg]); ok = r >= mn; fails += (not ok)
+│ +            rows.append({'fg': fg, 'bg': bg, 'fg_hex': t[fg], 'bg_hex': t[bg], 'ratio': round(r, 2), 'min': mn, 'pass': ok, 'use': label})
+│ +        out[mode] = rows
+│ +    return out, fails
+│ +
+│ +def emit_css():
+│ +    lines = []
+│ +    for mode, sel in (('light', ':root, :root[data-theme="light"]'), ('dark', ':root[data-theme="dark"]')):
+│ +        lines.append(sel + ' {')
+│ +        for k, v in PALETTE[mode].items():
+│ +            lines.append(f'  --c-{k}: {v};')
+│ +        lines.append('}')
+│ … omitted 13 diff line(s) across 1 additional file(s)/section(s)
+│ track-design/mockup-src/mascot.svg.html
+│ @@ -0,0 +1,51 @@
+│ +<!-- Berilo mascot: hexagonal beryl crystal, 3 moods. viewBox 0 0 96 96.
+│ +     Colors come from CSS custom properties (themeable): --c-primary, --c-on-primary, --c-accent.
+│ +     Facets are white/black overlays so any base hue works. Original design; shares nothing with Coucou/Mochi. -->
+│ +<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+│ +  <defs>
+│ +    <g id="berilo-body">
+│ +      <polygon points="48,10 81.9,29.5 81.9,68.5 48,88 14.1,68.5 14.1,29.5" fill="var(--c-primary)"/>
+│ +      <polygon points="48,10 81.9,29.5 48,49" fill="#fff" opacity=".30"/>
+│ +      <polygon points="14.1,29.5 48,10 48,49" fill="#fff" opacity=".16"/>
+│ +      <polygon points="81.9,29.5 81.9,68.5 48,49" fill="#000" opacity=".06"/>
+│ +      <polygon points="81.9,68.5 48,88 48,49" fill="#000" opacity=".22"/>
+│ +      <polygon points="48,88 14.1,68.5 48,49" fill="#000" opacity=".14"/>
+│ +      <polygon points="14.1,68.5 14.1,29.5 48,49" fill="#fff" opacity=".04"/>
+│ +      <polyline points="48,10 48,49 81.9,29.5 M48,49 48,88 M48,49 14.1,29.5" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1"/>
+│ +      <polygon points="48,10 81.9,29.5 81.9,68.5 48,88 14.1,68.5 14.1,29.5" fill="none" stroke="var(--c-on-primary)" stroke-opacity=".55" stroke-width="2" stroke-linejoin="round"/>
+│ +      <!-- face plate: keeps the face readable on every facet -->
+│ +      <ellipse cx="48" cy="52" rx="24" ry="17" fill="#fff" opacity=".20"/>
+│ +    </g>
+│ +
+│ +    <symbol id="mascot-neutral" viewBox="0 0 96 96">
+│ +      <use href="#berilo-body"/>
+│ +      <circle cx="38" cy="48" r="3.4" fill="var(--c-on-primary)"/>
+│ +      <circle cx="58" cy="48" r="3.4" fill="var(--c-on-primary)"/>
+│ +      <path d="M41 58 Q48 64 55 58" fill="none" stroke="var(--c-on-primary)" stroke-width="2.6" stroke-linecap="round"/>
+│ +    </symbol>
+│ +
+│ +    <symbol id="mascot-thinking" viewBox="0 0 96 96">
+│ +      <use href="#berilo-body"/>
+│ +      <!-- eyes glance up-right; left brow raised -->
+│ +      <circle cx="38" cy="48" r="4.6" fill="#fff" opacity=".9"/>
+│ +      <circle cx="58" cy="48" r="4.6" fill="#fff" opacity=".9"/>
+│ +      <circle cx="39.6" cy="46.4" r="2.5" fill="var(--c-on-primary)"/>
+│ +      <circle cx="59.6" cy="46.4" r="2.5" fill="var(--c-on-primary)"/>
+│ +      <path d="M32 40 Q38 36 44 39" fill="none" stroke="var(--c-on-primary)" stroke-width="2.4" stroke-linecap="round"/>
+│ +      <ellipse cx="50" cy="60" rx="3.2" ry="2.4" fill="var(--c-on-primary)"/>
+│ +      <circle class="think-dot d1" cx="76" cy="14" r="2.6" fill="var(--c-accent)"/>
+│ +      <circle class="think-dot d2" cx="84" cy="9" r="3.2" fill="var(--c-accent)"/>
+│ +      <circle class="think-dot d3" cx="92" cy="4" r="3.8" fill="var(--c-accent)"/>
+│ +    </symbol>
+│ +
+│ +    <symbol id="mascot-success" viewBox="0 0 96 96">
+│ +      <use href="#berilo-body"/>
+│ +      <path d="M32 50 Q38 42 44 50" fill="none" stroke="var(--c-on-primary)" stroke-width="3" stroke-linecap="round"/>
+│ +      <path d="M52 50 Q58 42 64 50" fill="none" stroke="var(--c-on-primary)" stroke-width="3" stroke-linecap="round"/>
+│ +      <path d="M38 57 Q48 69 58 57 Z" fill="var(--c-on-primary)" stroke="var(--c-on-primary)" stroke-width="2" stroke-linejoin="round"/>
+│ +      <ellipse cx="30" cy="58" rx="4" ry="2.6" fill="var(--c-accent)" opacity=".75"/>
+│ +      <ellipse cx="66" cy="58" rx="4" ry="2.6" fill="var(--c-accent)" opacity=".75"/>
+│ +      <path class="spark" d="M82 8 L84 14 L90 16 L84 18 L82 24 L80 18 L74 16 L80 14 Z" fill="var(--c-accent)"/>
+│ +    </symbol>
+│ +  </defs>
+│ +</svg>
+│ shared/from-track-design.md
+│ @@ -0,0 +1,27 @@
+│ +# from-track-design (W7: tokens, layout, mockup, mascot)
+│ +Status: in progress (2026-12-02). Evidence: Paperclip 0abb7834 ui/src/index.css, OpenBot 0d2cf1e docs/i18n.md, Coucou f374e781 NotchBuddy/Sources/App/BotCanvasView.swift, VS Code parts via track-ide.
+│ +
+│ +## Key findings
+│ +- Paperclip tokens are shadcn-style: oklch neutrals (chroma 0), --radius 0.5rem, dark via .dark, border dark = oklch(1 0 0 / 10%) (ui/src/index.css:227-251, 681-724). Border at 10% alpha fails WCAG 1.4.11 (3:1); we use an opaque border token measured >=3:1.
+│ +- Paperclip motion tokens live in CSS (ui/src/motion-tokens.css: ease-out-expo cubic-bezier(.16,1,.3,1), instant 80ms, fast 160ms). Copy the pattern.
+│ +- Coucou draws Mochi in code (SwiftUI TimelineView + Canvas, BotCanvasView.swift:4,24,29); art is NOT licensed for reuse (LICENSE-ASSETS.md). Our mascot is original.
+│ +- OpenBot passes theme to sandboxed visuals via URL fragment `openbot-theme=` (chat-visual.ts:12); VS Code MCP Apps host context carries theme, --color-* vars, locale (track-ide). Our GenUI host context = {theme, tokens, locale}.
+│ +- Palette (stone neutrals + jade primary + amethyst secondary + citrine accent) validated by track-design/tools/contrast.py: 0 failures, light and dark, text >=4.5, UI >=3.
+│ +
+│ +## Decisions
+│ +- Mascot: Berilo (pt-BR, es) / Beryl (en); hex beryl crystal, 3 moods, inline SVG using CSS vars.
+│ +- Dark default; light + auto. Tokens as CSS custom properties `--c-*`; sizes/radius/motion tokens separate.
+│ +- Layout: titlebar 40px | activity rail 56 | sidebar 264 | chat flex | right dock 440 (tabs Devices/Code/GenUI) | status bar 24. 1440x900 reference.
+│ +- i18n in mockup: per-locale JSON blocks, Intl.PluralRules/NumberFormat/DateTimeFormat, chain pt-BR -> en, `data-i18n` attrs.
+│ +
+│ +## Terms
+│ +- Host context: object {theme, locale, tokens} sent to every GenUI component.
+│ +- Berilo: mascot name (pt-BR/es); Beryl (en).
+│ +
+│ +## Open questions for other tracks
+│ +- track-cost: economy-mode gauge shows usedPercent + resetsAt + cost/message; I use your 0.05x cache-read multiplier and 5.5 prices in the mock meter. Confirm final table.
+│ +- track-devices: devices panel has Android and iOS tabs with a shared placeholder contract {state: idle|booting|streaming|error, frameSource, size}. Confirm field names.
+│ +- track-business: plan names in UI strings use Starter/Team/Enterprise only; no prices hardcoded in locale files.
+│ +
+│ +## Contradictions with other tracks
+│ +- None so far.
+│ track-design/REPORT.md
+│ @@ -0,0 +1,217 @@
+│ +# track-design REPORT (W7): tokens, layout, mockup, mascot, UI i18n
+│ +
+│ +Date: 2026-12-02. Language: direct technical English. Inference is tagged [INFERENCE] with a validation command. Every claim carries a `path:line` or a measured number.
+│ +
+│ +## 0. Deliverables and status
+│ +
+│ +| Deliverable | Path | Status (measured) |
+│ +|---|---|---|
+│ +| Self-contained mockup | `apps/macos/mockup/index.html` | 142,917 bytes, 0 external URLs (build guard), opens via `file://` |
+│ +| Mockup sources | `track-design/mockup-src/` (template.html, styles.css, app.js 941 lines, locales/*.json, build.py, test_i18n.py) | `build.py` + `test_i18n.py` pass; 226 keys x 3 locales |
+│ +| Palette source of truth | `track-design/tools/contrast.py` | 58 pair checks (29 light + 29 dark), 0 FAIL |
+│ +| Contrast evidence | `track-design/contrast-report.json` | generated by `python3 tools/contrast.py --json` |
+│ +| Mascot | `track-design/mockup-src/mascot.svg.html` | 3 moods, themeable via CSS vars |
+│ +
+│ +Pins (read-only references): Paperclip `0abb7834` (MIT, 2026-12-01), OpenBot `0d2cf1e` (PolyForm-NC; track-chat-a pinned d423a107, local clone is newer, only tokens read), Coucou `f374e781` (MIT code, art NOT licensed: `LICENSE-ASSETS.md`), VS Code `045ab5fb` (via track-ide). Rebuild: `cd track-design/mockup-src && python3 build.py && python3 test_i18n.py`.
+│ +
+│ +Cost log (this track): orchestrator about 45 tool calls, round limit never reached; own tokens not exposed by the runtime [UNVERIFIED]. Mockup subagent (claude-sonnet-5-5): 23 API calls, 882 s, 2,417,673 input / 117,023 output tokens, est. $1.97 (delegation result). 4 post-review patch rounds were done by the orchestrator.
+│ +
+│ +## 1. Recovered state
+│ +
+│ +track-design/ was empty at start; no checkpoint. All 7 `shared/from-*.md` read at start and re-read before this report (no new entries touching design after mtime 10:45).
+│ +
+│ +## 2. Reference design systems (measured from code)
+│ +
+│ +| Product | Token source | Values (verbatim) | Verdict for us |
+│ +|---|---|---|---|
+│ +| Paperclip (MIT) | `ui/src/index.css:227-251` | `--radius: 0.5rem; --background: oklch(1 0 0); --foreground: oklch(0.145 0 0); --primary: oklch(0.205 0 0); --border: oklch(0.922 0 0)` | Neutral-only palette, chroma 0. Copy structure (semantic names), not the grey look. |
+│ +| Paperclip dark | `index.css:681-724` | `--background: oklch(0.205 0 0); --border: oklch(1 0 0 / 10%)` | 10% alpha border on dark fails WCAG 1.4.11 (3:1) [INFERENCE: validate with `contrast.py` after flattening alpha]. We use an opaque border. |
+│ +| Paperclip type/motion | `index.css:157`, `motion-tokens.css:4-8` | `--font-sans: "InterVariable", ... system-ui, -apple-system`; `--motion-ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1); --motion-duration-instant: 80ms; --motion-duration-fast: 160ms` | Copy: motion numbers live in CSS tokens. 29 `prefers-reduced-motion` blocks in index.css. |
+│ +| Paperclip composer | `index.css:513` | `--radius-task-composer: 16px` | Composer radius 16px; we use `--r-lg: 16px`. |
+│ +| OpenBot | `packages/brand/src/tokens.css:4-10,132` | `--openbot-bg-native-canvas: #141414; --openbot-bg-grouped: #212121; --openbot-radius-grouped: 16px; --openbot-accent: #007cf7` | Dark canvas near #141414 + one blue accent. Native tokens split from web tokens (`tokens-native.css`). Copy the split idea only (license). |
+│ +| OpenBot to GenUI | `packages/contracts/src/chat-visual.ts:12,14-16` | `CHAT_VISUAL_THEME_FRAGMENT = "openbot-theme="`; `ui/notifications/host-context-changed`; heights 80-2000 | Theme reaches the sandbox by URL fragment + host-context notification. Our host context object does the same (section 8). |
+│ +| Coucou (MIT code, art reserved) | `NotchBuddy/Sources/App/BotCanvasView.swift:4,24,29` | `TimelineView(.animation(minimumInterval:...))` driving a `Canvas` that calls `BotEngine.draw()` | Mascot is drawn in code, no bitmap assets. We do SVG now, SwiftUI Canvas later. Name/art must not be reused (`LICENSE-ASSETS.md`). |
+│ +| VS Code | track-ide REPORT s2: `layoutService.ts:22-32` | Parts: titlebar, banner, activitybar, sidebar, panel, auxiliarybar, editor, statusbar | Layout vocabulary reused (section 5). |
+│ +
+│ +## 3. What makes the chat feel modern (each rule tied to evidence or a measured value)
+│ +
+│ +1. One accent hue, neutral surfaces: OpenBot (`#007cf7` on `#141414`) and Paperclip (chroma 0 + one primary). Ours: neutrals tinted toward jade (hue ~165, chroma <0.02) + one primary. Measured: primary on surface 9.07:1 (dark), 5.28:1 (light).
+│ +2. Three elevation levels by surface color, not heavy shadows in dark mode: `--c-surface`, `-2`, `-3` (OpenBot uses bg-surface #212121 / raised #242424, same idea). Light mode uses `--shadow-1/2`.
+│ +3. Radius scale 6 / 10 / 16: controls 10, cards 10, composer and bubbles 16 (matches Paperclip 16px composer, OpenBot 16px grouped).
+│ +4. Type: system stack first, because the target is macOS (`-apple-system, 'SF Pro Text', system-ui`), `styles.css:5`. UI 13px, chat body 14.5px, line-height 1.55 (`styles.css:7`). Monospace `ui-monospace, 'SF Mono', Menlo`. No webfont download, keeps the mockup offline. Paperclip ships Inter (`index.css:157`); we do not need it on macOS.
+│ +5. Streaming is the primary micro-interaction: thinking bubble (mascot `thinking`), token-by-token text at ~30 ms/token, Send becomes Stop, `aria-live="polite"` region, Esc stops. Reduced motion disables animation (`styles.css:243`).
+│ +6. States are designed, not defaulted: empty (mascot + 3 suggestions), loading (device skeleton 1.2 s), error (inline card, calm tone, Retry), limit reached (amber card, Continue +50% / Stop), empty logs (`.log:empty::before`), empty event log.
+│ +7. Cost and rounds are visible without opening a menu: strip above composer `Rodadas 3/25` + progress bar + Cancel; cost line under composer; status bar repeats rounds and session cost (review feedback: redundancy accepted on purpose, status bar is the persistent copy).
+│ +8. Shortcuts shown as glyphs (`⌘⇧P`, `⌘1`, `⌘2`), handlers accept Cmd or Ctrl (`app.js:926` `e.metaKey || e.ctrlKey`).
+│ +9. Color is never the only cue: log levels use a letter (V/D/I/W/E) plus color; breakpoints use a filled shape; errors carry text.
+│ +
+│ +## 4. Palette (tokens as code) and measured contrast
+│ +
+│ +Concept: stone + jewel. Neutrals = basalt (dark) and marble (light); primary = jade; secondary = amethyst; accent = citrine; states = emerald (success), citrine (warning), ruby (error), sapphire (info). Source: `tools/contrast.py` `PALETTE`; CSS generated by `python3 tools/contrast.py --emit-css` into `mockup-src/tokens.palette.css`.
+│ +
+│ +```css
+│ +:root, :root[data-theme="light"] { --c-bg:#F3F6F5; --c-surface:#FFFFFF; --c-surface-2:#E9EFED; --c-surface-3:#DCE5E2;
+│ +  --c-border:#7C8E88; --c-border-subtle:#CBD6D2; --c-text:#101A17; --c-text-muted:#44564F; --c-text-faint:#5C6E68;
+│ +  --c-primary:#0B7A63; --c-on-primary:#FFFFFF; --c-secondary:#5B3FC4; --c-accent:#8A5A00;
+│ +  --c-success:#1B7A2B; --c-warning:#8A5A00; --c-error:#B3263A; --c-info:#1D5FBF; --c-focus:#0B7A63; }
+│ +:root[data-theme="dark"] { --c-bg:#0E1312; --c-surface:#151C1A; --c-surface-2:#1D2724; --c-surface-3:#26322F;
+│ +  --c-border:#6B7F79; --c-border-subtle:#2A3733; --c-text:#E8EFED; --c-text-muted:#A3B3AE; --c-text-faint:#7F918B;
+│ +  --c-primary:#34D3A5; --c-on-primary:#04120D; --c-secondary:#B49CFF; --c-accent:#F3BE55;
+│ +  --c-success:#6FD87A; --c-warning:#F3BE55; --c-error:#FF7A88; --c-info:#79B2FF; --c-focus:#7FE8C8; }
+│ +```
+│ +
+│ +Measured contrast (WCAG 2.2 relative luminance formula; thresholds from SC 1.4.3 = 4.5:1 text and SC 1.4.11 = 3:1 UI, w3.org Understanding pages fetched 2026-12-02):
+│ +
+│ +| Pair | Dark colors | Dark | Light colors | Light | Min |
+│ +|---|---|---|---|---|---|
+│ +| text / surface | #E8EFED / #151C1A | 14.84 | #101A17 / #FFFFFF | 17.76 | 4.5 |
+│ +| text-muted / surface | #A3B3AE / #151C1A | 7.93 | #44564F / #FFFFFF | 7.81 | 4.5 |
+│ +| text-faint / surface | #7F918B / #151C1A | 5.22 | #5C6E68 / #FFFFFF | 5.40 | 4.5 |
+│ +| on-primary / primary | #04120D / #34D3A5 | 10.03 | #FFFFFF / #0B7A63 | 5.28 | 4.5 |
+│ +| on-secondary / secondary | #140B33 / #B49CFF | 8.12 | #FFFFFF / #5B3FC4 | 7.11 | 4.5 |
+│ +| on-accent / accent | #1F1400 / #F3BE55 | 10.63 | #FFFFFF / #8A5A00 | 5.93 | 4.5 |
+│ +| primary / surface | #34D3A5 / #151C1A | 9.07 | #0B7A63 / #FFFFFF | 5.28 | 4.5 |
+│ +| error / surface | #FF7A88 / #151C1A | 6.92 | #B3263A / #FFFFFF | 6.45 | 4.5 |
+│ +| success / surface | #6FD87A / #151C1A | 9.71 | #1B7A2B / #FFFFFF | 5.43 | 4.5 |
+│ +| info / surface | #79B2FF / #151C1A | 7.94 | #1D5FBF / #FFFFFF | 6.10 | 4.5 |
+│ +| border / surface (control) | #6B7F79 / #151C1A | 4.07 | #7C8E88 / #FFFFFF | 3.45 | 3.0 |
+│ +| focus / surface | #7FE8C8 / #151C1A | 11.77 | #0B7A63 / #FFFFFF | 5.28 | 3.0 |
+│ … omitted 139 diff line(s) across 1 additional file(s)/section(s)
+W7 (track-design) está pronto: o mockup, o `REPORT.md`, o `sources.md` e o `findings.json` estão escritos. Reconstruí o mockup do zero e conferi no navegador.
+
+**O que foi entregue**
+- **Mockup:** `apps/macos/mockup/index.html`, com 142.917 bytes, tudo inline e nenhuma URL externa (o `build.py` falha se aparecer uma). Abre via `file://`. As fontes ficam em `track-design/mockup-src/`, e o build é `python3 build.py && python3 test_i18n.py`.
+- **Paleta:** pedra (basalto/mármore) com jade, ametista e citrino. A fonte dos valores é `tools/contrast.py`. Os 58 pares passam no WCAG 2.2 AA, em claro e escuro.
+- **Mascote:** Berilo (pt-BR e es) e Beryl (en), um cristal hexagonal de berilo em SVG, com 3 humores (neutro, pensando, sucesso). A voz é escrita nativamente em cada idioma, não traduzida.
+- **i18n:** pt-BR é o padrão, com en e es. Há 226 chaves por idioma, com paridade garantida por teste. O fallback é idioma ativo, depois en, depois a própria chave, e o plural usa ICU. Para provar que não precisa mexer em código, criei um `fr.json` de teste e o idioma apareceu no seletor. Depois removi o arquivo e refiz o build.
+
+**O que verifiquei no navegador (1440×900)**
+- O layout fica sem overflow, no tema escuro e no claro.
+- O streaming funciona, e o limite de rodadas aparece com `/rounds 3`.
+- O validador do GenUI rejeita `onClick` e `iframe`, e o fallback e o plural de pt-BR se comportam como esperado.
+
+**Ressalvas**
+- O subagente reportou os breakpoints responsivos (1100, 800 e 500 px) sem overflow; eu não repeti esses testes.
+- A revisão visual foi feita por um modelo de visão em screenshots, não por uma pessoa. Falta conferir num Mac com tela Retina.
+- A autorização de marca para Berilo/Beryl não foi feita. Marquei como `[UNVERIFIED]`.
+- Não deixe o rosto do mascote abaixo de 24px, porque abaixo disso ele vira uma mancha (achado da revisão).
+- A borda escura do Paperclip, com 10% de alfa, provavelmente não chega a 3:1. Isso é `[INFERENCE]`, com o comando de validação no relatório.
+
+**Custos**
+- O subagente que montou o mockup gastou 2,42 M de tokens de entrada e 117 mil de saída, em 23 chamadas e 882 s, a cerca de US$ 1,97 estimados.
+- Meus tokens não são expostos pelo runtime, e marquei isso como `[UNVERIFIED]`.
+
+Atualizei também `shared/from-track-design.md` e `progress.md`. Respondi nesses arquivos aos pedidos de track-ide (nomes `--color-*` no contexto do host), track-cost (medidor de custo) e track-devices (contrato do painel de dispositivos).
+
+Tudo está em `/home/lomartins/research/agent-studio/`.
+
+déjà vu: Rules: each worker writes only in its own folder with `REPOR… (hermes, Dec 2, deja:local-59e02e) — reusing it.
+
+session_id: local-34f4601f72629e7e29d68b5bdd6d4cf35f489d3b5e672a8a2c8ef454707f7b8d
+[ok] track-design

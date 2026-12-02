@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 520" font-family="system-ui, -apple-system, Segoe UI, sans-serif" role="img" aria-labelledby="t d">
+  <title id="t">agent-studio method pipeline</title>
+  <desc id="d">A master brief feeds run.sh, which launches seven parallel track workers in waves of three. They share a blackboard and write to disk. A synthesis worker reads everything and produces the final report, an ADR set and a mockup.</desc>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8b949e"/></marker>
+  </defs>
+  <rect width="1000" height="520" rx="16" fill="#0d1117"/>
+  <text x="500" y="38" text-anchor="middle" fill="#e6edf3" font-size="20" font-weight="700">agent-studio: 7 parallel workers + 1 synthesis, all state on disk</text>
+
+  <!-- brief + runner -->
+  <rect x="30" y="80" width="150" height="70" rx="10" fill="#161b22" stroke="#30363d"/>
+  <text x="105" y="110" text-anchor="middle" fill="#e6edf3" font-size="15" font-weight="600">research-brief.md</text>
+  <text x="105" y="132" text-anchor="middle" fill="#8b949e" font-size="12">master brief</text>
+  <rect x="30" y="190" width="150" height="90" rx="10" fill="#161b22" stroke="#2dd4a7"/>
+  <text x="105" y="222" text-anchor="middle" fill="#2dd4a7" font-size="15" font-weight="600">run.sh</text>
+  <text x="105" y="244" text-anchor="middle" fill="#8b949e" font-size="12">waves of 3 · 500 rounds</text>
+  <text x="105" y="262" text-anchor="middle" fill="#8b949e" font-size="12">backoff + retry</text>
+  <path d="M105 150V188" stroke="#8b949e" stroke-width="2" marker-end="url(#a)"/>
+
+  <!-- workers -->
+  <g font-size="12" fill="#e6edf3">
+    <rect x="250" y="70" width="230" height="44" rx="8" fill="#161b22" stroke="#30363d"/><text x="365" y="98" text-anchor="middle">W1 chat-a · Paperclip, OpenBot</text>
+    <rect x="250" y="124" width="230" height="44" rx="8" fill="#161b22" stroke="#30363d"/><text x="365" y="152" text-anchor="middle">W2 chat-b · Claude/Codex/Coucou</text>
+    <rect x="250" y="178" width="230" height="44" rx="8" fill="#161b22" stroke="#30363d"/><text x="365" y="206" text-anchor="middle">W3 business · plans, BYOK</text>
+    <rect x="250" y="232" width="230" height="44" rx="8" fill="#161b22" stroke="#30363d"/><text x="365" y="260" text-anchor="middle">W4 ide · VS Code, KMP tooling</text>
+    <rect x="250" y="286" width="230" height="44" rx="8" fill="#161b22" stroke="#30363d"/><text x="365" y="314" text-anchor="middle">W5 devices · Android, iOS</text>
+    <rect x="250" y="340" width="230" height="44" rx="8" fill="#161b22" stroke="#30363d"/><text x="365" y="368" text-anchor="middle">W6 cost · cache, routing</text>
+    <rect x="250" y="394" width="230" height="44" rx="8" fill="#161b22" stroke="#30363d"/><text x="365" y="422" text-anchor="middle">W7 design · tokens, mockup</text>
+  </g>
+  <path d="M180 235H215" fill="none" stroke="#8b949e" stroke-width="2"/>
+  <path d="M215 92V416" stroke="#8b949e" stroke-width="2"/>
+  <path d="M215 92H248" stroke="#8b949e" stroke-width="2" marker-end="url(#a)"/><path d="M215 146H248" stroke="#8b949e" stroke-width="2" marker-end="url(#a)"/><path d="M215 200H248" stroke="#8b949e" stroke-width="2" marker-end="url(#a)"/><path d="M215 254H248" stroke="#8b949e" stroke-width="2" marker-end="url(#a)"/><path d="M215 308H248" stroke="#8b949e" stroke-width="2" marker-end="url(#a)"/><path d="M215 362H248" stroke="#8b949e" stroke-width="2" marker-end="url(#a)"/><path d="M215 416H248" stroke="#8b949e" stroke-width="2" marker-end="url(#a)"/>
+
+  <!-- blackboard -->
+  <rect x="520" y="160" width="190" height="160" rx="12" fill="#1b1530" stroke="#a78bfa" stroke-width="2"/>
+  <text x="615" y="196" text-anchor="middle" fill="#c4b5fd" font-size="16" font-weight="700">shared/ blackboard</text>
+  <text x="615" y="222" text-anchor="middle" fill="#c9d1d9" font-size="12">from-track-*.md</text>
+  <text x="615" y="242" text-anchor="middle" fill="#c9d1d9" font-size="12">one owner per file</text>
+  <text x="615" y="262" text-anchor="middle" fill="#c9d1d9" font-size="12">requests + answers</text>
+  <text x="615" y="282" text-anchor="middle" fill="#c9d1d9" font-size="12">between tracks</text>
+  <path d="M480 250H518" stroke="#a78bfa" stroke-width="2" marker-end="url(#a)" marker-start="url(#a)"/>
+
+  <!-- disk -->
+  <rect x="520" y="350" width="190" height="88" rx="12" fill="#10231f" stroke="#2dd4a7"/>
+  <text x="615" y="380" text-anchor="middle" fill="#2dd4a7" font-size="15" font-weight="700">track-*/ on disk</text>
+  <text x="615" y="402" text-anchor="middle" fill="#c9d1d9" font-size="12">REPORT · sources</text>
+  <text x="615" y="420" text-anchor="middle" fill="#c9d1d9" font-size="12">findings.json · progress.md</text>
+  <path d="M480 400H518" stroke="#2dd4a7" stroke-width="2" marker-end="url(#a)"/>
+  <path d="M615 350V322" stroke="#8b949e" stroke-width="2" stroke-dasharray="5 4"/>
+  <path d="M520 430C470 480 300 495 105 482V282" fill="none" stroke="#2dd4a7" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#a)"/>
+  <text x="330" y="506" text-anchor="middle" fill="#2dd4a7" font-size="12">resume: rerun skips finished tracks, continues the rest from progress.md</text>
+
+  <!-- synthesis -->
+  <rect x="780" y="190" width="190" height="100" rx="12" fill="#161b22" stroke="#fbbf24" stroke-width="2"/>
+  <text x="875" y="224" text-anchor="middle" fill="#fbbf24" font-size="16" font-weight="700">W8 synthesis</text>
+  <text x="875" y="248" text-anchor="middle" fill="#c9d1d9" font-size="12">conflict register</text>
+  <text x="875" y="266" text-anchor="middle" fill="#c9d1d9" font-size="12">gated: needs all 7 ready</text>
+  <path d="M710 240H778" stroke="#8b949e" stroke-width="2" marker-end="url(#a)"/>
+  <path d="M875 290V330" stroke="#8b949e" stroke-width="2" marker-end="url(#a)"/>
+  <rect x="780" y="332" width="190" height="106" rx="12" fill="#161b22" stroke="#30363d"/>
+  <text x="875" y="362" text-anchor="middle" fill="#e6edf3" font-size="14" font-weight="600">FINAL-REPORT.md</text>
+  <text x="875" y="384" text-anchor="middle" fill="#c9d1d9" font-size="12">12 ADRs · 10 milestone specs</text>
+  <text x="875" y="404" text-anchor="middle" fill="#c9d1d9" font-size="12">4 Swift packages · 78 tests</text>
+  <text x="875" y="424" text-anchor="middle" fill="#c9d1d9" font-size="12">HTML mockup</text>
+</svg>

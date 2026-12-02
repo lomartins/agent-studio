@@ -1,0 +1,32 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "title": {
+      "type": "string",
+      "maxLength": 120
+    },
+    "body": {
+      "type": "string",
+      "maxLength": 1000
+    },
+    "confirmLabel": {
+      "type": "string",
+      "maxLength": 40
+    },
+    "cancelLabel": {
+      "type": "string",
+      "maxLength": 40
+    },
+    "destructive": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "title"
+  ],
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kmp-ai-studio.local/schema/components/confirm.schema.json",
+  "title": "confirm",
+  "description": "Yes/no confirmation card."
+}

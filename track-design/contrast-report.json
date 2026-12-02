@@ -1,0 +1,586 @@
+{
+ "dark": [
+  {
+   "fg": "text",
+   "bg": "bg",
+   "fg_hex": "#E8EFED",
+   "bg_hex": "#0E1312",
+   "ratio": 16.06,
+   "min": 4.5,
+   "pass": true,
+   "use": "body text"
+  },
+  {
+   "fg": "text-muted",
+   "bg": "bg",
+   "fg_hex": "#A3B3AE",
+   "bg_hex": "#0E1312",
+   "ratio": 8.58,
+   "min": 4.5,
+   "pass": true,
+   "use": "secondary text"
+  },
+  {
+   "fg": "text",
+   "bg": "surface",
+   "fg_hex": "#E8EFED",
+   "bg_hex": "#151C1A",
+   "ratio": 14.84,
+   "min": 4.5,
+   "pass": true,
+   "use": "body text"
+  },
+  {
+   "fg": "text-muted",
+   "bg": "surface",
+   "fg_hex": "#A3B3AE",
+   "bg_hex": "#151C1A",
+   "ratio": 7.93,
+   "min": 4.5,
+   "pass": true,
+   "use": "secondary text"
+  },
+  {
+   "fg": "text",
+   "bg": "surface-2",
+   "fg_hex": "#E8EFED",
+   "bg_hex": "#1D2724",
+   "ratio": 13.16,
+   "min": 4.5,
+   "pass": true,
+   "use": "body text"
+  },
+  {
+   "fg": "text-muted",
+   "bg": "surface-2",
+   "fg_hex": "#A3B3AE",
+   "bg_hex": "#1D2724",
+   "ratio": 7.03,
+   "min": 4.5,
+   "pass": true,
+   "use": "secondary text"
+  },
+  {
+   "fg": "text-faint",
+   "bg": "surface",
+   "fg_hex": "#7F918B",
+   "bg_hex": "#151C1A",
+   "ratio": 5.22,
+   "min": 4.5,
+   "pass": true,
+   "use": "placeholder / hint (kept AA)"
+  },
+  {
+   "fg": "on-primary",
+   "bg": "primary",
+   "fg_hex": "#04120D",
+   "bg_hex": "#34D3A5",
+   "ratio": 10.03,
+   "min": 4.5,
+   "pass": true,
+   "use": "primary button label"
+  },
+  {
+   "fg": "on-secondary",
+   "bg": "secondary",
+   "fg_hex": "#140B33",
+   "bg_hex": "#B49CFF",
+   "ratio": 8.12,
+   "min": 4.5,
+   "pass": true,
+   "use": "secondary button label"
+  },
+  {
+   "fg": "on-accent",
+   "bg": "accent",
+   "fg_hex": "#1F1400",
+   "bg_hex": "#F3BE55",
+   "ratio": 10.63,
+   "min": 4.5,
+   "pass": true,
+   "use": "accent chip label"
+  },
+  {
+   "fg": "primary",
+   "bg": "surface",
+   "fg_hex": "#34D3A5",
+   "bg_hex": "#151C1A",
+   "ratio": 9.07,
+   "min": 4.5,
+   "pass": true,
+   "use": "primary as text/link on surface"
+  },
+  {
+   "fg": "primary",
+   "bg": "bg",
+   "fg_hex": "#34D3A5",
+   "bg_hex": "#0E1312",
+   "ratio": 9.82,
+   "min": 4.5,
+   "pass": true,
+   "use": "primary as text on bg"
+  },
+  {
+   "fg": "secondary",
+   "bg": "surface",
+   "fg_hex": "#B49CFF",
+   "bg_hex": "#151C1A",
+   "ratio": 7.54,
+   "min": 4.5,
+   "pass": true,
+   "use": "secondary as text/link on surface"
+  },
+  {
+   "fg": "secondary",
+   "bg": "bg",
+   "fg_hex": "#B49CFF",
+   "bg_hex": "#0E1312",
+   "ratio": 8.16,
+   "min": 4.5,
+   "pass": true,
+   "use": "secondary as text on bg"
+  },
+  {
+   "fg": "accent",
+   "bg": "surface",
+   "fg_hex": "#F3BE55",
+   "bg_hex": "#151C1A",
+   "ratio": 10.15,
+   "min": 4.5,
+   "pass": true,
+   "use": "accent as text/link on surface"
+  },
+  {
+   "fg": "accent",
+   "bg": "bg",
+   "fg_hex": "#F3BE55",
+   "bg_hex": "#0E1312",
+   "ratio": 10.98,
+   "min": 4.5,
+   "pass": true,
+   "use": "accent as text on bg"
+  },
+  {
+   "fg": "success",
+   "bg": "surface",
+   "fg_hex": "#6FD87A",
+   "bg_hex": "#151C1A",
+   "ratio": 9.71,
+   "min": 4.5,
+   "pass": true,
+   "use": "success as text/link on surface"
+  },
+  {
+   "fg": "success",
+   "bg": "bg",
+   "fg_hex": "#6FD87A",
+   "bg_hex": "#0E1312",
+   "ratio": 10.51,
+   "min": 4.5,
+   "pass": true,
+   "use": "success as text on bg"
+  },
+  {
+   "fg": "warning",
+   "bg": "surface",
+   "fg_hex": "#F3BE55",
+   "bg_hex": "#151C1A",
+   "ratio": 10.15,
+   "min": 4.5,
+   "pass": true,
+   "use": "warning as text/link on surface"
+  },
+  {
+   "fg": "warning",
+   "bg": "bg",
+   "fg_hex": "#F3BE55",
+   "bg_hex": "#0E1312",
+   "ratio": 10.98,
+   "min": 4.5,
+   "pass": true,
+   "use": "warning as text on bg"
+  },
+  {
+   "fg": "error",
+   "bg": "surface",
+   "fg_hex": "#FF7A88",
+   "bg_hex": "#151C1A",
+   "ratio": 6.92,
+   "min": 4.5,
+   "pass": true,
+   "use": "error as text/link on surface"
+  },
+  {
+   "fg": "error",
+   "bg": "bg",
+   "fg_hex": "#FF7A88",
+   "bg_hex": "#0E1312",
+   "ratio": 7.49,
+   "min": 4.5,
+   "pass": true,
+   "use": "error as text on bg"
+  },
+  {
+   "fg": "info",
+   "bg": "surface",
+   "fg_hex": "#79B2FF",
+   "bg_hex": "#151C1A",
+   "ratio": 7.94,
+   "min": 4.5,
+   "pass": true,
+   "use": "info as text/link on surface"
+  },
+  {
+   "fg": "info",
+   "bg": "bg",
+   "fg_hex": "#79B2FF",
+   "bg_hex": "#0E1312",
+   "ratio": 8.59,
+   "min": 4.5,
+   "pass": true,
+   "use": "info as text on bg"
+  },
+  {
+   "fg": "border",
+   "bg": "surface",
+   "fg_hex": "#6B7F79",
+   "bg_hex": "#151C1A",
+   "ratio": 4.07,
+   "min": 3.0,
+   "pass": true,
+   "use": "input/control boundary (SC 1.4.11)"
+  },
+  {
+   "fg": "border",
+   "bg": "bg",
+   "fg_hex": "#6B7F79",
+   "bg_hex": "#0E1312",
+   "ratio": 4.41,
+   "min": 3.0,
+   "pass": true,
+   "use": "control boundary on bg"
+  },
+  {
+   "fg": "focus",
+   "bg": "surface",
+   "fg_hex": "#7FE8C8",
+   "bg_hex": "#151C1A",
+   "ratio": 11.77,
+   "min": 3.0,
+   "pass": true,
+   "use": "focus ring"
+  },
+  {
+   "fg": "focus",
+   "bg": "bg",
+   "fg_hex": "#7FE8C8",
+   "bg_hex": "#0E1312",
+   "ratio": 12.74,
+   "min": 3.0,
+   "pass": true,
+   "use": "focus ring on bg"
+  },
+  {
+   "fg": "primary",
+   "bg": "surface-2",
+   "fg_hex": "#34D3A5",
+   "bg_hex": "#1D2724",
+   "ratio": 8.05,
+   "min": 3.0,
+   "pass": true,
+   "use": "primary icon on surface-2"
+  }
+ ],
+ "light": [
+  {
+   "fg": "text",
+   "bg": "bg",
+   "fg_hex": "#101A17",
+   "bg_hex": "#F3F6F5",
+   "ratio": 16.34,
+   "min": 4.5,
+   "pass": true,
+   "use": "body text"
+  },
+  {
+   "fg": "text-muted",
+   "bg": "bg",
+   "fg_hex": "#44564F",
+   "bg_hex": "#F3F6F5",
+   "ratio": 7.18,
+   "min": 4.5,
+   "pass": true,
+   "use": "secondary text"
+  },
+  {
+   "fg": "text",
+   "bg": "surface",
+   "fg_hex": "#101A17",
+   "bg_hex": "#FFFFFF",
+   "ratio": 17.76,
+   "min": 4.5,
+   "pass": true,
+   "use": "body text"
+  },
+  {
+   "fg": "text-muted",
+   "bg": "surface",
+   "fg_hex": "#44564F",
+   "bg_hex": "#FFFFFF",
+   "ratio": 7.81,
+   "min": 4.5,
+   "pass": true,
+   "use": "secondary text"
+  },
+  {
+   "fg": "text",
+   "bg": "surface-2",
+   "fg_hex": "#101A17",
+   "bg_hex": "#E9EFED",
+   "ratio": 15.26,
+   "min": 4.5,
+   "pass": true,
+   "use": "body text"
+  },
+  {
+   "fg": "text-muted",
+   "bg": "surface-2",
+   "fg_hex": "#44564F",
+   "bg_hex": "#E9EFED",
+   "ratio": 6.7,
+   "min": 4.5,
+   "pass": true,
+   "use": "secondary text"
+  },
+  {
+   "fg": "text-faint",
+   "bg": "surface",
+   "fg_hex": "#5C6E68",
+   "bg_hex": "#FFFFFF",
+   "ratio": 5.4,
+   "min": 4.5,
+   "pass": true,
+   "use": "placeholder / hint (kept AA)"
+  },
+  {
+   "fg": "on-primary",
+   "bg": "primary",
+   "fg_hex": "#FFFFFF",
+   "bg_hex": "#0B7A63",
+   "ratio": 5.28,
+   "min": 4.5,
+   "pass": true,
+   "use": "primary button label"
+  },
+  {
+   "fg": "on-secondary",
+   "bg": "secondary",
+   "fg_hex": "#FFFFFF",
+   "bg_hex": "#5B3FC4",
+   "ratio": 7.11,
+   "min": 4.5,
+   "pass": true,
+   "use": "secondary button label"
+  },
+  {
+   "fg": "on-accent",
+   "bg": "accent",
+   "fg_hex": "#FFFFFF",
+   "bg_hex": "#8A5A00",
+   "ratio": 5.93,
+   "min": 4.5,
+   "pass": true,
+   "use": "accent chip label"
+  },
+  {
+   "fg": "primary",
+   "bg": "surface",
+   "fg_hex": "#0B7A63",
+   "bg_hex": "#FFFFFF",
+   "ratio": 5.28,
+   "min": 4.5,
+   "pass": true,
+   "use": "primary as text/link on surface"
+  },
+  {
+   "fg": "primary",
+   "bg": "bg",
+   "fg_hex": "#0B7A63",
+   "bg_hex": "#F3F6F5",
+   "ratio": 4.85,
+   "min": 4.5,
+   "pass": true,
+   "use": "primary as text on bg"
+  },
+  {
+   "fg": "secondary",
+   "bg": "surface",
+   "fg_hex": "#5B3FC4",
+   "bg_hex": "#FFFFFF",
+   "ratio": 7.11,
+   "min": 4.5,
+   "pass": true,
+   "use": "secondary as text/link on surface"
+  },
+  {
+   "fg": "secondary",
+   "bg": "bg",
+   "fg_hex": "#5B3FC4",
+   "bg_hex": "#F3F6F5",
+   "ratio": 6.54,
+   "min": 4.5,
+   "pass": true,
+   "use": "secondary as text on bg"
+  },
+  {
+   "fg": "accent",
+   "bg": "surface",
+   "fg_hex": "#8A5A00",
+   "bg_hex": "#FFFFFF",
+   "ratio": 5.93,
+   "min": 4.5,
+   "pass": true,
+   "use": "accent as text/link on surface"
+  },
+  {
+   "fg": "accent",
+   "bg": "bg",
+   "fg_hex": "#8A5A00",
+   "bg_hex": "#F3F6F5",
+   "ratio": 5.45,
+   "min": 4.5,
+   "pass": true,
+   "use": "accent as text on bg"
+  },
+  {
+   "fg": "success",
+   "bg": "surface",
+   "fg_hex": "#1B7A2B",
+   "bg_hex": "#FFFFFF",
+   "ratio": 5.43,
+   "min": 4.5,
+   "pass": true,
+   "use": "success as text/link on surface"
+  },
+  {
+   "fg": "success",
+   "bg": "bg",
+   "fg_hex": "#1B7A2B",
+   "bg_hex": "#F3F6F5",
+   "ratio": 5.0,
+   "min": 4.5,
+   "pass": true,
+   "use": "success as text on bg"
+  },
+  {
+   "fg": "warning",
+   "bg": "surface",
+   "fg_hex": "#8A5A00",
+   "bg_hex": "#FFFFFF",
+   "ratio": 5.93,
+   "min": 4.5,
+   "pass": true,
+   "use": "warning as text/link on surface"
+  },
+  {
+   "fg": "warning",
+   "bg": "bg",
+   "fg_hex": "#8A5A00",
+   "bg_hex": "#F3F6F5",
+   "ratio": 5.45,
+   "min": 4.5,
+   "pass": true,
+   "use": "warning as text on bg"
+  },
+  {
+   "fg": "error",
+   "bg": "surface",
+   "fg_hex": "#B3263A",
+   "bg_hex": "#FFFFFF",
+   "ratio": 6.45,
+   "min": 4.5,
+   "pass": true,
+   "use": "error as text/link on surface"
+  },
+  {
+   "fg": "error",
+   "bg": "bg",
+   "fg_hex": "#B3263A",
+   "bg_hex": "#F3F6F5",
+   "ratio": 5.93,
+   "min": 4.5,
+   "pass": true,
+   "use": "error as text on bg"
+  },
+  {
+   "fg": "info",
+   "bg": "surface",
+   "fg_hex": "#1D5FBF",
+   "bg_hex": "#FFFFFF",
+   "ratio": 6.1,
+   "min": 4.5,
+   "pass": true,
+   "use": "info as text/link on surface"
+  },
+  {
+   "fg": "info",
+   "bg": "bg",
+   "fg_hex": "#1D5FBF",
+   "bg_hex": "#F3F6F5",
+   "ratio": 5.61,
+   "min": 4.5,
+   "pass": true,
+   "use": "info as text on bg"
+  },
+  {
+   "fg": "border",
+   "bg": "surface",
+   "fg_hex": "#7C8E88",
+   "bg_hex": "#FFFFFF",
+   "ratio": 3.45,
+   "min": 3.0,
+   "pass": true,
+   "use": "input/control boundary (SC 1.4.11)"
+  },
+  {
+   "fg": "border",
+   "bg": "bg",
+   "fg_hex": "#7C8E88",
+   "bg_hex": "#F3F6F5",
+   "ratio": 3.18,
+   "min": 3.0,
+   "pass": true,
+   "use": "control boundary on bg"
+  },
+  {
+   "fg": "focus",
+   "bg": "surface",
+   "fg_hex": "#0B7A63",
+   "bg_hex": "#FFFFFF",
+   "ratio": 5.28,
+   "min": 3.0,
+   "pass": true,
+   "use": "focus ring"
+  },
+  {
+   "fg": "focus",
+   "bg": "bg",
+   "fg_hex": "#0B7A63",
+   "bg_hex": "#F3F6F5",
+   "ratio": 4.85,
+   "min": 3.0,
+   "pass": true,
+   "use": "focus ring on bg"
+  },
+  {
+   "fg": "primary",
+   "bg": "surface-2",
+   "fg_hex": "#0B7A63",
+   "bg_hex": "#E9EFED",
+   "ratio": 4.53,
+   "min": 3.0,
+   "pass": true,
+   "use": "primary icon on surface-2"
+  }
+ ]
+}

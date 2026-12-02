@@ -1,0 +1,43 @@
+{
+  "$schema": "./config.schema.json",
+  "schemaVersion": 1,
+  "agent": {
+    "maxRounds": 25,
+    "maxRoundsWrite": 80,
+    "adminCeiling": 200,
+    "maxBudgetUsd": null,
+    "timeoutSecondsRead": 1200,
+    "timeoutSecondsWrite": 3600
+  },
+  "routing": {
+    "default": "haiku-5.5",
+    "code": "sonnet-5.5",
+    "escalation": {
+      "enabled": true,
+      "model": "opus-5.5",
+      "confidenceThreshold": 0.7
+    },
+    "explicitOnly": [
+      "fable-5.2"
+    ]
+  },
+  "economy": {
+    "mode": "auto",
+    "autoThresholdPercent": 90,
+    "warnPercent": 80,
+    "hardStopPercent": 100
+  },
+  "cache": {
+    "enabled": true,
+    "ttl": "5m"
+  },
+  "compaction": {
+    "threshold": 0.8,
+    "maxIneffective": 2,
+    "timeoutSeconds": 120
+  },
+  "locale": "auto",
+  "telemetry": {
+    "enabled": false
+  }
+}

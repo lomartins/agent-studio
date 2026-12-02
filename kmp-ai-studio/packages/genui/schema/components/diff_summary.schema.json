@@ -1,0 +1,58 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "files": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "path": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "status": {
+            "enum": [
+              "added",
+              "modified",
+              "deleted",
+              "renamed"
+            ]
+          },
+          "added": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000
+          },
+          "deleted": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000
+          }
+        },
+        "required": [
+          "path"
+        ]
+      },
+      "maxItems": 100
+    },
+    "totalAdded": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 10000000
+    },
+    "totalDeleted": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 10000000
+    }
+  },
+  "required": [
+    "files"
+  ],
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kmp-ai-studio.local/schema/components/diff_summary.schema.json",
+  "title": "diff_summary",
+  "description": "File-level diff stats (no hunks)."
+}

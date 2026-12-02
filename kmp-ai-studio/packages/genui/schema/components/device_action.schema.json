@@ -1,0 +1,52 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "platform": {
+      "enum": [
+        "android",
+        "ios"
+      ]
+    },
+    "deviceId": {
+      "type": "string",
+      "maxLength": 100
+    },
+    "action": {
+      "enum": [
+        "boot",
+        "shutdown",
+        "install",
+        "launch",
+        "open_url",
+        "screenshot"
+      ]
+    },
+    "label": {
+      "type": "string",
+      "maxLength": 100
+    },
+    "url": {
+      "type": "string",
+      "maxLength": 2000,
+      "pattern": "^[a-zA-Z][a-zA-Z0-9+.-]*:",
+      "not": {
+        "pattern": "^([jJ][aA][vV][aA][sS][cC][rR][iI][pP][tT]|[dD][aA][tT][aA]|[fF][iI][lL][eE]|[vV][bB][sS][cC][rR][iI][pP][tT]|[bB][lL][oO][bB]|[aA][bB][oO][uU][tT]):"
+      }
+    },
+    "bundleOrPackage": {
+      "type": "string",
+      "maxLength": 200
+    }
+  },
+  "required": [
+    "platform",
+    "deviceId",
+    "action",
+    "label"
+  ],
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kmp-ai-studio.local/schema/components/device_action.schema.json",
+  "title": "device_action",
+  "description": "Button that asks the host to run a device action."
+}

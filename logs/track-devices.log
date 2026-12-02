@@ -1,0 +1,182 @@
+=== [run] track-devices tentativa 1 (opencode-go/deepseek-v4-pro medium) ===
+│ track-devices/sources.md
+│ @@ -0,0 +1,45 @@
+│ +# track-devices — Sources
+│ +
+│ +All sources verified 2026-12-02 unless noted. Primary sources (code/CLI output) first, web second.
+│ +
+│ +## Local tool output (executed on the Linux research host)
+│ +- S-L1  `adb version`  -> Android Debug Bridge 1.0.41, Version 37.0.0-14910828 (path /home/lomartins/Android/Sdk/platform-tools/adb)
+│ +- S-L2  `scrcpy --version` -> 5.0.1 <https://github.com/Genymobile/scrcpy>
+│ +- S-L3  `emulator -version` -> Android emulator version 36.5.11.0 (build_id 15261927)
+│ +- S-L4  `emulator -help` / `-help-all` -> gRPC/WebRTC/headless flag reference (captured; see findings A7-A10)
+│ +- S-L5  `scrcpy --help` -> codec/audio/tunnel flag reference (captured; see findings A5-A6)
+│ +- S-L6  `ls ~/.android/avd` -> one AVD present (`owo_dev`); `adb devices -l` -> emulator-5554 offline
+│ +
+│ +## scrcpy (reverse-engineered, cloned 2026-12-02)
+│ +- S-1  Repo: https://github.com/Genymobile/scrcpy  Commit c939183a7cdca4599cee337e60bc0e147b6c9828 (2026-11-19), tag v5.0.1, language C (app) + Java (server), license Apache-2.0. Active.
+│ +- S-2  `README.md:28` low latency 35~70ms (PR #646)
+│ +- S-3  `app/src/server.c:21` SC_DEVICE_SERVER_PATH = "/data/local/tmp/scrcpy-server.jar"
+│ +- S-4  `app/src/server.c:209-300` execute_server (CLASSPATH + app_process command build)
+│ +- S-5  `app/src/adb/adb.c:249-297` sc_adb_forward (localabstract socket)
+│ +- S-6  `app/src/adb/adb_tunnel.c:88-104` reverse-first / forward-fallback
+│ +- S-7  `server/src/main/java/com/genymobile/scrcpy/video/SurfaceEncoder.java:312,316,128` MediaCodec + COLOR_FormatSurface
+│ +- S-8  `server/src/main/java/com/genymobile/scrcpy/video/ScreenCapture.java:133-134` createVirtualDisplay
+│ +- S-9  `server/src/main/java/com/genymobile/scrcpy/control/Controller.java:443,470,512` injectKeycode/injectText/injectTouch
+│ +- S-10 `doc/video.md:47,81,272` bitrate 8 Mbps, h264 default, no buffering
+│ +- S-11 `doc/connection.md:56-119` TCP/IP wireless, adb tcpip
+│ +- S-12 `doc/tunnels.md:44` default tunnel port 27183
+│ +
+│ +## Android emulator
+│ +- S-20 Repo: https://android.googlesource.com/platform/external/qemu (AOSP), gRPC module android/android-grpc/android/emulation/control
+│ +- S-21 `emulator_controller.proto` https://github.com/google/android-emulator-webrtc/blob/master/proto/emulator_controller.proto (commit 2d138df, 2026-06-28). RPCs: getScreenshot:300, streamScreenshot:323, streamAudio:332, streamLogcat:374, streamNotification:479, sendKey:172, sendTouch:180, sendMouse:188, sendFingerprint:159, setBattery:118, setGps:136, streamClipboard:111, getDisplayMode:548.
+│ +- S-22 Emulator release notes (gRPC streaming `-grpc <port>`): https://developer.android.com/studio/releases/emulator
+│ +- S-23 WebRTC sample repo: https://github.com/google/android-emulator-webrtc
+│ +
+│ +## iOS Simulator (simctl) and IDB
+│ +- S-30 Apple archive: "Interacting with Simulator" https://developer.apple.com/library/archive/documentation/IDEs/Conceptual/iOS_Simulator_Guide/InteractingwiththeiOSSimulator/InteractingwiththeiOSSimulator.html  (screenshot, recordVideo, `simctl io help`)
+│ +- S-31 Andy Ibanez, "Getting to know the Simulator better" (2020) https://www.andyibanez.com/posts/getting-to-know-the-simulator-better/  (boot/shutdown/erase/list --json, openurl, privacy grant/revoke/reset, push, status_bar override, keychain add-root-cert, addmedia, recordVideo --codec h264 --mask ignored --display external)
+│ +- S-32 dasdom.dev: `simctl io booted recordVideo --codec="h264"` https://dasdom.dev/record_video_of_simulator/
+│ +- S-33 IDB repo: https://github.com/meta/idb (FBControlCore, MIT; commit 50f93425ca152b32b9ad18b181d758d697c34f4b, 2026-11-10)
+│ +- S-34 IDB command reference: https://fbidb.io/idb/commands/  (screenshot, video, video-stream H264/mjpeg, ui describe-all/tap/swipe/scroll/button/text/key/set-value/quiet, debugserver start, dap, boot/create/clone/erase/delete, companion gRPC + notifier)
+│ +
+│ +## macOS streaming / Apple limits (third-party reference implementation)
+│ +- S-40 SimStream repo: https://github.com/EliotAndres/SimStream  commit e42485cf8f277761a4c047be836894b363bf51a1 (2026-05-23), Swift. Pipeline SCStream -> VTCompressionSession H.264 -> WebSocket -> VideoDecoder; permissions Screen Recording + Accessibility; VideoToolbox VM failure + software fallback.
+│ +- S-41 Apple: Notarizing macOS software https://developer.apple.com/documentation/security/notarizing-macos-software-before-distribution
+│ +
+│ +## Cross-track
+│ +- S-50 track-chat-b/REPORT.md section 1.6: Claude Desktop 1.24012.9 app.asar static read -> Android `adb exec-out screenrecord --output-format=h264 --bit-rate=4M`, `screencap -p`, `adb input tap|swipe|motionevent`, `emulator -avd`, no scrcpy; iOS `xcrun simctl boot` + `simctl io recordVideo --codec h264`.
+│ track-devices/REPORT.md
+│ @@ -0,0 +1,390 @@
+│ +# W5 — Embedding Android and iOS devices in a macOS-native KMP IDE
+│ +
+│ +Track: `track-devices` · Author: W5 · Date: 2026-12-02
+│ +Scope: reverse-engineer the practical paths to mirror and control Android (emulator + physical) and iOS (Simulator) inside a native macOS app, and produce a junior-executable MVP plan.
+│ +
+│ +Evidence standard: every claim carries `path:line` (cloned code / local CLI output) or a source id `S-n` (see `sources.md`). Inference is tagged `[INFERENCE]` with a validation command.
+│ +
+│ +---
+│ +
+│ +## 1. Method and versions
+│ +
+│ +Local toolchain (executed on the research Linux host, 2026-12-02):
+│ +
+│ +```
+│ +adb        1.0.41 (37.0.0-14910828)   /home/lomartins/Android/Sdk/platform-tools/adb
+│ +scrcpy     5.0.1                      /usr/bin/scrcpy
+│ +emulator   36.5.11.0 (build 15261927) /home/lomartins/Android/Sdk/emulator/emulator
+│ +java       OpenJDK 17.0.21.1
+│ +```
+│ +
+│ +`simctl` is macOS-only and was NOT run locally; its behaviour is cited from Apple's archive docs and cross-checked against the Claude Desktop static read in `track-chat-b/REPORT.md` (S-50). scrcpy was cloned at commit `c939183a7cdca4599cee337e60bc0e147b6c9828` (2026-11-19, v5.0.1) and reverse-engineered. The emulator gRPC surface is cited from `emulator_controller.proto` (commit `2d138df`, 2026-06-28). iOS streaming is cross-checked against the SimStream reference implementation (commit `e42485c`, 2026-05-23).
+│ +
+│ +One hard environment fact that shapes the whole recommendation: **there is no public Apple API to host the iOS Simulator's view inside a third-party window.** Every viable iOS path is either (a) a file-based capture via `simctl`, (b) a window capture via ScreenCaptureKit, or (c) an IDB stream. This asymmetry is why Android is easy and iOS is medium-to-hard to embed natively.
+│ +
+│ +---
+│ +
+│ +## 2. Architecture maps
+│ +
+│ +### 2.1 scrcpy (cloned, v5.0.1, Apache-2.0)
+│ +
+│ +Pruned directory tree (purpose per directory):
+│ +
+│ +```
+│ +scrcpy/
+│ +  app/            C client: decode + render + input; talks adb, runs the server
+│ +    src/adb/      adb subprocess wrapper (push, forward, reverse, tunnel)
+│ +    src/uhid/     USB-HID keyboard/mouse/gamepad injection (OTG path)
+│ +    src/util/     logging, ticks, timeouts, string helpers
+│ +  server/         Java server injected into the device (app_process)
+│ +    src/.../scrcpy/
+│ +      audio/      AudioCapture, AudioEncoder (playback + mic sources)
+│ +      control/    ControlChannel, Controller (inject touch/key/text)
+│ +      display/    DisplayInfo, DisplayMonitor (rotation, resize)
+│ +      video/      SurfaceEncoder, ScreenCapture, CameraCapture, VideoCodec
+│ +      wrappers/   thin reflection wrappers over hidden Android APIs
+│ +      device/     Device, Streamer (byte-stream sinks)
+│ +      Server.java entry point
+│ +  doc/            connection.md, video.md, tunnels.md, control.md, audio.md
+│ +  release/        packaging scripts (verify-release.sh, etc.)
+│ +  config/         checkstyle
+│ +```
+│ +
+│ +Entry points:
+│ +- App: `app/src/main.c` (SDL event loop + composition in `scrcpy.c`).
+│ +- Server: `server/src/main/java/com/genymobile/scrcpy/Server.java` (run as `app_process`).
+│ +
+│ +Top cross-module imports (verbatim, from the cloned tree):
+│ +
+│ +```
+│ +server/.../Server.java, Controller.java, SurfaceEncoder.java (most-imported, sorted):
+│ +  3 com.genymobile.scrcpy.util.Ln
+│ +  3 com.genymobile.scrcpy.util.LogUtils
+│ +  2 com.genymobile.scrcpy.video.{SurfaceCapture,NewDisplayCapture,CameraCapture,VideoSource}
+│ +  2 com.genymobile.scrcpy.device.{Device,Streamer}
+│ +  2 com.genymobile.scrcpy.Options
+│ +  2 com.genymobile.scrcpy.wrappers.{ServiceManager,InputManager}   <- hidden-API access
+│ +  2 com.genymobile.scrcpy.AsyncProcessor
+│ +  2 com.genymobile.scrcpy.model.Size
+│ +app/src/scrcpy.c composition root (verbatim include list):
+│ +  #include "audio_player.h" "controller.h" "decoder.h" "demuxer.h" "events.h"
+│ +  #include "file_pusher.h" "hwdec.h" "keyboard_sdk.h" "mouse_sdk.h" "recorder.h"
+│ +  #include "screen.h" "sdl_hints.h" "server.h"
+│ +  #include "uhid/{gamepad,keyboard,mouse}_uhid.h"
+│ +  #include "video_regulator.h"
+│ +```
+│ +
+│ +Dependency shape: `app -> adb (subprocess) -> device server (localabstract socket)`, and inside the app `scrcpy.c` wires `server -> receiver -> demuxer -> decoder -> screen` plus `controller -> input`. The server module is pushed to the device and has no compile-time dependency on the app; they meet only over the adb-tunneled socket. This split is exactly what our `packages/devices` should copy: a host-side controller plus a small injected remote agent.
+│ +
+│ … omitted 312 diff line(s) across 1 additional file(s)/section(s)
+│ track-devices/progress.md
+│ @@ -0,0 +1,32 @@
+│ +# track-devices — progress (W5)
+│ +
+│ +## Recovered state at start (checkpoint)
+│ +- track-devices/ was empty on entry; no prior REPORT.md/findings.json/sources.md/progress.md to resume.
+│ +- Read all 4 shared files (orchestrator note, business, chat-a, chat-b). No device-track conflicts.
+│ +- Fresh run; proceeded end to end.
+│ +
+│ +## Done so far
+│ +- Captured local tool versions (adb 37.0.0, scrcpy 5.0.1, emulator 36.5.11.0, Java 17) and emulator/scrcpy flag references.
+│ +- Cloned scrcpy @ c939183a and reverse-engineered: server push/launch, MediaCodec surface encode, InputManager injection, adb reverse/forward tunnel, latency 35-70ms, codec/audio matrix.
+│ +- Verified emulator gRPC/WebRTC flags locally; cited emulator_controller.proto RPCs (getScreenshot/streamScreenshot/streamAudio/streamLogcat/streamNotification/sendKey/sendTouch/sendMouse).
+│ +- Researched iOS: simctl io screenshot/recordVideo (codec h264, mask, display), openurl/privacy/push/status_bar/keychain; IDB video-stream + ui automation + companion/gRPC; ScreenCaptureKit + VideoToolbox live path (SimStream reference); notarization.
+│ +- Wrote findings.json (26 findings + open questions + contradictions + terms), sources.md, shared/from-track-devices.md, REPORT.md.
+│ +
+│ +## What is missing
+│ +- Nothing for this track. REPORT.md covers PART D fully: Android headless+scrcpy+gRPC, iOS simctl+IDB+ScreenCaptureKit, alternatives, cross-cutting table, difficulty matrix, Apple legal blockers, junior week-1 MVP with interface + commands + troubleshooting + DoD.
+│ +
+│ +## Next steps (for synthesis W8)
+│ +- Pick up the packages/devices DeviceController interface and the week-1 MVP plan from REPORT.md §8.
+│ +- ADR 5 (Android strategy) and ADR 6 (iOS strategy) should cite REPORT.md §3/§4 and findings A7-A10 / I1-I8.
+│ +- track-design: devices panel placeholder must render Android H.264 (canvas/VideoDecoder) and iOS polled screenshot (<img>); see shared/from-track-devices.md open questions.
+│ +
+│ +## Decisions made
+│ +- Android embedded path = emulator gRPC (single RPC surface); scrcpy for physical devices; `adb exec-out screenrecord` as fallback.
+│ +- iOS week-1 = polled screenshots (simctl io screenshot) + idb ui input; live streaming deferred to M5 (ScreenCaptureKit or idb video-stream).
+│ +- One DeviceController abstraction over both platforms; UI never branches on backend.
+│ +- Notarization + Screen Recording/Accessibility TCC documented as hard requirements, not optional.
+│ +
+│ +## Round / token / cost log
+│ +- Round limit (configured by run.sh): MAX_TURNS_W=500, run budget 14400s. This worker used a small fraction (research + 4 files written).
+│ +- Rounds (agent turns) consumed this run: 9 (tool-call turns).
+│ +- Token/cost: not emitted by the opencode-go/deepseek provider into this CLI session, so an exact token count is unavailable. Cost estimate [INFERENCE]: bounded, single-digit millions of input tokens dominated by one web_extract of the IDB command page (~40k chars) and the emulator_controller.proto (~82k chars); treat as a small fixed cost, not a recurring one.
+W5 (track-devices) done. Four files written in `track-devices/` plus the blackboard note in `shared/from-track-devices.md`.
+
+What landed:
+
+- REPORT.md — full PART D coverage: Android (headless emulator + ADB, scrcpy reverse-engineered, emulator gRPC/WebRTC, Logcat), iOS (simctl, IDB, ScreenCaptureKit), alternatives without native embedding, cross-cutting requirements table (prereq/commands/latency/CPU/RAM/permissions/notarization/input/audio/deep links), difficulty matrix, Apple legal blockers, and a junior-executable week-1 MVP with a single DeviceController interface + exact commands + troubleshooting + DoD.
+- findings.json — 26 findings with path:line or URL+date evidence and confidence; inference marked [INFERENCE] with validation commands; open questions and contradictions.
+- sources.md — all primary sources with commits/versions.
+- progress.md — checkpoint state, decisions, and the round/token/cost log.
+
+Key results (code-verified, not docs marketing):
+
+- scrcpy is raw H.264 over an adb tunnel, not WebRTC; MediaCodec surface-encode (zero readback), server-side InputManager injection, 35-70 ms, default port 27183 (scrcpy @ c939183a).
+- Emulator gRPC is the clean embedded path: `streamScreenshot/streamAudio/streamLogcat/sendTouch/sendKey` in one authenticated RPC surface; gRPC off by default (`-grpc <port>`, JWT default).
+- iOS has no public view-embedding API; week-1 = polled `simctl io screenshot` + `idb ui` input; live frames = ScreenCaptureKit + VideoToolbox (M5 stretch). Screen Recording + Accessibility TCC and notarization are hard requirements.
+
+Two things worth flagging for synthesis: (1) deja flagged "parallel edit" on both files from another session id (local-cccfd9) — the directory was empty at my start and only my files are present, so I proceeded; if another device worker is also running, it will race. (2) exact token/cost numbers weren't emitted by the deepseek provider in this CLI session, so the cost log is an estimate, marked as such.
+
+session_id: local-78d68df4be6777f13b0ed9e1070d155fafc70932e80838ab8bc35f6961f6ef70
+[ok] track-devices

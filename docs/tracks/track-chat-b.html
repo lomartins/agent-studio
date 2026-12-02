@@ -1,0 +1,397 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>W2 chat-b report</title><style>
+:root{color-scheme:dark;--bg:#0d1117;--card:#161b22;--line:#30363d;--fg:#e6edf3;--mut:#8b949e;--acc:#2dd4a7;--link:#58a6ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,Segoe UI,sans-serif;line-height:1.6}
+nav{position:sticky;top:0;z-index:5;background:#010409;border-bottom:1px solid var(--line);padding:10px 24px;display:flex;gap:20px;flex-wrap:wrap;align-items:center}
+nav b{color:var(--acc)}nav a{color:var(--fg);text-decoration:none}nav a:hover{color:var(--acc)}
+main{max-width:980px;margin:0 auto;padding:24px}
+a{color:var(--link)}
+pre{background:var(--card);padding:12px;overflow:auto;border-radius:6px}
+code{background:var(--card);padding:2px 5px;border-radius:4px}
+table{border-collapse:collapse;display:block;overflow-x:auto}
+th,td{border:1px solid var(--line);padding:6px 10px;vertical-align:top}
+img{max-width:100%;height:auto;border-radius:8px;border:1px solid var(--line)}
+.hero h1{font-size:2.2rem;margin:.2em 0}.hero p{color:var(--mut);font-size:1.1rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+a.card{display:block;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;color:inherit;text-decoration:none}
+a.card:hover{border-color:var(--acc)}a.card span{color:var(--mut);font-size:.92rem}
+</style></head><body><nav><b>agent-studio</b><a href="../index.html">Home</a><a href="../report.html">Final report</a>
+<a href="../mockup.html">Mockup</a><a href="../index.html#tracks">Tracks</a></nav><main><p><a href="../index.html#tracks">&larr; all tracks</a></p><h1 id="track-chat-b-report-claude-desktop-codex-coucou">track-chat-b REPORT: Claude Desktop, Codex, Coucou</h1>
+<p>Date of analysis: 2026-12-02. Author: W2 (chat-b). Language: English. Marker [INFERENCE] = not proven by cited code or doc; validation step follows it.</p>
+<h2 id="0-pinned-sources">0. Pinned sources</h2>
+<table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>Source</th>
+<th>Pin</th>
+<th>License</th>
+<th>Language</th>
+<th>Maintenance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Codex</td>
+<td>github.com/openai/codex, <code>codex-rs/</code> (shallow clone, depth 1)</td>
+<td><code>76d282a</code>, 2026-12-02 12:22 UTC; local CLI <code>codex-cli 0.128.0</code></td>
+<td>Apache-2.0</td>
+<td>Rust (core), TS/Python SDKs in <code>sdk/</code></td>
+<td>very active (daily commits)</td>
+</tr>
+<tr>
+<td>Coucou</td>
+<td>github.com/Louis-CFM/coucou (local clone <code>~/labs/coucou-src</code>, 1458 commits)</td>
+<td><code>f374e781</code>, 2026-12-02 (fork lomartins/coucou = upstream 0.9.1 + patches)</td>
+<td>code MIT; name, Mochi, sounds (c) Louis Raille (<code>LICENSE</code>, <code>LICENSE-ASSETS.md</code>)</td>
+<td>Swift 6 (~93k LOC in <code>NotchBuddy/Sources</code>), Tauri 2 for Win/Linux, TypeScript for <code>brain/</code>, <code>cloud/</code>, <code>relay/</code></td>
+<td>very active</td>
+</tr>
+<tr>
+<td>Claude Desktop</td>
+<td>closed source (Electron, [INFERENCE] see 1.2). Docs: code.claude.com/docs/en/desktop, <code>.../desktop-ios-simulator</code>, <code>.../hooks</code>, <code>.../cli-reference</code>, <code>.../agent-sdk/agent-loop</code>. Open parts: github.com/modelcontextprotocol/mcpb, github.com/modelcontextprotocol/ext-apps</td>
+<td>local <code>claude</code> CLI 2.1.333; mcpb main (2026-12-02 fetch); ext-apps <code>87bcdc8</code>, 2026-11-25</td>
+<td>mcpb Apache-2.0 for new contributions, MIT for older code; ext-apps not verified</td>
+<td>n/a</td>
+<td>active</td>
+</tr>
+</tbody>
+</table>
+<p>Claude Desktop has no public repo. Evidence is: (0) static read of the installed Linux repackage <code>claude-desktop-appimage 3.2.1+claude1.24012.9</code> (<code>/opt/claude-desktop</code>, app <code>@ant/desktop</code> 1.24012.9, Electron, minified bundles in <code>resources/app.asar</code>; extracted to scratch, not redistributed; read-only grep, no execution of the app); official docs, the MCPB repo (the code Claude Desktop uses to load bundles, <code>src/index.ts</code> per its README), the local Claude Code CLI (<code>claude --help</code>), and how Coucou detects Claude Desktop (bundle id <code>com.anthropic.claudefordesktop</code>, <code>NotchBuddy/Sources/App/ClaudeDesktopChatWatcher.swift:12</code>). Decompiling the app was not attempted.</p>
+<hr />
+<h2 id="1-claude-desktop-anthropic">1. Claude Desktop (Anthropic)</h2>
+<h3 id="11-ux">1.1 UX</h3>
+<ul>
+<li>One app, three modes: Chat, Cowork (Dispatch and longer agentic work), Code tab. The Code tab is Claude Code with a GUI. (docs/desktop, first paragraph.)</li>
+<li>Code tab: sessions listed in a sidebar, run in parallel, each with own history and project folder. Environment selector (local, cloud, SSH), project folder, permission mode, model picker in one row under the prompt box. Optional per-session Git worktree toggle (default off).</li>
+<li>Panes arranged side by side: chat, diff, Browser (app preview and auto-verify after each edit), terminal, file editor, and an iOS Simulator pane.</li>
+<li>Permission modes: Manual (<code>default</code>), Accept edits (<code>acceptEdits</code>), Plan (<code>plan</code>), Auto (<code>auto</code>, classifier gated), Bypass (<code>bypassPermissions</code>; on Pro/Max/Ultra a Settings toggle enables it, on Team/Enterprise org policy controls it). <code>dontAsk</code> is CLI-only.</li>
+<li>Stop button interrupts a reply; Coucou matches its accessibility label "Stop response" in 16 languages (<code>ClaudeDesktopChat.swift:7-20</code>), so the label is localized per UI language.</li>
+<li>KMP-relevant: the iOS Simulator pane (public beta, macOS, Desktop &gt;= 1.24012.0, Xcode 26.x or 27, local sessions only, not on third-party providers) streams the simulator and is interactive: tap and swipe by mouse, Cmd+Shift+H home, Cmd+L lock, Cmd+Up/Down volume, Cmd+Right rotate, Cmd+S screenshot, Cmd+R recording, Display menu for frame rate and resolution, Attach/Detach simulator. Doc states "The simulator pane drives the simulator directly, so it doesn't need computer use" and that from the CLI Claude reaches the Simulator through computer use (docs/desktop-ios-simulator). [SUPERSEDED earlier draft claim "no Android pane"] The 1.24012.9 bundle contains a full Android emulator path next to the iOS one (section 1.6); the public docs read simply do not cover it. The Windows/Linux builds use the same module.</li>
+</ul>
+<h3 id="12-system-design">1.2 System design</h3>
+<ul>
+<li>Process model (VERIFIED): Electron app. <code>resources/app.asar</code> holds <code>.vite/build/index.pre.js</code> (main, <code>package.json</code> <code>main</code>), chunks (<code>index.chunk-BOXWZA6T.js</code> 5.2 MB main process, <code>index.chunk-41sTXhtI.js</code> embeds the Claude Agent SDK, <code>index.chunk-BxTLqf6I.js</code> simulator/emulator module), a <code>heavy-work-worker</code>, <code>@ant/claude-native</code> native binding, <code>office365-mcp</code> bundle. Also Coucou sets <code>AXManualAccessibility</code> because "Electron builds its accessibility tree only when asked" (<code>ClaudeDesktopChatWatcher.swift:~58</code>). Validate: <code>codesign -dvv /Applications/Claude.app</code> and check for <code>Electron Framework.framework</code>.</li>
+<li>Code tab hosts the same Claude Code engine as the CLI: docs state hooks "fire wherever it runs: terminal, IDE extensions, the Desktop app, and cloud sessions" (docs/hooks, intro). Code-tab sessions export <code>CLAUDE_CODE_ENTRYPOINT=claude-desktop</code> (docs/AGENTS.md in Coucou, "Claude Desktop" paragraph).</li>
+<li>Extension format: MCPB (<code>.mcpb</code>, zip with <code>manifest.json</code> plus a local MCP server over stdio; Node, Python or binary). Claude Desktop shows an install dialog, auto-updates, prompts for user config. Spec in <code>MANIFEST.md</code>; CLI <code>@anthropic-ai/mcpb</code> (<code>mcpb init</code>, <code>mcpb pack</code>). Renamed from DXT.</li>
+<li>MCP config: Settings &gt; Developer &gt; Edit Config (modelcontextprotocol.io connect-local-servers). Exact config file path not verified in this run.</li>
+<li>Persistence: Claude Code transcripts are <code>.jsonl</code> files resumable by session id or path (docs/headless, "Continue conversations"). Chat-tab storage not documented; unknown.</li>
+<li>Admin: managed settings (<code>allowManagedPermissionRulesOnly</code>, <code>disableRemotePreviewScripts</code>, <code>strictPluginOnlyCustomization</code>) referenced in docs/desktop and docs/hooks.</li>
+</ul>
+<h3 id="13-agent-architecture">1.3 Agent architecture</h3>
+<ul>
+<li>Loop (Agent SDK doc, agent-loop): a turn is one model call; tool-call turns repeat until a text-only final response. Result message carries cost and usage. Limits: <code>max_turns</code>/<code>maxTurns</code> and <code>max_budget_usd</code>/<code>maxBudgetUsd</code>, both default "No limit"; hitting them returns <code>ResultMessage</code> subtype <code>error_max_turns</code> or an error budget subtype; "Count each turn with tool calls, plus one for the final text-only response".</li>
+<li>CLI flags (verified on local 2.1.333 <code>claude --help</code> and docs/cli-reference): <code>--max-budget-usd &lt;amount&gt;</code> (print only; client-side estimate, v2.1.217+ cap enforcement stops background subagents), <code>--max-turns</code> (print only, no limit by default), <code>--permission-mode acceptEdits|auto|bypassPermissions|manual|dontAsk|plan</code>, <code>--permission-prompts host|none</code>, <code>--output-format text|json|stream-json</code>, <code>--include-partial-messages</code>, <code>--input-format stream-json</code>, <code>--json-schema</code>, <code>--fallback-model</code>, <code>--bare</code>, <code>--no-session-persistence</code>, <code>--strict-mcp-config</code>, <code>--setting-sources</code>. <code>--bare</code> skips hooks, MCP, CLAUDE.md, plugins and "will become the default for -p"; it reads no OAuth or keychain, only <code>ANTHROPIC_API_KEY</code> or <code>apiKeyHelper</code>.</li>
+<li>Hook events (docs/hooks): SessionStart, UserPromptSubmit, PreToolUse, PermissionRequest, PermissionDenied, PostToolUse, PostToolUseFailure, PostToolBatch, Notification, MessageDisplay, SubagentStart/Stop, TaskCreated/Completed, Stop, StopFailure, PreCompact/PostCompact, PreModelSwitch/PostModelSwitch, WorktreeCreate/Remove, SessionEnd and more. Handler types: shell command, HTTP endpoint, MCP tool, LLM prompt, subagent.</li>
+<li>Desktop has no documented turn limit setting (no match for <code>max-turns</code> or <code>max_budget</code> in docs/desktop). Code check: the embedded Agent SDK passes <code>--max-turns</code>/<code>--max-budget-usd</code> only when options <code>maxTurns</code>/<code>maxBudgetUsd</code> are set (<code>index.chunk-41sTXhtI.js</code>@880528); whether any UI or setting feeds them was not traced. [INFERENCE] unset in normal use; validate by searching the main-process bundle for callers that set <code>maxTurns</code> (not done).</li>
+</ul>
+<h3 id="14-one-message-and-one-tool-call-documented-lifecycle">1.4 One message and one tool call (documented lifecycle)</h3>
+<ol>
+<li>User submits prompt in Code tab. <code>UserPromptSubmit</code> hook fires (can block).</li>
+<li>Model call streams. <code>MessageDisplay</code> fires while text streams.</li>
+<li>Model emits <code>tool_use</code> (e.g. Bash). <code>PreToolUse</code> fires (can block or rewrite).</li>
+<li>If the permission mode does not auto-allow: <code>PermissionRequest</code> fires; Desktop shows a diff or command card; hook may answer. A hook answers with <code>hookSpecificOutput.decision.behavior</code> allow or deny (used verbatim by Coucou's relay, <code>HookServer.swift:4215-4233</code>).</li>
+<li>Tool runs; <code>PostToolUse</code> or <code>PostToolUseFailure</code>; parallel batches end with <code>PostToolBatch</code>.</li>
+<li>Loop back to step 2 until a text-only response; <code>Stop</code> fires (or <code>StopFailure</code> on API error).
+Source: docs/hooks lifecycle diagram and table. Timing and wire format between Desktop UI and engine are not public.</li>
+</ol>
+<h3 id="16-simulator-and-emulator-module-static-read-of-claude-desktop-1240129">1.6 Simulator and emulator module (static read of Claude Desktop 1.24012.9)</h3>
+<p>All from <code>.vite/build/index.chunk-BxTLqf6I.js</code> (100 kB, offsets are byte positions in the minified file) unless noted. Minified, so identifiers are not stable; strings and argv are.
+- Two device kinds, <code>ios</code> and <code>android</code>, behind one driver interface with: <code>listDevices</code>, <code>boot</code>, <code>describe</code>, <code>supportsTouchStreaming</code>, <code>openFrameStream</code>, <code>dispatchGesture</code>, <code>screenshot</code>, <code>installAndLaunch</code>, <code>detach</code>, <code>validateId</code>, <code>unavailableMessage</code> (@46234-46689 for the Android driver).
+- Android video: <code>adb -s &lt;serial&gt; exec-out screenrecord --output-format=h264 --time-limit=86400 --bit-rate=4M --size=&lt;WxH&gt; -</code> piped as an H.264 stream; size capped by a scale function (<code>Do</code>, @39068); respawns <code>screenrecord</code> when it exits 0 after &gt;= 2 s (limit 86400 s per process), refuses to respawn if it exits in &lt; 2 s (@39266-40240). No scrcpy anywhere in the bundle (grep: 0 matches).
+- Android screenshots: <code>adb -s &lt;serial&gt; exec-out screencap -p</code> (@46689). Wake: <code>input keyevent 224</code>.
+- Android input: <code>adb shell input tap x y</code>, <code>input swipe</code> for long press and drag, and <code>input motionevent DOWN|MOVE|UP x y</code> for streaming touch (feature-gated by <code>supportsTouchStreaming</code>, which checks an API-level threshold <code>&gt;= fo</code>; value not extracted), plus <code>touchPath</code> (&gt;= 2 points, capped by <code>MAX_TOUCH_PATH_POINTS</code> and <code>MAX_GESTURE_DURATION_SEC</code>) (@40764-41100).
+- Android boot: spawns <code>emulator -avd &lt;name&gt;</code> detached with stdout/stderr to a log fd; AVD name validated by regex before spawn (<code>invalid AVD name</code>); also locates <code>cmdline-tools/latest/bin/avdmanager</code> under the SDK root and honours <code>JAVA_HOME</code> (<code>index.chunk-_MlH9MzZ.js</code>@3147). Emulator-only: <code>isEmulatorSerial</code> check; physical devices are rejected with "Only Android emulators are supported" (@28624).
+- iOS: <code>xcrun simctl boot &lt;udid&gt;</code> (120 s timeout, polls state until <code>Booted</code>, @18000), recording via <code>xcrun simctl io &lt;udid&gt; recordVideo --codec h264 --force &lt;file&gt;</code> (@20606). Live frames for iOS are a separate feature flag <code>iosSimulatorH264</code> plus <code>framebufferPreview</code>; the iOS frame source was not found in the JS (likely in the native binding <code>@ant/claude-native</code>, 1.7 MB <code>.node</code>). [INFERENCE] frames come from a CoreSimulator/IOSurface path in native code; validate with <code>strings</code> on <code>claude-native-binding.node</code> (Linux build lacks the macOS half, so check the macOS app).
+- Tool surface to the model: built-in MCP servers named <code>Claude Code iOS Simulator</code> (tools <code>control</code>, <code>build</code>) and <code>Claude Code Android Emulator</code> (tool <code>control</code>), exposed as <code>mcp__Claude_Code_iOS_Simulator__control</code> etc. (@4643571-4644000 in <code>index.chunk-BOXWZA6T.js</code>). Key list for <code>control</code>: <code>HOME BACK RECENTS LOCK VOLUME_UP VOLUME_DOWN</code>.
+- Activation heuristics: when the agent runs <code>Bash</code> with <code>simctl launch|boot|install</code> the UI opens the iOS pane; <code>adb ... install|shell am start</code> or <code>gradlew installDebug</code> opens the Android pane; per-device consent stored in settings (<code>simulatorDeviceConsent</code>), global toggles <code>claudeIosSimulatorAccessEnabled</code> and <code>claudeAndroidEmulatorAccessEnabled</code> default <code>true</code>; feature flags <code>iosSimulator</code>, <code>androidEmulator</code>, <code>iosSimulatorH264</code>.
+- Engine: the bundle embeds the Claude Agent SDK, which builds the <code>claude</code> argv: <code>--max-turns</code>, <code>--max-budget-usd</code>, <code>--task-budget</code>, <code>--permission-mode</code>, <code>--permission-prompt-tool stdio</code>, <code>--include-partial-messages</code>, <code>--include-hook-events</code>, <code>--fallback-model</code>, <code>--setting-sources=</code>, <code>--strict-mcp-config</code>, <code>--resume=&lt;id&gt;</code>, <code>--continue</code>, <code>--add-dir</code> (<code>index.chunk-41sTXhtI.js</code>@879545-882074). So the Desktop passes <code>maxTurns</code>/<code>maxBudgetUsd</code> through when set, and approvals reach the UI as a stdio permission-prompt tool, not as hooks.
+- Config: <code>claude_desktop_config.json</code> is read by <code>Wk()</code> from the Electron userData dir (override <code>CLAUDE_USER_DATA_DIR</code>; <code>-3p</code> suffix <code>Claude-3p</code> for third-party mode) and invalid MCP entries are reported in a dialog (<code>index.chunk-BOXWZA6T.js</code>@1652445-1747363). Exact per-OS path not extracted.
+- Implication for our design: the proven pragmatic stack for a KMP studio is <code>adb exec-out screenrecord</code> H.264 and <code>adb input</code> for Android, <code>simctl</code> for iOS, with no scrcpy server. Weak points visible in the code: 3-minute <code>screenrecord</code> limit on older Android images is worked around by respawn; <code>input motionevent</code> needs a recent API level; emulators only.
+Validation: unpack the AppImage (<code>--appimage-extract</code>), extract <code>resources/app.asar</code> (header is Pickle: 4-byte size, 4-byte header size, 4-byte pickle size, 4-byte JSON length, then JSON; file offsets are relative to the end of the header), grep the strings above.</p>
+<h3 id="15-copy-avoid">1.5 Copy / avoid</h3>
+<p>Copy: the permission-mode ladder (5 modes, per-folder memory), per-session worktree toggle, side-by-side panes with an iOS Simulator pane, hooks as the extension seam, MCPB-style single-file extension install, <code>error_max_turns</code>/budget stop subtypes, <code>--permission-prompts none</code> for headless runs.
+Avoid: closed engine coupling (cannot embed Desktop); simulator panes only on local sessions, Android emulators only (no USB devices); Bypass mode semantics (equal to <code>--dangerously-skip-permissions</code>); depending on undocumented labels (Coucou's AX watcher is "best effort: the app may rename it").</p>
+<hr />
+<h2 id="2-codex-openai-cli-ide-extension-desktop-app">2. Codex (OpenAI): CLI, IDE extension, desktop app</h2>
+<h3 id="21-ux">2.1 UX</h3>
+<ul>
+<li>Three surfaces share one engine: CLI (<code>codex</code>, TUI in <code>codex-rs/tui</code>), IDE extension (VS Code, Cursor, Windsurf as <code>openai.chatgpt</code>; Xcode and JetBrains have own integrations; learn.chatgpt.com/docs/codex/ide), desktop app (<code>codex app</code>; docs now fold Codex into the "ChatGPT desktop app" with a Chat/Work toggle; learn.chatgpt.com/docs/app). Codex web at chatgpt.com/codex.</li>
+<li>IDE: open files and selections go into the prompt; focused diff review beside code; handoff to Codex web for long tasks.</li>
+<li>Approval UX: <code>approval_policy</code> values include <code>untrusted</code> (now retired for config), <code>on-request</code> (default per <code>AskForApproval</code> default, <code>protocol/src/protocol.rs:~1180</code>), granular object; sandbox modes read-only, workspace-write, danger-full-access; network off by default (learn.chatgpt.com/docs/agent-approvals-security).</li>
+<li>Managed "human command checkpoints": <code>requirements.toml</code> prefix rules <code>decision = "prompt-user"</code> force a human even with auto-review (<code>codex-rs/app-server/README.md</code>, top).</li>
+</ul>
+<h3 id="22-system-design">2.2 System design</h3>
+<ul>
+<li>Cargo workspace <code>codex-rs/</code> with 131 top-level directories (crates and support folders); relevant: <code>core</code> (agent loop), <code>app-server</code> and <code>app-server-protocol</code> (JSON-RPC for clients), <code>exec</code> (headless), <code>tui</code>, <code>mcp</code>, <code>hooks</code>, <code>execpolicy</code>, <code>linux-sandbox</code>, <code>apply-patch</code>, <code>rollout</code>, <code>sdk/typescript</code>, <code>sdk/python</code>.</li>
+<li>Client contract: <code>codex app-server</code> speaks JSON-RPC to IDE extension and apps. Methods in <code>app-server-protocol/src/protocol/common.rs</code>: <code>thread/start</code> L583, <code>thread/resume</code> L589, <code>thread/fork</code> L595, <code>thread/compact/start</code> L785, <code>thread/list</code> L823, <code>turn/start</code> L1145, <code>turn/steer</code> L1158, <code>turn/interrupt</code> L1164. Server requests to the client: <code>item/commandExecution/requestApproval</code> L1956, <code>item/fileChange/requestApproval</code> L1963, <code>item/tool/requestUserInput</code> L1969, <code>item/permissions/requestApproval</code> L1981, <code>item/tool/call</code> L1987 (client-implemented dynamic tools). Notifications: <code>turn/started</code> L2135, <code>turn/completed</code> L2137, <code>turn/diff/updated</code> L2139, <code>turn/plan/updated</code> L2140, <code>item/started</code> L2141, <code>item/completed</code> L2146, <code>item/agentMessage/delta</code> L2151, <code>item/commandExecution/outputDelta</code> L2164, <code>item/fileChange/patchUpdated</code> L2168, <code>item/mcpToolCall/progress</code> L2170, <code>item/reasoning/summaryTextDelta</code> L2183.</li>
+<li>Protocol types are generated to TS and JSON schema (<code>export.rs</code>, <code>schema_fixtures.rs</code>), so a Swift or Kotlin client can codegen from schema. [INFERENCE] a Swift codegen from the JSON schema is feasible; validate by running <code>codex app-server generate-json-schema</code> or <code>generate-ts</code> (both listed, marked experimental, in <code>codex app-server --help</code> on local 0.128.0).</li>
+<li>Headless: <code>codex exec --json</code> emits events <code>thread.started</code>, <code>turn.completed</code>, <code>item.completed</code>, <code>turn.failed</code>, <code>error</code> (<code>codex-rs/exec/src/exec_events.rs:13-32</code>; parsed by Coucou at <code>CLIRelay.swift:255-275</code>).</li>
+<li>Sandbox: OS-enforced (Seatbelt on macOS, bwrap/landlock on Linux; crates <code>linux-sandbox</code>, <code>bwrap</code>). Exec default timeout 10 s (<code>core/src/exec.rs:67</code>, <code>DEFAULT_EXEC_COMMAND_TIMEOUT_MS</code>).</li>
+<li>Config: <code>~/.codex/config.toml</code>, project <code>[projects."&lt;path&gt;"] trust_level</code>, <code>AGENTS.md</code> instructions, profiles; config schema crate <code>config-schema</code>.</li>
+<li>Extension seams: MCP (<code>codex-rs/mcp</code>, <code>core/src/tools/handlers/mcp.rs</code>), plugins, hooks (<code>hooks</code> crate; Coucou installs them, <code>HookServer.swift:2481-2486</code>), skills.</li>
+</ul>
+<h3 id="23-agent-architecture">2.3 Agent architecture</h3>
+<ul>
+<li>Loop: <code>core/src/session/turn.rs</code> <code>run_turn</code> L229; <code>loop {</code> L558; each iteration drains pending steered input, builds a step context, samples the model (<code>run_sampling_request</code> L2132), handles output items (<code>stream_events_utils.rs</code> <code>handle_output_item_done</code> L352), runs tools via <code>core/src/tools/router.rs</code>, <code>parallel.rs</code>, <code>orchestrator.rs</code>; ends when no follow-up tool output is pending. Auto-compaction runs inside the loop (<code>guardian_budget_compacted</code> flag, L553).</li>
+<li>Built-in tool handlers (<code>core/src/tools/handlers/</code>): <code>apply_patch</code>, shell/unified exec, <code>plan</code> (update plan), <code>request_user_input</code>, <code>request_permissions</code>, <code>mcp</code>, <code>mcp_resource</code>, multi-agent (<code>multi_agents*.rs</code>), <code>get_context_remaining</code>, <code>new_context_window</code>, dynamic client tools.</li>
+<li>Limits (verified by grep: no <code>max_turns</code>/<code>max_steps</code> key in core):</li>
+<li>token budget: <code>TokenBudgetConfig</code> <code>core/src/config/mod.rs:1323</code>; rollout budget: <code>RolloutBudgetConfig</code> L1432; <code>sess.work_budget()</code> gates turn input (<code>turn.rs:564</code>); <code>rollout_budget.rs</code> records reminders to the model.</li>
+<li>sub-agents: <code>agent_max_threads</code> (field L1027, default 6 at L285), <code>agent_max_depth</code> (field L1039, default 1 at L295).</li>
+<li>network: stream retries 5, request retries 4 (<code>model-provider-info</code> L75-76); stream idle timeout 300 s.</li>
+<li>tool: exec timeout 10 s default.</li>
+<li>so "rounds" are bounded by context and token budgets plus user interrupt, not by a step counter.</li>
+<li>Steering: user messages during a run go to <code>turn/steer</code> and are drained at the top of the loop (comment at <code>turn.rs:~551</code>: "pending_input would be something like a message the user submitted through the UI while the model was running").</li>
+</ul>
+<h3 id="24-one-message-and-one-tool-call">2.4 One message and one tool call</h3>
+<ol>
+<li>Client calls <code>thread/start</code> (once), then <code>turn/start {threadId, input[]}</code>.</li>
+<li>Server emits <code>turn/started</code>, then <code>item/started</code> (userMessage), <code>item/completed</code>.</li>
+<li><code>run_turn</code> samples; stream parsed; <code>item/agentMessage/delta</code> and <code>item/reasoning/*</code> deltas flow to client.</li>
+<li>Model emits shell call. Server emits <code>item/started</code> (commandExecution). If policy requires it: server-to-client request <code>item/commandExecution/requestApproval</code>; client answers accept, decline or cancel (<code>accept</code>, <code>decline</code>, <code>cancel</code> are the only valid answers for <code>kind: "humanCommand"</code>; README top).</li>
+<li>Sandboxed exec streams <code>item/commandExecution/outputDelta</code>; <code>item/completed</code> with exit code and output; output goes back into history.</li>
+<li>Loop repeats; edits arrive as <code>item/fileChange/*</code> and <code>turn/diff/updated</code>; finally <code>turn/completed</code>.</li>
+<li>Client may call <code>turn/interrupt</code> at any time.</li>
+</ol>
+<h3 id="25-copy-avoid">2.5 Copy / avoid</h3>
+<p>Copy: app-server JSON-RPC as the seam between UI and agent (our macOS app can be a client; OpenBot already does turn/start/steer/interrupt, per shared/from-track-chat-a.md); the thread/turn/item model with started/delta/completed notifications; approvals as server requests with enumerated answers; steering queue; schema-generated types; exec timeout default.
+Avoid: no step counter (we need one); config surface is very large (hundreds of keys), hard for juniors; policy retirements (<code>untrusted</code>) can stop the client from starting (docs/agent-approvals-security); docs moved from developers.openai.com to learn.chatgpt.com, so pin doc URLs by date.</p>
+<hr />
+<h2 id="3-coucou-louis-raille">3. Coucou (Louis Raillé)</h2>
+<h3 id="31-ux">3.1 UX</h3>
+<ul>
+<li>Not a chat client first: a notch companion (Mochi) that watches AI agent sessions (Claude Code, Codex, Gemini CLI, Antigravity, Cursor, Copilot CLI, OpenCode, Amp, Hermes, Muse) and surfaces approvals, questions, and a small chat in the notch. Since 0.4 also a Mac window (dictation, notes, Memory, Mochis agents), iPhone and Android apps, Win/Linux Tauri app (<code>README.md</code>, <code>CLAUDE.md</code>).</li>
+<li>Approval card: one card at a time, queued (max 5), sound cue, answers allow or deny; allow can carry <code>updatedPermissions</code> suggestions (persistent rules) per relay code <code>HookServer.swift:4215</code>. Questions (AskUserQuestion) shown with answer buttons.</li>
+<li>Plan gauge: Claude plan usage five-hour and seven-day windows as percentages (<code>ClaudePlanGauge.swift</code>).</li>
+<li>Character: drawn in code (<code>Canvas</code> + <code>TimelineView</code>), no Rive/Lottie (<code>CLAUDE.md</code>, Rules). 0% CPU rule when hidden.</li>
+<li>Rules worth copying: never block the agent (hook exits at once if app is silent); never overwrite <code>~/.claude/settings.json</code> without dated backup, merge, diff, confirmation; no telemetry; secrets in Keychain; never approve without an explicit click (<code>CLAUDE.md</code>, Rules).</li>
+</ul>
+<h3 id="32-system-design">3.2 System design</h3>
+<ul>
+<li>Native Swift 6 SwiftUI + AppKit; XcodeGen (<code>NotchBuddy/project.yml</code>); shared module <code>CoucouKit</code>; Tauri 2 for Win/Linux (<code>windows/</code>). Large files: <code>IslandViewContent.swift</code> 5444 LOC, <code>HookServer.swift</code> 4747 LOC, <code>SettingsView.swift</code> 2779 LOC: a lesson in module size, not to copy.</li>
+<li>IPC: Unix domain socket <code>nb.sock</code> (<code>HookServer.swift:22-25</code>, path limit check, <code>chmod 0600</code>, same-UID check via <code>getpeereid</code>, 32 connection ceiling at L36 and L530). A shell wrapper plus embedded Python relay (<code>nb-hook</code>) forwards hook JSON from each agent; remote agents via <code>COUCOU_SOCKET</code> and SSH tunnel (<code>docs/REMOTE.md</code>).</li>
+<li>Third-party protocol (<code>docs/AGENTS.md</code>): add <code>coucou_agent</code> matching <code>^[a-z0-9-]{1,24}$</code> to any hook payload and get a pill. Lifecycle table: SessionStart, UserPromptSubmit, PreToolUse, PostToolUse, Notification, Stop, StopFailure, SessionEnd, SubagentStart/Stop. Approvals for non-Claude agents were added later for Codex, Copilot, Muse (<code>HookServer.swift:~1075</code>).</li>
+<li>Hook installer: preview the merged JSON, backup, refuse if the file changed since preview, never replace an unknown <code>hooks</code> shape (<code>ClaudeSettingsFile.swift:5-60</code>, <code>HookServer.swift:1817-1870</code>). Registered events and timeouts: 10 s each, <code>PermissionRequest</code> 120 s (L1852).</li>
+<li>Subscription relay: <code>CLIRelay.swift</code> runs the user's installed CLIs headless (claude, gemini, codex, cursor-agent, copilot, agy), found by <code>CLILocator</code> (scans npm, nvm, fnm, Volta, Bun, Homebrew, then the login shell; <code>CLIRelayRun.swift:1-80</code>).</li>
+<li>BYOK direct chat: <code>ClaudeService.swift</code> (Keychain L6; <code>chat</code> L325; <code>chatOpenAICompatible</code> L399) supports Anthropic, Google, OpenAI, OpenAI-compatible, Ollama, LM Studio, DeepSeek, Qwen, Moonshot; model lists via <code>fetchModels</code> L130-215.</li>
+<li>Memory: <code>brain/</code> TypeScript CLI (<code>brain index</code>), FTS5 search (<code>src/fts.ts</code>), MCP server (<code>src/mcp/server.ts</code>), Mochi agents (<code>src/agents.ts</code>, <code>src/mochis.ts</code>, <code>src/presets.ts</code>), cloud runner (<code>cloud/</code>, Cloudflare Worker, $9/month per README), iPhone relay (<code>relay/</code>, APNs key never ships in app).</li>
+<li>Updates and What's new: per release <code>whats-new.json</code> in 16 languages, checked by <code>scripts/test-whats-new.py</code> (<code>CLAUDE.md</code>). This is the closest existing example of an i18n gate in CI.</li>
+</ul>
+<h3 id="33-agent-architecture">3.3 Agent architecture</h3>
+<ul>
+<li>Coucou does not run its own agent loop for coding: it observes and gates other agents through hooks. Exceptions: (a) one-shot chat via API or CLI relay, (b) Mochi agents via <code>claude --print</code> in <code>brain/src/agents.ts</code>, (c) iPhone-initiated tasks (<code>PhoneLink/InstructionRunner.swift:380-420</code>).</li>
+<li>Chat context: history kept in <code>ClaudeService</code> (<code>conversationMessages</code>) and <code>relayHistory</code> for CLI mode; first message can carry window or file context (24,000 char cap for local models, <code>ClaudeService.swift:~470</code>); <code>max_tokens</code> 4096 (L~485).</li>
+<li>CLI relay hardening (<code>CLIRelay.swift:130-178</code>): Claude: <code>-p --output-format json --tools &lt;WebSearch,WebFetch|Read|empty&gt; --setting-sources "" --strict-mcp-config --no-session-persistence --disable-slash-commands</code>, env <code>MAX_THINKING_TOKENS=0</code> unless thinking requested (L180-182). Codex: <code>exec --json --skip-git-repo-check --ephemeral --ignore-user-config --ignore-rules --sandbox read-only</code> with <code>shell_tool unified_exec apps plugins hooks</code> disabled. A dropped file is read with web off, to avoid exfiltration.</li>
+<li>Mochi repo agents (<code>brain/src/agents.ts</code>): <code>turnLimit</code> write 80, read 25 (L239); <code>timeLimitMs</code> write 60 min, read 20 min (L240); <code>toolFlags</code> (L243-255): <code>--permission-mode acceptEdits|default</code>, <code>--allowedTools Read,Edit,Write,Glob,Grep,Bash</code>, <code>--disallowedTools</code> list denying WebFetch, WebSearch, <code>git push</code>, <code>gh</code>, <code>curl</code>, <code>wget</code>, <code>ssh</code>, <code>scp</code>, <code>npm publish</code>, <code>git remote</code>, <code>--strict-mcp-config</code> with empty server list. Each run in a fresh <code>git worktree</code> on branch <code>mochi/&lt;id&gt;/&lt;stamp&gt;</code>; worktree removed in <code>finally</code>. Out of turns is not failure: <code>subtype === "error_max_turns"</code> keeps the session and asks once more for the report with <code>REPORT_AGAIN</code> limited to 3 turns (L336-350, L370). Usage summed per run: <code>RunUsage {costUsd, input, cacheWrite, cacheRead, output, turns}</code> (<code>addUsage</code> L225-233), failed runs still count (<code>UsageError</code>).</li>
+<li>Timeouts: CLI relay 180 s (<code>ClaudeService.swift:282</code>); iPhone task 30 min (<code>InstructionRunner.swift:206</code>); working session silent 30 min is dropped (<code>PillSessionRegistry.swift:27</code>); approval wait 115 s, 110 s for Copilot/Muse (<code>HookServer.swift:1190</code>); hook server client receive timeout 5 s (L35).</li>
+</ul>
+<h3 id="34-one-message-and-one-tool-call">3.4 One message and one tool call</h3>
+<p>Case A, observed agent (Claude Code in a terminal):
+1. User prompt in terminal; Claude Code runs hook <code>UserPromptSubmit</code>; <code>nb-hook</code> relays JSON over <code>nb.sock</code>; pill goes to thinking.
+2. Model requests Bash; <code>PreToolUse</code> hook; pill ticker shows the step (<code>localizedStep</code> <code>HookServer.swift:1579</code>).
+3. If permission needed, <code>PermissionRequest</code> hook blocks. <code>processPermissionRequest</code> L1053 builds <code>QueuedApproval</code>, keeps the socket fd open, plays the sound, shows the card (L1100-1200). User click calls <code>sendApprovalDecision</code> L1311, relay prints <code>{hookSpecificOutput:{hookEventName:"PermissionRequest",decision:{behavior:"allow"}}}</code> (L4218) and Claude Code continues. If the agent answers first, the fd closes and the card is dropped (read-source monitor, L1170-1180). After 115 s the card drops and the agent re-asks in its terminal.
+4. <code>PostToolUse</code> removes any matching entry by <code>inputKey</code> (<code>ApprovalQueue.resolved</code>), <code>Stop</code> sets the pill to finished for 5 s.
+Case B, Coucou chat: query -&gt; <code>ClaudeService.chat</code> -&gt; API (BYOK key from Keychain) or <code>CLIRelay.ask</code> subprocess -&gt; response appended to <code>state.chatHistory</code>; streaming only for local/OpenAI-compatible (<code>LocalChat.streamChat</code>).</p>
+<h3 id="35-copy-avoid">3.5 Copy / avoid</h3>
+<p>Copy: hook-to-socket relay with fd-held approvals and fail-open timeouts; per-request queue entries keyed by session+tool+input; settings merge with preview, backup, changed-since-preview refusal; read-only, no-MCP, no-session flag set for headless runs; worktree-per-run for autonomous agents; <code>error_max_turns</code> then "ask for report" recovery; usage accounting that includes failed runs; plan gauge from <code>rate_limits</code> in statusline JSON (<code>ClaudePlanGauge.parse</code>); <code>whats-new</code> locale CI gate; character drawn in code.
+Avoid: 4-5k LOC single files; Google and OpenAI chat without streaming (<code>ClaudeService.swift</code> L558 "Non-streaming (Google, OpenAI)"; streaming only for local, DeepSeek, Qwen, Moonshot, <code>useStream</code> L~486; Anthropic direct path not checked); hardcoded English error strings inside services (<code>ClaudeService.swift</code> <code>showError("Ollama isn't running...")</code> at L~517); <code>max_tokens</code> fixed at 4096; reuse of name, Mochi and sounds (not licensed, <code>LICENSE-ASSETS.md</code>). Our mascot must be original (Part F).</p>
+<hr />
+<h2 id="4-configurable-round-limit-comparison-and-design-input">4. Configurable round limit: comparison and design input</h2>
+<table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>Round control</th>
+<th>Where</th>
+<th>Default</th>
+<th>On limit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Claude Code (CLI, Desktop engine)</td>
+<td><code>--max-turns</code> (print only), SDK <code>max_turns</code></td>
+<td>docs/cli-reference, agent-loop</td>
+<td>none</td>
+<td><code>ResultMessage</code> <code>error_max_turns</code>, no final text</td>
+</tr>
+<tr>
+<td>Claude Code</td>
+<td><code>--max-budget-usd</code>, SDK <code>max_budget_usd</code></td>
+<td>same</td>
+<td>none</td>
+<td>budget error subtype; v2.1.217+ stops background subagents</td>
+</tr>
+<tr>
+<td>Claude Desktop</td>
+<td>none documented; embedded SDK forwards <code>maxTurns</code>/<code>maxBudgetUsd</code> if set</td>
+<td>docs/desktop; <code>index.chunk-41sTXhtI.js</code>@880528</td>
+<td>unset</td>
+<td>user Stop button</td>
+</tr>
+<tr>
+<td>Codex</td>
+<td>none; token budget, rollout budget, sub-agent caps</td>
+<td><code>core/src/config/mod.rs:1323,1432,1027,1039</code></td>
+<td>model/context bound</td>
+<td>auto-compact, then budget stop</td>
+</tr>
+<tr>
+<td>Coucou Mochi</td>
+<td>25 read / 80 write turns and 20/60 min</td>
+<td><code>brain/src/agents.ts:239-240</code></td>
+<td>as stated</td>
+<td>ask for report again (3 turns)</td>
+</tr>
+<tr>
+<td>Coucou relay</td>
+<td>180 s wall clock, no turn control</td>
+<td><code>ClaudeService.swift:282</code></td>
+<td>180 s</td>
+<td>"took too long to answer" (<code>CLIFailure.timedOut</code>)</td>
+</tr>
+</tbody>
+</table>
+<p>Input to ADR 0003 (answers chat-a's question): neither Codex nor Claude Desktop exposes a user-facing round flag except Claude Code's <code>--max-turns</code>; our own counter in <code>packages/agent</code> is mandatory, with provider flags as second guard. Proposed stop reasons mirrored from the evidence: <code>max_rounds</code>, <code>max_budget</code>, <code>timeout</code>, <code>user_cancel</code>, <code>error</code>. On <code>max_rounds</code>, copy Coucou: keep the session and request one summary with a small extra allowance (3), and count failed runs in usage.</p>
+<h2 id="5-genui-inputs-from-this-track">5. GenUI inputs from this track</h2>
+<ul>
+<li>MCP Apps (modelcontextprotocol/ext-apps <code>87bcdc8</code>, <code>specification/draft/apps.mdx</code>, SEP-1865): tools declare a <code>ui://</code> HTML resource; host renders it in a sandboxed iframe via a sandbox proxy (L489); default restrictive CSP when <code>ui.csp</code> omitted (L284), declared domains only (L243-310); JSON-RPC over postMessage with <code>ui/initialize</code> and host context including <code>theme</code>, <code>styles.variables</code> (CSS custom properties), <code>locale</code> (L618-700, L911-1075); app-provided tools (L1782); security section L2546. This matches our needs for theme, dark mode and locale passing (Part G) and is the standard Claude and others converge on.</li>
+<li>Codex gives the other half: <code>item/tool/call</code> lets a client implement dynamic tools, so our host can expose <code>render_ui</code> as a client tool and answer with a validated component tree.</li>
+<li>Coucou shows <code>quick replies</code> style approval cards as native views, not HTML (<code>ApprovalQueue</code>, <code>AskQuestion.swift</code>): native catalog for common cases, sandboxed HTML as escape hatch. Same conclusion as chat-a.</li>
+<li>Recommended minimum: native typed catalog first; MCP Apps iframe path for third-party tools; locale and theme in host context.</li>
+</ul>
+<h2 id="6-kmp-blueprint-inputs">6. KMP blueprint inputs</h2>
+<ul>
+<li>Claude Desktop 1.24012.9 ships BOTH an iOS Simulator and an Android Emulator driver (section 1.6), though public docs only cover iOS. The differentiator is therefore not "Android too"; it is KMP-aware flow (one Gradle run target for both, shared preview, Logcat plus os_log side by side) and physical device support (Desktop rejects non-emulator Android serials).</li>
+<li>Codex IDE integration covers VS Code, Xcode and JetBrains, but no KMP-specific flow was found in the pages read.</li>
+<li>Coucou recognizes VS Code, Cursor, Zed, Warp, iTerm, Ghostty, Conductor hosts (<code>ClaudeHost.swift</code>) but not Android Studio or Xcode as hosts. [INFERENCE] a KMP user in Android Studio or Xcode terminals appears as a generic terminal pill; validate by checking <code>TERM_PROGRAM</code> values for those IDEs (not verified).</li>
+</ul>
+<h2 id="7-answers-to-open-questions-from-other-tracks">7. Answers to open questions from other tracks</h2>
+<ul>
+<li>chat-a: Codex has no turns limit flag; Claude Code has <code>--max-turns</code> and <code>--max-budget-usd</code> (above).</li>
+<li>business, BYOK question answered from build facts (not marketing):</li>
+<li>Claude Desktop 1.24012.9 has an "Inference provider" setting scoped to third-party (<code>3p</code>) mode, available from config version 1.2581.0 (<code>index.chunk-BOXWZA6T.js</code>, flatKey <code>inferenceProvider</code>). Allowed provider values: <code>anthropic, gateway, vertex, bedrock, mantle, foundry</code> (same file, set <code>vWt</code>). For each Code session it injects credentials into the spawned engine as env vars: <code>ANTHROPIC_API_KEY</code> (x-api-key scheme) or <code>ANTHROPIC_AUTH_TOKEN</code> (bearer scheme), <code>ANTHROPIC_CUSTOM_HEADERS</code>, blanks <code>CLAUDE_CODE_OAUTH_TOKEN</code>, and sets <code>ANTHROPIC_BASE_URL</code> from the provider host override; Bedrock/Mantle/Vertex are switched with <code>CLAUDE_CODE_USE_BEDROCK</code>, <code>CLAUDE_CODE_USE_MANTLE</code>, <code>CLAUDE_CODE_USE_VERTEX</code>. So BYOK and gateway (managed key or LiteLLM-style proxy) are first-class in the Desktop build; an own-subscription login is the other path (<code>CLAUDE_CODE_OAUTH_TOKEN</code>). The iOS simulator pane is documented as unavailable in 3p mode.</li>
+<li>Codex: <code>AuthMode</code> enum has <code>ApiKey</code> (key stored by Codex), <code>Chatgpt</code> (OAuth tokens persisted and refreshed by Codex), <code>ChatgptAuthTokens</code> (tokens supplied by an external host app) and <code>Headers</code> (backend auth as request headers) (<code>codex-rs/protocol/src/auth.rs:9-21</code>). <code>ChatgptAuthTokens</code> is the host-app path: a third-party UI may feed ChatGPT tokens to Codex and answer <code>ChatgptAuthTokensRefresh</code> server requests. Custom providers set <code>env_key</code> per provider (<code>model-provider-info/src/lib.rs:176</code>); <code>requires_openai_auth</code> flag at L232. Live: my local token had expired and <code>turn/start</code> failed <code>unauthorized</code> (probe 8b), which shows refresh is on Codex's side in <code>Chatgpt</code> mode.</li>
+<li>Coucou: both. Keys in Keychain through <code>SecItemAdd/Delete</code> with <code>kSecAttrService</code> (<code>ClaudeService.swift:6-25</code>) for 9 providers, and subscription CLIs driven headless (<code>CLIRelay.swift:130-178</code>). ToS of headless subscription use is not assessed here (flag for business).</li>
+<li>cost: Coucou measures per-run cost from Claude's JSON result (<code>usageOf</code>, <code>addUsage</code>); the plan gauge reads <code>rate_limits.five_hour/seven_day.used_percentage</code> and <code>resets_at</code> from the statusline payload, clamps 0-200 to 100 and rejects <code>resets_at</code> more than 400 days ahead (<code>ClaudePlanGauge.swift:20-50</code>). Anthropic and OpenAI price tables are track-business territory and were not checked here.</li>
+</ul>
+<h2 id="8-conflicts-and-confidence">8. Conflicts and confidence</h2>
+<ul>
+<li>No conflict with chat-a or business at read time (re-read 2026-12-02 after drafting; <code>shared/from-track-chat-a.md</code>, <code>shared/from-track-business.md</code>).</li>
+<li>Confidence: Codex and Coucou high (read code). Claude Desktop: docs (high) plus static read of the minified 1.24012.9 bundle (high for argv and strings, low for internal architecture). Not executed.</li>
+<li>Not done: running Claude Desktop; macOS build of Desktop (only the Linux repackage was read, so the iOS frame source in the native binding was not inspected); reading IDE extension source (not in the repo); verifying <code>codex app-server</code> schema generation command; verifying <code>agent_max_depth</code> default.</li>
+</ul>
+<h2 id="8a-verbatim-excerpts-short">8a. Verbatim excerpts (short)</h2>
+<p>Claude Desktop Android video stream, <code>index.chunk-BxTLqf6I.js</code>@39266 (minified, reformatted):</p>
+<pre><code>const h=[&quot;-s&quot;,t,&quot;exec-out&quot;,&quot;screenrecord&quot;,&quot;--output-format=h264&quot;,
+  &quot;--time-limit=86400&quot;,&quot;--bit-rate=4M&quot;,`--size=${u}`,&quot;-&quot;];
+</code></pre>
+<p>Claude Desktop Android touch, @40764:</p>
+<pre><code>case &quot;touch&quot;: { const r = e.phase===&quot;down&quot;?&quot;DOWN&quot;:e.phase===&quot;up&quot;?&quot;UP&quot;:&quot;MOVE&quot;;
+  await n([&quot;input&quot;,&quot;motionevent&quot;,r,k(e.x,&quot;x&quot;),k(e.y,&quot;y&quot;)]); return }
+</code></pre>
+<p>Claude Desktop SDK argv, <code>index.chunk-41sTXhtI.js</code>@880528:</p>
+<pre><code>d&amp;&amp;Y.push(&quot;--max-turns&quot;,d.toString()), f!==void 0&amp;&amp;Y.push(&quot;--max-budget-usd&quot;,f.toString())
+</code></pre>
+<p>Coucou Mochi turn limits, <code>brain/src/agents.ts</code> (read at L239-240 in this session):</p>
+<pre><code>turnLimit write 80 / read 25 ; timeLimitMs write 60 min / read 20 min
+</code></pre>
+<p>Codex handshake, observed on the wire (stdout of <code>codex app-server</code>, trimmed):</p>
+<pre><code>{&quot;id&quot;:1,&quot;result&quot;:{&quot;userAgent&quot;:&quot;w2-probe/0.128.0 (Arch Linux Rolling Release; x86_64) ...&quot;,&quot;codexHome&quot;:&quot;/home/lomartins/.codex&quot;,&quot;platformFamily&quot;:&quot;unix&quot;,&quot;platformOs&quot;:&quot;linux&quot;}}
+{&quot;method&quot;:&quot;remoteControl/status/changed&quot;,&quot;params&quot;:{&quot;status&quot;:&quot;disabled&quot;,&quot;environmentId&quot;:null}}
+</code></pre>
+<p>Claude headless trace, <code>claude -p ... --max-turns 1</code> (events in order): <code>system/init -&gt; assistant(tool_use Bash) -&gt; rate_limit_event -&gt; user(tool_result) -&gt; result{subtype:error_max_turns, num_turns:2, terminal_reason:max_turns, total_cost_usd:0.00076}</code>.</p>
+<h2 id="8b-live-probes-run-in-this-session">8b. Live probes run in this session</h2>
+<ul>
+<li><code>codex app-server</code> over stdio: <code>initialize</code> returned <code>{userAgent, codexHome, platformFamily, platformOs}</code> and a <code>remoteControl/status/changed</code> notification; <code>thread/start</code> (params <code>cwd, approvalPolicy, sandbox</code>) returned <code>thread, model, modelProvider, serviceTier, cwd, instructionSources, approvalPolicy, approvalsReviewer, sandbox, permissionProfile, activePermissionProfile, reasoningEffort</code>; <code>turn/start</code> emitted <code>thread/status/changed, turn/started, hook/started, hook/completed, item/started, item/completed(userMessage), error, turn/completed</code>. The turn failed with <code>unauthorized</code> (local ChatGPT token expired), so model streaming and approvals were not exercised live. <code>codex app-server generate-json-schema</code> produced 234 JSON files.</li>
+<li><code>claude -p ... --max-turns 1 --max-budget-usd 0.10 --output-format json</code> (haiku, one Bash tool): output is a JSON array of events (<code>system/init, assistant, rate_limit_event, user, result</code>); final event <code>subtype: error_max_turns, is_error: true, num_turns: 2, terminal_reason: max_turns, stop_reason: tool_use, total_cost_usd: 0.00076</code>, process exit code 1. <code>usage</code> carries <code>cache_creation_input_tokens</code>, <code>cache_read_input_tokens</code>, <code>iterations[]</code>; <code>modelUsage</code> is per model. Note: <code>max-turns 1</code> stopped after one tool turn with <code>num_turns</code> 2 (counts the pending tool-result turn); do not assume N means N model calls.</li>
+</ul>
+<h2 id="9-run-log">9. Run log</h2>
+<p>Rounds (tool-call turns, whole worker): about 55 through revision 3, plus 9 in revision 4. Tokens and USD cost: not measurable from inside the session (no counter exposed); orchestrator should read them from run logs in <code>logs/</code>. Resume state: <code>track-chat-b/progress.md</code>.</p>
+<h2 id="10-architecture-maps-added-in-revision-4-per-orchestrator-note-section-6">10. Architecture maps (added in revision 4 per orchestrator note section 6)</h2>
+<p>Evidence: shell output captured 2026-12-02 in this session (<code>ls</code>, <code>grep -rhoE</code>, <code>wc -l</code>, <code>find</code>). Pins as in section 0.</p>
+<h3 id="101-codex-openaicodex-76d282a-rust-workspace">10.1 Codex (<code>openai/codex @76d282a</code>, Rust workspace)</h3>
+<p>Pruned tree (<code>codex-rs/</code> has 131 top-level dirs; only the ones that matter, one line each):</p>
+<pre><code>codex-rs/
+  cli/                 bin `codex` (src/main.rs): clap multiplexer, login flows, dispatches to exec/tui/app-server/mcp
+  core/                agent loop: src/session/turn.rs (4097 L), stream_events_utils.rs, exec.rs, compact*.rs, agents_md.rs, context_manager/
+  protocol/            shared types; src/protocol.rs (7010 L): Op, EventMsg, AskForApproval, SandboxPolicy
+  app-server/          bin `codex-app-server`: JSON-RPC server used by IDE extension and desktop app
+  app-server-protocol/ JSON-RPC method/notification catalog: src/protocol/common.rs (4776 L); schema export
+  exec/                bin `codex-exec`: headless `codex exec --json` (src/lib.rs, 2776 L)
+  tui/                 bin `codex-tui`: ratatui terminal UI
+  config/ + config-schema/   config.toml loading and JSON schema
+  tools/ mcp/ rmcp-client/ codex-mcp/   built-in tools and MCP client
+  sandboxing/ linux-sandbox/ bwrap/ windows-sandbox-rs/ execpolicy/   OS sandboxes and command rules
+  hooks/ skills/ plugin/ memories/ rollout/ thread-store/ history/   extension points and persistence
+  otel/ analytics/ feedback/   telemetry
+sdk/typescript/        @openai/codex-sdk: spawns `codex exec --json`; src/{codex,thread,exec,events,items}.ts
+sdk/python/            Python SDK
+codex-cli/             npm wrapper (`bin/codex.js`, package @openai/codex) that launches the Rust binary
+.github/workflows/     rust-ci.yml, rust-release.yml (+ macOS provisioned, windows), bazel.yml, sdk.yml, cargo-deny.yml
+</code></pre>
+<p>Module dependency (verbatim, top 15 <code>use codex_*</code> targets counted across <code>codex-rs/core/src</code>; command: <code>grep -rhoE '^use codex_[a-z_]+' core/src | sort | uniq -c | sort -rn | head -15</code>):</p>
+<pre><code>2882 use codex_protocol      423 use codex_config        305 use codex_tools
+ 166 use codex_features      159 use codex_history       149 use codex_extension_api
+ 141 use codex_exec_server   132 use codex_mcp           124 use codex_otel
+ 124 use codex_network_proxy 113 use codex_analytics     112 use codex_sandboxing
+ 105 use codex_login          95 use codex_utils_path_uri 84 use codex_thread_store
+</code></pre>
+<p>Reverse direction: 17 crates declare <code>codex-core</code> as a dependency, including <code>cli</code>, <code>exec</code>, <code>app-server</code>, <code>app-server-client</code>, <code>app-server-transport</code>, <code>chatgpt</code>, <code>core-api</code> (<code>grep -lE '^codex-core = ' */Cargo.toml</code>). Top importing line of <code>codex-rs/cli/src/main.rs:6-25</code>: <code>codex_app_server_daemon</code>, <code>codex_arg0</code>, <code>codex_cli</code>, <code>codex_exec</code>, <code>codex_execpolicy</code>, <code>codex_responses_api_proxy</code>, <code>codex_rollout_trace</code>. Reading: <code>protocol</code> is the leaf everyone depends on; <code>core</code> fans out to ~40 crates; clients never import <code>core</code> directly when they talk to <code>app-server</code> (JSON-RPC only).</p>
+<p>Entry points (<code>[[bin]]</code> entries verified): <code>codex</code> (<code>cli/src/main.rs</code>), <code>codex-exec</code> (<code>exec/src/main.rs</code>), <code>codex-tui</code> (<code>tui/src/main.rs</code>), <code>codex-app-server</code> (<code>app-server/src/main.rs</code>, 178 L). npm shim <code>codex-cli/package.json</code> bin <code>codex -&gt; bin/codex.js</code>.</p>
+<p>Build and packaging: <code>cargo</code> workspace <code>codex-rs/Cargo.toml</code> plus Bazel (<code>MODULE.bazel</code>, <code>.github/workflows/bazel.yml</code>); <code>justfile</code> recipes (<code>fmt</code>, <code>install</code>, <code>bazel-test</code>, <code>bazel-clippy</code>); release via <code>.github/workflows/rust-release.yml</code>, <code>rust-release-provisioned-macos.yml</code>, <code>rust-release-windows.yml</code>; SDK via <code>sdk.yml</code>, <code>python-sdk-release.yml</code>. [INFERENCE] macOS artifact signing details live in <code>rust-release-provisioned-macos.yml</code>; validate: <code>grep -n 'codesign\|notar' .github/workflows/rust-release-provisioned-macos.yml</code>.</p>
+<p>Mirror in <code>kmp-ai-studio</code> (file by file):
+- <code>core/src/session/turn.rs</code> loop shape (sampling request, tool dispatch, compaction, budget check) -&gt; <code>packages/agent/src/loop.ts</code> (adapt; our loop counts rounds, theirs counts token budget).
+- <code>app-server-protocol/src/protocol/common.rs</code> method catalog (<code>thread/start</code>, <code>turn/start</code>, <code>turn/interrupt</code>, <code>item/*/requestApproval</code>) -&gt; <code>packages/agent/src/protocol.ts</code> (copy the naming; JSON-RPC over stdio keeps the SwiftUI shell decoupled).
+- <code>protocol/src/protocol.rs</code> <code>AskForApproval</code> + <code>SandboxPolicy</code> -&gt; approval/sandbox enums in our config schema (copy).
+- <code>sdk/typescript/src/{exec,thread,events}.ts</code> -&gt; reference for a thin client over a child process (adapt).
+- <code>execpolicy/</code> rules -&gt; avoid for MVP (large); keep a 3-value prefix-rule list.</p>
+<h3 id="102-coucou-louis-cfmcoucou-f374e781-local-labscoucou-src">10.2 Coucou (<code>Louis-CFM/coucou @f374e781</code>, local <code>~/labs/coucou-src</code>)</h3>
+<p>Pruned tree:</p>
+<pre><code>NotchBuddy/                    macOS app (Swift 6, SwiftUI+AppKit); project.yml -&gt; xcodegen -&gt; NotchBuddy.xcodeproj; deployment target macOS 15, xcodeVersion 27.0
+  Sources/App/        77586 L  155 entries: HookServer.swift, ClaudeService.swift, CLIRelay.swift, IslandViewContent.swift, SettingsView.swift, FlowHub*.swift, Voice/, PhoneLink/
+  Sources/CoucouKit/   6177 L  shared UI + engine: BotEngine.swift (1945 L), MochiOutfitDrawing.swift (1987 L)
+  Sources/Phone/       8315 L  iOS companion (HomeView.swift ...)
+  Sources/Widgets/      835 L  WidgetKit
+  Sources/NotificationContent|NotificationService/   iOS notification extensions (95 and 38 L)
+brain/      TypeScript CLI (tsx src/cli.ts): agents.ts, config.ts, fts.ts, mask.ts, records.ts, mcp/ ; vitest
+cloud/      Cloudflare Worker + schema.sql (wrangler.toml)
+relay/      Cloudflare Worker relay (wrangler.toml)
+windows/ linux/ android/   Tauri 2 / native ports
+scripts/    70 entries: release.sh (sign, notarize, staple), test-*.sh (hook, approval, cli-relay), cloud-test-build.sh
+.github/workflows/  build.yml (macos-latest: brew install xcodegen; xcodegen; shell tests), release.yml, android*.yml, linux.yml, windows*.yml, phone-link.yml
+</code></pre>
+<p>Imports. Swift is a single app target, so "cross-module" means frameworks plus the TS side processes. Verbatim framework counts (<code>grep -rhE '^import ' NotchBuddy/Sources --include=*.swift | sort | uniq -c | sort -rn | head -15</code>):</p>
+<pre><code>128 Foundation  100 SwiftUI  73 AppKit  21 Combine  14 UIKit  14 CloudKit  14 AVFoundation
+  9 CryptoKit    6 UserNotifications  6 Speech  6 CoreGraphics  5 WidgetKit  5 AppIntents  4 Security  4 QuartzCore
+</code></pre>
+<p><code>brain/src</code> internal imports (<code>grep -hE "^import .* from '\./"</code>): <code>./utils.js</code> 23, <code>./config.js</code> 21, <code>./elements.js</code> 10, <code>./mask.js</code> 9, <code>./rawindex.js</code> 6, <code>./fts.js</code> 4, <code>./digest.js</code> 4. Runtime cross-process edges (each verified in section 3): Claude Code hooks -&gt; <code>nb-hook</code> relay -&gt; unix socket <code>nb.sock</code> -&gt; <code>HookServer.swift</code>; app -&gt; <code>claude</code>/<code>codex</code> child processes (<code>CLIRelay.swift</code>); app -&gt; <code>brain</code> CLI; app &lt;-&gt; <code>cloud</code>/<code>relay</code> Workers (phone link). Largest files (LOC): <code>IslandViewContent.swift</code> 5444, <code>HookServer.swift</code> 4747, <code>SettingsView.swift</code> 2779, <code>IslandWindowController.swift</code> 2268, <code>MochiOutfitDrawing.swift</code> 1987, <code>BotEngine.swift</code> 1945.</p>
+<p>Entry points: macOS app target <code>NotchBuddy</code> (SwiftUI app in <code>Sources/App</code>); <code>brain/src/cli.ts</code> (<code>npm run dev</code> = <code>tsx src/cli.ts</code>); <code>cloud/</code> and <code>relay/</code> via <code>wrangler</code>. Hook relay is a Python script embedded in <code>HookServer.swift</code> (~L4149-4248).</p>
+<p>Build and packaging: <code>NotchBuddy/project.yml</code> -&gt; <code>xcodegen generate</code> -&gt; Release build with <code>ENABLE_HARDENED_RUNTIME: YES</code>, <code>CODE_SIGN_STYLE: Manual</code>, <code>-strict-concurrency=complete</code>; <code>scripts/release.sh</code> finds the "Developer ID Application" identity (L66), runs xcodegen (L93), submits with <code>xcrun notarytool submit "$ZIP" --keychain-profile coucou-notary --wait</code> (L121), staples (L131). CI <code>build.yml</code> runs on <code>macos-latest</code>.</p>
+<p>Mirror in <code>kmp-ai-studio</code>:
+- <code>project.yml</code> + xcodegen (copy: keeps the <code>.xcodeproj</code> out of git and diff-clean).
+- <code>scripts/release.sh</code> sign/notarize/staple sequence (copy, replace identity and profile names).
+- <code>HookServer.swift</code> socket + pending-approval queue pattern (adapt, split into files under 500 L; avoid the 4747 L monolith).
+- <code>CLIRelay.swift</code> argument builder for subscription CLIs (adapt for BYOK-by-CLI, see ToS flag in business track).
+- <code>ClaudeDesktopChatWatcher.swift</code> AX polling (avoid: fragile, needs Accessibility permission).
+- <code>scripts/test-*.sh</code> shell tests with fake sockets (copy the idea for <code>packages/agent</code> integration tests).</p>
+<h3 id="103-claude-desktop-1240129-closed-source-static-read-of-installed-asar">10.3 Claude Desktop 1.24012.9 (closed source; static read of installed asar)</h3>
+<p>Pruned tree reconstructed from <code>app.asar</code> (148 JS files; byte totals from <code>js.pkl</code> extraction, per-directory):</p>
+<pre><code>app.asar
+  .vite/build/                      98 files, 16.6 MB   Electron main process (Vite output); index.pre.js 4.68 MB = entry, index.chunk-BOXWZA6T.js 5.2 MB = shared core
+  .vite/build/mcp-runtime/          2 files, 695 KB     directMcpHost.js (690 KB): hosts MCP servers/MCPB extensions
+  .vite/build/heavy-work-worker/    3 files, 1.1 MB     CPU-heavy tasks off main thread
+  .vite/build/pty-host/             ptyHostWorker.js 3.9 KB   node-pty terminal host
+  .vite/build/file-index-worker/    59 KB               file indexer
+  .vite/build/transcript-search-worker/  16 KB          transcript search
+  .vite/build/shell-path-worker/    13 KB               resolves login-shell PATH
+  .vite/renderer/{main_window,quick_window,about_window,buddy_window,find_in_page}/assets/main-*.js   ~300 KB each: one renderer bundle per window
+  node_modules/{node-pty,ws,agent-base,@ant/claude-native,@ant/claude-swift}   native/runtime deps (macOS uses @ant/claude-swift)
+</code></pre>
+<p>Dependency graph: 82 of 87 <code>index.chunk-*.js</code> files <code>require("./index.chunk-BOXWZA6T.js")</code> (computed by byte search over the extracted bundle), i.e. BOXWZA6T is the shared kernel; <code>index.chunk-41sTXhtI.js</code> embeds the Claude Agent SDK (section 1.2). Entry: <code>index.pre.js</code> requires <code>./index.js</code> once. Because the code is minified, file-level import lists with real source names are not recoverable; function names are mangled. [INFERENCE] source layout is TypeScript with Vite code-splitting; validate by checking for sourcemaps (<code>find &lt;extract&gt; -name '*.map'</code>; none were found in the extraction).</p>
+<p>Build and packaging: Anthropic CI is not public. Evidence of shape only: Electron + Vite (<code>.vite/build</code>, <code>.vite/renderer</code>), packaged AppImage in this Linux repackage (<code>/opt/claude-desktop/claude-desktop.AppImage</code>, squashfs). macOS signing path unknown [UNVERIFIED].</p>
+<p>Mirror in <code>kmp-ai-studio</code>:
+- Separate processes per concern: pty-host, mcp-runtime, file-index, transcript-search as workers (copy the isolation idea; in SwiftUI use XPC services or child processes).
+- One renderer bundle per window (main, quick, find-in-page): adapt as separate SwiftUI scenes plus one <code>WKWebView</code> for GenUI.
+- Embedding the Agent SDK instead of writing a loop: adapt (we run the SDK or <code>codex app-server</code> as sidecar, section 4).
+- Avoid: 5 MB single shared chunk; no seam for third-party review.</p></main></body></html>

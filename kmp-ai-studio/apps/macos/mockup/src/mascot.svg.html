@@ -1,0 +1,51 @@
+<!-- Berilo mascot: hexagonal beryl crystal, 3 moods. viewBox 0 0 96 96.
+     Colors come from CSS custom properties (themeable): --c-primary, --c-on-primary, --c-accent.
+     Facets are white/black overlays so any base hue works. Original design; shares nothing with Coucou/Mochi. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <g id="berilo-body">
+      <polygon points="48,10 81.9,29.5 81.9,68.5 48,88 14.1,68.5 14.1,29.5" fill="var(--c-primary)"/>
+      <polygon points="48,10 81.9,29.5 48,49" fill="#fff" opacity=".30"/>
+      <polygon points="14.1,29.5 48,10 48,49" fill="#fff" opacity=".16"/>
+      <polygon points="81.9,29.5 81.9,68.5 48,49" fill="#000" opacity=".06"/>
+      <polygon points="81.9,68.5 48,88 48,49" fill="#000" opacity=".22"/>
+      <polygon points="48,88 14.1,68.5 48,49" fill="#000" opacity=".14"/>
+      <polygon points="14.1,68.5 14.1,29.5 48,49" fill="#fff" opacity=".04"/>
+      <path d="M48,10 L48,49 L81.9,29.5 M48,49 L48,88 M48,49 L14.1,29.5" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1"/>
+      <polygon points="48,10 81.9,29.5 81.9,68.5 48,88 14.1,68.5 14.1,29.5" fill="none" stroke="var(--c-on-primary)" stroke-opacity=".55" stroke-width="2" stroke-linejoin="round"/>
+      <!-- face plate: keeps the face readable on every facet -->
+      <ellipse cx="48" cy="52" rx="25" ry="18" fill="#fff" opacity=".12"/>
+    </g>
+
+    <symbol id="mascot-neutral" viewBox="0 0 96 96">
+      <use href="#berilo-body"/>
+      <circle cx="36" cy="47" r="5" fill="var(--c-on-primary)"/>
+      <circle cx="60" cy="47" r="5" fill="var(--c-on-primary)"/>
+      <path d="M38 58 Q48 67 58 58" fill="none" stroke="var(--c-on-primary)" stroke-width="3.8" stroke-linecap="round"/>
+    </symbol>
+
+    <symbol id="mascot-thinking" viewBox="0 0 96 96">
+      <use href="#berilo-body"/>
+      <!-- eyes glance up-right; left brow raised -->
+      <circle cx="38" cy="48" r="4.6" fill="#fff" opacity=".9"/>
+      <circle cx="58" cy="48" r="4.6" fill="#fff" opacity=".9"/>
+      <circle cx="39.6" cy="46.4" r="2.5" fill="var(--c-on-primary)"/>
+      <circle cx="59.6" cy="46.4" r="2.5" fill="var(--c-on-primary)"/>
+      <path d="M32 40 Q38 36 44 39" fill="none" stroke="var(--c-on-primary)" stroke-width="2.4" stroke-linecap="round"/>
+      <ellipse cx="50" cy="60" rx="3.2" ry="2.4" fill="var(--c-on-primary)"/>
+      <circle class="think-dot d1" cx="76" cy="14" r="2.6" fill="var(--c-accent)"/>
+      <circle class="think-dot d2" cx="84" cy="9" r="3.2" fill="var(--c-accent)"/>
+      <circle class="think-dot d3" cx="92" cy="4" r="3.8" fill="var(--c-accent)"/>
+    </symbol>
+
+    <symbol id="mascot-success" viewBox="0 0 96 96">
+      <use href="#berilo-body"/>
+      <path d="M32 50 Q38 42 44 50" fill="none" stroke="var(--c-on-primary)" stroke-width="4" stroke-linecap="round"/>
+      <path d="M52 50 Q58 42 64 50" fill="none" stroke="var(--c-on-primary)" stroke-width="4" stroke-linecap="round"/>
+      <path d="M38 57 Q48 69 58 57 Z" fill="var(--c-on-primary)" stroke="var(--c-on-primary)" stroke-width="2" stroke-linejoin="round"/>
+      <ellipse cx="30" cy="58" rx="4" ry="2.6" fill="var(--c-accent)" opacity=".75"/>
+      <ellipse cx="66" cy="58" rx="4" ry="2.6" fill="var(--c-accent)" opacity=".75"/>
+      <path class="spark" d="M82 8 L84 14 L90 16 L84 18 L82 24 L80 18 L74 16 L80 14 Z" fill="var(--c-accent)"/>
+    </symbol>
+  </defs>
+</svg>

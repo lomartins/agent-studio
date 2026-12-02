@@ -1,0 +1,167 @@
+{
+  "track": "track-devices",
+  "author": "W5",
+  "date": "2026-12-02",
+  "scope": "Embedding Android emulator (ADB/scrcpy) and iOS Simulator (simctl/IDB) inside a macOS-native KMP IDE",
+  "local_tool_versions": {
+    "adb": "1.0.41 (37.0.0-14910828)",
+    "scrcpy": "5.0.1",
+    "emulator": "36.5.11.0 (build_id 15261927)",
+    "avdmanager": "present (cmdline-tools/latest)",
+    "sdkmanager": "present",
+    "java": "OpenJDK 17.0.21.1",
+    "note": "Android SDK at /home/lomartins/Android/Sdk (Linux host); simctl is macOS-only and was NOT run locally"
+  },
+  "findings": [
+    {
+      "id": "A1",
+      "claim": "scrcpy streams raw H.264 over an adb tunnel, not WebRTC; default codec h264 at 8 Mbps with zero buffering for minimum latency.",
+      "evidence": "scrcpy README.md:28 'low latency: 35~70ms'; doc/video.md:47 'default video bit rate is 8 Mbps', :81 'h264 (default)', :272 'no video buffering, to get the lowest possible latency'",
+      "confidence": "high"
+    },
+    {
+      "id": "A2",
+      "claim": "scrcpy server runs as app_process on the device from /data/local/tmp, pushed over adb, capturing screen via MediaProjection + DisplayManager.createVirtualDisplay.",
+      "evidence": "app/src/server.c:21 SC_DEVICE_SERVER_PATH '/data/local/tmp/scrcpy-server.jar'; server.c:222 'CLASSPATH=' SC_DEVICE_SERVER_PATH 'app_process'; server/video/ScreenCapture.java:133-134 createVirtualDisplay",
+      "confidence": "high"
+    },
+    {
+      "id": "A3",
+      "claim": "scrcpy encodes via MediaCodec with a surface input (COLOR_FormatSurface), i.e. zero-copy GPU path from the virtual display to the encoder.",
+      "evidence": "server/video/SurfaceEncoder.java:312 KEY_MIME, :316 KEY_COLOR_FORMAT COLOR_FormatSurface, :128 mediaCodec.createInputSurface()",
+      "confidence": "high"
+    },
+    {
+      "id": "A4",
+      "claim": "scrcpy injects input server-side via Android InputManager (MotionEvent/KeyEvent), not via 'adb shell input'.",
+      "evidence": "server/control/Controller.java:512 injectTouch, :443 injectKeycode, :470 injectText; imports wrappers.InputManager",
+      "confidence": "high"
+    },
+    {
+      "id": "A5",
+      "claim": "scrcpy tunnel prefers 'adb reverse' (device listens) and falls back to 'adb forward' (localabstract socket); default tunnel port 27183.",
+      "evidence": "app/src/adb/adb_tunnel.c:91-104; doc/tunnels.md:44 'local port used for adb forward ... typically 27183'",
+      "confidence": "high"
+    },
+    {
+      "id": "A6",
+      "claim": "scrcpy audio is optional; default codec opus, alternatives aac/flac/raw; capture sources include playback and mic.",
+      "evidence": "scrcpy --help 'audio codec (opus, aac, flac or raw). Default is opus'; server/audio/AudioSource.java",
+      "confidence": "high"
+    },
+    {
+      "id": "A7",
+      "claim": "Android emulator exposes a gRPC control service and WebRTC media; gRPC is OFF by default and must be enabled with -grpc <port>, JWT auth on by default.",
+      "evidence": "emulator -help 'Enables the gRPC service to control the emulator ... explicitly turn on jwt authorization with -grpc-use-jwt'; -grpc-use-jwt listed 'default'",
+      "confidence": "high"
+    },
+    {
+      "id": "A8",
+      "claim": "Emulator gRPC EmulatorController supports streamScreenshot, streamAudio, streamLogcat, streamNotification, sendTouch, sendKey, sendMouse, sendFingerprint, getScreenshot, setBattery, setGps, streamClipboard.",
+      "evidence": "emulator_controller.proto (google/android-emulator-webrtc, commit 2d138df): rpc getScreenshot:300, streamScreenshot:323, streamAudio:332, streamLogcat:374, streamNotification:479, sendKey:172, sendTouch:180, sendMouse:188, sendFingerprint:159, setBattery:118, setGps:136, streamClipboard:111",
+      "confidence": "high"
+    },
+    {
+      "id": "A9",
+      "claim": "Emulator WebRTC video/audio uses a TURN config command (-turncfg) and can dump audio for the webrtc connection (-dump-audio); -share-vid shares video state via shared memory.",
+      "evidence": "emulator -help: '-turncfg cmd ... webrtc connection', '-dump-audio ... webrtc connection', '-share-vid Share the current video state in a shared memory region'",
+      "confidence": "high"
+    },
+    {
+      "id": "A10",
+      "claim": "Emulator headless boot flags: -no-window, -no-audio, -no-boot-anim, -memory <MB>, -cores <N>, -accel <mode>, -gpu <mode>, -read-only, -snapshot.",
+      "evidence": "emulator -help output (36.5.11.0), captured locally 2026-12-02",
+      "confidence": "high"
+    },
+    {
+      "id": "A11",
+      "claim": "Logcat streaming is available via emulator gRPC streamLogcat AND via 'adb logcat'; adb logcat needs a transport, gRPC needs the gRPC port enabled.",
+      "evidence": "emulator_controller.proto:374 rpc streamLogcat; adb logcat (standard)",
+      "confidence": "high"
+    },
+    {
+      "id": "I1",
+      "claim": "simctl records/streams simulator video with `xcrun simctl io booted recordVideo --codec h264 --mask ignored [--display internal|external] <file>`; screenshot via `simctl io booted screenshot <file>.png`. recordVideo writes to a FILE and is stopped with SIGINT (Ctrl-C); it is not a long-lived stream API.",
+      "evidence": "Apple archive doc 'Interacting with Simulator' (recordVideo, Ctrl-C); Andy Ibanez 2020 blog --codec h264 --mask ignored --display external; dasdom.dev --codec=\"h264\"",
+      "confidence": "high"
+    },
+    {
+      "id": "I2",
+      "claim": "IDB provides a real streaming path: `idb video-stream` streams H264 to a file and `--format mjpeg --fps 30` streams MJPEG; `idb screenshot` and `idb video` are file-based. UI input via `idb ui tap/swipe/scroll/button/text/key/set-value/quiet`.",
+      "evidence": "fbidb.io/idb/commands (accessed 2026-12-02): 'idb video-stream OUTPUT_FILE ... Stream H264 ... --format mjpeg --fps 30'; idb ui command group",
+      "confidence": "high"
+    },
+    {
+      "id": "I3",
+      "claim": "IDB architecture: thin `idb` CLI (Python, pip3 install fb-idb) -> `idb_companion` daemon (spawns per-target, over unix socket or TCP/TLS) which performs all simulator/device behaviour via FBControlCore/CoreSimulator; companion exposes a gRPC server and a notifier.",
+      "evidence": "fbidb.io/idb/commands: IDB_COMPANION env var, idb connect, idb_companion --notify, 'Starting a gRPC Server'",
+      "confidence": "high"
+    },
+    {
+      "id": "I4",
+      "claim": "The practical macOS-native live-frame path is ScreenCaptureKit: capture the Simulator window (SCStream CVPixelBuffer) -> VTCompressionSession H.264 -> render/broadcast. Requires Screen Recording + Accessibility TCC permissions.",
+      "evidence": "SimStream README (commit e42485c): 'SCStream CVPixelBuffer -> VTCompressionSession (H.264 Baseline ... MaxFrameDelayCount=0 ...)'; permissions Screen Recording + Accessibility",
+      "confidence": "high"
+    },
+    {
+      "id": "I5",
+      "claim": "There is NO public Apple API to embed the simulator's view directly inside a third-party app window; every viable approach either captures the Simulator.app window or shells out to simctl recordVideo/screenshot.",
+      "evidence": "[INFERENCE] No CoreSimulator public SDK for view embedding; all references (Claude Desktop app.asar, SimStream, idb) capture or shell out. Validate: search Xcode SDK headers for a public simulator-view host API (none known).",
+      "confidence": "inference"
+    },
+    {
+      "id": "I6",
+      "claim": "VideoToolbox hardware H.264 encoding can fail on macOS VMs (kVTVideoEncoderNotAvailableNowErr) and falls back to software H.264; relevant for CI/VMs.",
+      "evidence": "SimStream README: 'VideoToolbox often creates an H.264 session but never delivers frames ... falls back to software H.264 ... SIMULATOR_STREAM_PREFER_SOFTWARE_ENCODER=1'",
+      "confidence": "high"
+    },
+    {
+      "id": "I7",
+      "claim": "Deep links on simulator: `xcrun simctl openurl booted <url|scheme>`; permission grants: `xcrun simctl privacy booted grant all <bundle-id>`; push: `xcrun simctl push booted <bundle-id> <payload.json>`.",
+      "evidence": "Andy Ibanez 2020: openurl, privacy grant/revoke/reset, push; status_bar override",
+      "confidence": "high"
+    },
+    {
+      "id": "I8",
+      "claim": "macOS distribution requires notarization for Developer ID builds (macOS 10.15+); notarytool submit. Screen Recording and Accessibility permissions cannot be silently granted and must be requested via TCC.",
+      "evidence": "developer.apple.com/documentation/security/notarizing-macos-software-before-distribution; SimStream permission preflight (Screen Recording + Accessibility)",
+      "confidence": "high"
+    },
+    {
+      "id": "L1",
+      "claim": "Apple blocks redistributing iOS Simulator runtimes and the simulator depends on an installed Xcode; iOS Simulator is macOS-only and requires Apple Silicon for iOS arm64 runtimes (x86_64 iOS simulator runtimes are not usable on Apple Silicon).",
+      "evidence": "[INFERENCE] Xcode license requires Xcode for simulator use; simulator runtime lives at /Applications/Xcode.app/.../CoreSimulator/Profiles/Runtimes (Andy Ibanez JSON output). Validate against current Xcode SLA.",
+      "confidence": "inference"
+    },
+    {
+      "id": "R1",
+      "claim": "MVP Android (1 week): headless emulator (-no-window) or AVD + scrcpy in --no-window mode is NOT needed for embedded video; instead capture via emulator gRPC streamScreenshot OR run scrcpy and capture its window/pipe. Simplest robust path: adb logcat + `adb exec-out screenrecord --output-format=h264` (streaming h264 to stdout) or emulator gRPC.",
+      "evidence": "Claude Desktop app.asar (track-chat-b REPORT 1.6): 'adb exec-out screenrecord --output-format=h264 --bit-rate=4M' stream + screencap -p + adb input tap|swipe|motionevent; emulator_controller.proto streamScreenshot:323",
+      "confidence": "high"
+    },
+    {
+      "id": "R2",
+      "claim": "MVP iOS (1 week): simctl io booted screenshot for snapshots (poll-based mirror) + simctl recordVideo for recording; live input via idb ui tap/swipe. Live frame streaming (ScreenCaptureKit or idb video-stream) is a stretch goal, not week-1.",
+      "evidence": "fbidb.io/idb/commands video-stream; simctl io screenshot (Apple archive)",
+      "confidence": "high"
+    }
+  ],
+  "open_questions": [
+    "Exact end-to-end latency of emulator gRPC streamScreenshot vs scrcpy 35-70ms (needs a macOS/emulator benchmark; not measurable on this Linux host).",
+    "Whether simctl io recordVideo can write to stdout ('-' filename) for a live pipe; Apple docs only document a file target. Validate on macOS with `xcrun simctl io booted recordVideo - `.",
+    "Apple Silicon: confirm whether iOS Simulator supports x86_64 runtimes under Rosetta (believed NO; validate on a macOS Apple Silicon host).",
+    "idb video-stream uses the same CoreSimulator capture as simctl recordVideo; confirm whether it yields lower latency than file recordVideo (needs benchmark)."
+  ],
+  "contradictions": [
+    "track-chat-b REPORT 1.6 says Claude Desktop's iOS live frame source is 'native or behind flag iosSimulatorH264 (not verified)'. This track concludes the only portable live path is ScreenCaptureKit or idb video-stream; Claude Desktop's native binding is a closed-source detail we cannot rely on. No conflict, but the native-path claim is [INFERENCE] on both sides."
+  ],
+  "terms": {
+    "adb tunnel": "localabstract socket on device forwarded to a localhost TCP port, carrying scrcpy's raw stream",
+    "app_process": "Android's host-side entry that runs a Java main() from a JAR under a system UID without an APK",
+    "MediaProjection": "Android API that grants a virtual display / surface for screen capture",
+    "gRPC bridge": "the emulator's EmulatorController gRPC service for control + streaming",
+    "TCC": "macOS Transparency, Consent and Control permission database (Screen Recording, Accessibility)",
+    "UDID": "unique device identifier for an iOS simulator (NSUUID) or device",
+    "idb_companion": "per-target daemon that performs simulator/device operations for the idb CLI"
+  }
+}

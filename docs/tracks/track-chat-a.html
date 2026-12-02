@@ -1,0 +1,364 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>W1 chat-a report</title><style>
+:root{color-scheme:dark;--bg:#0d1117;--card:#161b22;--line:#30363d;--fg:#e6edf3;--mut:#8b949e;--acc:#2dd4a7;--link:#58a6ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,Segoe UI,sans-serif;line-height:1.6}
+nav{position:sticky;top:0;z-index:5;background:#010409;border-bottom:1px solid var(--line);padding:10px 24px;display:flex;gap:20px;flex-wrap:wrap;align-items:center}
+nav b{color:var(--acc)}nav a{color:var(--fg);text-decoration:none}nav a:hover{color:var(--acc)}
+main{max-width:980px;margin:0 auto;padding:24px}
+a{color:var(--link)}
+pre{background:var(--card);padding:12px;overflow:auto;border-radius:6px}
+code{background:var(--card);padding:2px 5px;border-radius:4px}
+table{border-collapse:collapse;display:block;overflow-x:auto}
+th,td{border:1px solid var(--line);padding:6px 10px;vertical-align:top}
+img{max-width:100%;height:auto;border-radius:8px;border:1px solid var(--line)}
+.hero h1{font-size:2.2rem;margin:.2em 0}.hero p{color:var(--mut);font-size:1.1rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+a.card{display:block;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;color:inherit;text-decoration:none}
+a.card:hover{border-color:var(--acc)}a.card span{color:var(--mut);font-size:.92rem}
+</style></head><body><nav><b>agent-studio</b><a href="../index.html">Home</a><a href="../report.html">Final report</a>
+<a href="../mockup.html">Mockup</a><a href="../index.html#tracks">Tracks</a></nav><main><p><a href="../index.html#tracks">&larr; all tracks</a></p><h1 id="report-track-chat-a-openbot-and-paperclip">REPORT track-chat-a: OpenBot and Paperclip</h1>
+<h2 id="0-methodology">0. Methodology</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>OpenBot</th>
+<th>Paperclip</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Repo</td>
+<td>github.com/nightly-labs/openbot</td>
+<td>github.com/paperclipai/paperclip</td>
+</tr>
+<tr>
+<td>Commit analyzed</td>
+<td>d423a107d95c1c067b6501ab90f0e2b9d18bb513 (2026-12-02, shallow clone of default branch)</td>
+<td>debfa75a7a851efa92a3757572c1669008e73776 (2026-12-02, shallow clone)</td>
+</tr>
+<tr>
+<td>Version</td>
+<td>0.81.3 (package.json)</td>
+<td>not read (see server/CHANGELOG.md)</td>
+</tr>
+<tr>
+<td>Language/stack</td>
+<td>TypeScript, Electron, SolidJS, Bun, Effect (package.json keywords; <code>Schema</code>/<code>Effect</code> imports in src/backend)</td>
+<td>TypeScript, pnpm monorepo, Postgres via drizzle (packages/db), React + i18next UI (ui/src)</td>
+</tr>
+<tr>
+<td>License</td>
+<td>PolyForm Noncommercial 1.0.0 (LICENSE). Not reusable in a commercial product</td>
+<td>MIT (LICENSE)</td>
+</tr>
+<tr>
+<td>Maintenance</td>
+<td>Releases "almost every day" (README); last commit on analysis day</td>
+<td>Last commit on analysis day</td>
+</tr>
+</tbody>
+</table>
+<p>Method: static reading of source and docs in the cloned trees plus grep verification (section 7, 2026-12-02 hardening pass). Neither app was run; no live traces. Runtime gap closed only by exact validation commands in section 7.6. Flows in sections 1.4 and 2.4 are assembled from cited fragments; gaps are marked [INFERENCE]. Paperclip board-chat path is now traced end to end in section 7.2.
+Cost log: rounds and tokens are not exposed to the worker process; see <code>logs/track-chat-a.log</code> and <code>progress.md</code>. Rounds used: budget was 40 tool rounds; exact count and token/cost totals are not available to the worker (this attempt used about 25 calls after recovering the earlier clone step).</p>
+<hr />
+<h2 id="1-openbot">1. OpenBot</h2>
+<h3 id="11-ux">1.1 UX</h3>
+<ul>
+<li>Desktop workspace of persistent agents; each agent has own workspace, conversation, queue (README "What works"). Shared channel chats with one task owner and Stop/Resume/Reassign/Archive controls.</li>
+<li>Agent actions are not confirmed per tool: README warning states agents run with <code>danger-full-access</code> and <code>approvalPolicy: never</code> after first-launch consent. Do not copy this default.</li>
+<li>Context meter per agent with automatic compaction (README).</li>
+<li>Rich replies: typed UI blocks (confirm, quick replies, choice, form) and sandboxed HTML "visual replies". Mermaid and HTML code fences get a preview (<code>packages/contracts/src/chat-preview.ts</code>).</li>
+<li>Quiet runs: scheduled/script runs can end silently via <code>routine_no_update</code> tool so the chat is not filled with filler (docs/architecture/agents.md "Quiet routine runs").</li>
+</ul>
+<h3 id="12-system-design">1.2 System design</h3>
+<ul>
+<li>Electron main/preload/renderer split with sandbox, context isolation, IPC sender validation as non-negotiable rules (AGENTS.md "Non-negotiable").</li>
+<li>Backend in <code>src/backend</code> (agent-service.ts 8240 lines, acp-client.ts 5719 lines, app-server-client.ts 1211 lines). Contracts shared in <code>packages/contracts</code>, strings in <code>packages/i18n</code>.</li>
+<li>Persistence: local database file <code>openbot.db</code> (AGENTS.md; engine CONFIRMED SQLite via Node built-in <code>node:sqlite</code> <code>DatabaseSync</code> (src/backend/agent-data/agent-database-host.ts:4,113; openbot-database.ts:2); see 7.1); event-sourced style tables <code>orchestration_events</code>, <code>orchestration_command_receipts</code>, <code>projection_threads</code>, <code>projection_turns</code>, <code>projection_thread_messages</code>, <code>projection_deliveries</code>, <code>projection_queue_state</code>, etc. (<code>src/backend/migrations/0008-baseline.ts</code>). Migrations are irreversible by policy; no pre-upgrade backup.</li>
+<li>Remote/mobile: local-first; phone keeps an encrypted read-only cache (AGENTS.md "Product constraints"); Team API with 60-day wire-compat window.</li>
+<li>Local automation: loopback HTTP listener with bearer token, refuses requests with <code>Origin</code>, rate limited by <code>automationRunsPerHour</code> (default 30) (docs/architecture/agents.md, "Local scripts API").</li>
+</ul>
+<h3 id="13-agent-architecture">1.3 Agent architecture</h3>
+<ul>
+<li>OpenBot does not implement a model loop. It drives provider runtimes: Codex App Server via JSON-RPC (<code>turn/start</code>, <code>turn/steer</code>, <code>turn/interrupt</code>; <code>src/backend/app-server-client.ts:98,432,898</code>), ACP agents via <code>@agentclientprotocol/sdk</code> (<code>src/backend/acp-client.ts</code>, <code>acp-connection.ts</code>), Claude via <code>claude-client.ts</code>, plus Pi/Muse/custom endpoints (<code>pi-client.ts</code>, <code>agent/custom-endpoints.ts</code>).</li>
+<li>Steering a running turn: ACP extension <code>_session/steering</code> when advertised (<code>src/backend/acp-session-steering.ts:12</code>).</li>
+<li>Scheduling: <code>agent/drain-scheduler.ts</code> drains per-agent queues by "lane" (main lane, task lane, messaging lane; lines 140-172). Busy-session retry 15 s up to 2 min (lines 98-99).</li>
+<li>Idempotent user sends: <code>userSendKey</code> + <code>mailbox.receiptForKey</code> (<code>agent-service.ts:7319-7321</code>).</li>
+<li>Tool surface: 11 direct tools + 3 discovery tools (<code>tool_search</code>, <code>tool_describe</code>, <code>tool_call</code>) from <code>agent/tool-catalog.ts</code>; rationale: every model step resends full context, so fewer round trips beat smaller schemas (docs/architecture/providers.md "Built-in tool discovery").</li>
+<li>Context control: <code>agent/context-compaction.ts</code> (threshold <code>CONTEXT_COMPACTION_THRESHOLD = 0.8</code>, line 39; timeout 120 s; stops after 2 failed/ineffective compactions, lines 40-43,72); <code>agent/cache-expiry-compaction.ts</code> (fires at 0.9 of cache TTL, only if &gt;= 200 000 tokens and TTL &gt;= 1 h, lines 1-4). Compaction modes per client: <code>native | events | request | handoff</code> (context-compaction.ts:99-113).</li>
+<li>Completion guard: <code>agent/finish-check.ts</code> runs a bounded review of the final answer (deadline 30 s, line 4).</li>
+<li>Round/iteration limit: none found. Grep for maxSteps/maxTurns/maxIterations in <code>src/backend</code> returned only <code>timeoutMs</code> style values. [INFERENCE] limits are delegated to each provider CLI. Validate: grep provider adapters for <code>--max-turns</code> equivalents; none found in <code>src/backend</code>.</li>
+<li>Usage: per-provider usage readers (<code>agent/account-usage.ts</code>, <code>cursor-usage.ts</code>, <code>kimi-usage.ts</code>, <code>opencode-usage.ts</code>) show provider quota windows, not per-message cost. Credits for media in <code>agent/credit-media-tools.ts</code>.</li>
+</ul>
+<h3 id="14-one-message-one-tool-call">1.4 One message, one tool call</h3>
+<ol>
+<li>UI sends message with <code>clientMessageId</code>; <code>AgentService.sendMessage</code> derives <code>userSendKey</code> and returns the stored receipt if already seen (<code>agent-service.ts:7319</code>).</li>
+<li>Message is persisted and enqueued as a delivery (<code>projection_deliveries</code>, <code>projection_queue_state</code>).</li>
+<li><code>DrainScheduler</code> picks the lane; if provider session busy it retries with backoff.</li>
+<li>Provider client opens/resumes session and sends <code>turn/start</code> (Codex) or ACP prompt (<code>app-server-client.ts:432,590</code>).</li>
+<li>Provider streams events; OpenBot buffers deltas (<code>agent/delta-buffer.ts</code>) and projects them to messages/activities.</li>
+<li>Tool call: provider calls an MCP/dynamic tool; <code>agent/openbot-tool-router.ts</code> resolves <code>tool_call{name,arguments}</code>, keeps request/thread/turn/call ids and the abort signal, dispatches to the same handler as a direct call (docs/architecture/providers.md).</li>
+<li>Interactive tool (<code>ask_user</code>, UI block): block stored with status <code>pending</code>; answer from desktop/phone/script resumes the turn; status <code>answered|expired|closed</code> (<code>ui-blocks.ts:153-158</code>).</li>
+<li>Turn completes; <code>finish-check</code> may run; compaction checked against 0.8 threshold; <code>turn-completed</code> event emitted.</li>
+<li>Stop: <code>turn/interrupt</code> with threadId and turnId (<code>app-server-client.ts:898,965</code>).
+Gaps: exact event names between steps 5 and 8 not traced. [INFERENCE] Validate by running with logging and reading <code>docs/architecture/events.md</code>.</li>
+</ol>
+<h3 id="15-copy-avoid">1.5 Copy / avoid</h3>
+<p>Copy: idempotent send keys; lane-based FIFO queue with crash-safe persistence; compaction thresholds and "stop after 2 ineffective compactions"; small tool catalog plus search/describe/call; typed UI blocks with status lifecycle; quiet-run marker; per-locale typed catalogs checked in CI.
+Avoid: <code>danger-full-access</code> + no approvals by default; 8k-line service classes; irreversible migrations without backup; PolyForm-NC code (do not copy source).</p>
+<hr />
+<h2 id="2-paperclip">2. Paperclip</h2>
+<h3 id="21-ux">2.1 UX</h3>
+<p>Company-style control plane: agents with roles (ceo, cto, cmo, cfo ...; <code>packages/shared/src/constants.ts:55</code>), issues/tasks, projects, budgets, approvals, artifacts panel (<code>ui/src/components/ArtifactsPanel.tsx</code>), chat channels and connectors (<code>ChatComposer.tsx</code>, <code>AgentChatSidebar.tsx</code>, doc/CHANNELS.md). HTML artifacts render in a sandboxed iframe (<code>HtmlArtifactPreview.tsx</code>). UI is not a coding chat first; it is an orchestration dashboard. [INFERENCE from file names; validate by running <code>pnpm dev</code>.]</p>
+<h3 id="22-system-design">2.2 System design</h3>
+<ul>
+<li>Monorepo: <code>server/</code>, <code>ui/</code>, <code>packages/{db,shared,adapter-utils,adapters/*,mcp-server,paperclip-runner,plugins}</code>.</li>
+<li>Postgres with drizzle schema (<code>packages/db/src/schema/*</code>), including <code>agent_wakeup_requests</code>, <code>heartbeat_runs</code> (referenced in <code>agent-run-cancellation.ts</code>), <code>budget_policies</code>, <code>budget_incidents</code>, <code>automatic_run_brakes</code>. Embedded Postgres supervisor exists (<code>server/src/embedded-postgres-supervisor.ts</code>).</li>
+<li>Server modules in hexagonal style: <code>server/src/modules/run-dispatch/{domain,application,adapters}</code>, <code>agent-lifecycle</code>.</li>
+<li>Secrets, redaction, auth in <code>server/src/{secrets,redaction.ts,log-redaction.ts,auth}</code>.</li>
+<li>Large legacy files: <code>server/src/services/heartbeat.ts</code> 4914 lines, <code>budgets.ts</code> 1405, <code>costs.ts</code> 689.</li>
+</ul>
+<h3 id="23-agent-architecture">2.3 Agent architecture</h3>
+<ul>
+<li>Runs are finite. "Paperclip does not keep an agent process alive between turns. A heartbeat run is finite: it starts, performs work, records a terminal result, and exits" (doc/architecture/durable-continuation-scheduler.md). Continuation = new run created from DB state. Scheduler interval default 30 000 ms, min 10 000 ms (same file).</li>
+<li>Statuses: wakeup <code>queued|deferred_issue_execution|claimed|coalesced|skipped|completed...</code> and run <code>queued|scheduled_retry|running|succeeded|interrupted|failed...</code> (<code>packages/shared/src/constants.ts:1088-1110</code>).</li>
+<li>Adapter contract: <code>ServerAdapterModule { execute(ctx): Promise&lt;AdapterExecutionResult&gt;; testEnvironment() }</code> (<code>packages/adapter-utils/src/types.ts:508-511</code>). Result carries <code>usage</code>, <code>usageByModel</code>, <code>usageBasis: per_run|session_cumulative</code>, <code>costUsd</code>, <code>costUsdExact</code>, <code>sessionId</code> (types.ts:102-149). Adapters: claude-local, codex-local, cursor-local/cloud, gemini-local, grok-local, hermes, kimi-local, opencode-local, pi-local, openclaw-gateway.</li>
+<li>ACP run: coordinator with 4 fixed steps (startup, turn, settlement, result) and a 6-resource ledger so cleanup always happens (doc/acp-run-lifecycle.md).</li>
+<li>Round limits: <code>maxTurnsPerRun</code> adapter config; for Claude <code>if (maxTurns &gt; 0) args.push("--max-turns", String(maxTurns))</code> (<code>packages/adapters/claude-local/src/server/execute.ts:448,897</code>). UI default 1000 (<code>claude-local/src/ui/build-config.test.ts:32</code>), 0 means no flag. Time: <code>timeoutSec</code> (0 = none in UI build-config.ts:42), <code>graceSec</code> 15 for SIGTERM (<code>index.ts:94-95</code>).</li>
+<li>Cost limits: <code>budget_policies</code> columns <code>scopeType</code> (company|agent|project), <code>windowKind</code> (calendar_month_utc|lifetime), <code>amount</code> (cents), <code>warnPercent</code> default 80, <code>hardStopEnabled</code> default true; metric <code>billed_cents</code> (<code>packages/shared/src/constants.ts:1056-1066</code>, <code>budget_policies.ts:10-17</code>). <code>budgets.ts:99-103</code>: observed &gt;= amount gives <code>hard_stop</code>, &gt;= warn% gives <code>warning</code>. Hard stop pauses the scope and cancels running work (<code>pauseAndCancelScopeForBudget</code>, <code>budgets.ts:407</code>); admission recheck before starting runs (<code>evaluateAdmissionInTransaction</code>, <code>budgets.ts:805</code>); reservations in <code>budget-reservations.ts</code>.</li>
+<li>Circuit breaker: <code>automatic_run_brakes</code> state <code>closed|open|half_open</code> per company (<code>packages/db/src/schema/automatic_run_brakes.ts</code>).</li>
+<li>Stop: cancellation sets <code>executionCancellation.state = "requested"</code>; <code>agentRunWritesRevoked</code> makes all further writes by that run fail with <code>agent_run_superseded</code>/forbidden, before the process is confirmed dead (<code>server/src/agent-run-cancellation.ts:6-47</code>).</li>
+</ul>
+<h3 id="24-one-message-one-tool-call">2.4 One message, one tool call</h3>
+<ol>
+<li>Trigger (user comment, chat inbound, schedule, callback) creates an <code>agent_wakeup_requests</code> row; duplicates coalesce (<code>status coalesced</code>).</li>
+<li>Budget admission check for company/agent/project scopes; hard stop refuses start (<code>budgets.ts:805</code>).</li>
+<li>Heartbeat scheduler (or immediate dispatch) claims the wakeup and creates <code>heartbeat_runs</code> row, status <code>queued</code> -&gt; <code>running</code>.</li>
+<li>Adapter <code>execute(ctx)</code> spawns the CLI/runtime in a workspace (cwd/worktree from <code>paperclipWorkspace</code> context, <code>execute.ts:450-455</code>), passing <code>--max-turns</code> if set.</li>
+<li>Tools are called by the CLI itself; Paperclip tools reach the server through a runtime tools token (<code>server/src/runtime-tools-token.ts</code>) and agent JWT (<code>agent-auth-jwt.ts</code>). Every write checks <code>assertAgentRunWriteAllowed</code> inside the write transaction.</li>
+<li>Adapter returns <code>AdapterExecutionResult</code> with usage/cost; <code>costs.ts</code> records cost events; <code>budgets.evaluateAffectedScopes</code> may open a soft or hard incident.</li>
+<li>Run ends <code>succeeded|failed|interrupted</code>; liveness classified (<code>RUN_LIVENESS_STATES</code>: completed, advanced, plan_only, empty_response ...); continuation may queue a new run.
+Board chat path traced in 7.2: it does NOT use heartbeat wakeups for the reply; it spawns <code>claude -p</code> directly over SSE. Agent chats and issue comments use the heartbeat path above.</li>
+</ol>
+<h3 id="25-copy-avoid">2.5 Copy / avoid</h3>
+<p>Copy: budget policy table shape (scope, window, amount, warnPercent, hardStop) and the admission-before-run check; run result contract with <code>usageBasis</code> (avoids double counting cumulative sessions); revoke write authority at Stop before process death; resource ledger for guaranteed cleanup; circuit breaker per workspace; <code>testEnvironment()</code> preflight per adapter.
+Avoid: round default 1000 (effectively unlimited); 4.9k-line <code>heartbeat.ts</code>; Postgres requirement for a desktop app; company/CEO metaphor for a KMP dev tool.</p>
+<hr />
+<h2 id="3-round-limit-design-input-for-track-synthesis-and-adr-3">3. Round limit design (input for track synthesis and ADR 3)</h2>
+<p>Facts: OpenBot has none; Paperclip forwards <code>--max-turns</code> (default 1000) and adds money budgets. Neither gives a per-session UI limit.
+Proposal for <code>packages/agent</code>:
+- Config precedence (low to high): built-in default 25 &lt; <code>config.json</code> <code>agent.maxRounds</code> &lt; project <code>.kmpstudio/config.json</code> &lt; workspace/user settings &lt; session override (<code>/rounds N</code>).
+- Counter: local variable <code>round</code> in the loop function (<code>packages/agent/src/loop.ts</code>), incremented once per model call. Check at top of each iteration: <code>if (round &gt;= limits.maxRounds) return stop("max_rounds")</code>.
+- Stop: <code>AbortController</code> passed to model stream and to tool executors; on abort, emit <code>run.stopped{reason}</code>, persist partial usage.
+- Also enforce: <code>maxTokens</code> budget, <code>timeoutSec</code>, <code>maxCostUsd</code>; first to trigger wins; reason logged in the usage record.
+- Pre-run estimate: <code>estimatedCost = rounds * (avgInputTokens*priceIn + avgOutputTokens*priceOut)</code> using the session's running average; show before sending when <code>/rounds</code> raises above default. [INFERENCE] needs calibration by track-cost.
+- UI: progress <code>round/maxRounds</code>, cost meter, Cancel button bound to the AbortController.
+- Junior path: change <code>DEFAULT_MAX_ROUNDS</code> in <code>packages/agent/src/limits.ts</code>; test <code>packages/agent/test/limits.test.ts</code>.
+- Provider-delegated mode: if a provider CLI is driven (Claude CLI), also pass <code>--max-turns</code> (Paperclip precedent), but count rounds ourselves from stream events.</p>
+<h2 id="4-genui-findings">4. GenUI findings</h2>
+<p>OpenBot typed blocks (<code>ui-blocks.ts</code>): types <code>confirm | quick_replies | choice | form</code>; form field kinds <code>text|textarea|select|segmented|date</code>; ids must match a pattern and not start with <code>_</code>; size limits in <code>UI_BLOCK_LIMITS</code>; status lifecycle <code>pending|answered|expired|closed</code>; secret fields flagged. Paperclip is not GenUI; only HTML sandbox.
+OpenBot HTML visual: <code>CHAT_VISUAL_FRAME_SANDBOX = "allow-scripts allow-forms"</code>, <code>CHAT_VISUAL_HTML_LIMIT = 512000</code>, height clamp 80..2000, host theme passed in URL fragment <code>openbot-theme=</code>, bridge methods named <code>ui/message</code>, <code>ui/update-model-context</code>, <code>ui/open-link</code>, <code>ui/notifications/size-changed</code> (chat-visual.ts:12-24). [INFERENCE] naming follows the MCP Apps convention; validate against the MCP Apps spec (track-chat-b or synthesis).
+CSP for static previews (packages/contracts/src/chat-preview.ts:16-24) and exact sandbox strings: see 7.3 (verbatim). The earlier [INFERENCE] is RESOLVED: the interactive visual document (<code>chatVisualDocument</code>, chat-visual.ts:561) injects NO CSP meta tag; only the static path (chat-visual.ts:598) prepends <code>CHAT_HTML_PREVIEW_POLICY</code>. Interactive visuals therefore depend on the iframe sandbox plus the host window CSP.
+Recommendation: typed catalog as primary renderer (native SwiftUI views for KMP studio), HTML iframe/WKWebView only as opt-in escape hatch with the same constraints (opaque origin, no same-origin, CSP none, size cap, no network).</p>
+<h2 id="5-i18n-findings">5. i18n findings</h2>
+<ul>
+<li>OpenBot: <code>packages/i18n/src/messages/&lt;locale&gt;/&lt;area&gt;.ts</code>; English is source; keys written as literals so <code>bun run i18n:check</code> can find them; plural = object <code>{one, other}</code>; <code>defineMessages(prefix, ...)</code> enforces key prefix; untranslated keys must be listed in <code>packages/i18n/untranslated.json</code> or CI fails; missing key shows English; keep button labels short (1.5x rule) (docs/i18n.md). pt-BR is stored as <code>pt</code>.</li>
+<li>Paperclip: <code>ui/src/i18n/locales/*.json</code> auto-discovered by <code>import.meta.glob</code> (locales.ts), <code>assertValidLocaleMessages</code> at load, <code>DEFAULT_LOCALE = "en"</code>, i18next <code>fallbackLng</code> (index.ts:9). 40 locale files including pt-BR.json and es.json. This is the closest model to "add a language = one file + one test".</li>
+<li>Gap vs our brief: neither defaults to pt-BR. Our fallback chain pt-BR -&gt; en must be explicit.</li>
+</ul>
+<h2 id="6-source-conflict-and-validation-notes">6. Source-conflict and validation notes</h2>
+<ul>
+<li>Reread of shared/from-*.md on 2026-12-02 (after orchestrator depth note): no conflicts with track-chat-b or track-business. Consistent: Codex has no turns flag (chat-b), Claude CLI --max-turns exists (Paperclip uses it for agent runs; board chat does not). License claims (PolyForm-NC, MIT) recorded; track-business has not verified them: LICENSE files cited here are the evidence.</li>
+<li>To validate [INFERENCE] items: run both apps locally, capture a message with logging, compare to sections 1.4 and 2.4.</li>
+</ul>
+<hr />
+<h2 id="7-hardening-addendum-evidence-pass-2026-12-02">7. Hardening addendum (evidence pass, 2026-12-02)</h2>
+<p>All paths relative to the pinned trees: OpenBot d423a107, Paperclip debfa75a.</p>
+<h3 id="71-openbot-persistence-engine-sqlite-confirmed-by-grep">7.1 OpenBot persistence engine: SQLite (confirmed by grep)</h3>
+<pre><code>src/backend/agent-data/agent-database-host.ts:4   import { constants, DatabaseSync, type StatementSync } from &quot;node:sqlite&quot;;
+src/backend/agent-data/agent-database-host.ts:113 const database = new DatabaseSync(request.databasePath, {
+  readOnly: request.mode === &quot;read&quot;, allowExtension: false,
+  enableForeignKeyConstraints: true, enableDoubleQuotedStringLiterals: false,
+  timeout: request.limits.busyTimeoutMs });
+:122  database.exec(&quot;PRAGMA trusted_schema = OFF&quot;);
+:123  database.exec(`PRAGMA max_page_count = ${request.limits.maxPageCount}`);
+</code></pre>
+<p>Behavior: per-agent SQLite files opened through Node's built-in sqlite (no native addon), extensions off, schema trust off, page cap, authorizer required (<code>setAuthorizer</code> check at :124), <code>PRAGMA user_version</code> gate (:139-147). Main store <code>src/backend/openbot-database.ts:2</code> also imports <code>DatabaseSync</code> type from <code>node:sqlite</code>. Relevance: copy the idea (embedded SQLite, versioned schema, event-sourced projections) for <code>packages/agent</code> store; on macOS use GRDB/SQLite.swift or SQLDelight (KMP-friendly). Avoid: irreversible migrations without backup.</p>
+<h3 id="72-paperclip-board-chat-chatcomposer-to-server-traced">7.2 Paperclip board chat: ChatComposer to server, traced</h3>
+<p>Flow (each step has the line that proves it):
+1. <code>ui/src/components/ChatComposer.tsx:48,146,174</code> props <code>onSubmit</code>; <code>canSend = !disabled &amp;&amp; !submitting &amp;&amp; value.trim().length &gt; 0</code>; default <code>submitKey = "mod-enter"</code> (:119). No stop prop: composer only has submit.
+2. <code>ui/src/pages/BoardChat.tsx:548-560</code>: <code>new AbortController()</code>, <code>setTimeout(() =&gt; controller.abort(), 130000)</code>, <code>fetch("/api/board/chat/stream", {method:"POST", body:{companyId, message, taskId}, signal})</code>.
+3. Server <code>server/src/routes/board-chat.ts:99</code> <code>router.post("/board/chat/stream")</code>. Guards: experimental flag <code>enableConferenceRoomChat</code> else 403 FEATURE_DISABLED; <code>deploymentMode !== "local_trusted"</code> -&gt; 403 DEPLOYMENT_MODE_UNSUPPORTED; <code>assertCompanyAccess</code>; <code>MAX_CONCURRENT_BOARD_CHATS = 3</code> (:65) -&gt; 429 BOARD_CHAT_BUSY.
+4. Persist: find or create standing issue "Board Operations", <code>issueSvc.addComment(...)</code> stores the human message, <code>enqueueFastResponse(...)</code> (heartbeat side effect), history = last 20 comments (<code>comments.slice(-20)</code>).
+5. Spawn (:255): <code>spawn("claude", args, {cwd:"/tmp", env:{PAPERCLIP_API_URL, PAPERCLIP_COMPANY_ID}})</code> with args (:228-245):</p>
+<pre><code>&quot;-p&quot;,&quot;-&quot;,&quot;--output-format&quot;,&quot;stream-json&quot;,&quot;--include-partial-messages&quot;,&quot;--verbose&quot;,
+&quot;--append-system-prompt&quot;, systemPrompt, &quot;--model&quot;,&quot;sonnet&quot;,&quot;--dangerously-skip-permissions&quot;
+</code></pre>
+<p>No <code>--max-turns</code>, no <code>--max-budget-usd</code>. Round bound = wall clock only: <code>setTimeout(..., 120000)</code> -&gt; <code>proc.kill("SIGTERM")</code> (:273), and <code>res.on("close")</code> kills the child when the browser disconnects (:280). SSE headers <code>Content-Type: text/event-stream</code> (:215).
+6. SSE events (server writes <code>data: {json}\n\n</code>): <code>start{issueId}</code>, <code>chunk{text}</code>, <code>status{text}</code>, <code>error{message}</code>, <code>done{issueId}</code>; UI parses line by line (<code>BoardChat.tsx:577-600</code>) and appends <code>chunk</code> text to <code>streamingText</code>.
+Behavior vs structure: reply is a CLI subprocess stream, not an in-process loop. Cancel = close the HTTP connection (UI has no Stop button in BoardChat.tsx: <code>grep -n "stop\|Stop"</code> returns nothing). Relevance: copy SSE event vocabulary (<code>start/chunk/status/error/done</code>), concurrency cap and kill-on-disconnect; avoid <code>--dangerously-skip-permissions</code> and the lack of a visible Stop and round limit.</p>
+<h3 id="73-sandbox-and-csp-strings-verbatim">7.3 Sandbox and CSP strings, verbatim</h3>
+<p>OpenBot (packages/contracts):</p>
+<pre><code>chat-visual.ts:38  export const CHAT_VISUAL_HTML_LIMIT = 512_000;
+chat-visual.ts:40  export const CHAT_VISUAL_FRAME_SANDBOX = &quot;allow-scripts allow-forms&quot;;
+chat-visual.ts:577 export const CHAT_VISUAL_STATIC_SANDBOX = &quot;&quot;;
+chat-preview.ts:16 export const CHAT_HTML_PREVIEW_POLICY = [
+  &quot;default-src 'none'&quot;, &quot;style-src 'unsafe-inline'&quot;, &quot;img-src data:&quot;, &quot;font-src data:&quot;,
+  &quot;media-src data:&quot;, &quot;form-action 'none'&quot;, &quot;base-uri 'none'&quot; ].join(&quot;; &quot;);
+</code></pre>
+<p>Renderer <code>packages/ui/src/features/conversation/ChatVisual.tsx:138-141</code>: <code>&lt;iframe sandbox={isStatic ? CHAT_VISUAL_STATIC_SANDBOX : CHAT_VISUAL_FRAME_SANDBOX} referrerpolicy="no-referrer" loading="lazy" ...&gt;</code>. Host bridge <code>:185-186</code>: <code>if (!page || event.source !== page) return;</code> then <code>parseChatVisualMessage(event.data)</code>; <code>open-link</code> requires <code>userActed()</code> and <code>safeBrowserUrl()</code> (:197-204). Theme pushed by <code>postMessage(chatVisualThemeMessage(...), "*")</code> (:147).
+Host window CSP (src/main/content-security-policy.ts:15-27): <code>default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; ... object-src 'none'; frame-src 'self' openbot-attachment: openbot-remote-attachment: openbot-visual: openbot-remote-visual: https://*.openbot.run http://127.0.0.1:* http://localhost:*; base-uri 'none'</code>.
+Other iframes: <code>CodePreview.tsx:366 sandbox="allow-same-origin"</code>, <code>RemoteDesktopWorkspace.tsx:244 sandbox="allow-scripts allow-forms allow-same-origin allow-pointer-lock"</code> (remote desktop, not AI-generated content).
+Paperclip: <code>ui/src/components/HtmlArtifactPreview.tsx:5-12</code> <code>srcDoc = htmlPreviewDocument(html)</code>, <code>sandbox="allow-scripts"</code>, with the comment "Never add allow-same-origin: the opaque origin is the cookie/storage" boundary.
+Findings: (a) interactive OpenBot visuals carry no CSP of their own (<code>preamble()</code> chat-visual.ts:551-559 emits meta charset, viewport, style, bootstrap script only). [INFERENCE] network egress from a srcdoc visual is limited by the inherited host CSP <code>connect-src</code> (srcdoc documents inherit the embedder policy); validate by loading a visual that runs <code>fetch("https://example.com")</code> and reading the console. (b) The <code>ui/*</code> method names in the bridge match the MCP Apps vocabulary used by track-chat-b (ext-apps SEP-1865); that gives us one protocol for the escape hatch. For our product: sandbox <code>allow-scripts</code> only (Paperclip) plus a CSP meta (OpenBot static policy) is stricter than either alone; WKWebView equivalent: no <code>allow-same-origin</code>, <code>WKContentRuleList</code> blocking all network, no navigation delegate beyond <code>about:srcdoc</code>.</p>
+<h3 id="74-architecture-map-openbot-pruned-verbatim-from-ls">7.4 Architecture map: OpenBot (pruned, verbatim from <code>ls</code>)</h3>
+<pre><code>openbot/ (Electron + SolidJS + Bun; package.json main = ./out/main/start.js)
+  src/main/       Electron main process: windows, IPC handlers, CSP, local servers, remote gateway
+  src/preload/    contextBridge surface (88 imports from @openbot/contracts)
+  src/renderer/   SolidJS app shell
+  src/backend/    agent services: acp-*, app-server-client.ts, agent-service.ts, agent/ (compaction, drain-scheduler), browser-* tools, channel-*, SQLite stores, migrations
+  packages/contracts/  Effect schemas, IPC types, ui-blocks.ts, chat-visual.ts, chat-preview.ts
+  packages/ui/    shared SolidJS components (features/conversation/ChatVisual.tsx)
+  packages/i18n/  per-locale typed message catalogs
+  packages/{brand,logging,telemetry,team-client,user-errors,whatsapp}/
+  apps/ remote/api/ docker/ marketplace/ plans/ docs/ scripts/ build/ native-runtime.lock.json
+  .github/workflows/ ci.yml changelog.yml cla.yml cloudflare-preview.yml mobile-ota.yml ...
+</code></pre>
+<p>Top cross-module imports (counted with <code>grep -rhoE 'from "(@openbot/[a-z-]+|\.\./(backend|main|renderer|preload))'</code>):</p>
+<pre><code>[backend]  684 @openbot/contracts | 159 @openbot/i18n | 102 @openbot/logging | 13 telemetry | 12 whatsapp | 12 team-client | 5 user-errors
+[main]    1888 @openbot/contracts | 419 ../backend | 368 @openbot/i18n | 145 logging | 57 team-client | 5 telemetry | 3 brand
+[renderer]1604 @openbot/ui | 1287 @openbot/contracts | 160 team-client | 107 i18n | 36 telemetry | 21 user-errors | 16 brand
+[preload]   88 @openbot/contracts
+</code></pre>
+<p>Reading: <code>contracts</code> is the hub (schemas shared by all layers); main depends on backend; renderer depends on ui and contracts, never on backend (IPC only). Entry: <code>src/main/start.ts</code> (built to <code>out/main/start.js</code>), bootstrapped in <code>src/main/application-services.ts</code>. Build: electron-vite (<code>electron.vite.config.ts</code>), electron-builder (<code>electron-builder.yml</code>, <code>electron-builder.windows-signing.yml</code>), CI <code>.github/workflows/ci.yml</code>. Mirror in our repo: one <code>contracts</code> package (Kotlin multiplatform module <code>shared-contracts</code> + generated Swift types) that every layer imports; UI never imports agent code directly.</p>
+<h3 id="75-architecture-map-paperclip-pruned">7.5 Architecture map: Paperclip (pruned)</h3>
+<pre><code>paperclip/ (pnpm workspace + turbo; MIT)
+  server/src/         Express app: routes/ (board-chat.ts, agent-chat-messages.ts, agents.ts, approvals.ts ...), services/ (heartbeat.ts, budgets.ts, costs.ts ...), realtime/, secrets/, storage/
+  ui/src/             React app: pages/ (BoardChat.tsx, IssueDetail.tsx), components/ (ChatComposer.tsx, HtmlArtifactPreview.tsx, IssueChatThread.tsx), i18n/
+  cli/                paperclip CLI
+  packages/db/        drizzle schema (Postgres) incl. budget_policies
+  packages/shared/    constants, types, validators shared by server+ui
+  packages/adapter-utils/  ServerAdapterModule, AdapterExecutionResult
+  packages/adapters/  claude-local codex-local cursor-local gemini-local grok-local hermes kimi-local opencode-local openclaw-gateway pi-local ...
+  packages/paperclip-runner/  isolated run executor
+  packages/plugins/ mcp-server/ skills-catalog/ ...
+  doc/ docs/ evals/ tests/ docker/ Dockerfile
+  .github/workflows/ pr.yml e2e.yml release.yml docker.yml runner-*.yml storybook-*.yml ...
+</code></pre>
+<p>Top cross-module imports (<code>grep -rhoE 'from "@paperclipai/[a-z-]+'</code>):</p>
+<pre><code>[server/src] 2935 @paperclipai/db | 1550 shared | 381 adapter-utils | 96 plugin-sdk | 55 adapter-codex-local | 39 paperclip-runner | 25 adapter-claude-local | 18 adapter-opencode-local
+[ui/src]     1303 @paperclipai/shared | 28 adapter-utils | 15 adapter-codex-local | 6 adapter-claude-local | 5 adapter-kimi-local | 5 adapter-cursor-local
+</code></pre>
+<p>Reading: server is DB-centric (db, shared, adapter-utils); UI imports only shared plus adapter UI helpers, talks to server over HTTP/SSE. Entry: <code>pnpm dev</code> -&gt; <code>server exec tsx ../scripts/dev-runner.ts watch</code> (package.json scripts.dev); server bootstrap <code>server/src/index.ts</code>, app wiring <code>server/src/app.ts</code>. Build: <code>pnpm run build</code> = <code>preflight:workspace-links &amp;&amp; pnpm -r build</code>; CI <code>.github/workflows/pr.yml</code>, <code>release.yml</code>. Mirror: adapter interface (<code>packages/adapter-utils/src/types.ts</code>) as our <code>ProviderAdapter</code> (Claude CLI, Codex app-server, API key) so provider swap = new adapter package.</p>
+<h3 id="76-validation-commands-for-items-that-remain-inference">7.6 Validation commands for items that remain [INFERENCE]</h3>
+<ul>
+<li>Visual egress: run OpenBot dev build, ask the agent for a visual containing <code>fetch("https://example.com")</code>; read renderer console for CSP violations. Expected if inherited: blocked by <code>connect-src</code>.</li>
+<li>Paperclip board chat live: <code>pnpm install &amp;&amp; pnpm dev</code>, enable experimental flag <code>enableConferenceRoomChat</code>, <code>curl -N -X POST localhost:3100/api/board/chat/stream -H 'content-type: application/json' -d '{"companyId":"&lt;id&gt;","message":"ping"}'</code>; expect <code>start</code>, <code>chunk</code>..., <code>done</code>. Requires <code>claude</code> CLI on PATH and a company id.</li>
+<li>Round count in OpenBot: no counter exists (grep of <code>max.?(turns|steps|iterations)</code> in src/backend (non-test) returns only the browser-script cap <code>BROWSER_SCRIPT_MAX_STEPS = 200</code> (src/backend/browser-tools.ts:179, enforced in browser-script.ts:508-509 with result <code>step_limit</code>); no agent-loop cap. Re-run to confirm: <code>grep -rniE "max.?(turns|steps|iterations)" src/backend | grep -v test</code>).</li>
+<li>Not executed in this pass: any app launch (no GUI toolchain budget). Everything above is static plus grep, with line numbers.</li>
+</ul>
+<h3 id="77-annotated-key-files-purpose-io-side-effects-lines-relevance">7.7 Annotated key files (purpose / IO / side effects / lines / relevance)</h3>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Purpose</th>
+<th>Key lines</th>
+<th>Relevance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>openbot src/backend/app-server-client.ts</td>
+<td>JSON-RPC client to Codex app-server</td>
+<td>98 <code>turn/start</code>, 432 steer, 459 interrupt</td>
+<td>Copy: turn/steer/interrupt seam</td>
+</tr>
+<tr>
+<td>openbot src/backend/agent/context-compaction.ts</td>
+<td>Auto compaction</td>
+<td>39 threshold 0.8, 378 pressure check</td>
+<td>Adapt: our compaction trigger</td>
+</tr>
+<tr>
+<td>openbot src/backend/agent/drain-scheduler.ts</td>
+<td>Lane queues per agent</td>
+<td>lane key per agent</td>
+<td>Adapt: serial queue per session</td>
+</tr>
+<tr>
+<td>openbot packages/contracts/src/ui-blocks.ts</td>
+<td>Typed GenUI blocks and validators</td>
+<td>confirm/quick_replies/choice/form</td>
+<td>Copy idea: typed catalog</td>
+</tr>
+<tr>
+<td>openbot packages/contracts/src/chat-visual.ts</td>
+<td>Sandboxed HTML visual and bridge</td>
+<td>38, 40, 561, 577, 598</td>
+<td>Adapt: escape hatch</td>
+</tr>
+<tr>
+<td>openbot packages/ui/.../ChatVisual.tsx</td>
+<td>Iframe host and message handler</td>
+<td>138-141, 185-204</td>
+<td>Copy: source check, userActed gate</td>
+</tr>
+<tr>
+<td>openbot src/backend/agent-data/agent-database-host.ts</td>
+<td>Sandboxed SQLite host</td>
+<td>4, 113-124</td>
+<td>Adapt: store hardening</td>
+</tr>
+<tr>
+<td>paperclip server/src/routes/board-chat.ts</td>
+<td>SSE chat relay over claude CLI</td>
+<td>65, 99, 215, 255, 273, 280</td>
+<td>Copy: SSE vocabulary, cap; avoid skip-permissions</td>
+</tr>
+<tr>
+<td>paperclip ui/src/pages/BoardChat.tsx</td>
+<td>SSE client</td>
+<td>548-600</td>
+<td>Copy: line parser; add Stop</td>
+</tr>
+<tr>
+<td>paperclip server/src/services/budgets.ts</td>
+<td>Budget policy evaluation</td>
+<td>warn 80 percent, hard stop</td>
+<td>Copy: budget scopes</td>
+</tr>
+<tr>
+<td>paperclip packages/adapters/claude-local/src/server/execute.ts</td>
+<td>Claude CLI adapter</td>
+<td>448, 897 <code>--max-turns</code></td>
+<td>Adapt: second guard</td>
+</tr>
+<tr>
+<td>paperclip server/src/agent-run-cancellation.ts</td>
+<td>Stop revokes write authority</td>
+<td>whole file</td>
+<td>Copy: stop semantics</td>
+</tr>
+<tr>
+<td>paperclip ui/src/components/HtmlArtifactPreview.tsx</td>
+<td>HTML artifact iframe</td>
+<td>5-12</td>
+<td>Copy: sandbox rule</td>
+</tr>
+<tr>
+<td>paperclip ui/src/i18n/locales.ts</td>
+<td>Locale auto-discovery</td>
+<td>import.meta.glob</td>
+<td>Copy: add-a-locale = one file</td>
+</tr>
+<tr>
+<td>Round and cost log for this pass: about 11 tool rounds in this session (limit 40 for the track); provider tokens and cost are not exposed to the worker process, so they are not reported (not estimated).</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>Note: OpenBot does enforce a step cap for agent-authored browser scripts (200 steps, <code>step_limit</code> result). Pattern to copy for our own tool-level caps (per tool call, separate from the round limit).</p></main></body></html>

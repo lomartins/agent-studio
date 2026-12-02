@@ -1,0 +1,439 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>W5 devices report</title><style>
+:root{color-scheme:dark;--bg:#0d1117;--card:#161b22;--line:#30363d;--fg:#e6edf3;--mut:#8b949e;--acc:#2dd4a7;--link:#58a6ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,Segoe UI,sans-serif;line-height:1.6}
+nav{position:sticky;top:0;z-index:5;background:#010409;border-bottom:1px solid var(--line);padding:10px 24px;display:flex;gap:20px;flex-wrap:wrap;align-items:center}
+nav b{color:var(--acc)}nav a{color:var(--fg);text-decoration:none}nav a:hover{color:var(--acc)}
+main{max-width:980px;margin:0 auto;padding:24px}
+a{color:var(--link)}
+pre{background:var(--card);padding:12px;overflow:auto;border-radius:6px}
+code{background:var(--card);padding:2px 5px;border-radius:4px}
+table{border-collapse:collapse;display:block;overflow-x:auto}
+th,td{border:1px solid var(--line);padding:6px 10px;vertical-align:top}
+img{max-width:100%;height:auto;border-radius:8px;border:1px solid var(--line)}
+.hero h1{font-size:2.2rem;margin:.2em 0}.hero p{color:var(--mut);font-size:1.1rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+a.card{display:block;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;color:inherit;text-decoration:none}
+a.card:hover{border-color:var(--acc)}a.card span{color:var(--mut);font-size:.92rem}
+</style></head><body><nav><b>agent-studio</b><a href="../index.html">Home</a><a href="../report.html">Final report</a>
+<a href="../mockup.html">Mockup</a><a href="../index.html#tracks">Tracks</a></nav><main><p><a href="../index.html#tracks">&larr; all tracks</a></p><h1 id="w5-embedding-android-and-ios-devices-in-a-macos-native-kmp-ide">W5 — Embedding Android and iOS devices in a macOS-native KMP IDE</h1>
+<p>Track: <code>track-devices</code> · Author: W5 · Date: 2026-12-02
+Scope: reverse-engineer the practical paths to mirror and control Android (emulator + physical) and iOS (Simulator) inside a native macOS app, and produce a junior-executable MVP plan.</p>
+<p>Evidence standard: every claim carries <code>path:line</code> (cloned code / local CLI output) or a source id <code>S-n</code> (see <code>sources.md</code>). Inference is tagged <code>[INFERENCE]</code> with a validation command.</p>
+<hr />
+<h2 id="1-method-and-versions">1. Method and versions</h2>
+<p>Local toolchain (executed on the research Linux host, 2026-12-02):</p>
+<pre><code>adb        1.0.41 (37.0.0-14910828)   /home/lomartins/Android/Sdk/platform-tools/adb
+scrcpy     5.0.1                      /usr/bin/scrcpy
+emulator   36.5.11.0 (build 15261927) /home/lomartins/Android/Sdk/emulator/emulator
+java       OpenJDK 17.0.21.1
+</code></pre>
+<p><code>simctl</code> is macOS-only and was NOT run locally; its behaviour is cited from Apple's archive docs and cross-checked against the Claude Desktop static read in <code>track-chat-b/REPORT.md</code> (S-50). scrcpy was cloned at commit <code>c939183a7cdca4599cee337e60bc0e147b6c9828</code> (2026-11-19, v5.0.1) and reverse-engineered. The emulator gRPC surface is cited from <code>emulator_controller.proto</code> (commit <code>2d138df</code>, 2026-06-28). iOS streaming is cross-checked against the SimStream reference implementation (commit <code>e42485c</code>, 2026-05-23).</p>
+<p>One hard environment fact that shapes the whole recommendation: <strong>there is no public Apple API to host the iOS Simulator's view inside a third-party window.</strong> Every viable iOS path is either (a) a file-based capture via <code>simctl</code>, (b) a window capture via ScreenCaptureKit, or (c) an IDB stream. This asymmetry is why Android is easy and iOS is medium-to-hard to embed natively.</p>
+<hr />
+<h2 id="2-architecture-maps">2. Architecture maps</h2>
+<h3 id="21-scrcpy-cloned-v501-apache-20">2.1 scrcpy (cloned, v5.0.1, Apache-2.0)</h3>
+<p>Pruned directory tree (purpose per directory):</p>
+<pre><code>scrcpy/
+  app/            C client: decode + render + input; talks adb, runs the server
+    src/adb/      adb subprocess wrapper (push, forward, reverse, tunnel)
+    src/uhid/     USB-HID keyboard/mouse/gamepad injection (OTG path)
+    src/util/     logging, ticks, timeouts, string helpers
+  server/         Java server injected into the device (app_process)
+    src/.../scrcpy/
+      audio/      AudioCapture, AudioEncoder (playback + mic sources)
+      control/    ControlChannel, Controller (inject touch/key/text)
+      display/    DisplayInfo, DisplayMonitor (rotation, resize)
+      video/      SurfaceEncoder, ScreenCapture, CameraCapture, VideoCodec
+      wrappers/   thin reflection wrappers over hidden Android APIs
+      device/     Device, Streamer (byte-stream sinks)
+      Server.java entry point
+  doc/            connection.md, video.md, tunnels.md, control.md, audio.md
+  release/        packaging scripts (verify-release.sh, etc.)
+  config/         checkstyle
+</code></pre>
+<p>Entry points:
+- App: <code>app/src/main.c</code> (SDL event loop + composition in <code>scrcpy.c</code>).
+- Server: <code>server/src/main/java/com/genymobile/scrcpy/Server.java</code> (run as <code>app_process</code>).</p>
+<p>Top cross-module imports (verbatim, from the cloned tree):</p>
+<pre><code>server/.../Server.java, Controller.java, SurfaceEncoder.java (most-imported, sorted):
+  3 com.genymobile.scrcpy.util.Ln
+  3 com.genymobile.scrcpy.util.LogUtils
+  2 com.genymobile.scrcpy.video.{SurfaceCapture,NewDisplayCapture,CameraCapture,VideoSource}
+  2 com.genymobile.scrcpy.device.{Device,Streamer}
+  2 com.genymobile.scrcpy.Options
+  2 com.genymobile.scrcpy.wrappers.{ServiceManager,InputManager}   &lt;- hidden-API access
+  2 com.genymobile.scrcpy.AsyncProcessor
+  2 com.genymobile.scrcpy.model.Size
+app/src/scrcpy.c composition root (verbatim include list):
+  #include &quot;audio_player.h&quot; &quot;controller.h&quot; &quot;decoder.h&quot; &quot;demuxer.h&quot; &quot;events.h&quot;
+  #include &quot;file_pusher.h&quot; &quot;hwdec.h&quot; &quot;keyboard_sdk.h&quot; &quot;mouse_sdk.h&quot; &quot;recorder.h&quot;
+  #include &quot;screen.h&quot; &quot;sdl_hints.h&quot; &quot;server.h&quot;
+  #include &quot;uhid/{gamepad,keyboard,mouse}_uhid.h&quot;
+  #include &quot;video_regulator.h&quot;
+</code></pre>
+<p>Dependency shape: <code>app -&gt; adb (subprocess) -&gt; device server (localabstract socket)</code>, and inside the app <code>scrcpy.c</code> wires <code>server -&gt; receiver -&gt; demuxer -&gt; decoder -&gt; screen</code> plus <code>controller -&gt; input</code>. The server module is pushed to the device and has no compile-time dependency on the app; they meet only over the adb-tunneled socket. This split is exactly what our <code>packages/devices</code> should copy: a host-side controller plus a small injected remote agent.</p>
+<p>Build/packaging path: Gradle builds the server JAR (<code>server/build.gradle</code>), it is embedded into the app binary as a resource, then pushed to <code>/data/local/tmp</code> at runtime (<code>app/src/server.c:57 push_server</code>, <code>:21 SC_DEVICE_SERVER_PATH</code>). <code>release/verify-release.sh</code> reproduces the release artifact. Relevance: our repo should ship a pinned scrcpy (or its server JAR) as a bundled resource, not require a system install.</p>
+<h3 id="22-android-emulator-365110-aosp">2.2 Android emulator (36.5.11.0, AOSP)</h3>
+<p>The emulator is QEMU-derived (<code>emulator -version</code>: "a derivative of the QEMU CPU emulator"). Two control surfaces matter:</p>
+<ul>
+<li>Console/ADB: the classic <code>adb</code> transport + the telnet console (<code>-report-console</code>).</li>
+<li>gRPC bridge: <code>EmulatorController</code> service, OFF by default, enabled with <code>-grpc &lt;port&gt;</code>.</li>
+</ul>
+<p><code>emulator_controller.proto</code> service (verbatim RPC surface, from the proto, source S-21):</p>
+<pre><code>service EmulatorController {
+  rpc streamScreenshot(ImageFormat) returns (stream Image)        // :323
+  rpc getScreenshot(ImageFormat) returns (Image)                  // :300
+  rpc streamAudio(AudioFormat) returns (stream AudioPacket)       // :332
+  rpc streamLogcat(LogMessage) returns (stream LogMessage)        // :374
+  rpc streamNotification(google.protobuf.Empty) returns (stream Notification) // :479
+  rpc sendKey(KeyboardEvent) returns (google.protobuf.Empty)      // :172
+  rpc sendTouch(TouchEvent) returns (google.protobuf.Empty)       // :180
+  rpc sendMouse(MouseEvent) returns (google.protobuf.Empty)       // :188
+  rpc sendFingerprint(Fingerprint) returns (google.protobuf.Empty) // :159
+  rpc setBattery(BatteryState) returns (google.protobuf.Empty)    // :118
+  rpc setGps(GpsState) returns (google.protobuf.Empty)            // :136
+  rpc streamClipboard(google.protobuf.Empty) returns (stream ClipData) // :111
+  rpc getDisplayMode(google.protobuf.Empty) returns (DisplayMode) // :548
+  ...
+}
+</code></pre>
+<p>Entry point: <code>emulator -avd &lt;name&gt; -grpc &lt;port&gt; ...</code>. Build/packaging: AOSP <code>external/qemu</code>; distributed via the Android SDK emulator package. WebRTC media uses <code>-turncfg</code> (TURN config command) and <code>-dump-audio</code> (S-L4); gRPC auth is JWT by default, or token, or TLS via <code>-grpc-tls-key/cer/ca</code>.</p>
+<p>Relevance: the emulator's gRPC bridge is the cleanest embedded-Android path — one authenticated gRPC connection gives screenshot, logcat, audio, input, battery/GPS in a single protocol, no scrcpy, no window.</p>
+<h3 id="23-ios-tooling-simctl-idb-screencapturekit">2.3 iOS tooling (simctl + IDB + ScreenCaptureKit)</h3>
+<pre><code>CoreSimulator (private framework, no public SDK for view hosting)
+  simctl (CLI, xcrun)   boot/shutdown/erase/list/io screenshot/recordVideo/openurl/privacy/push/status_bar/keychain
+  idb_companion (daemon)  FBControlCore -&gt; CoreSimulator; gRPC server + notify; per-target
+    idb (Python CLI)      boot/create/clone/launch/terminate/screenshot/video/video-stream/ui/debugserver/dap
+ScreenCaptureKit (macOS 12.3+)  SCStream -&gt; CVPixelBuffer (capture Simulator.app window)
+  VideoToolbox              VTCompressionSession -&gt; H.264
+</code></pre>
+<p>Entry points: <code>xcrun simctl ...</code> and <code>idb ...</code>; companion auto-spawned by <code>idb</code> or started as <code>idb_companion --udid &lt;UDID&gt;</code> / <code>--notify</code>. No build path of our own — these are preinstalled (Xcode) or Homebrew-installed (<code>brew tap facebook/fb &amp;&amp; brew install idb-companion</code>; <code>pip3 install fb-idb</code>).</p>
+<hr />
+<h2 id="3-android-deep-dive">3. Android deep dive</h2>
+<h3 id="31-headless-avd-emulator-adb">3.1 Headless AVD emulator + ADB</h3>
+<p>Prerequisites: Android SDK (<code>emulator</code>, <code>platform-tools</code>, a system image), a created AVD (<code>avdmanager create avd</code>), and hardware acceleration. On Linux/macOS acceleration is KVM/Hypervisor.framework; on Apple Silicon the arm64 system images run natively. The local host already has an AVD (<code>owo_dev</code>) but the running emulator was in <code>offline</code> state during this run (S-L6).</p>
+<p>Exact commands (flag reference verified locally, S-L4):</p>
+<pre><code>sdkmanager &quot;system-images;android-34;google_apis;arm64-v8a&quot;
+avdmanager create avd -n dev -k &quot;system-images;android-34;google_apis;arm64-v8a&quot;
+emulator -avd dev -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect \
+         -memory 2048 -cores 2 -grpc 8554
+adb wait-for-device
+adb shell getprop sys.boot_completed          # poll until &quot;1&quot;
+</code></pre>
+<p>Headless flags that matter for embedding (all from <code>emulator -help</code>, S-L4): <code>-no-window</code> (no Qt UI), <code>-no-audio</code>, <code>-no-boot-anim</code>, <code>-gpu swiftshader_indirect</code> (software GPU, reliable in headless/CI), <code>-memory</code>/<code>-cores</code> (resource cap), <code>-accel off|on|auto</code>, <code>-read-only</code> (multiple instances), <code>-snapshot</code>/<code>-no-snapshot</code> (boot cache), <code>-grpc &lt;port&gt;</code>.</p>
+<p>Expected CPU/RAM: a headless AVD is the dominant cost — 2 vCPU + 2 GB RAM is the practical floor for a responsive device; 4 GB is comfortable. GPU mode is the biggest lever: <code>swiftshader_indirect</code> (software) avoids a window but costs CPU; <code>-gpu host</code> is faster on a desktop with a window. Boot from snapshot is ~5-10 s vs 30-60 s cold.</p>
+<h3 id="32-scrcpy-the-physical-device-windowed-path">3.2 scrcpy — the physical-device / windowed path</h3>
+<p>What it is (code-verified): scrcpy is <strong>not WebRTC</strong>. It pushes a Java server to the device and streams raw H.264 over an adb tunnel.</p>
+<p>End-to-end flow (structure + behaviour, from source):</p>
+<ol>
+<li>Push + launch server (app side):</li>
+<li><code>push_server</code> -&gt; <code>adb push server.jar /data/local/tmp/scrcpy-server.jar</code> (<code>app/src/server.c:21,57,67</code>).</li>
+<li><code>execute_server</code> builds <code>CLASSPATH=/data/local/tmp/scrcpy-server.jar app_process / com.genymobile.scrcpy.Server ...</code> and runs it over <code>adb shell</code> (<code>app/src/server.c:209-300</code>).</li>
+<li>Side effect: a Java process runs on-device under the shell UID; it does <strong>not</strong> install an APK.</li>
+<li>Capture: <code>ScreenCapture</code> obtains a <code>MediaProjection</code>-backed surface via <code>DisplayManager.createVirtualDisplay("scrcpy", w, h, displayId, surface)</code> (<code>ScreenCapture.java:133-134</code>). <code>SurfaceEncoder</code> configures <code>MediaCodec</code> with <code>KEY_COLOR_FORMAT = COLOR_FormatSurface</code> and <code>createInputSurface()</code> (<code>SurfaceEncoder.java:316,128</code>) — frames go GPU-to-encoder with no readback.</li>
+<li>Encode: H.264 by default (<code>doc/video.md:81</code>), default bit rate 8 Mbps (<code>:47</code>), no buffering (<code>:272</code>). Alternatives h265/av1/vp8/vp9 (<code>:82-89</code>); H264 chosen for latency (<code>:92</code>).</li>
+<li>Transport: raw stream over a localabstract socket. The tunnel tries <code>adb reverse</code> first, falls back to <code>adb forward</code> (<code>app/src/adb/adb_tunnel.c:88-104</code>); forward maps <code>tcp:&lt;local&gt;</code> to <code>localabstract:scrcpy_&lt;serial&gt;</code> (<code>adb.c:249-257</code>). Default forward port 27183 (<code>doc/tunnels.md:44</code>).</li>
+<li>Decode + render: client demuxes and decodes with hardware decode; on macOS that is <code>--hwdec=videotoolbox</code> (<code>doc/video.md:129</code>). Rendered with SDL.</li>
+<li>Input (reverse direction): client sends control messages -&gt; <code>Controller</code> injects via the Android <code>InputManager</code> wrapper as <code>MotionEvent</code>/<code>KeyEvent</code> (<code>Controller.java:512 injectTouch</code>, <code>:443 injectKeycode</code>, <code>:470 injectText</code>) — server-side injection, NOT <code>adb shell input</code>.</li>
+</ol>
+<p>Latency: <strong>35-70 ms</strong> advertised (<code>README.md:28</code>, PR #646). Audio default codec opus, optional (<code>--help</code>). Recording: <code>--record=file.mkv</code> (mkv/mp4/m4a/mka/opus/aac/flac/wav). Wireless: <code>scrcpy --tcpip</code> auto-enables adb-over-TCP/IP (<code>doc/connection.md:56-119</code>).</p>
+<p>What to copy: the <strong>host-controller + injected-server split</strong>, the surface-based zero-copy encode, and the adb tunnel (single socket carrying everything). What to avoid for our product: scrcpy requires its own window (SDL); for an embedded panel we want the raw stream, not a window. Two clean ways to get that:
+- Launch scrcpy in a hidden window and capture its window (wasteful).
+- Skip scrcpy and use the emulator gRPC <code>streamScreenshot</code> / <code>streamAudio</code>, or <code>adb exec-out screenrecord</code> for physical devices.</p>
+<h3 id="33-emulator-grpc-webrtc-the-recommended-embedded-path">3.3 Emulator gRPC / WebRTC — the recommended embedded path</h3>
+<p>The emulator's <code>EmulatorController</code> gRPC service is a single, authenticated control plane for headless use. <code>streamScreenshot</code> returns a server-streaming <code>Image</code> (H.264/PNG/other via <code>ImageFormat</code>); <code>streamAudio</code> streams <code>AudioPacket</code>; <code>streamLogcat</code> streams <code>LogMessage</code>; <code>streamNotification</code> delivers boot state; <code>sendTouch/sendKey/sendMouse/sendFingerprint</code> inject input (<code>emulator_controller.proto:323,332,374,479,172,180,188,159</code>).</p>
+<p>For a live H.264 frame stream to a web surface, the emulator also has a native WebRTC path: <code>-turncfg</code> supplies TURN config for the WebRTC connection and <code>-dump-audio</code> dumps audio for it (S-L4). This is what Android Studio "Device Streaming" and the <code>android-emulator-webrtc</code> repo (S-23) use.</p>
+<p>Auth (all from <code>-help</code>, S-L4): gRPC is off unless <code>-grpc &lt;port&gt;</code>; JWT is the default (<code>-grpc-use-jwt</code>), <code>-grpc-use-token</code> uses the console token, <code>-grpc-tls-key/cer/ca</code> enable TLS. A local, single-user app can use JWT or even the console token; a multi-tenant/remote app needs the token flow.</p>
+<p>Logcat capture: <code>adb logcat</code> (transport) or gRPC <code>streamLogcat</code> (no adb dependency). For our app, prefer gRPC <code>streamLogcat</code> so the whole device feature rides one connection.</p>
+<h3 id="34-physical-android-devices-usb-wifi">3.4 Physical Android devices (USB / WiFi)</h3>
+<ul>
+<li>USB: <code>adb devices</code> auto-detects; scrcpy <code>--serial</code>/<code>-d</code> selects it (<code>doc/connection.md:5-21</code>).</li>
+<li>WiFi: <code>adb tcpip 5555</code> then <code>adb connect &lt;ip&gt;:5555</code>, or Android 11+ wireless debugging (<code>doc/connection.md:100-119</code>).</li>
+<li>The Claude Desktop reference uses <code>adb exec-out screenrecord --output-format=h264 --bit-rate=4M</code> (streaming H.264 to stdout) + <code>screencap -p</code> + <code>adb input tap|swipe|motionevent</code> for physical/emulator devices and rejects physical devices for some flows (S-50, track-chat-b 1.6). That is the fallback if we cannot use scrcpy's window.</li>
+</ul>
+<hr />
+<h2 id="4-ios-deep-dive">4. iOS deep dive</h2>
+<h3 id="41-simctl-the-baseline-file-capture-control">4.1 simctl — the baseline (file capture + control)</h3>
+<p>All commands below are <code>xcrun simctl</code>. Booting and identity:</p>
+<pre><code>xcrun simctl list --json          # devices, runtimes, pairs
+xcrun simctl boot &lt;UDID&gt;          # or &quot;booted&quot;
+xcrun simctl bootstatus &lt;UDID&gt; -b # block until booted
+xcrun simctl shutdown &lt;UDID&gt;
+xcrun simctl erase &lt;UDID&gt;
+</code></pre>
+<p>Frame capture (file-based, not a stream — Apple archive doc S-30; S-31):</p>
+<pre><code>xcrun simctl io booted screenshot shot.png
+xcrun simctl io booted recordVideo --codec h264 --mask ignored out.mp4   # Ctrl-C to stop
+xcrun simctl io booted recordVideo --display external ext.mp4             # external display
+</code></pre>
+<p>Deep links, permissions, push (S-31):</p>
+<pre><code>xcrun simctl openurl booted &quot;myapp://route&quot;            # deep link
+xcrun simctl privacy booted grant all com.acme.app     # grant/revoke/reset
+xcrun simctl push booted com.acme.app payload.json
+xcrun simctl status_bar booted override --time 07:00 --batteryLevel 100
+xcrun simctl keychain booted add-root-cert myCert.cer
+xcrun simctl addmedia booted pic.jpg
+</code></pre>
+<p>The critical limitation: <code>recordVideo</code> writes a <strong>file</strong> and is terminated by SIGINT. It is not a long-lived frame stream. <code>[INFERENCE]</code> it may accept <code>-</code> for stdout (validate: <code>xcrun simctl io booted recordVideo --codec h264 - | ffprobe -</code>); Apple documents only a file target.</p>
+<h3 id="42-idb-the-automation-streaming-layer-s-33-s-34">4.2 IDB — the automation + streaming layer (S-33, S-34)</h3>
+<p>IDB is a thin CLI over a per-target <code>idb_companion</code> daemon. It gives what <code>simctl</code> lacks: real H.264/MJPEG streaming and structured UI automation.</p>
+<p>Streaming (verbatim from <code>fbidb.io/idb/commands</code>):</p>
+<pre><code>idb screenshot OUTPUT_PNG          # or &quot;idb screenshot -&quot; (stdout)
+idb video OUTPUT_MP4               # file
+idb video-stream OUTPUT_FILE       # Stream H264 to a file
+idb video-stream --format mjpeg --fps 30   # MJPEG to stdout
+</code></pre>
+<p>UI automation (structured, reads accessibility tree + synthesizes HID):</p>
+<pre><code>idb ui describe-all                # accessibility snapshot
+idb ui tap X Y | idb ui tap MARKER
+idb ui swipe X1 Y1 X2 Y2
+idb ui scroll down
+idb ui button HOME                 # HOME/LOCK/SIDE_BUTTON/SIRI/...
+idb ui text &quot;some text&quot;
+idb ui key 4
+idb ui set-value MARKER --value VALUE
+idb ui quiet 30                    # wait up to 30 s for UI to settle
+</code></pre>
+<p>Lifecycle + debug: <code>idb boot/create/clone/erase/delete &lt;UDID&gt;</code>, <code>idb launch/terminate/install</code>, <code>idb debugserver start &lt;bundle&gt;</code> (then <code>lldb</code>), <code>idb dap &lt;pkg&gt;</code> (Debug Adapter Protocol over stdio — the hook our IDE needs for breakpoints) (S-34).</p>
+<p>Architecture: <code>idb</code> (Python) addresses a companion via <code>IDB_COMPANION=localhost:&lt;port&gt;</code> or a unix socket, or auto-spawns one per UDID; the companion exposes a gRPC server and a notifier (<code>idb_companion --notify</code>). This is the cleanest programmatic seam for iOS in a macOS app: run one companion per simulator, talk gRPC.</p>
+<h3 id="43-live-frame-streaming-on-macos-screencapturekit-simstream-reference-s-40">4.3 Live frame streaming on macOS — ScreenCaptureKit (SimStream reference, S-40)</h3>
+<p>Because neither <code>simctl</code> nor IDB offers a first-party, low-latency "give me frames" API suitable for a smooth embedded preview, the practical native path is to capture the Simulator.app window with ScreenCaptureKit and encode with VideoToolbox. SimStream (S-40) is a working reference:</p>
+<pre><code>Pipeline (from SimStream README, commit e42485c):
+  SCStream CVPixelBuffer
+    -&gt; VTCompressionSession (H.264 Baseline, low-latency rate control,
+       MaxFrameDelayCount=0, MTU-sized slices)
+    -&gt; Annex-B over WebSocket
+    -&gt; browser VideoDecoder (prefer-hardware, optimizeForLatency)
+    -&gt; canvas.drawImage
+Binary frame: [1 byte key flag][8 bytes pts µs BE][Annex-B]
+</code></pre>
+<p>For a native SwiftUI app we do not need the WebSocket hop: capture <code>SCStream</code> -&gt; <code>VTCompressionSession</code> -&gt; feed <code>AVSampleBufferDisplayLayer</code> (or <code>VideoToolbox</code> decode then draw). SimStream's constraints still apply verbatim:</p>
+<ul>
+<li>macOS permissions: <strong>Screen Recording</strong> (to capture the window) and <strong>Accessibility</strong> (to locate the device-screen rect inside the Simulator window and map touches). Both are TCC-gated, user-granted, not silently grantable (S-40).</li>
+<li>On macOS VMs, VideoToolbox may create an H.264 session but never deliver frames (<code>kVTVideoEncoderNotAvailableNowErr</code>); fall back to software H.264 (<code>SIMULATOR_STREAM_PREFER_SOFTWARE_ENCODER=1</code>) (S-40).</li>
+<li>Touch is forwarded to <code>idb_companion</code> over a gRPC bridge, because ScreenCaptureKit only captures; it does not inject.</li>
+</ul>
+<p>This is the "medium difficulty" iOS path and the honest MVP ceiling for a junior.</p>
+<hr />
+<h2 id="5-alternatives-without-native-embedding">5. Alternatives without native embedding</h2>
+<p>Three lower-effort fallbacks, in increasing fidelity:</p>
+<ol>
+<li>Mirrored window (macOS only, zero code): launch the Simulator normally, let it float; the user drags it next to our app. No capture, no input forwarding, but zero permission surface. Good as a day-0 escape hatch.</li>
+<li>Polled screenshots: <code>simctl io booted screenshot</code> (or <code>idb screenshot -</code>) on a timer into an <code>&lt;img&gt;</code>. 1-3 fps, cheap, works headless and sandboxed. Input via <code>idb ui tap</code>. This is the week-1 MVP (see §8).</li>
+<li>Remote/physical device: <code>adb</code> over USB/WiFi for Android (§3.4); for iOS physical devices there is no sanctioned live-mirror API comparable to scrcpy — IDB targets devices for app install/launch/tests/logs but live screen mirroring of a physical iOS device requires Apple's own tools (QuickTime, or Xcode's Devices window) and is effectively out of scope for a third-party IDE [INFERENCE: confirm current idb physical-device screenshot support before relying on it].</li>
+</ol>
+<hr />
+<h2 id="6-cross-cutting-requirements-per-approach">6. Cross-cutting requirements (per approach)</h2>
+<table>
+<thead>
+<tr>
+<th>Axis</th>
+<th>Android emulator (gRPC)</th>
+<th>Android physical (scrcpy/ADB)</th>
+<th>iOS Simulator (simctl)</th>
+<th>iOS Simulator (IDB)</th>
+<th>iOS Simulator (ScreenCaptureKit)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Prerequisites</td>
+<td>SDK, AVD, <code>-grpc</code></td>
+<td>SDK + adb, device</td>
+<td>Xcode + a runtime</td>
+<td>Xcode + <code>brew install idb-companion</code> + <code>pip3 install fb-idb</code></td>
+<td>macOS 12.3+, Xcode, Screen Recording + Accessibility</td>
+</tr>
+<tr>
+<td>Capture command</td>
+<td><code>streamScreenshot</code></td>
+<td><code>adb exec-out screenrecord --output-format=h264 --bit-rate=4M</code> / scrcpy</td>
+<td><code>simctl io booted screenshot</code></td>
+<td><code>idb screenshot -</code> / <code>idb video-stream</code></td>
+<td><code>SCStream</code> -&gt; <code>VTCompressionSession</code></td>
+</tr>
+<tr>
+<td>Input command</td>
+<td><code>sendTouch/sendKey</code></td>
+<td><code>adb input tap/swipe</code> / scrcpy ControlChannel</td>
+<td>none (simctl has no touch)</td>
+<td><code>idb ui tap/swipe/text/key</code></td>
+<td>capture only; forward to <code>idb_companion</code></td>
+</tr>
+<tr>
+<td>Latency</td>
+<td>low (gRPC stream)</td>
+<td>scrcpy 35-70 ms</td>
+<td>~1-3 fps poll</td>
+<td>low (H264 stream)</td>
+<td>low (hardware H.264)</td>
+</tr>
+<tr>
+<td>CPU/RAM</td>
+<td>2-4 GB + 2 vCPU for the VM</td>
+<td>low (device does the work)</td>
+<td>Simulator.app ~1-2 GB</td>
+<td>+ companion (~50-150 MB)</td>
+<td>+ VT encode (GPU or CPU fallback)</td>
+</tr>
+<tr>
+<td>macOS permissions</td>
+<td>none</td>
+<td>none</td>
+<td>none</td>
+<td>none (CLI)</td>
+<td>Screen Recording + Accessibility</td>
+</tr>
+<tr>
+<td>Audio</td>
+<td><code>streamAudio</code></td>
+<td>scrcpy opus/aac</td>
+<td>recordVideo only</td>
+<td>recordVideo</td>
+<td>in-window capture (mic optional)</td>
+</tr>
+<tr>
+<td>Deep link</td>
+<td><code>adb shell am start -a VIEW -d &lt;url&gt;</code></td>
+<td>same</td>
+<td><code>simctl openurl booted &lt;url&gt;</code></td>
+<td>same</td>
+<td>same</td>
+</tr>
+<tr>
+<td>Notarization/sandbox</td>
+<td>unaffected</td>
+<td>unaffected</td>
+<td>unaffected</td>
+<td>unaffected</td>
+<td>needs entitlements; notarize for distribution</td>
+</tr>
+</tbody>
+</table>
+<p>Notarization/sandbox notes: the app must be Developer ID-signed + notarized to distribute outside the App Store (S-41, macOS 10.15+). Screen Recording and Accessibility cannot be granted by the app itself; request them via the standard TCC prompt. If the app targets the Mac App Store, App Sandbox is mandatory and ScreenCaptureKit requires the Screen Recording entitlement; Accessibility-driven input synthesis is generally incompatible with App Sandbox, so input forwarding should go through <code>idb_companion</code> (a separate process) rather than our own accessibility calls [INFERENCE: validate Accessibility + App Sandbox interaction on a sandboxed build].</p>
+<hr />
+<h2 id="7-difficulty-matrix">7. Difficulty matrix</h2>
+<table>
+<thead>
+<tr>
+<th>Task</th>
+<th>Difficulty</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Android headless emulator boot + <code>adb logcat</code> + install APK + <code>am start</code></td>
+<td>Easy</td>
+<td>pure subprocess, no permissions</td>
+</tr>
+<tr>
+<td>Android emulator gRPC screenshot/logcat/input</td>
+<td>Easy-Medium</td>
+<td>one gRPC client; JWT/token auth</td>
+</tr>
+<tr>
+<td>Android live video (H.264) into a web/native view</td>
+<td>Medium</td>
+<td>gRPC <code>streamScreenshot</code> or WebRTC; decode + render</td>
+</tr>
+<tr>
+<td>Android physical device via scrcpy window</td>
+<td>Easy (window) / Medium (embed stream)</td>
+<td>scrcpy is a separate window; embedding needs the raw stream</td>
+</tr>
+<tr>
+<td>iOS boot/erase/install/launch/openurl/privacy via simctl</td>
+<td>Easy</td>
+<td>pure subprocess</td>
+</tr>
+<tr>
+<td>iOS screenshot polling into a panel</td>
+<td>Easy</td>
+<td><code>simctl io screenshot</code> loop</td>
+</tr>
+<tr>
+<td>iOS structured UI automation + input</td>
+<td>Medium</td>
+<td><code>idb ui *</code> (needs companion)</td>
+</tr>
+<tr>
+<td>iOS live H.264 streaming</td>
+<td>Medium</td>
+<td><code>idb video-stream</code> or ScreenCaptureKit</td>
+</tr>
+<tr>
+<td>iOS smooth in-app preview (window capture + touch mapping)</td>
+<td>Medium-Hard</td>
+<td>Screen Recording + Accessibility + coordinate mapping</td>
+</tr>
+<tr>
+<td>iOS physical device live mirror</td>
+<td>Near impossible (third-party)</td>
+<td>no sanctioned public API</td>
+</tr>
+<tr>
+<td>Redistributing iOS Simulator runtimes / running without Xcode</td>
+<td>Impossible (license)</td>
+<td>see §7.1</td>
+</tr>
+</tbody>
+</table>
+<h3 id="71-apple-legal-blockers-and-workarounds">7.1 Apple legal blockers and workarounds</h3>
+<ul>
+<li>Simulator requires Xcode and its runtimes; runtimes live under <code>/Applications/Xcode.app/.../CoreSimulator/Profiles/Runtimes</code> (S-31 JSON) and are not redistributable. Workaround: require Xcode + the desired runtime (document as a prerequisite), and download runtimes via <code>xcodebuild -downloadPlatform iOS</code>. <code>[INFERENCE]</code> validate against the current Xcode SLA.</li>
+<li>Apple Silicon runs iOS Simulator natively; x86_64 iOS runtimes are not usable on Apple Silicon [INFERENCE: validate on an Apple Silicon host; the runtime must match host arch].</li>
+<li>Screen Recording + Accessibility are user-granted; there is no silent grant (S-40). Workaround: first-run onboarding that walks the user through the two prompts; on VMs force software encode.</li>
+<li>Notarization is required for Developer ID distribution (S-41). Workaround: sign + notarize in CI with <code>notarytool submit</code>.</li>
+</ul>
+<hr />
+<h2 id="8-final-recommendation-mvp-a-junior-can-ship-in-1-week">8. Final recommendation — MVP a junior can ship in 1 week</h2>
+<p>Principle: <strong>do not build a frame pipeline in week 1.</strong> Ship control + logs + polled screenshots first; treat live 30-60 fps streaming as a later milestone (M4/M5 stretch). Both platforms share one interface so the UI never cares which backend is active.</p>
+<h3 id="packagesdevices-interface-the-only-new-code">packages/devices interface (the only new code)</h3>
+<pre><code>Device { id, name, platform: &quot;android&quot; | &quot;ios&quot;, status }
+DeviceController {
+  list(), boot(id), shutdown(id), isBooted(id) -&gt; bool
+  screenshot(id) -&gt; PNG bytes            // Android: gRPC getScreenshot / adb screencap; iOS: simctl io screenshot
+  inject(id, event: tap|swipe|text|key)  // Android: gRPC sendTouch/sendKey; iOS: idb ui tap/swipe/text
+  openUrl(id, url)                        // Android: am start -a VIEW -d; iOS: simctl openurl
+  startLogStream(id, onLine) -&gt; cancel    // Android: streamLogcat / adb logcat; iOS: simctl spawn log stream
+  install(id, apkOrApp), launch(id, bundleIdOrActivity)
+}
+</code></pre>
+<h3 id="week-1-plan-numbered-junior-executable">Week-1 plan (numbered, junior-executable)</h3>
+<p>Android (days 1-2):
+1. <code>sdkmanager "system-images;android-34;google_apis;arm64-v8a"</code> then <code>avdmanager create avd -n dev -k ...</code>.
+2. Boot headless: <code>emulator -avd dev -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -grpc 8554</code>.
+3. Wait: <code>adb wait-for-device &amp;&amp; adb shell getprop sys.boot_completed</code> until <code>1</code>.
+4. Screenshot: <code>adb exec-out screencap -p &gt; shot.png</code> (day-1 path; gRPC is day-2 polish).
+5. Logs: <code>adb logcat</code> piped into the panel.
+6. Install/launch: <code>adb install app.apk</code> + <code>adb shell am start -n pkg/.MainActivity</code>.
+7. Input: <code>adb shell input tap X Y</code> and <code>input swipe</code> (day-1) or gRPC <code>sendTouch</code> (day-2).</p>
+<p>Expected result: the Android tab boots an emulator, shows logs, a polled screenshot updates, taps and deep links work. DoD: <code>boot</code>, <code>screenshot</code>, <code>install</code>, <code>launch</code>, <code>openUrl</code>, <code>startLogStream</code> pass on one AVD; a <code>curl</code>/gRPC smoke test against <code>:8554</code> returns a screenshot.</p>
+<p>iOS (days 3-5):
+1. Prereq: Xcode + a runtime (<code>xcodebuild -downloadPlatform iOS</code> if needed); <code>brew tap facebook/fb &amp;&amp; brew install idb-companion &amp;&amp; pip3 install fb-idb</code>.
+2. List: <code>xcrun simctl list --json</code>; pick a device UDID.
+3. Boot: <code>xcrun simctl boot &lt;UDID&gt;</code> then <code>xcrun simctl bootstatus &lt;UDID&gt; -b</code>.
+4. Screenshot poll: <code>xcrun simctl io booted screenshot shot.png</code> into the panel (1-2 fps timer).
+5. Input: <code>idb ui tap X Y</code> / <code>idb ui text "..."</code> (companion auto-spawns).
+6. Deep link: <code>xcrun simctl openurl booted "myapp://x"</code>.
+7. Logs: <code>xcrun simctl spawn booted log stream --predicate 'processImagePath CONTAINS "myapp"'</code>.</p>
+<p>Expected result: the iOS tab boots a simulator, shows a polled screenshot, taps and deep links work. DoD: <code>boot</code>, <code>screenshot</code>, <code>inject</code>, <code>openUrl</code>, <code>startLogStream</code> pass on one simulator. Live streaming (ScreenCaptureKit or <code>idb video-stream</code>) is explicitly out of week-1 scope and lands in M5.</p>
+<h3 id="troubleshooting">Troubleshooting</h3>
+<ul>
+<li>Emulator stuck <code>offline</code> (observed locally, S-L6): <code>adb kill-server &amp;&amp; adb start-server</code>; confirm no stale <code>emulator</code> process; add <code>-wipe-data</code> for a corrupted AVD.</li>
+<li>gRPC "port not available on startup" (S-L4): the port is taken or <code>-grpc</code> missing; the service silently does not start — check the emulator console output.</li>
+<li>VideoToolbox no frames on VM: set software encoder (S-40).</li>
+<li><code>idb</code> can't reach companion: pass <code>IDB_COMPANION</code> explicitly or <code>idb connect &lt;UDID&gt;</code>.</li>
+<li>Screen Recording/Accessibility prompts missing: open System Settings and grant manually (S-40).</li>
+</ul>
+<hr />
+<h2 id="9-copy-adapt-avoid">9. Copy / adapt / avoid</h2>
+<ul>
+<li>Copy from scrcpy: the host-controller + injected-server split; surface-based MediaCodec capture (zero readback); single adb-tunnel socket; reverse-first/forward-fallback.</li>
+<li>Copy from emulator gRPC: one authenticated RPC surface for screenshot + logcat + audio + input + device state; use it for the embedded Android panel.</li>
+<li>Copy from IDB: companion-as-daemon architecture and the structured <code>ui</code> automation vocabulary; <code>idb dap</code> as the iOS debugger seam.</li>
+<li>Adapt: ScreenCaptureKit + VideoToolbox for iOS live frames (native AVSampleBufferDisplayLayer, drop the WebSocket); polled screenshots as the degraded mode.</li>
+<li>Avoid: depending on scrcpy's SDL window (need the raw stream); assuming a public iOS view-embedding API (none exists); shipping simulator runtimes (license); using <code>adb shell input</code> for anything latency-sensitive (prefer server-side <code>InputManager</code> injection or gRPC <code>sendTouch</code>).</li>
+</ul></main></body></html>

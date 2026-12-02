@@ -1,0 +1,323 @@
+{
+ "track": "track-ide",
+ "pins": {
+  "vscode": "045ab5fb232207890aef9104ebbb8a0efd271da1 (2026-12-02, code-oss-dev 1.150.0, MIT)",
+  "kotlin-lsp": "012a02c980e041122f422a1cbb54b7b828fc89c9 (2026-12-01, Apache-2.0 repo; server partly closed)",
+  "vscode-extension-samples": "ea85cf9 (2026-11-26)",
+  "vscode-js-debug": "d7d12d3 (2026-12-01)",
+  "copilot-chat (in vscode repo)": "extensions/copilot 0.78.0 MIT at vscode 045ab5fb"
+ },
+ "findings": [
+  {
+   "id": "F01",
+   "claim": "Workbench parts enumerated in Parts: TITLEBAR, BANNER, ACTIVITYBAR, SIDEBAR, PANEL, AUXILIARYBAR, SESSIONS, CUSTOM_VIEW_GRID, CHAT, EDITOR, STATUSBAR (11); Layout is base class of Workbench",
+   "evidence": "vscode:src/vs/workbench/services/layout/browser/layoutService.ts:21-32; src/vs/workbench/browser/layout.ts:188; src/vs/workbench/browser/workbench.ts:66",
+   "confidence": "high",
+   "tags": [
+    "layout"
+   ]
+  },
+  {
+   "id": "F02",
+   "claim": "58 ExtensionsRegistry.registerExtensionPoint call sites (contribution points) incl. debuggers, taskDefinitions, views, viewsContainers, configuration, keybindings, menus, mcpServerDefinitionProviders, languageModelTools, chatParticipants",
+   "evidence": "rg -c ExtensionsRegistry.registerExtensionPoint src/vs @045ab5fb; e.g. src/vs/workbench/contrib/debug/common/debugSchemas.ts:19; src/vs/workbench/contrib/chat/common/tools/languageModelToolsContribution.ts:42",
+   "confidence": "high",
+   "tags": [
+    "extensions"
+   ]
+  },
+  {
+   "id": "F03",
+   "claim": "Webview = outer iframe sandbox allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-downloads hosting pre/index.html with CSP default-src none; inner content frame sandbox starts at allow-same-origin allow-pointer-lock and adds allow-scripts only if enableScripts",
+   "evidence": "vscode:src/vs/workbench/contrib/webview/browser/webviewElement.ts:436; pre/index.html:7-8,1079-1087; product.json:39 (webviewContentExternalBaseUrlTemplate https://{{uuid}}.vscode-cdn.net/...)",
+   "confidence": "high",
+   "tags": [
+    "webview",
+    "genui",
+    "security"
+   ]
+  },
+  {
+   "id": "F04",
+   "claim": "DAP: debuggee adapters are spawned as child processes (cp.fork/cp.spawn) speaking Content-Length framed JSON on stdio, or via socket/named pipe; protocol types in debugProtocol.d.ts (2492 lines)",
+   "evidence": "vscode:src/vs/workbench/contrib/debug/node/debugAdapter.ts:117 (Content-Length framing), :289 (cp.fork); debugProtocol.d.ts",
+   "confidence": "high",
+   "tags": [
+    "dap"
+   ]
+  },
+  {
+   "id": "F05",
+   "claim": "Integrated terminal uses node-pty in a separate pty host process; xterm.js 6.1.0-beta with WebGL addon",
+   "evidence": "vscode:package.json:153,155,168; src/vs/platform/terminal/node/terminalProcess.ts:23; ptyHostService.ts:34",
+   "confidence": "high",
+   "tags": [
+    "terminal"
+   ]
+  },
+  {
+   "id": "F06",
+   "claim": "Code-OSS product.json has no extensionsGallery key; Marketplace is not wired in OSS builds (nameShort Code - OSS, dataFolderName .vscode-oss)",
+   "evidence": "vscode:product.json:2,5 (rg extensionsGallery product.json returned no match)",
+   "confidence": "high",
+   "tags": [
+    "marketplace",
+    "licensing"
+   ]
+  },
+  {
+   "id": "F07",
+   "claim": "kotlin-lsp VS Code extension (id jetbrains.kotlin-server): activation on onLanguage:kotlin and workspaceContains build.gradle(.kts)/settings.gradle(.kts)/pom.xml; contributes debuggers intellij_jvm, intellij_gradle; taskDefinition intellij_build. Alpha, repo Apache-2.0, server partly closed source",
+   "evidence": "kotlin-lsp:kotlin-vscode/package.json (activationEvents, contributes.debuggers); README.md:\"Project Status\"",
+   "confidence": "high",
+   "tags": [
+    "kotlin",
+    "vscode"
+   ]
+  },
+  {
+   "id": "F08",
+   "claim": "kotlin-lsp debugger types are JVM-only (intellij_jvm/intellij_gradle); no Kotlin/Native or iOS debug type exists in package.json",
+   "evidence": "jq .contributes.debuggers kotlin-vscode/package.json -> 3 entries, none native",
+   "confidence": "high",
+   "tags": [
+    "kotlin",
+    "gap"
+   ]
+  },
+  {
+   "id": "F09",
+   "claim": "Contradiction: README (2026-12-01) says Gradle import includes KMP projects (RELEASES.md:124); Marketplace page (last updated 2026-11-25) says KMP support is coming. Repo wins [SUPERSEDED marketplace text]",
+   "evidence": "kotlin-lsp:README.md:62; RELEASES.md:124; marketplace.visualstudio.com/items?itemName=JetBrains.kotlin-server (accessed 2026-12-02)",
+   "confidence": "medium",
+   "tags": [
+    "kotlin",
+    "conflict"
+   ]
+  },
+  {
+   "id": "F10",
+   "claim": "VS Code ships a first-party Agent Host (src/vs/platform/agentHost) speaking AHP with harnesses for Claude (Claude Agent SDK), Codex (app-server), Copilot; chats, sessions, terminal, changeset channels",
+   "evidence": "vscode:src/vs/platform/agentHost/AGENTS.md:1-60; node/claude/claudeAgentSession.ts:6; node/codex/codexAppServerClient.ts; common/state/protocol/channels-*",
+   "confidence": "high",
+   "tags": [
+    "agent",
+    "protocol"
+   ]
+  },
+  {
+   "id": "F11",
+   "claim": "Claude in VS Code agent host has two transports: proxy (Copilot-routed via local proxy to Copilot CAPI, credits reported as copilot_usage.total_nano_aiu, 1 credit=1e9 nano-AIU) and native (BYO ANTHROPIC_API_KEY or CLAUDE_CODE_OAUTH_TOKEN)",
+   "evidence": "vscode:src/vs/platform/agentHost/node/claude/claudeProxyService.ts:58-90; claudeSdkOptions.ts:385-410",
+   "confidence": "high",
+   "tags": [
+    "byok",
+    "copilot",
+    "billing"
+   ]
+  },
+  {
+   "id": "F12",
+   "claim": "VS Code agent round limit: setting chat.agent.maxRequests default 50 (experiment treatment overrides; agents window default 1000); at limit the Copilot toolCallingLoop asks Continue? with limit*1.5; autopilot silently extends up to 200",
+   "evidence": "vscode:src/vs/workbench/contrib/chat/browser/chat.shared.contribution.ts:3115-3121; extensions/copilot/src/extension/intents/node/toolCallingLoop.ts:1446-1454,1693-1705; extensions/copilot/src/extension/intents/common/agentConfig.ts:10-13",
+   "confidence": "high",
+   "tags": [
+    "rounds"
+   ]
+  },
+  {
+   "id": "F13",
+   "claim": "VS Code renders MCP Apps (text/html;profile=mcp-app, ui:// resources) in chat via webview; host context passes theme, CSS variables mapped --color-* -> --vscode-*, displayMode inline|fullscreen, locale, platform; CSP assembled per resource (default-src none; connect-src from server-declared domains)",
+   "evidence": "vscode:src/vs/workbench/contrib/mcp/browser/mcpToolCallUI.ts:313-345,408-411; chat/browser/widget/chatContentParts/toolInvocationParts/chatMcpAppModel.ts:545-556; mcp/common/mcpServerRequestHandler.ts:131; CSP excerpt chatMcpAppModel.ts:545-556",
+   "confidence": "high",
+   "tags": [
+    "genui",
+    "i18n",
+    "security"
+   ]
+  },
+  {
+   "id": "F14",
+   "claim": "Proposed API chatOutputRenderer: tool result as {mime, Uint8Array} rendered by an extension into a Webview inside chat",
+   "evidence": "vscode:src/vscode-dts/vscode.proposed.chatOutputRenderer.d.ts:1-121",
+   "confidence": "high",
+   "tags": [
+    "genui"
+   ]
+  },
+  {
+   "id": "F15",
+   "claim": "Standalone kotlin-lsp server refuses to run without EULA acceptance: bundle lacks EULA.txt in tarball (\"Bundle is malformed: EULA.txt is missing\" on --show-eula) and --help documents --eula=<hash> \"Required for bundled distributions\" plus --license-key / INTELLIJ_SERVER_LICENSE. Probe NOT advanced (EULA not accepted on user behalf). Licensing of embedding the server in our product is an open legal item",
+   "evidence": "runtime probe 2026-12-02: ./bin/intellij-server --version -> 271.3588.0-EAP; --show-eula -> error; --help lines 62-70",
+   "confidence": "high",
+   "tags": [
+    "kotlin",
+    "licensing",
+    "runtime"
+   ]
+  },
+  {
+   "id": "F16",
+   "claim": "Standalone kotlin-lsp 271.3588.0 download is 375,052,873 bytes (tar.gz), 1.2 GB unpacked (jbr 182M, lib 571M, plugins 403M); plugins include kotlin.lsp, kotlin-dap.lsp, dap-jvm, java, junit, testng; no Kotlin/Native or Apple plugin directory",
+   "evidence": "curl https://download.jetbrains.com/language-server/kotlin-server/271.3588.0/kotlin-server-271.3588.0.tar.gz; du -sh; ls plugins (2026-12-02)",
+   "confidence": "high",
+   "tags": [
+    "kotlin",
+    "footprint",
+    "runtime"
+   ]
+  },
+  {
+   "id": "F17",
+   "claim": "VSIX packaging works headless: npx @vscode/vsce package on helloworld-sample took 2.78 s wall, produced 659.6 KB vsix (13 files); publisher \"vscode-samples\" is rejected by vsce, must be a real publisher id",
+   "evidence": "runtime probe 2026-12-02 in scratch/vsix-probe; @vscode/vsce 4.1.1 MIT (npm view)",
+   "confidence": "high",
+   "tags": [
+    "vsix",
+    "runtime"
+   ]
+  },
+  {
+   "id": "F18",
+   "claim": "Swift IDE support (editing, highlighting, Swift<->Kotlin navigation) is discontinued in the KMP plugin as of Android Studio Rabbit 2 | 2026.2.2 / IntelliJ 2026.3; run + Kotlin-on-iOS debugging stay; JetBrains: \"We do not currently plan to replace these features\"; users prefer Xcode for Swift",
+   "evidence": "https://blog.jetbrains.com/kotlin/2026/10/discontinuing-swift-language-ide-support-in-the-kotlin-multiplatform-plugin/ (opened 2026-12-02, post dated 2026-10-05)",
+   "confidence": "high",
+   "tags": [
+    "kmp",
+    "ios"
+   ]
+  },
+  {
+   "id": "F19",
+   "claim": "Android Studio facts (stable Rabbit 2 | 2026.2.2 patch 3, AGP 9.5.3; KMP plugin 262.10968.206-AS; Device Manager, Logcat query syntax, Running Devices mirroring, Compose @Preview multiplatform from CMP 1.10.0, Compose Hot Reload desktop only) come from helper subagent fact sheet, each with URL",
+   "evidence": "track-ide/notes/android-studio-factsheet.md",
+   "confidence": "medium",
+   "tags": [
+    "android-studio"
+   ]
+  },
+  {
+   "id": "F20",
+   "claim": "Xcode facts (27.2 latest non-beta by inference, needs macOS Tahoe 26.6; Device Hub replaces Devices and Simulators; embedAndSignAppleFrameworkForXcode Gradle phase; SLA: execution only on Apple-branded macOS hardware, EA2002) come from helper fact sheet; simctl flags not Apple-primary documented",
+   "evidence": "track-ide/notes/xcode-factsheet.md",
+   "confidence": "medium",
+   "tags": [
+    "xcode",
+    "legal"
+   ]
+  },
+  {
+   "id": "F21",
+   "claim": "Host probe: code 1.147.0 x64, adb 37.0.0, emulator-5554 listed \"offline\", AVD owo_dev, java 17.0.21.1, Android SDK present; no gradle, no xcrun (Linux). All iOS/Xcode runtime claims are [INFERENCE] with validation commands in REPORT section 9",
+   "evidence": "terminal probe 2026-12-02",
+   "confidence": "high",
+   "tags": [
+    "runtime"
+   ]
+  },
+  {
+   "id": "F22",
+   "claim": "Import graph (non-test .ts under src/vs, 8369 files): workbench/contrib -> base 14698, contrib -> platform 13520, platform -> base 4978; layering base < platform < editor < workbench/{services,api,browser} < contrib; src/vs/sessions imports workbench/contrib 1657 times (agents window is built on contrib)",
+   "evidence": "python script in REPORT section 3 over vscode@045ab5fb",
+   "confidence": "high",
+   "tags": [
+    "architecture"
+   ]
+  },
+  {
+   "id": "F23",
+   "claim": "Open VSX/Marketplace: VS Code Marketplace terms limit offerings to Visual Studio family products (cdn.vsassets.io terms PDF snippet); Code-OSS forks need Open VSX or own gallery; kotlin-server is on Marketplace id JetBrains.kotlin-server",
+   "evidence": "web_search snippet https://cdn.vsassets.io/v/M146_20190123.39/_content/Microsoft-Visual-Studio-Marketplace-Terms-of-Use.pdf (not fully read) ; product.json has no extensionsGallery",
+   "confidence": "medium",
+   "tags": [
+    "marketplace",
+    "licensing"
+   ]
+  }
+ ],
+ "open_questions": [
+  "Does kotlin-lsp actually import a KMP project with iosMain/iosArm64 source sets and give correct completion there? README:62 + RELEASES.md:124 say yes; Marketplace text says \"coming\". Blocked by EULA gate; validate: accept EULA yourself, run ./bin/intellij-server --stdio --eula=<hash> on a project from kmp.jetbrains.com and send textDocument/hover on iosMain.",
+  "Can our product redistribute or auto-launch kotlin-lsp (partly closed source, EULA, --license-key)? Needs JetBrains legal answer.",
+  "Is Copilot usable as backend by third-party apps? VS Code agent host uses CAPI via proxy only inside VS Code (claudeProxyService.ts:58-72); third-party ToS unverified (track-business S21).",
+  "iOS debugging of Kotlin/Native from a non-JetBrains IDE: no debugger type in kotlin-vscode; validate on macOS: lldb + Kotlin/Native lldb scripts via CodeLLDB.",
+  "Compose Preview/Hot Reload from VS Code: no evidence of any support; validate by searching Marketplace for \"Compose Hot Reload\" and running ./gradlew hotRunJvm manually."
+ ],
+ "measurements": {
+  "layer_edges_top18": [
+   "14698 workbench/contrib -> base",
+   "13520 workbench/contrib -> platform",
+   "4978 platform -> base",
+   "2935 workbench/contrib -> workbench/services",
+   "2498 workbench/contrib -> editor",
+   "2266 workbench/services -> platform",
+   "2012 editor -> base",
+   "1952 workbench/services -> base",
+   "1879 sessions -> platform",
+   "1657 workbench/contrib -> nls",
+   "1657 sessions -> workbench/contrib",
+   "1597 sessions -> base",
+   "1253 workbench/contrib -> workbench/common",
+   "1125 workbench/browser -> base",
+   "1088 workbench/api -> base",
+   "1081 workbench/browser -> platform",
+   "962 editor -> platform",
+   "617 workbench/api -> platform"
+  ],
+  "most_imported_top15": [
+   "3648 vs/base/common/lifecycle",
+   "2675 vs/nls",
+   "2441 vs/base/common/uri",
+   "2216 vs/platform/instantiation/common/instantiation",
+   "1977 vs/base/common/event",
+   "1323 vs/platform/log/common/log",
+   "1275 vs/platform/configuration/common/configuration",
+   "1252 vs/base/common/cancellation",
+   "1209 vs/base/browser/dom",
+   "1157 vs/base/common/async",
+   "1130 vs/platform/contextkey/common/contextkey",
+   "1077 vs/base/common/observable",
+   "953 vs/base/common/resources",
+   "934 vs/base/common/errors",
+   "846 vs/base/common/codicons"
+  ],
+  "ts_files_scanned": 8369,
+  "tree": [
+   "src/vs/",
+   "  base/ (513 ts)",
+   "  code/ (22 ts)",
+   "  editor/ (918 ts)",
+   "  platform/ (3879 ts)",
+   "  server/ (33 ts)",
+   "  sessions/ (800 ts)",
+   "  workbench/ (6077 ts)",
+   "src/vs/workbench/",
+   "  api/ (386 ts)",
+   "  browser/ (169 ts)",
+   "  common/ (42 ts)",
+   "  contrib/ (4499 ts)",
+   "  electron-browser/ (10 ts)",
+   "  services/ (742 ts)",
+   "src/vs/workbench/browser/parts/",
+   "  activitybar/ (2 ts)",
+   "  auxiliarybar/ (2 ts)",
+   "  banner/ (1 ts)",
+   "  chat/ (1 ts)",
+   "  dialogs/ (3 ts)",
+   "  editor/ (56 ts)",
+   "  notifications/ (10 ts)",
+   "  panel/ (2 ts)",
+   "  partGrid/ (7 ts)",
+   "  sessions/ (13 ts)",
+   "  sidebar/ (2 ts)",
+   "  statusbar/ (4 ts)",
+   "  titlebar/ (7 ts)",
+   "  views/ (9 ts)",
+   "src/vs/workbench/api/",
+   "  browser/ (104 ts)",
+   "  common/ (138 ts)",
+   "  node/ (20 ts)",
+   "  worker/ (5 ts)"
+  ]
+ },
+ "status": "final"
+}

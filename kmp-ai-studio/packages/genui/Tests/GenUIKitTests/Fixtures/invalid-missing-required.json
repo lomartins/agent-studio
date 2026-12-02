@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "id": "msg-confirm",
+  "threadId": "thr-1",
+  "turnId": "turn-1",
+  "component": "confirm",
+  "props": {
+    "body": "x"
+  },
+  "state": "complete",
+  "a11yLabel": "GenUI confirm"
+}
