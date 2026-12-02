@@ -52,6 +52,7 @@ def page(title: str, body: str, prefix: str = "") -> str:
     return (
         f'<!doctype html><html lang="en"><head><meta charset="utf-8">'
         f'<meta name="viewport" content="width=device-width,initial-scale=1">'
+        f'<link rel="icon" type="image/svg+xml" href="{prefix}assets/favicon.svg">'
         f"<title>{html.escape(title)}</title><style>{CSS}</style></head><body>"
         f"{NAV.format(p=prefix)}<main>{body}</main></body></html>"
     )
@@ -69,6 +70,10 @@ def main() -> None:
     (DOCS / ".nojekyll").write_text("")
 
     shutil.copyfile(ROOT / "apps/macos/mockup/index.html", DOCS / "mockup.html")
+    _m = (DOCS / "mockup.html").read_text(encoding="utf-8")
+    if "<head>" in _m and "favicon" not in _m:
+        _m = _m.replace("<head>", '<head><link rel="icon" type="image/svg+xml" href="assets/favicon.svg">', 1)
+        (DOCS / "mockup.html").write_text(_m, encoding="utf-8")
 
     (DOCS / "report.html").write_text(
         page("FINAL-REPORT: agent-studio research", md_to_html(ROOT / "synth/FINAL-REPORT.md")),
