@@ -1,22 +1,240 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" type="image/svg+xml" href="assets/favicon.svg"><title>FINAL-REPORT: agent-studio research</title><style>
-:root{color-scheme:dark;--bg:#0d1117;--card:#161b22;--line:#30363d;--fg:#e6edf3;--mut:#8b949e;--acc:#2dd4a7;--link:#58a6ff}
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" type="image/svg+xml" href="assets/favicon.svg"><meta name="description" content="The final synthesis of the agent-studio research run: 14 sections, 12 ADRs."><meta name="theme-color" content="#0E1512"><title>KMP AI Studio: research synthesis (W8) | agent-studio</title><style>
+:root{color-scheme:dark;
+--wall:#121A17;--wall-2:#0E1512;--slate:#1D2B26;--slate-2:#24342E;--slate-3:#16221E;
+--frame:#59645F;--frame-hi:#8D9893;--ledge:#2A3732;
+--chalk:#ECEAE2;--chalk-2:#C6CBC3;--chalk-3:#9AA69F;--hair:rgba(236,234,226,.14);--hair-2:rgba(236,234,226,.26);
+--beryl:#7FE3D3;--beryl-2:#A8EEE3;--on-beryl:#0E211C;--focus:#F3D36B;
+--sans:-apple-system,BlinkMacSystemFont,"Segoe UI","Adwaita Sans","Noto Sans","Helvetica Neue",Arial,sans-serif;
+--mono:ui-monospace,"SF Mono","JetBrains Mono","Cascadia Code",Menlo,Consolas,"DejaVu Sans Mono",monospace}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,Segoe UI,sans-serif;line-height:1.6}
-nav{position:sticky;top:0;z-index:5;background:#010409;border-bottom:1px solid var(--line);padding:10px 24px;display:flex;gap:20px;flex-wrap:wrap;align-items:center}
-nav b{color:var(--acc)}nav a{color:var(--fg);text-decoration:none}nav a:hover{color:var(--acc)}
-main{max-width:980px;margin:0 auto;padding:24px}
-a{color:var(--link)}
-pre{background:var(--card);padding:12px;overflow:auto;border-radius:6px}
-code{background:var(--card);padding:2px 5px;border-radius:4px}
-table{border-collapse:collapse;display:block;overflow-x:auto}
-th,td{border:1px solid var(--line);padding:6px 10px;vertical-align:top}
-img{max-width:100%;height:auto;border-radius:8px;border:1px solid var(--line)}
-.hero h1{font-size:2.2rem;margin:.2em 0}.hero p{color:var(--mut);font-size:1.1rem}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
-a.card{display:block;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;color:inherit;text-decoration:none}
-a.card:hover{border-color:var(--acc)}a.card span{color:var(--mut);font-size:.92rem}
-</style></head><body><nav><b>agent-studio</b><a href="index.html">Home</a><a href="report.html">Final report</a>
-<a href="mockup.html">Mockup</a><a href="index.html#tracks">Tracks</a></nav><main><h1 id="kmp-ai-studio-research-synthesis-w8">KMP AI Studio: research synthesis (W8)</h1>
+html{scroll-padding-top:84px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--wall);color:var(--chalk);font:400 17px/1.65 var(--sans);
+-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+::selection{background:rgba(127,227,211,.32);color:#fff}
+html{scrollbar-color:var(--frame) var(--wall-2)}
+::-webkit-scrollbar{width:12px;height:12px}::-webkit-scrollbar-track{background:var(--wall-2)}
+::-webkit-scrollbar-thumb{background:var(--frame);border:3px solid var(--wall-2);border-radius:8px}
+a{color:var(--beryl);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em;text-decoration-color:rgba(127,227,211,.5)}
+a:not(.btn):hover{color:var(--beryl-2);text-decoration-color:currentColor}
+:focus-visible{outline:2px solid var(--focus);outline-offset:3px;border-radius:2px}
+code,pre,kbd{font-family:var(--mono);font-size:.86em}
+.ic{width:1em;height:1em;flex:none;vertical-align:-.12em}
+.skip{position:absolute;left:-999px;top:8px;background:var(--beryl);color:var(--on-beryl);padding:8px 12px;z-index:20}
+.skip:focus{left:8px}
+a.skip:hover{color:var(--on-beryl)}
+
+/* header rail */
+.rail-top{position:sticky;top:0;z-index:10;background:var(--wall-2);border-bottom:1px solid var(--frame)}
+.rail-top .in{max-width:1400px;margin:0 auto;padding:0 clamp(14px,3vw,40px);height:60px;display:flex;align-items:center;gap:28px}
+.mark{display:flex;align-items:center;gap:10px;color:var(--chalk);text-decoration:none;font-weight:800;letter-spacing:-.01em;font-size:1.05rem;white-space:nowrap}
+.mark svg{width:22px;height:22px}
+.rail-top nav{display:flex;gap:4px;margin-left:auto;overflow-x:auto;scrollbar-width:none}
+.rail-top nav a{color:var(--chalk-2);text-decoration:none;padding:8px 12px;font-size:.95rem;border-radius:3px;white-space:nowrap;display:flex;align-items:center;gap:6px}
+.rail-top nav a:hover{color:var(--chalk);background:var(--slate)}
+.rail-top nav a[aria-current]{color:var(--chalk);text-decoration:underline;text-decoration-color:var(--beryl);text-decoration-thickness:2px;text-underline-offset:.45em}
+
+/* the board: slate in an aluminium frame, chalk ledge at its foot */
+.wall{max-width:1400px;margin:0 auto;padding:28px clamp(10px,3vw,40px) 24px;display:grid;grid-template-columns:minmax(0,1fr);gap:44px}
+.board{position:relative;background:
+radial-gradient(48% 36% at 18% 26%,rgba(236,234,226,.035),transparent 72%),
+radial-gradient(42% 30% at 82% 74%,rgba(236,234,226,.03),transparent 72%),var(--slate);
+border:1px solid var(--frame-hi);box-shadow:0 0 0 6px var(--frame),0 22px 40px -18px rgba(0,0,0,.7);border-radius:2px;margin:6px}
+.board>.bd{padding:clamp(22px,4vw,56px)}
+.ledge{display:flex;flex-wrap:wrap;align-items:center;gap:12px 14px;padding:16px clamp(22px,4vw,56px);background:var(--ledge);border-top:1px solid var(--frame-hi)}
+.ledge .note{margin-left:auto;color:var(--chalk-3);font-size:.9rem;font-variant-numeric:tabular-nums}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:12px 20px;border-radius:3px;font-weight:700;font-size:1rem;text-decoration:none;line-height:1.2;border:1.5px solid transparent;font-family:inherit;cursor:pointer;background:none;transition:background-color .2s cubic-bezier(.16,1,.3,1),color .2s}
+.btn.primary{background:var(--beryl);color:var(--on-beryl)}
+.btn.primary:hover{background:var(--beryl-2);color:var(--on-beryl)}
+.btn.chalk{border-color:var(--chalk-2);color:var(--chalk)}
+.btn.chalk:hover{background:rgba(236,234,226,.08);color:#fff}
+h1,h2,h3,h4{line-height:1.15;letter-spacing:-.02em;text-wrap:balance}
+.board h2.chalked{font-size:clamp(1.7rem,2.6vw,2.4rem);font-weight:800;margin:0 0 .35em}
+.board h2.chalked u{text-decoration:underline double;text-decoration-color:var(--beryl);text-decoration-thickness:2px;text-underline-offset:.22em}
+.board h3{font-size:1.15rem;margin:0 0 .6em}
+.lede{color:var(--chalk-2);font-size:1.08rem;max-width:62ch;margin:0 0 1.8em}
+
+/* hero */
+.hero .bd{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:20px 56px;align-items:end}
+.hero h1{font-size:clamp(2.3rem,4vw,3.7rem);font-weight:800;letter-spacing:-.03em;line-height:1.02;margin:0}
+.hero h1 em{font-style:normal;color:var(--beryl)}
+.hero .offer{margin:0;color:var(--chalk-2);font-size:1.12rem;max-width:48ch}
+.hero figure{grid-column:1/-1;margin:10px 0 0}
+.hero>.bd{padding-top:clamp(22px,3.4vw,48px);padding-bottom:clamp(18px,2.6vw,36px)}
+.dia{display:block;width:100%;height:auto;overflow:visible}
+.dia-tall{display:none}
+.dia text{fill:var(--chalk);font-family:var(--sans)}
+.dia .t-m{font-family:var(--mono);font-size:13.5px;fill:var(--chalk)}
+.dia .t-s{font-size:14px;fill:var(--chalk-2)}
+.dia .t-k{font-size:15px;fill:var(--chalk-2)}
+.dia .t-l{font-size:16px;font-weight:700}
+.dia .t-v{font-size:16px;fill:var(--chalk)}
+.dia .t-vh{font-size:19px;font-weight:800;fill:var(--beryl)}
+.dia .ink{fill:none;stroke-linecap:round;stroke-linejoin:round}
+@media (prefers-reduced-motion:no-preference){
+.dia .ink{stroke-dasharray:1;stroke-dashoffset:0;animation:chalk .7s cubic-bezier(.16,1,.3,1) both}
+.dia .d1{animation-delay:.05s}.dia .d2{animation-delay:.3s}.dia .d3{animation-delay:.5s}.dia .d4{animation-delay:.7s}
+.dia .d5{animation-delay:.95s}.dia .d6{animation-delay:1.15s}.dia .d7{animation-delay:1.35s}
+.dia .fade{animation:dust .6s ease-out both;animation-delay:.9s}
+@keyframes chalk{from{stroke-dashoffset:1}}@keyframes dust{from{opacity:0}}}
+
+/* verdict: equation-numbered findings */
+.eqs{list-style:none;margin:0;padding:0;columns:2 30rem;column-gap:64px}
+.eqs li{break-inside:avoid;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:baseline;padding:14px 0;border-bottom:1px solid var(--hair)}
+.eqs p{margin:0;color:var(--chalk-2)}
+.eqs b{color:var(--chalk)}
+.ref{display:block;margin-top:4px;font-family:var(--mono);font-size:.78rem;color:var(--chalk-3);font-weight:400}
+.eqs .eqn{font-variant-numeric:tabular-nums;color:var(--chalk-2);text-decoration:none;font-size:1.05rem;padding:2px 4px}
+.eqs .eqn:hover{color:var(--beryl)}
+.eqs code,.prose code,.lede code,.steps code,.foot code{background:rgba(236,234,226,.08);padding:.08em .35em;border-radius:3px;color:#E9E4CC}
+
+/* what to build: chalk architecture */
+.arch{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 18px}
+.arch .shell{grid-column:1/-1;border:2px solid var(--chalk);padding:16px 20px;border-radius:2px}
+.arch .shell b{font-size:1.15rem}
+.arch .shell .ref{display:inline;margin-left:8px}
+.arch .shell p{margin:4px 0 0;color:var(--chalk-2);font-size:.95rem}
+.arch .pkg{position:relative;margin-top:30px;border:1.5px solid var(--chalk-2);padding:14px 16px;border-radius:2px}
+.arch .pkg::before,.arch .ext::before{content:"";position:absolute;left:50%;top:-31px;height:30px;border-left:1.5px dashed var(--chalk-3)}
+.arch .pkg b{font-family:var(--mono);font-size:1rem;color:var(--beryl)}
+.arch ul{margin:6px 0 0;padding:0;list-style:none;color:var(--chalk-2);font-size:.92rem;line-height:1.5}
+.arch .ext{position:relative;margin-top:30px;padding:10px 14px;border:1.5px dashed var(--chalk-3);color:var(--chalk-2);font-size:.92rem;border-radius:2px}
+.arch .ext b{color:var(--chalk)}
+.arch .gap{margin-top:30px}
+
+/* split boards */
+.split{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:32px 56px;align-items:start}
+.split.rev{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}
+.steps{margin:0 0 2.4em;padding:0;list-style:none;counter-reset:s;columns:2 26rem;column-gap:64px}
+.steps li{break-inside:avoid}
+.crew{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:0 64px;align-items:start}
+.crew .tbl{margin:0}
+.steps li{counter-increment:s;display:grid;grid-template-columns:2.2rem minmax(0,1fr);padding:10px 0;border-bottom:1px solid var(--hair);color:var(--chalk-2)}
+.steps li::before{content:counter(s);font-weight:800;color:var(--chalk-3);font-variant-numeric:tabular-nums}
+.steps b{color:var(--chalk)}
+.print{margin:0;background:#F4F3EE;padding:10px 10px 0;box-shadow:0 18px 30px -16px rgba(0,0,0,.8);position:relative;transform:rotate(-.6deg)}
+.print::before,.print::after{content:"";position:absolute;top:-9px;width:18px;height:18px;border-radius:50%;background:#3E4A45;box-shadow:inset 0 -3px 0 rgba(0,0,0,.35),0 3px 5px rgba(0,0,0,.5)}
+.print::before{left:22px}.print::after{right:22px}
+.print img{display:block;width:100%;height:auto}
+.print figcaption{color:#33403A;font-size:.88rem;padding:12px 4px 14px}
+
+/* tables, ruled in chalk */
+.tbl{overflow-x:auto;margin:1.2em 0 1.6em}
+table{border-collapse:collapse;width:100%;font-size:.92rem;font-variant-numeric:tabular-nums}
+th{font-weight:700;text-align:left;color:var(--chalk);border-bottom:2px solid var(--chalk-2);padding:8px 12px;vertical-align:bottom}
+td{border-bottom:1px solid var(--hair);padding:8px 12px;vertical-align:top;color:var(--chalk-2)}
+th:first-child,td:first-child{padding-left:0}
+td.n,th.n{text-align:right;white-space:nowrap}
+tr.total td{color:var(--chalk);font-weight:700;border-top:2px solid var(--chalk-2);border-bottom:none}
+.notes{margin:0;padding-left:1.2em;color:var(--chalk-2);font-size:.95rem}
+.notes li{margin:.3em 0}
+
+/* tracks roster */
+.roster{list-style:none;margin:0;padding:0;border-top:1px solid var(--hair-2)}
+.roster li{border-bottom:1px solid var(--hair)}
+.roster a{display:grid;grid-template-columns:4.2rem minmax(0,15rem) minmax(0,1fr) minmax(0,1.3fr) 1.2rem;gap:8px 28px;align-items:baseline;padding:18px 8px;color:var(--chalk-2);text-decoration:none;transition:background-color .2s}
+.roster a:hover{background:rgba(236,234,226,.05)}
+.roster a:hover .go{color:var(--beryl);transform:translateX(3px)}
+.roster .wn{font-weight:800;font-size:1.5rem;color:var(--c);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.roster .tn{color:var(--chalk);font-weight:700}
+.roster .tn small{display:block;font-weight:400;color:var(--chalk-3);font-size:.88rem}
+.roster .tq{color:var(--chalk)}
+.roster .to{font-size:.95rem}
+.roster .go{color:var(--chalk-3);transition:transform .2s cubic-bezier(.16,1,.3,1),color .2s;align-self:center}
+
+/* foot */
+.foot{max-width:1400px;margin:0 auto;padding:28px clamp(14px,3vw,40px) 56px;color:var(--chalk-3);font-size:.92rem;display:flex;flex-wrap:wrap;gap:10px 28px;align-items:baseline}
+.foot .sig{color:var(--chalk-2);margin-right:auto}
+.foot a{color:var(--chalk-2)}
+
+/* document pages: the rail is hall signage, the column is one calm board */
+.doc{max-width:1400px;margin:0 auto;padding:36px clamp(10px,3vw,40px) 24px;display:grid;grid-template-columns:250px minmax(0,880px);justify-content:center;gap:48px;align-items:start}
+.toc{position:sticky;top:84px;max-height:calc(100vh - 100px);overflow:auto;font-size:.9rem;padding-right:6px;scrollbar-width:thin}
+.toc h2{font-size:.95rem;letter-spacing:0;color:var(--chalk);margin:0 0 8px}
+.toc ol{list-style:none;margin:0 0 26px;padding:0}
+.toc a{display:block;padding:5px 8px 5px 14px;margin:1px 0;color:var(--chalk-3);text-decoration:none;border-radius:2px;position:relative;line-height:1.35}
+.toc a:hover{color:var(--chalk);background:var(--slate)}
+.toc a.on,.toc a[aria-current]{color:var(--chalk)}
+.toc a.on::before,.toc a[aria-current]::before{content:"";position:absolute;left:0;top:.95em;width:8px;height:2px;background:var(--beryl)}
+.toc .tk a{display:flex;gap:10px;align-items:baseline}
+.toc .tk i{font-style:normal;font-weight:800;color:var(--c);min-width:1.8em}
+.doc .board>.bd{padding:clamp(20px,4.5vw,64px)}
+.dhead{border-bottom:1px solid var(--hair-2);padding-bottom:24px;margin-bottom:8px}
+.dhead .tag{display:inline-flex;align-items:baseline;gap:10px;color:var(--chalk-2);font-size:.95rem;margin:0 0 12px}
+.dhead .tag i{font-style:normal;font-weight:800;font-size:1.3rem;color:var(--c,var(--chalk))}
+.dhead h1{font-size:clamp(1.9rem,3.6vw,3rem);font-weight:800;margin:0;letter-spacing:-.025em;max-width:24ch}
+.dhead p.meta{margin:14px 0 0;color:var(--chalk-3);font-size:.95rem;max-width:70ch}
+.dhead code{background:rgba(236,234,226,.08);padding:.08em .35em;border-radius:3px}
+details.mtoc{display:none}
+.prose{color:#DEDCD3;overflow-wrap:break-word}
+.prose :not(pre)>code,.eqs code,.steps code,.lede code{overflow-wrap:anywhere}
+.prose h2{font-size:1.65rem;font-weight:800;margin:2.6em 0 .6em;padding-top:.2em}
+.prose h3{font-size:1.25rem;font-weight:700;margin:2em 0 .5em;color:var(--chalk)}
+.prose h4{font-size:1.05rem;margin:1.6em 0 .4em;color:var(--chalk)}
+.prose h2+h3{margin-top:1em}
+.prose p,.prose li,.prose h2,.prose h3,.prose h4,.prose blockquote,.prose ul,.prose ol{max-width:38em}
+.prose td code,.prose th code{overflow-wrap:normal;white-space:nowrap}
+.prose strong{color:var(--chalk)}
+.prose ul,.prose ol{padding-left:1.4em}
+.prose li{margin:.25em 0}
+.prose li::marker{color:var(--chalk-3)}
+.prose hr{border:0;border-top:1px solid var(--hair-2);margin:2.4em 0}
+.prose blockquote{margin:1.2em 0;padding:10px 18px;background:rgba(236,234,226,.05);border:1px solid var(--hair);border-radius:3px;color:var(--chalk-2)}
+.prose pre{background:var(--slate-3);border:1px solid var(--hair);border-radius:3px;padding:14px 16px;overflow:auto;line-height:1.5;max-width:none}
+.prose pre code{background:none;padding:0;color:#D9E3DC;font-size:.82rem}
+.prose table{font-size:.86rem}
+.prose td code,.prose th code{font-size:.92em}
+.prose img{max-width:100%;height:auto}
+.pager{justify-content:space-between}
+.pager a{display:flex;flex-direction:column;gap:2px;text-decoration:none;color:var(--chalk);font-weight:700;padding:6px 2px}
+.pager a small{color:var(--chalk-3);font-weight:400;font-size:.85rem}
+.pager a.next{text-align:right;margin-left:auto}
+.pager a:hover{color:var(--beryl)}
+
+/* exhibit: the prototype in a frame */
+.exhibit .bd{display:flex;flex-wrap:wrap;gap:14px 40px;align-items:end;justify-content:space-between}
+.exhibit h1{font-size:clamp(1.9rem,3.6vw,3rem);font-weight:800;margin:0;letter-spacing:-.025em}
+.exhibit p{margin:8px 0 0;color:var(--chalk-2);max-width:72ch}
+.stage{background:var(--slate-3);padding:clamp(8px,1.4vw,18px);border-top:1px solid var(--frame-hi)}
+.stage .win{position:relative;overflow:hidden;height:calc(900px * var(--s,1));box-shadow:0 18px 34px -18px rgba(0,0,0,.9)}
+.stage iframe{position:absolute;left:0;top:0;width:1440px;height:900px;border:0;background:#F2F5F9;transform:scale(var(--s,1));transform-origin:0 0}
+body.full{overflow:hidden}
+body.full .stage{position:fixed;inset:0;z-index:30;padding:0;background:var(--wall-2);overflow:auto;border:0}
+body.full .stage .win{height:100dvh;min-height:760px;width:max(100vw,1180px);box-shadow:none}
+body.full .stage iframe{width:100%;height:100%;transform:none}
+.exit{display:none}
+body.full .exit{display:inline-flex;position:fixed;right:16px;bottom:16px;z-index:31}
+
+@media (max-width:1100px){
+.hero .bd,.split,.split.rev,.crew{grid-template-columns:minmax(0,1fr)}
+.roster a{grid-template-columns:3.6rem minmax(0,1fr) 1.2rem}
+.roster .tq,.roster .to{grid-column:2}
+.roster .go{grid-column:3;grid-row:1}
+.arch{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:900px){
+.doc{grid-template-columns:minmax(0,1fr)}
+.doc .toc{display:none}
+details.mtoc{display:block;margin:0 0 8px;border:1px solid var(--hair-2);border-radius:3px;background:var(--slate-3)}
+details.mtoc summary{cursor:pointer;padding:10px 14px;font-weight:700}
+details.mtoc ol{margin:0;padding:0 14px 12px 34px;font-size:.92rem}
+details.mtoc li{margin:.3em 0}
+}
+@media (max-width:860px){.dia-wide{display:none}.dia-tall{display:block;max-width:440px;margin:0 auto}}
+@media (max-width:640px){
+body{font-size:16px}
+.rail-top .in{gap:10px}.mark span{display:none}
+.rail-top nav a{padding:8px 9px;font-size:.92rem}
+.wall{gap:32px;padding-top:24px}
+.board{box-shadow:0 0 0 4px var(--frame),0 16px 30px -18px rgba(0,0,0,.7);margin:4px}
+.arch{grid-template-columns:minmax(0,1fr)}
+.arch .gap{display:none}
+.ledge .note{margin-left:0}
+.btn{width:100%;justify-content:center}
+.pager a{width:auto}
+.roster a{gap:4px 14px;padding:16px 4px}
+.prose pre code{font-size:.78rem}
+}
+</style></head><body><a class="skip" href="#main">Skip to content</a><header class="rail-top"><div class="in"><a class="mark" href="index.html"><svg viewBox="0 0 64 64" aria-hidden="true"><polygon points="32,4 56,22 32,60 8,22" fill="#1F9AA8"/><polygon points="32,4 56,22 32,26 8,22" fill="#7FE3D3"/><polygon points="32,26 56,22 32,60" fill="#0B6F7C"/><polygon points="32,26 8,22 32,60" fill="#3FC1C0"/><path d="M8 22h48M32 4v56" stroke="#ECEAE2" stroke-width="1.5" opacity=".6"/></svg><span>agent-studio</span></a><nav aria-label="Site"><a href="report.html" aria-current="page">Report</a><a href="mockup.html">Prototype</a><a href="index.html#tracks">Tracks</a><a href="https://github.com/lomartins/agent-studio">GitHub<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3H3v10h10v-3M9 3h4v4M13 3 7.5 8.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></nav></div></header><div class="doc"><aside class="toc" aria-label="Contents"><h2>Tracks</h2><ol class="tk"><li><a href="tracks/track-chat-a.html"><i style="--c:#F3D36B">W1</i>chat-a</a></li><li><a href="tracks/track-chat-b.html"><i style="--c:#F5A86E">W2</i>chat-b</a></li><li><a href="tracks/track-business.html"><i style="--c:#F4A0C0">W3</i>business</a></li><li><a href="tracks/track-ide.html"><i style="--c:#C3B0F5">W4</i>ide</a></li><li><a href="tracks/track-devices.html"><i style="--c:#8EC8F5">W5</i>devices</a></li><li><a href="tracks/track-cost.html"><i style="--c:#9EDC8E">W6</i>cost</a></li><li><a href="tracks/track-design.html"><i style="--c:#FF8E7F">W7</i>design</a></li><li><a href="report.html" aria-current="page"><i style="--c:#ECEAE2">W8</i>synthesis</a></li></ol><h2>On this page</h2><ol><li><a href="#1-executive-summary">1. Executive summary</a></li><li><a href="#2-methodology-and-commits">2. Methodology and commits</a></li><li><a href="#3-deep-dive-per-tool">3. Deep dive per tool</a></li><li><a href="#4-unified-business-model-plus-plan-table">4. Unified business model plus plan table</a></li><li><a href="#5-kmp-ide-blueprint">5. KMP IDE blueprint</a></li><li><a href="#6-android-and-ios-emulator-specs-plus-difficulty-matrix">6. Android and iOS emulator specs plus difficulty matrix</a></li><li><a href="#7-genui-spec">7. GenUI spec</a></li><li><a href="#8-cost-and-performance-strategy-with-economical-defaults">8. Cost and performance strategy with economical defaults</a></li><li><a href="#9-design-system-layout-html-mockup-and-stone-mascot">9. Design system, layout, HTML mockup and stone mascot</a></li><li><a href="#10-ui-i18n-spec-with-locale-dictionaries">10. UI i18n spec with locale dictionaries</a></li><li><a href="#11-macos-blueprint-plus-phased-mvp">11. macOS blueprint plus phased MVP</a></li><li><a href="#12-list-of-generated-adrs-and-new-repo-files">12. List of generated ADRs and new repo files</a></li><li><a href="#13-sources-with-links">13. Sources with links</a></li><li><a href="#appendix-a-consolidated-validation-items">Appendix A. Consolidated validation items</a></li></ol></aside><main id="main" class="board"><div class="bd"><div class="dhead"><p class="tag"><i>W8</i> Synthesis of seven tracks</p><h1>KMP AI Studio: research synthesis (W8)</h1><p class="meta">14 sections, 228 KB of markdown. Every claim carries a <code>path:line</code> at a pinned commit or a source id; inference is tagged [INFERENCE], unchecked items [UNVERIFIED].</p></div><details class="mtoc"><summary>Contents</summary><ol><li><a href="#1-executive-summary">1. Executive summary</a></li><li><a href="#2-methodology-and-commits">2. Methodology and commits</a></li><li><a href="#3-deep-dive-per-tool">3. Deep dive per tool</a></li><li><a href="#4-unified-business-model-plus-plan-table">4. Unified business model plus plan table</a></li><li><a href="#5-kmp-ide-blueprint">5. KMP IDE blueprint</a></li><li><a href="#6-android-and-ios-emulator-specs-plus-difficulty-matrix">6. Android and iOS emulator specs plus difficulty matrix</a></li><li><a href="#7-genui-spec">7. GenUI spec</a></li><li><a href="#8-cost-and-performance-strategy-with-economical-defaults">8. Cost and performance strategy with economical defaults</a></li><li><a href="#9-design-system-layout-html-mockup-and-stone-mascot">9. Design system, layout, HTML mockup and stone mascot</a></li><li><a href="#10-ui-i18n-spec-with-locale-dictionaries">10. UI i18n spec with locale dictionaries</a></li><li><a href="#11-macos-blueprint-plus-phased-mvp">11. macOS blueprint plus phased MVP</a></li><li><a href="#12-list-of-generated-adrs-and-new-repo-files">12. List of generated ADRs and new repo files</a></li><li><a href="#13-sources-with-links">13. Sources with links</a></li><li><a href="#appendix-a-consolidated-validation-items">Appendix A. Consolidated validation items</a></li></ol></details><article class="prose">
 <p>Date: 2026-12-02. Inputs: 7 track reports (<code>track-*/REPORT.md</code>), blackboard <code>shared/from-*.md</code>, conflict register <code>synth/decisions.md</code>. Output repo: <code>kmp-ai-studio/</code> (not committed). Language: direct technical English; product UI ships pt-BR (default), en, es.</p>
 <h2 id="1-executive-summary">1. Executive summary</h2>
 <ol>
@@ -34,7 +252,7 @@ a.card:hover{border-color:var(--acc)}a.card span{color:var(--mut);font-size:.92r
 <h2 id="2-methodology-and-commits">2. Methodology and commits</h2>
 <h3 id="21-orchestration">2.1 Orchestration</h3>
 <p>One orchestrator, 7 parallel track workers, 1 synthesis (W8). Runner: <code>run.sh</code> (waves <code>--onda1/2/3</code>, <code>--sintese</code>; retryable with <code>MAX_ATTEMPTS</code>, <code>RETRY_BASE</code>; <code>FORCE=1</code> reruns a wave). Each worker wrote only in <code>track-&lt;name&gt;/</code> (<code>REPORT.md</code>, <code>sources.md</code>, <code>findings.json</code>, <code>progress.md</code>) and owned exactly one blackboard file <code>shared/from-track-&lt;name&gt;.md</code>. The orchestrator added <code>shared/from-orchestrator.md</code> (depth bar: <code>path:line</code> or URL + access date per claim, verbatim excerpt or measured number per major section, [INFERENCE] with a validation command, gap-carry rule for synthesis).</p>
-<table>
+<div class="tbl"><table>
 <thead>
 <tr>
 <th>Worker</th>
@@ -111,10 +329,10 @@ a.card:hover{border-color:var(--acc)}a.card span{color:var(--mut);font-size:.92r
 <td>21,600 s</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>Source: <code>run.sh:20-23</code> (<code>MAX_TURNS_W="500"</code>, <code>BUDGET_W="14400"</code>, <code>MAX_TURNS_S="500"</code>, <code>BUDGET_S="21600"</code>) and <code>run.sh:75</code> (<code>--max-turns "$mt" --run-budget "$budget"</code>); models from <code>README.md</code>.</p>
 <p>Cost and token logging. Measured from the Hermes session store (<code>~/.hermes/state.db</code>, tables <code>sessions</code> and <code>session_model_usage</code>), keyed by the <code>session_id</code> each worker printed at exit in <code>logs/.att-&lt;track&gt;.log</code>; child sessions (subagents, via <code>parent_session_id</code>) are summed into their track. Query run 2026-12-02 during the W8 resume.</p>
-<table>
+<div class="tbl"><table>
 <thead>
 <tr>
 <th>Track</th>
@@ -251,7 +469,7 @@ a.card:hover{border-color:var(--acc)}a.card span{color:var(--mut);font-size:.92r
 <td>26.72 + n/a</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>Notes:
 - Est. USD is the runtime's <code>estimated_cost_usd</code> (<code>cost_status=estimated</code>, list-price based). Anthropic usage on this machine is billed through a Max subscription, so this is an API-equivalent figure, not an invoice.
 - deepseek-v4-pro runs through the opencode-go subscription (<code>cost_status=unknown</code>); tokens are exact, USD is n/a.
@@ -266,7 +484,7 @@ a.card:hover{border-color:var(--acc)}a.card span{color:var(--mut);font-size:.92r
 <li>Re-ran every executable artifact: <code>scripts/test-all.sh</code> (Docker <code>swift:latest</code>, Swift 6.4.3, image <code>sha256:10df901a...</code>), mockup build, i18n parity, contrast, and a headless Chrome check of the mockup (1440x900, 0 console errors, locale switching verified).</li>
 </ol>
 <h3 id="23-pinned-sources">2.3 Pinned sources</h3>
-<table>
+<div class="tbl"><table>
 <thead>
 <tr>
 <th>Product</th>
@@ -397,7 +615,7 @@ a.card:hover{border-color:var(--acc)}a.card span{color:var(--mut);font-size:.92r
 <td>carried as validation</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>Version skew flagged by track-cost: OpenBot v0.81.1 vs v0.81.3. Cost-relevant files (<code>usage-collection.ts</code>) must be re-read at <code>d423a107</code> before copying any idea [validation: <code>git -C openbot diff 0d2cf1e d423a107 -- '*usage*'</code>].</p>
 <h3 id="24-limits-of-this-study">2.4 Limits of this study</h3>
 <ul>
@@ -409,7 +627,7 @@ a.card:hover{border-color:var(--acc)}a.card span{color:var(--mut);font-size:.92r
 <h2 id="3-deep-dive-per-tool">3. Deep dive per tool</h2>
 <p>Scope: Claude Desktop, OpenBot, Paperclip, Codex (CLI, IDE extension, app), Coucou, and VS Code as an AI-chat host. Competitors Continue, Open WebUI and LibreChat are in 3.7. All pins and dates are 2026-12-02. Confidence: Codex, Coucou, OpenBot, Paperclip = high (code read, grep-verified); Claude Desktop = high for argv/strings (static read of the minified 1.24012.9 bundle), low for internal architecture; nothing was run except the Codex <code>app-server</code> handshake and one <code>claude -p</code> probe (track-chat-b 8b). "Our product" below means the macOS-native SwiftUI + KMP-packages app of decisions.md.</p>
 <h3 id="30-comparison-table">3.0 Comparison table</h3>
-<table>
+<div class="tbl"><table>
 <thead>
 <tr>
 <th>Dimension</th>
@@ -531,7 +749,7 @@ a.card:hover{border-color:var(--acc)}a.card span{color:var(--mut);font-size:.92r
 <td><code>vs/nls</code> (2675 imports, track-ide section 2)</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h3 id="conflicts-resolved-in-this-section">Conflicts resolved in this section</h3>
 <ul>
 <li><strong>C4 (Claude Desktop device support).</strong> Winner: static read of <code>app.asar</code> 1.24012.9, which ships an iOS AND an Android driver (<code>index.chunk-BxTLqf6I.js</code>@46234-46689; track-chat-b REPORT 1.6). Loser quoted: "no Android pane" (track-chat-b first note, and the public iOS-only docs) [SUPERSEDED].</li>
@@ -540,7 +758,7 @@ a.card:hover{border-color:var(--acc)}a.card span{color:var(--mut);font-size:.92r
 </ul>
 <h3 id="license-reuse-rules-evidence">License reuse rules (evidence)</h3>
 <p>Command run 2026-12-02: <code>curl -sL https://raw.githubusercontent.com/&lt;owner&gt;/&lt;repo&gt;/&lt;commit&gt;/LICENSE | head -5</code>.</p>
-<table>
+<div class="tbl"><table>
 <thead>
 <tr>
 <th>Repo</th>
@@ -580,7 +798,7 @@ a.card:hover{border-color:var(--acc)}a.card span{color:var(--mut);font-size:.92r
 <td>No reuse. Only documented interfaces (CLI flags, hooks, MCPB, MCP Apps).</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <hr />
 <h3 id="31-claude-desktop-anthropic-closed-source">3.1 Claude Desktop (Anthropic, closed source)</h3>
 <p><strong>UX.</strong> One app with Chat, Cowork and Code modes; the Code tab is Claude Code with a GUI. Sessions listed in a sidebar run in parallel, each with its own folder and optional git worktree (default off). A row under the prompt box holds environment (local/cloud/SSH), folder, permission mode, model. Panes sit side by side: chat, diff, Browser, terminal, file editor, iOS Simulator (public beta, macOS, local sessions only, not on third-party providers). Permission modes: Manual, Accept edits, Plan, Auto, Bypass. Stop interrupts a reply (track-chat-b 1.1; docs code.claude.com/docs/en/desktop, 2026-12-02).</p>
@@ -609,7 +827,7 @@ a.card:hover{border-color:var(--acc)}a.card span{color:var(--mut);font-size:.92r
 </code></pre>
 <p>Import list: not recoverable (minified). Substitute measure: 82 of 87 <code>index.chunk-*.js</code> files <code>require("./index.chunk-BOXWZA6T.js")</code> (track-chat-b 10.3). Entry: <code>index.pre.js</code> requires <code>./index.js</code>. Build/packaging: Electron + Vite; macOS signing path [UNVERIFIED]; validate with <code>codesign -dvv /Applications/Claude.app</code>.</p>
 <p><strong>Key files</strong> (all inside <code>app.asar</code>, byte offsets in minified files):</p>
-<table>
+<div class="tbl"><table>
 <thead>
 <tr>
 <th>Path:offset</th>
@@ -664,7 +882,7 @@ a.card:hover{border-color:var(--acc)}a.card span{color:var(--mut);font-size:.92r
 <td>copy idea</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p><strong>Copy / adapt / avoid for our product.</strong> Copy: the 5-mode permission ladder with per-folder memory (decisions B6), per-session worktree toggle, <code>error_max_turns</code>/budget stop subtypes as our <code>StopReason</code> enum (B4), <code>--permission-prompts none</code> for headless adapters. Adapt: iOS/Android panes as one <code>DeviceController</code> (B13) and the agent-callable <code>control</code> tool; process isolation (pty, file-index) as child processes/XPC. Avoid: closed-engine coupling, 5 MB shared chunk, emulator-only Android (our gap to close, M4), undocumented labels. Differentiator (track-chat-b section 6): not "Android too", but KMP-aware flow plus physical devices.</p>
 <hr />
 <h3 id="32-openbot-nightly-labsopenbot-d423a107-polyform-nc">3.2 OpenBot (nightly-labs/openbot @ <code>d423a107</code>, PolyForm-NC)</h3>
@@ -716,7 +934,7 @@ chat-preview.ts:16 export const CHAT_HTML_PREVIEW_POLICY = [&quot;default-src 'n
 </code></pre>
 <p>Entry: <code>src/main/start.ts</code> (-&gt; <code>out/main/start.js</code>), bootstrapped in <code>src/main/application-services.ts</code>. Build: electron-vite (<code>electron.vite.config.ts</code>), electron-builder (<code>electron-builder.yml</code>), CI <code>.github/workflows/ci.yml</code>. Hub = <code>packages/contracts</code>; renderer never imports backend (IPC only).</p>
 <p><strong>Key files.</strong></p>
-<table>
+<div class="tbl"><table>
 <thead>
 <tr>
 <th>Path:line</th>
@@ -776,7 +994,7 @@ chat-preview.ts:16 export const CHAT_HTML_PREVIEW_POLICY = [&quot;default-src 'n
 <td>avoid for iframes (frame-src allows localhost)</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p><strong>Copy / adapt / avoid.</strong> Copy: idempotent send keys, compaction numbers, small tool catalog + discovery, typed blocks with status lifecycle, per-tool caps, quiet-run marker, per-locale catalogs checked in CI (B9, B12, B14). Avoid: <code>danger-full-access</code> + no approvals default (B6), 8k-line service classes, irreversible migrations without backup, any PolyForm-NC source (ADR 0004 and 0002 cite OpenBot as idea source only).</p>
 <hr />
 <h3 id="33-paperclip-paperclipaipaperclip-debfa75a-mit">3.3 Paperclip (paperclipai/paperclip @ <code>debfa75a</code>, MIT)</h3>
@@ -811,7 +1029,7 @@ Tool call in an issue run: wakeup row (coalesce duplicates) -&gt; budget admissi
 </code></pre>
 <p>Entry: <code>pnpm dev</code> -&gt; <code>server exec tsx ../scripts/dev-runner.ts watch</code>; bootstrap <code>server/src/index.ts</code>, wiring <code>server/src/app.ts</code>. Build: <code>pnpm run build</code> = <code>preflight:workspace-links &amp;&amp; pnpm -r build</code>; CI <code>pr.yml</code>, <code>release.yml</code>.</p>
 <p><strong>Key files.</strong></p>
-<table>
+<div class="tbl"><table>
 <thead>
 <tr>
 <th>Path:line</th>
@@ -871,7 +1089,7 @@ Tool call in an issue run: wakeup row (coalesce duplicates) -&gt; budget admissi
 <td>copy idea (B12: one file + parity test)</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p><strong>Copy / adapt / avoid.</strong> Copy: budget policy shape, admission-before-run, <code>usageBasis</code>, revoke-then-kill stop, resource ledger for cleanup, per-workspace circuit breaker, <code>testEnvironment()</code> preflight (B6, B9, ADR 0007). Avoid: round default 1000, 4.9k-line <code>heartbeat.ts</code>, Postgres for a desktop app, company/CEO metaphor, <code>--dangerously-skip-permissions</code>, a chat with no Stop button.</p>
 <hr />
 <h3 id="34-codex-openaicodex-76d282a-apache-20-cli-ide-extension-app">3.4 Codex (openai/codex @ <code>76d282a</code>, Apache-2.0): CLI, IDE extension, app</h3>
@@ -913,7 +1131,7 @@ codex-cli/             npm wrapper (`bin/codex.js`, package @openai/codex) that 
 </code></pre>
 <p>(Counts: <code>grep -rhoE '^use codex_[a-z_]+' core/src | sort | uniq -c | sort -rn | head -15</code>.) 17 crates depend on <code>codex-core</code>; <code>protocol</code> is the leaf. Entry points: <code>codex</code> (<code>cli/src/main.rs</code>), <code>codex-exec</code>, <code>codex-tui</code>, <code>codex-app-server</code> (<code>app-server/src/main.rs</code>, 178 L). Build: cargo + Bazel (<code>MODULE.bazel</code>), <code>justfile</code>; release <code>rust-release.yml</code>, <code>rust-release-provisioned-macos.yml</code>; signing details [INFERENCE; <code>grep -n 'codesign\|notar' .github/workflows/rust-release-provisioned-macos.yml</code>].</p>
 <p><strong>Key files.</strong></p>
-<table>
+<div class="tbl"><table>
 <thead>
 <tr>
 <th>Path:line</th>
@@ -973,7 +1191,7 @@ codex-cli/             npm wrapper (`bin/codex.js`, package @openai/codex) that 
 <td>avoid for MVP; 3-value prefix list</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p><strong>Copy / adapt / avoid.</strong> Copy: app-server JSON-RPC as the UI/agent seam, thread/turn/item with started/delta/completed, approvals as server requests with enumerated answers, steering queue, schema-generated types (Swift Codable from <code>generate-json-schema</code>, [INFERENCE; validate by running it). Avoid: no step counter (we need one), a config surface of hundreds of keys, policy retirements that break clients, doc URLs that moved (pin by date). KMP lens: no KMP-specific flow found in the pages read (track-chat-b section 6).</p>
 <hr />
 <h3 id="35-coucou-louis-cfmcoucou-f374e781-mit-code">3.5 Coucou (Louis-CFM/coucou @ <code>f374e781</code>, MIT code)</h3>
@@ -1005,7 +1223,7 @@ scripts/    70 entries: release.sh (sign, notarize, staple), test-*.sh (hook, ap
 </code></pre>
 <p>(Single Swift target, so the import list is framework counts: <code>grep -rhE '^import ' NotchBuddy/Sources --include=*.swift | sort | uniq -c | sort -rn | head -15</code>.) Entry: SwiftUI app target <code>NotchBuddy</code> in <code>Sources/App</code>; <code>brain/src/cli.ts</code>. Build/packaging: <code>project.yml</code> -&gt; <code>xcodegen generate</code> -&gt; Release build with <code>ENABLE_HARDENED_RUNTIME: YES</code>, <code>CODE_SIGN_STYLE: Manual</code>, <code>-strict-concurrency=complete</code>; <code>scripts/release.sh</code> finds the "Developer ID Application" identity (L66), xcodegen (L93), <code>xcrun notarytool submit "$ZIP" --keychain-profile coucou-notary --wait</code> (L121), staple (L131). This is the release path of ADR 0001.</p>
 <p><strong>Key files.</strong></p>
-<table>
+<div class="tbl"><table>
 <thead>
 <tr>
 <th>Path:line</th>
@@ -1065,7 +1283,7 @@ scripts/    70 entries: release.sh (sign, notarize, staple), test-*.sh (hook, ap
 <td>copy idea for AgentKit integration tests</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p><strong>Copy / adapt / avoid.</strong> Copy: fd-held approvals with queue cap and timeout (we deny on timeout), settings-merge discipline, read-only headless flag sets, worktree per autonomous run, <code>error_max_turns</code> then report recovery (+3 rounds), usage accounting including failed runs, plan gauge from <code>rate_limits</code>, whats-new locale gate, drawn-in-code mascot. Avoid: 4-5k LOC files, non-streaming Google/OpenAI chat (<code>ClaudeService.swift</code> L558), hardcoded English errors in services, AX polling of Claude Desktop (<code>ClaudeDesktopChatWatcher.swift</code>, fragile, needs Accessibility permission), fixed <code>max_tokens</code> 4096, any reuse of name/Mochi/sounds.</p>
 <hr />
 <h3 id="36-vs-code-as-an-ai-chat-host-microsoftvscode-045ab5fb-mit">3.6 VS Code as an AI-chat host (microsoft/vscode @ <code>045ab5fb</code>, MIT)</h3>
@@ -1080,7 +1298,7 @@ scripts/    70 entries: release.sh (sign, notarize, staple), test-*.sh (hook, ap
 <li><strong>Copy/adapt/avoid.</strong> Copy the event vocabulary, Continue-at-limit UX and the host-context contract (theme variables + locale) (B4, B5, B14). Adapt the webview sandbox to <code>allow-scripts</code> only. Avoid the Marketplace (terms) and the Copilot proxy path.</li>
 </ul>
 <h3 id="3x-validation-items-carried-from-tracks">3.x Validation items carried from tracks</h3>
-<table>
+<div class="tbl"><table>
 <thead>
 <tr>
 <th>#</th>
@@ -1169,7 +1387,7 @@ scripts/    70 entries: release.sh (sign, notarize, staple), test-*.sh (hook, ap
 <td>track-chat-a 0</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h3 id="sources-used-in-this-section">Sources used in this section</h3>
 <ul>
 <li><code>track-chat-a/REPORT.md</code> (sections 0-7), <code>shared/from-track-chat-a.md</code></li>
@@ -1182,7 +1400,7 @@ scripts/    70 entries: release.sh (sign, notarize, staple), test-*.sh (hook, ap
 <h3 id="37-competitors-continue-open-webui-librechat">3.7 Competitors: Continue, Open WebUI, LibreChat</h3>
 <p>Method: <code>git clone --depth 1</code> of each repo into <code>~/.hermes/cache/scratch/competitors/</code> on 2026-12-02, then <code>rg</code>/<code>grep</code> with the file:line citations below. Paths are relative to each clone root at the pinned SHA. No app was run; flows are static reads. No earlier track covered these three, so everything here is first-hand and carries confidence "medium" (single pass, no runtime). Note: the brief's <code>rg -niE</code> fails because <code>-E</code> is the encoding flag in ripgrep; the regex was run as <code>rg -ni '&lt;regex&gt;'</code> instead (<code>max_?(turns|iterations|steps|tool_?calls)|maxIterations|recursion_?limit</code>).</p>
 <h4 id="370-comparison-table">3.7.0 Comparison table</h4>
-<table>
+<div class="tbl"><table>
 <thead>
 <tr>
 <th>Dimension</th>
@@ -1271,7 +1489,7 @@ scripts/    70 entries: release.sh (sign, notarize, staple), test-*.sh (hook, ap
 <td>per-agent tool selection; no per-call approval found [UNVERIFIED]</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h4 id="license-open-webui-verbatim-2026-12-02">License: Open WebUI (verbatim, 2026-12-02)</h4>
 <p><code>LICENSE:1-3</code>: <code>Open WebUI License</code> / <code>Copyright (c) 2023- Open WebUI Inc. [Created by Timothy Jaeryang Baek]</code> / <code>All rights reserved.</code> The body is BSD-3-Clause plus a fourth clause (<code>LICENSE:21-34</code>): licensees are "strictly prohibited from altering, removing, obscuring, or replacing any 'Open WebUI' branding" unless (i) at most 50 end users in a rolling 30-day period, (ii) prior written permission, or (iii) an enterprise license. <code>LICENSE_NOTICE:3-7</code> splits history: MIT before commit <code>a76068d6</code>, BSD-3 up to <code>60d84a3a</code>, Open WebUI License after. Consequence for us: do not copy code from Open WebUI after <code>60d84a3a</code>; ideas only. The license is no longer OSI open source (it adds a branding restriction) [INFERENCE: legal characterization; counsel to confirm].</p>
 <h4 id="371-continue">3.7.1 Continue</h4>
@@ -1322,7 +1540,7 @@ scripts/    70 entries: release.sh (sign, notarize, staple), test-*.sh (hook, ap
 <h2 id="4-unified-business-model-plus-plan-table">4. Unified business model plus plan table</h2>
 <p>Data date: 2026-12-02 (all vendor pages accessed that day, per track-business section 9a). Confidence: Anthropic and GitHub price rows = high (live-verified); OpenAI API rows = low (not mapped); legal readings = medium (quoted clauses, no counsel review). Decision source: <code>synth/decisions.md</code> B7, B10, B11, C1-C3, C7, C8.</p>
 <h3 id="41-provider-plan-map">4.1 Provider plan map</h3>
-<table>
+<div class="tbl"><table>
 <thead>
 <tr>
 <th>Vendor</th>
@@ -1555,7 +1773,7 @@ scripts/    70 entries: release.sh (sign, notarize, staple), test-*.sh (hook, ap
 <td>V5</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>Notes: headline "unlimited" or usage-based allowances are dynamic; no quota design uses them (track-business section 2 note). Extra Copilot credits cost $0.01 each (V5). Anthropic prior-generation rows (Sonnet 5, Opus 5 at $5/$25) are [SUPERSEDED] for new work (C3).</p>
 <h3 id="42-per-seat-vs-per-token-vs-credits-resale-byok-vs-managed">4.2 Per seat vs per token vs credits; resale; BYOK vs managed</h3>
 <ul>
@@ -1567,7 +1785,7 @@ scripts/    70 entries: release.sh (sign, notarize, staple), test-*.sh (hook, ap
 <li>Build order (B11): shadow meter first; it is a strict subset of a billing meter.</li>
 </ul>
 <h3 id="43-our-plans-decisions-b7-exact">4.3 Our plans (decisions B7, exact)</h3>
-<table>
+<div class="tbl"><table>
 <thead>
 <tr>
 <th></th>
@@ -1626,7 +1844,7 @@ scripts/    70 entries: release.sh (sign, notarize, staple), test-*.sh (hook, ap
 <td>contract</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>Seat = one named human with login; service accounts are not seats; viewers without model calls are free [INFERENCE]. SOC 2 is not claimed [UNVERIFIED]. Data residency follows the customer's provider region keys [UNVERIFIED per provider].</p>
 <h3 id="44-routing-fallback-overage">4.4 Routing, fallback, overage</h3>
 <ol>
@@ -1640,7 +1858,7 @@ scripts/    70 entries: release.sh (sign, notarize, staple), test-*.sh (hook, ap
 </ol>
 <h3 id="45-corrected-worked-example">4.5 Corrected worked example</h3>
 <p>Workload per seat per month: 2.0M input tokens, 70 % cache hit, 0.4M output. Split: 1.4M cache read, 0.6M uncached input. Assumption [INFERENCE]: the 0.6M uncached input is written to cache once at the 5-minute tier (1.25x input price, C2). Multipliers: cache read 0.05x for Sonnet 5.5 and Opus 5.5 (C1); Haiku 5.5 read $0.01 on $0.10 = 0.1x per the price table; Fable 5.2 read 0.025x = $0.20 on $8 (C1). Prices from <code>packages/agent/Sources/AgentKit/Resources/price-table.json</code> version <code>2026-12-02</code> (reference only).</p>
-<table>
+<div class="tbl"><table>
 <thead>
 <tr>
 <th>Model</th>
@@ -1680,7 +1898,7 @@ scripts/    70 entries: release.sh (sign, notarize, staple), test-*.sh (hook, ap
 <td><strong>$22.28</strong></td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>Superseded figures (quoted): "Sonnet 5.5 ... total $5.34", "Opus 5.5 ... $10.68", "Haiku 5.5: $0.27", "Fable 5.2 ... $21.08" (track-business section 5) [SUPERSEDED: they omit the cache-write premium, C2]. "Earlier cost example (Sonnet 5, $5.48)" is [SUPERSEDED] by 5.5 prices. The first 5.5 table used 0.1x for cache read [SUPERSEDED] by 0.05x (C1).</p>
 <p>Margin check: at Team $39/seat, Sonnet 5.5 provider cost $5.64 is 14 % of seat price; Opus 5.5 $11.28 is 29 %; Fable $22.28 is 57 % [INFERENCE: arithmetic on the list prices above]. These are BYOK costs the customer pays the provider, not our cost; they matter once a managed pool exists ($12/seat pooled credit covers ~2.1 Sonnet-equivalent workloads, 1.06 Opus).</p>
 <h3 id="46-billing-per-workspace-metering-reports-audit">4.6 Billing, per-workspace metering, reports, audit</h3>
@@ -1734,7 +1952,7 @@ audit_events(id TEXT PK, workspace_id, actor, action, before_json, after_json, i
 <p>Scope: what VS Code, Android Studio and Xcode do for a Kotlin Multiplatform (KMP) developer, and the smallest UX our macOS-native product needs. Pins: microsoft/vscode <code>045ab5fb232207890aef9104ebbb8a0efd271da1</code> (1.150.0, MIT), Kotlin/kotlin-lsp <code>012a02c980e041122f422a1cbb54b7b828fc89c9</code> (Alpha, repo Apache-2.0, server partly closed), 2026-12-02. Confidence: VS Code = high (code read, one <code>vsce</code> probe); kotlin-lsp = medium (probe stopped at EULA); Android Studio and Xcode = medium (helper-sourced fact sheets, <code>track-ide/notes/*.md</code>); no macOS or Xcode on the research host, so every Xcode/iOS runtime claim is [INFERENCE]. Decision: ADR 0012, no embedded editor.</p>
 <h3 id="51-vs-code-in-depth-one-row-per-subsystem">5.1 VS Code in depth (one row per subsystem)</h3>
 <p>All paths in microsoft/vscode @ <code>045ab5fb</code>.</p>
-<table>
+<div class="tbl"><table>
 <thead>
 <tr>
 <th>Subsystem</th>
@@ -1841,7 +2059,7 @@ audit_events(id TEXT PK, workspace_id, actor, action, before_json, after_json, i
 <td>Avoid the Marketplace (ADR 0012). Open VSX terms [UNVERIFIED]</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>Webview sandbox strings, verbatim:</p>
 <pre><code>webviewElement.ts:436   element.sandbox.add('allow-scripts', 'allow-same-origin', 'allow-forms', 'allow-pointer-lock', 'allow-downloads');
 pre/index.html:1079     const sandboxRules = new Set(['allow-same-origin', 'allow-pointer-lock']);
@@ -1897,7 +2115,7 @@ Most imported modules: 3648 vs/base/common/lifecycle | 2675 vs/nls | 2441 vs/bas
 <p>Conflict F09 (KMP support): README/RELEASES at the pinned commit list KMP Gradle import (<code>RELEASES.md:124</code>, LSP-1904, LSP-2237; <code>:351</code> AGP ClassCastException fix; <code>:550</code> Android import LSP-842). Marketplace page (2026-12-02) says "Support for Kotlin Multiplatform (KMP) projects is coming in the future releases." Repo wins (C6); the Marketplace sentence is [SUPERSEDED]. Practical KMP quality [UNVERIFIED]; validate: <code>./bin/intellij-server --stdio --eula=&lt;hash&gt;</code> on a project from https://kmp.jetbrains.com, send <code>initialize</code>, then <code>textDocument/hover</code> in <code>iosMain</code>.</p>
 <p>Does VS Code KMP tooling shell out to gradle/emulator/simctl? (question from track-devices) Answer: no evidence it does. <code>rg -c -i "simctl|\badb\b|xcodebuild|gradlew|xcrun"</code> over the kotlin-lsp clone returned no matches; <code>rg -l simctl src extensions</code> over the vscode clone returned none. The only task type is <code>intellij_build</code> (via the LSP's own Gradle import). Gradle is driven inside the closed server [INFERENCE]. Run-on-device is therefore manual in VS Code. Validation: run the server with <code>--stdio</code> and trace spawned processes with <code>dtruss</code>/<code>strace -f</code>.</p>
 <p>Gap table (VS Code + kotlin-lsp vs Android Studio + KMP plugin):</p>
-<table>
+<div class="tbl"><table>
 <thead>
 <tr>
 <th>Capability</th>
@@ -1947,7 +2165,7 @@ Most imported modules: 3648 vs/base/common/lifecycle | 2675 vs/nls | 2441 vs/bas
 <td>stable</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h3 id="56-minimal-kmp-ux-and-milestone-map">5.6 Minimal KMP UX and milestone map</h3>
 <ol>
 <li>Create project (M1/M4 prerequisite): wizard downloads a template from https://kmp.jetbrains.com into a chosen folder. Preflight checks <code>java -version</code>, <code>adb version</code>, <code>xcodebuild -version</code>, <code>./gradlew --version</code> (the four checks of the KMP plugin 0.9 preflight, helper sheet). Template download endpoint not documented as a stable API [UNVERIFIED]; validate in a browser network trace.</li>
@@ -1958,7 +2176,7 @@ Most imported modules: 3648 vs/base/common/lifecycle | 2675 vs/nls | 2441 vs/bas
 <li>Chat-first: the agent edits code, calls Gradle as a tool, GenUI card shows build result with Run/Stop buttons whose events return to the agent (M2, M6).
 Not built: editor, Swift support, Instruments, Layout Inspector, remote dev, settings sync, marketplace.</li>
 </ol>
-<table>
+<div class="tbl"><table>
 <thead>
 <tr>
 <th>Piece</th>
@@ -1987,7 +2205,7 @@ Not built: editor, Swift support, Instruments, Layout Inspector, remote dev, set
 <td>post-MVP</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h3 id="validation-items_1">Validation items</h3>
 <ol>
 <li>Accept the kotlin-lsp EULA yourself, run the <code>initialize</code>/<code>hover</code> trace in <code>iosMain</code> (5.5).</li>
@@ -2015,7 +2233,7 @@ Not built: editor, Swift support, Instruments, Layout Inspector, remote dev, set
 <h3 id="61-toolchain-facts">6.1 Toolchain facts</h3>
 <p>[MEASURED] on the research host, 2026-12-02: adb 1.0.41 (37.0.0-14910828), scrcpy 5.0.1, emulator 36.5.11.0 (build 15261927), OpenJDK 17.0.21.1; AVD <code>owo_dev</code> present; <code>adb devices -l</code> showed <code>emulator-5554</code> as <code>offline</code> (track-devices S-L6). Hard fact for iOS: no public Apple API hosts the Simulator view in a third-party window (track-devices section 1); every path is file capture via simctl, ScreenCaptureKit window capture, or an idb stream.</p>
 <h3 id="62-android-approaches">6.2 Android approaches</h3>
-<table>
+<div class="tbl"><table>
 <thead>
 <tr>
 <th>Approach</th>
@@ -2080,10 +2298,10 @@ Not built: editor, Swift support, Instruments, Layout Inspector, remote dev, set
 <td>via adb</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>Notes: [SUPERSEDED] track-chat-b first note "Claude Desktop has no Android pane" is replaced by the code evidence of an Android driver (C4); Claude Desktop does not use scrcpy. TCC permissions, notarization and sandbox: none of A1-A5 needs a TCC permission; all need the app to spawn <code>adb</code>/<code>emulator</code>, which rules out the Mac App Store sandbox (ADR 0001, Developer ID + notarization). scrcpy is Apache-2.0 (track-devices 2.1); copy the architecture (injected server + single adb tunnel), not the SDL window.</p>
 <h3 id="63-ios-approaches-all-unverified-on-macos">6.3 iOS approaches (all [UNVERIFIED] on macOS)</h3>
-<table>
+<div class="tbl"><table>
 <thead>
 <tr>
 <th>Approach</th>
@@ -2165,10 +2383,10 @@ Not built: editor, Swift support, Instruments, Layout Inspector, remote dev, set
 <td>n/a</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>Logs: <code>xcrun simctl spawn &lt;UDID&gt; log stream</code> (DeviceKit builds it without a predicate; track-devices suggests <code>--predicate 'processImagePath CONTAINS "myapp"'</code>; track-ide gives <code>--predicate 'process == "iosApp"'</code>, UNVERIFIED on macOS). Notarization: the app is Developer ID signed and notarized (<code>notarytool submit</code>, S-41); I4 adds the Screen Recording usage description and cannot be sandboxed with simctl/idb spawning (ADR 0001).</p>
 <h3 id="64-difficulty-matrix">6.4 Difficulty matrix</h3>
-<table>
+<div class="tbl"><table>
 <thead>
 <tr>
 <th>Task</th>
@@ -2233,9 +2451,9 @@ Not built: editor, Swift support, Instruments, Layout Inspector, remote dev, set
 <td>license</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h3 id="65-apple-legal-and-platform-blockers">6.5 Apple legal and platform blockers</h3>
-<table>
+<div class="tbl"><table>
 <thead>
 <tr>
 <th>Blocker</th>
@@ -2264,7 +2482,7 @@ Not built: editor, Swift support, Instruments, Layout Inspector, remote dev, set
 <td>ScreenCaptureKit capture or poll; mirrored window as escape hatch</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h3 id="66-final-recommendation">6.6 Final recommendation</h3>
 <p>Ship control, logs and polled screenshots on both platforms first, behind one <code>DeviceController</code> (DeviceKit implements it; UI never branches on platform). Then: Android live view through emulator gRPC for AVDs and <code>screenrecord</code> H.264 for physical devices; iOS live view through ScreenCaptureKit with idb input. Skip scrcpy's window. Mark iOS commands verified only after the manual run in M5 step 8.</p>
 <p>State contract the UI consumes (track-design section 9, <code>DeviceState.swift</code>): <code>state</code> idle|booting|streaming|error; <code>frame.source</code> grpc|scrcpy|simctl-poll|screencapturekit. Gap: no value for Android adb polling (ADR 0005).</p>
@@ -2303,7 +2521,7 @@ Not built: editor, Swift support, Instruments, Layout Inspector, remote dev, set
 <h2 id="7-genui-spec">7. GenUI spec</h2>
 <p>Scope: how the assistant renders interactive UI inside a chat turn, and how user actions flow back. Decision: a typed catalog rendered natively is the default; MCP Apps <code>ui://</code> HTML in a locked-down WKWebView is the escape hatch (ADR 0004). Implementation: <code>kmp-ai-studio/packages/genui</code> (GenUIKit, 22 tests pass in Docker <code>swift:latest</code>, see final report). Schemas: <code>packages/genui/schema/</code>. Tags: [INFERENCE] reasoning without measurement; [UNVERIFIED] needs the stated command.</p>
 <h3 id="71-what-the-reference-products-do">7.1 What the reference products do</h3>
-<table>
+<div class="tbl"><table>
 <thead>
 <tr>
 <th>Product</th>
@@ -2353,11 +2571,11 @@ Not built: editor, Swift support, Instruments, Layout Inspector, remote dev, set
 <td>[UNVERIFIED] beyond track notes</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>License: OpenBot is PolyForm Noncommercial 1.0.0 (track-chat-a, LICENSE); we copy ideas and constants as facts, not source. Paperclip and Coucou are MIT per the tracks [UNVERIFIED by track-business].</p>
 <h3 id="72-message-envelope-v1">7.2 Message envelope (v1)</h3>
 <p>Schema: <code>schema/genui-message.schema.json</code> (2020-12). Swift: <code>GenUIMessage</code>.</p>
-<table>
+<div class="tbl"><table>
 <thead>
 <tr>
 <th>Field</th>
@@ -2402,7 +2620,7 @@ Not built: editor, Swift support, Instruments, Layout Inspector, remote dev, set
 <td>required; becomes the VoiceOver label</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <pre><code class="language-json">{
   &quot;version&quot;: 1,
   &quot;id&quot;: &quot;msg-build-result&quot;,
@@ -2422,7 +2640,7 @@ Not built: editor, Swift support, Instruments, Layout Inspector, remote dev, set
 </code></pre>
 <h3 id="73-mvp-catalog-11-components">7.3 MVP catalog (11 components)</h3>
 <p>Every string is plain text rendered through SwiftUI <code>Text</code>; there is no HTML or Markdown-link path. Caps are enforced by <code>Validator</code> from the table in <code>Catalog.swift</code>, which is the runtime source; <code>schema/components/*.schema.json</code> mirror it (<code>testSchemaFilesMatchCatalog</code> checks the name set only, so keep values in sync by hand until M6 step 10 generates one from the other).</p>
-<table>
+<div class="tbl"><table>
 <thead>
 <tr>
 <th>Component</th>
@@ -2499,7 +2717,7 @@ Not built: editor, Swift support, Instruments, Layout Inspector, remote dev, set
 <td>KMP</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>The mockup's three sample components (<code>target</code>, <code>estimate</code>, <code>results</code>, <code>invalid</code> presets, <code>track-design/mockup-src/app.js</code> <code>presetSpec</code> line 731) use a different, mockup-local component vocabulary (stack, text, button, choice, confirm, form, metric, table, progress). The catalog above replaces that vocabulary: layout containers (<code>stack</code>) are deliberately excluded because the model must not compose arbitrary layouts; each component is one fixed card. [SUPERSEDED] mockup <code>CATALOG</code> allow-list of nine primitives.</p>
 <h3 id="74-validator">7.4 Validator</h3>
 <p><code>Validator.validate(data:)</code> runs in this order and returns the first failure:</p>
@@ -2518,7 +2736,7 @@ Not built: editor, Swift support, Instruments, Layout Inspector, remote dev, set
 <h3 id="75-renderer">7.5 Renderer</h3>
 <p>Native path (default): <code>GenUIView</code> (SwiftUI, behind <code>#if canImport(SwiftUI)</code>) switches on <code>component</code> to one view per catalog entry. Today it is a stub; filling it is M6 step 7. Theme: <code>HostContext</code> supplies theme and tokens; colors come from the <code>--c-*</code> token set (ADR 0010).</p>
 <p>Escape hatch (MCP Apps <code>ui://</code> HTML), WKWebView, behind <code>#if canImport(WebKit)</code> (<code>WebViewFactory.makeConfiguration</code>):</p>
-<table>
+<div class="tbl"><table>
 <thead>
 <tr>
 <th>Control</th>
@@ -2563,7 +2781,7 @@ Not built: editor, Swift support, Instruments, Layout Inspector, remote dev, set
 <td>OpenBot constants</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>Not verified: WKWebView on macOS has no iframe-style opaque origin when loading with <code>loadHTMLString(_, baseURL: nil)</code>; whether the <code>about:blank</code> origin is acceptable and whether the meta CSP is honored identically to a header CSP must be tested on macOS [UNVERIFIED]. Validation: load a fixture page that calls <code>fetch("https://example.com")</code>, <code>new WebSocket(...)</code>, <code>location = ...</code>, and <code>document.cookie</code>, and assert all four fail and the message handler still receives <code>postMessage</code>. The Linux Docker environment cannot run WebKit; only constants and CSP string handling are tested.</p>
 <h3 id="76-event-bridge">7.6 Event bridge</h3>
 <p>Types (<code>BridgeEventType</code>): <code>action</code>, <code>form_submit</code>, <code>choice</code>, <code>open-link</code>, <code>open-file</code>, <code>size-changed</code>, <code>message</code>. Event = <code>{type, messageId, payload}</code>.</p>
@@ -2583,7 +2801,7 @@ Not built: editor, Swift support, Instruments, Layout Inspector, remote dev, set
 <h3 id="78-partial-streaming">7.8 Partial streaming</h3>
 <p><code>StreamingAssembler</code> merges frames with the same <code>id</code>: partial frames shallow-merge props (later keys win); the final <code>complete</code> frame is validated against the merged props; after <code>complete</code> the surface is frozen (<code>alreadyComplete</code>); the component name cannot change (<code>componentChanged</code>). The UI shows the surface as soon as the first valid partial arrives and sets VoiceOver <code>accessibilityValue</code> to "loading" until complete [INFERENCE]. Tested: partial, partial, complete keeps the earlier <code>target</code> prop; incomplete complete frame fails with <code>missingRequired</code>.</p>
 <h3 id="79-threat-table">7.9 Threat table</h3>
-<table>
+<div class="tbl"><table>
 <thead>
 <tr>
 <th>Threat</th>
@@ -2648,9 +2866,9 @@ Not built: editor, Swift support, Instruments, Layout Inspector, remote dev, set
 <td>design [INFERENCE]</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h3 id="710-comparison">7.10 Comparison</h3>
-<table>
+<div class="tbl"><table>
 <thead>
 <tr>
 <th></th>
@@ -2718,7 +2936,7 @@ Not built: editor, Swift support, Instruments, Layout Inspector, remote dev, set
 <td><code>--color-*</code> + tokens</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h3 id="conflicts-resolved-in-this-section_4">Conflicts resolved in this section</h3>
 <ul>
 <li>[SUPERSEDED] mockup <code>CATALOG</code> of nine layout primitives (<code>stack</code>, <code>text</code>, <code>button</code>, ...) -&gt; the 11-component fixed-card catalog in 7.3.</li>
@@ -2742,7 +2960,7 @@ Not built: editor, Swift support, Instruments, Layout Inspector, remote dev, set
 <p>Scope: how the app limits agent work (rounds, tokens, dollars, time), routes models, caches, measures cost, and which defaults a KMP developer gets. Implementation: <code>kmp-ai-studio/packages/agent</code> (AgentKit). Binding decisions: ADR 0003 (loop and round limit), ADR 0009 (cost). Evidence tags: <code>path:line</code> = code read at the pinned commit; [INFERENCE] = reasoning without a measurement; [UNVERIFIED] = needs the stated command; [MEASURED] = observed output.</p>
 <h3 id="81-configurable-round-limit">8.1 Configurable round limit</h3>
 <h4 id="811-how-each-product-limits-work">8.1.1 How each product limits work</h4>
-<table>
+<div class="tbl"><table>
 <thead>
 <tr>
 <th>Product (pin)</th>
@@ -2796,12 +3014,12 @@ Not built: editor, Swift support, Instruments, Layout Inspector, remote dev, set
 <td><code>chat.shared.contribution.ts:3115-3121</code>; <code>extensions/copilot/src/extension/intents/node/toolCallingLoop.ts:1446-1455,1702-1705</code></td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>[MEASURED] Claude headless probe (track-chat-b section 8a): <code>result{subtype:"error_max_turns", num_turns:2, terminal_reason:"max_turns", total_cost_usd:0.00076}</code>. The probe reports <code>num_turns: 2</code> for a limit of 1, so the CLI counter is not our round counter. We keep our own counter and treat <code>--max-turns</code> only as a second guard [INFERENCE, validate in M2 step 8].</p>
 <p>Conflict resolved: [SUPERSEDED] "track-cost proposes <code>packages/agent/src/rounds.ts</code> and a pnpm test" is replaced by the Swift path below (C9, ADR 0001: no Node runtime in the shipped app).</p>
 <h4 id="812-our-design">8.1.2 Our design</h4>
 <p>Definitions: a <strong>turn</strong> is one user prompt up to the final answer; a <strong>round</strong> is one model call plus the tool calls it requested.</p>
-<table>
+<div class="tbl"><table>
 <thead>
 <tr>
 <th>Item</th>
@@ -2866,7 +3084,7 @@ Not built: editor, Swift support, Instruments, Layout Inspector, remote dev, set
 <td><code>UsageEvent.swift</code></td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>Precedence (high to low): session <code>/rounds N</code> and <code>/budget X</code> &gt; project <code>.kmp-ai-studio/config.json</code> &gt; user <code>config.json</code> &gt; default. <code>/rounds</code> applies to both read and write mode. The result is clamped, so <code>/rounds 0</code> becomes 1 and <code>/rounds 999</code> becomes 200 (mockup uses the same 1..200 clamp, <code>track-design/mockup-src/app.js</code>, <code>set-rounds</code>).</p>
 <p>Pre-run cost estimate (UI shows it next to the rounds field): <code>CostEstimator.estimateRun = rounds x (avgInput x inRate + avgOutput x outRate)</code>, no cache discount, i.e. an upper bound. Example from the tests: Sonnet 5.5, 25 rounds, 10 000 input and 1 000 output tokens per round = 25 x $0.03 = $0.75. The averages are inputs the user or the history provides; the formula is unvalidated against real runs [INFERENCE]. Log estimate and realized cost on every turn so the bias is measurable.</p>
 <p>UI contract: a progress bar <code>used / max</code> (<code>RoundCounter.fraction</code>), a <strong>Cancel</strong> button bound to Task cancellation, and on <code>max_rounds</code> a card with the wrap-up summary plus <strong>Continue</strong>. Provider-delegated runs (e.g. <code>claude -p</code>) pass <code>--max-turns</code> as an outer guard and count rounds from stream events.</p>
@@ -2879,7 +3097,7 @@ Not built: editor, Swift support, Instruments, Layout Inspector, remote dev, set
 <li>Delete <code>packages/agent/.build</code>.</li>
 </ol>
 <h4 id="814-requirement-to-test-map-and-failure-modes">8.1.4 Requirement-to-test map and failure modes</h4>
-<table>
+<div class="tbl"><table>
 <thead>
 <tr>
 <th>Requirement</th>
@@ -2949,7 +3167,7 @@ Not built: editor, Swift support, Instruments, Layout Inspector, remote dev, set
 <td>pass</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>Known limits of this implementation (carry as validation items): (1) the timeout is not enforced inside a single hung provider call; the provider adapter must set a request timeout. (2) A budget stop happens after the call that crossed the budget, so the overshoot is at most one model call. (3) Rounds in provider-delegated mode are counted from stream events that no adapter emits yet. (4) The wrap-up prompt text is English only; localize it via L10nKit when the i18n package is wired in (ADR 0011).</p>
 <h4 id="815-example-layered-config">8.1.5 Example layered config</h4>
 <pre><code class="language-json">{ &quot;schemaVersion&quot;: 1,
@@ -2959,7 +3177,7 @@ Not built: editor, Swift support, Instruments, Layout Inspector, remote dev, set
 <p>Project file <code>.kmp-ai-studio/config.json</code> with <code>{"agent":{"maxRounds":40}}</code> raises the read limit to 40 for that repo; typing <code>/rounds 10</code> in the composer lowers it to 10 for the session and both modes. The Team admin ceiling (<code>agent.adminCeiling</code>) always wins over every layer. Full schema: <code>config/config.schema.json</code> (JSON Schema 2020-12; validated against <code>config/config.example.json</code> with Python <code>jsonschema</code> Draft202012Validator, no errors).</p>
 <h3 id="82-smart-routing">8.2 Smart routing</h3>
 <p>No reversed product decides a model per task. OpenBot has the transport (<code>model/rerouted</code> event, <code>usage-collection.ts:29-33</code>); Paperclip has the audit tag (<code>usageKind</code> decision / fast_response / prompt_injection / responsibility_summary); Coucou runs one model per run (track-cost section 8). The router is therefore our design, not a copied behavior.</p>
-<table>
+<div class="tbl"><table>
 <thead>
 <tr>
 <th>Task</th>
@@ -3000,7 +3218,7 @@ Not built: editor, Swift support, Instruments, Layout Inspector, remote dev, set
 <td>never automatic</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>Prices: Opus 5.5 $4/$20 wins over the Gen-5 $5/$25 value (C3, track-business S18, re-verified 2026-12-02); Haiku row from track-cost section 8 table. Escalation: if a verifier signal (did it compile, did tests pass) says confidence &lt; 0.7, re-issue once on Sonnet class; log the retry with <code>fallback = true</code>. The 0.7 threshold is [INFERENCE]; calibrate with the harness in 8.7. Config keys: <code>routing.default</code>, <code>routing.code</code>, <code>routing.escalation</code>, <code>routing.explicitOnly</code> (<code>config/config.schema.json</code>). API model id strings are [UNVERIFIED] (no track lists them); <code>routing.apiModelIds</code> maps display keys to ids and ships empty. Validation: list models with the provider's models endpoint using the user's key and fill the map.</p>
 <h3 id="83-caching-dedup-compaction-windows">8.3 Caching, dedup, compaction, windows</h3>
 <p>Cache economics (C1, C2): read 0.05x input price for Sonnet/Opus 5.5, 0.025x for Fable/Mythos 5.2/5.1, 0.1x default for other models; write 1.25x for the 5-minute TTL and 2x for the 1-hour TTL. The [SUPERSEDED] claim "0.1x for 5.5 rows" (first track-business table) and the track-business worked example that ignored cache write are replaced by these values.</p>
@@ -3035,7 +3253,7 @@ Not built: editor, Swift support, Instruments, Layout Inspector, remote dev, set
 <li>Money: int64 micro-USD, negative rejected (<code>Money.swift</code>, C8). [SUPERSEDED] Paperclip integer cents as the storage unit.</li>
 </ul>
 <h3 id="87-benchmarks">8.7 Benchmarks</h3>
-<table>
+<div class="tbl"><table>
 <thead>
 <tr>
 <th>Quantity</th>
@@ -3075,10 +3293,10 @@ Not built: editor, Swift support, Instruments, Layout Inspector, remote dev, set
 <td></td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>Eval harness plan (M7 step 7, launch blocker for the router): N = 50 per tier over four KMP tasks (fix a failing unit test; add a shared expect/actual function; triage a Logcat or Simulator crash; explain a composable). Record wall-clock, input/cached/output tokens, pass@1 and cost. Output p50/p95 and pass@1 per tier. Command shape: <code>swift run agent-eval --tier haiku-5.5 --n 50 --suite kmp-4</code> [UNVERIFIED: the executable is not built yet].</p>
 <h3 id="88-economical-defaults-for-kmp-developers">8.8 Economical defaults for KMP developers</h3>
-<table>
+<div class="tbl"><table>
 <thead>
 <tr>
 <th>Parameter</th>
@@ -3153,7 +3371,7 @@ Not built: editor, Swift support, Instruments, Layout Inspector, remote dev, set
 <td>C8</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h3 id="conflicts-resolved-in-this-section_5">Conflicts resolved in this section</h3>
 <ul>
 <li>C1 [SUPERSEDED] "cache read 0.1x for 5.5 rows" -&gt; 0.05x Sonnet/Opus 5.5, 0.025x Fable/Mythos, 0.1x default.</li>
@@ -3203,7 +3421,7 @@ Not built: editor, Swift support, Instruments, Layout Inspector, remote dev, set
   --c-success:#6FD87A; --c-warning:#F3BE55; --c-error:#FF7A88; --c-info:#79B2FF; --c-focus:#7FE8C8; }
 </code></pre>
 <p>Measured, synthesis re-run 2026-12-02: <code>python3 kmp-ai-studio/apps/macos/mockup/tools/contrast.py</code> -&gt; last line <code>FAILS: 0</code> (closest pass: <code>primary #0B7A63 on surface-2 #E9EFED</code> = 4.53 against a 3.0 UI minimum).</p>
-<table>
+<div class="tbl"><table>
 <thead>
 <tr>
 <th>Pair</th>
@@ -3244,7 +3462,7 @@ Not built: editor, Swift support, Instruments, Layout Inspector, remote dev, set
 <td>3.0</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>Thresholds: WCAG 2.2 SC 1.4.3 (4.5:1 text) and SC 1.4.11 (3:1 UI components), w3.org Understanding pages, accessed 2026-12-02 by track-design.</p>
 <p>Border decision: the first track draft used a dark border <code>#3B4B47</code> at 1.88:1 (FAIL); the token was split into <code>--c-border</code> (&gt;= 3:1, controls) and <code>--c-border-subtle</code> (decorative). Paperclip's dark <code>--border: oklch(1 0 0 / 10%)</code> (<code>index.css:681-724</code>) is below 3:1 after alpha flattening [INFERENCE; validate: flatten 10% white over oklch(0.205 0 0) and run the pair through <code>contrast.py</code>].</p>
 <h3 id="93-layout">9.3 Layout</h3>
@@ -3252,7 +3470,7 @@ Not built: editor, Swift support, Instruments, Layout Inspector, remote dev, set
 <pre><code class="language-css">.app { display:grid; height:100vh; grid-template-columns:56px 264px minmax(520px,1fr) var(--dock-w); grid-template-rows:40px minmax(0,1fr) 24px;
   grid-template-areas:&quot;title title title title&quot; &quot;rail side chat dock&quot; &quot;status status status status&quot;; }
 </code></pre>
-<table>
+<div class="tbl"><table>
 <thead>
 <tr>
 <th>Region</th>
@@ -3299,12 +3517,12 @@ Not built: editor, Swift support, Instruments, Layout Inspector, remote dev, set
 <td>statusbar</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>Breakpoints <code>styles.css:248,256,265</code>: &lt;=1199 dock overlay; &lt;=899 sidebar to rail, dock bottom sheet; &lt;=599 single column. Measured in synthesis with headless Chrome 1440x900: <code>scrollWidth &gt; innerWidth</code> = false.</p>
 <p>SwiftUI mapping: <code>NavigationSplitView</code> + <code>.inspector</code> (macOS 14) + 24pt status <code>HStack</code>. Tokens become a generated <code>Theme.swift</code> (M8 step 2), never hand-copied.</p>
 <h3 id="94-html-mockup-required-features-and-where-they-live">9.4 HTML mockup: required features and where they live</h3>
 <p>File: <code>kmp-ai-studio/apps/macos/mockup/index.html</code>, 143,110 bytes, built by <code>src/build.py</code> (inline CSS/JS/SVG + all locale JSON). Build output (measured): <code>OK: wrote .../index.html (143110 bytes); no external URLs</code>.</p>
-<table>
+<div class="tbl"><table>
 <thead>
 <tr>
 <th>Required feature</th>
@@ -3359,13 +3577,13 @@ Not built: editor, Swift support, Instruments, Layout Inspector, remote dev, set
 <td>3 symbols present in DOM</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>Console errors after the synthesis fix: 0 (before: 6, see 9.6).</p>
 <h3 id="95-mascot-berilo-pt-br-es-beryl-en">9.5 Mascot: Berilo (pt-BR, es) / Beryl (en)</h3>
 <p>Original hexagonal beryl crystal: 6 facets with white/black overlays over <code>--c-primary</code>, face plate at 12% white (<code>mascot.svg.html</code>). Moods: neutral (round eyes, small smile), thinking (eyes up-right, raised brow, three animated citrine dots), success (arc eyes, open smile, citrine cheeks and spark). Colors are tokens, so the mascot follows the theme. Eye contrast 10.03:1 dark, 5.28:1 light.</p>
 <p>Coucou is the charisma reference only. Coucou draws its mascot in code (<code>NotchBuddy/Sources/App/BotCanvasView.swift:4,24,29</code> @ coucou f374e781: <code>TimelineView(.animation(minimumInterval:...))</code> driving a <code>Canvas</code>); we copy the technique for the SwiftUI port, not the art; Coucou's <code>LICENSE-ASSETS.md</code> reserves name, art and sounds.</p>
 <p>Usage guide (full: <code>kmp-ai-studio/docs/mascot.md</code>):</p>
-<table>
+<div class="tbl"><table>
 <thead>
 <tr>
 <th>Where</th>
@@ -3405,10 +3623,10 @@ Not built: editor, Swift support, Instruments, Layout Inspector, remote dev, set
 <td>56</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>Never in GenUI components, code blocks or destructive confirmations. Minimum 24px with face [INFERENCE: below 24 the face collapses; validate by rendering at 16 and 24px].</p>
 <p>Voice per locale (native copy from <code>locales/*.json</code>, verbatim):</p>
-<table>
+<div class="tbl"><table>
 <thead>
 <tr>
 <th>Locale</th>
@@ -3441,7 +3659,7 @@ Not built: editor, Swift support, Instruments, Layout Inspector, remote dev, set
 <td>"Listo, quedó bien."</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h3 id="96-changes-made-during-synthesis">9.6 Changes made during synthesis</h3>
 <ol>
 <li>SVG defect: <code>mascot.svg.html:14</code> used <code>&lt;polyline points="48,10 48,49 81.9,29.5 M48,49 ..."&gt;</code>. <code>M</code> is not valid in <code>points</code>; Chrome logged 6 errors (<code>&lt;polyline&gt; attribute points: Expected number</code>). Replaced with <code>&lt;path d="M48,10 L48,49 L81.9,29.5 M48,49 L48,88 M48,49 L14.1,29.5"&gt;</code>. After rebuild: 0 console errors.</li>
@@ -3473,7 +3691,7 @@ Not built: editor, Swift support, Instruments, Layout Inspector, remote dev, set
 <h2 id="10-ui-i18n-spec-with-locale-dictionaries">10. UI i18n spec with locale dictionaries</h2>
 <p>Decision: ADR 0011. Implementation: <code>kmp-ai-studio/locales/*.json</code> (shared by the app and the mockup), <code>kmp-ai-studio/packages/i18n</code> (L10nKit, Swift), <code>apps/macos/mockup/src/app.js:37-70</code> (JS runtime of the same subset). Milestone: <code>specs/M9-ui-i18n.md</code>.</p>
 <h3 id="101-evidence-from-the-surveyed-tools">10.1 Evidence from the surveyed tools</h3>
-<table>
+<div class="tbl"><table>
 <thead>
 <tr>
 <th>Tool</th>
@@ -3508,7 +3726,7 @@ Not built: editor, Swift support, Instruments, Layout Inspector, remote dev, set
 <td>adopted, moved to repo root</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h3 id="102-dictionary-schema">10.2 Dictionary schema</h3>
 <p>One file per locale: <code>locales/&lt;bcp47&gt;.json</code>, flat dot-separated keys, string values only, <code>meta.name</code> names the locale in its own language. Measured 2026-12-02: 3 files, 226 keys each, 6 plural keys.</p>
 <pre><code class="language-json">{ &quot;meta.name&quot;: &quot;Português (Brasil)&quot;,
@@ -3518,7 +3736,7 @@ Not built: editor, Swift support, Instruments, Layout Inspector, remote dev, set
 </code></pre>
 <p>Key naming: <code>&lt;area&gt;.&lt;element&gt;[.&lt;variant&gt;]</code>, areas match UI regions (<code>tb</code> titlebar, <code>rail</code>, <code>sb</code> sidebar, <code>chat</code>, <code>rounds</code>, <code>cost</code>, <code>dev</code>, <code>gu</code> GenUI, <code>set</code> settings, <code>pal</code> palette, <code>mascot</code>). No sentence fragments: whole sentences with placeholders, so translators can reorder.</p>
 <h3 id="103-message-syntax-icu-subset">10.3 Message syntax (ICU subset)</h3>
-<table>
+<div class="tbl"><table>
 <thead>
 <tr>
 <th>Form</th>
@@ -3543,9 +3761,9 @@ Not built: editor, Swift support, Instruments, Layout Inspector, remote dev, set
 <td>string selection</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>CLDR cardinal rules used (unicode-org/cldr <code>common/supplemental/plurals.xml</code>, fetched 2026-12-02, verbatim conditions):</p>
-<table>
+<div class="tbl"><table>
 <thead>
 <tr>
 <th>Locale</th>
@@ -3580,7 +3798,7 @@ Not built: editor, Swift support, Instruments, Layout Inspector, remote dev, set
 <td></td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>Consequence: pt-BR strings that must read naturally at zero use <code>=0 {...}</code> (as <code>sb.sessions</code> does). Implemented in <code>packages/i18n/Sources/L10nKit/PluralRules.swift</code>, tested in <code>PluralRulesTests</code> (pt-BR 0/1/1.5/2/1,000,000; pt-PT; en; es).</p>
 <h3 id="104-numbers-currency-dates">10.4 Numbers, currency, dates</h3>
 <ul>
@@ -3642,7 +3860,7 @@ Proof: track-design ran this with a throwaway <code>fr.json</code> (build 151,17
 <h2 id="11-macos-blueprint-plus-phased-mvp">11. macOS blueprint plus phased MVP</h2>
 <p>Repo docs: <code>kmp-ai-studio/docs/architecture.md</code>, <code>docs/milestones.md</code>, <code>docs/mvp-1000-devs.md</code>. Decisions: ADR 0001 (native SwiftUI), 0002 (store), 0008 (telemetry and privacy). Specs: <code>specs/M0-repo-and-adrs.md</code>, <code>specs/M1-chat.md</code>.</p>
 <h3 id="111-why-native-swiftui-adr-0001">11.1 Why native SwiftUI (ADR 0001)</h3>
-<table>
+<div class="tbl"><table>
 <thead>
 <tr>
 <th>Evidence</th>
@@ -3671,7 +3889,7 @@ Proof: track-design ran this with a throwaway <code>fr.json</code> (build 151,17
 <td>track-chat-a sections 2.2, 2.5</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>Decision: one SwiftUI process, macOS 14+, Foundation-only Swift packages for all logic. Alternatives rejected: Electron (footprint, native modules needed anyway for ScreenCaptureKit, Keychain, TCC), Tauri 2 (still a web UI plus a Rust side for macOS-only features; kept as the Windows/Linux path), Compose Multiplatform desktop (JVM startup and memory [INFERENCE; validate with a packaged hello-world]), Coucou-style TypeScript sidecar (second runtime to sign and update).</p>
 <h3 id="112-process-model-and-modules">11.2 Process model and modules</h3>
 <pre><code>+---------------------------------------- KMPAIStudio.app (SwiftUI, macOS 14+) ----------------------------------------+
@@ -3687,7 +3905,7 @@ Proof: track-design ran this with a throwaway <code>fr.json</code> (build 151,17
  api.openai.com              codex app-server (JSON-RPC over stdio)                   xcrun simctl, idb / idb_companion
                              ./gradlew, xcodebuild                                    Simulator.app window (capture)
 </code></pre>
-<table>
+<div class="tbl"><table>
 <thead>
 <tr>
 <th>Module</th>
@@ -3722,7 +3940,7 @@ Proof: track-design ran this with a throwaway <code>fr.json</code> (build 151,17
 <td>not built yet; needs a Mac [UNVERIFIED]</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>Provider adapters behind <code>ModelProvider</code> (<code>packages/agent/Sources/AgentKit/AgentLoop.swift:34</code>, <code>func complete(_ request: ModelRequest) async throws -&gt; ModelResponse</code>):
 1. Direct BYOK HTTPS (default). We own the loop, so the round counter and stop reasons are ours (ADR 0003).
 2. <code>claude -p --output-format stream-json</code> subprocess for users on a Claude plan; <code>--max-turns</code> is a second guard (track-chat-a: Paperclip spawns <code>claude -p ... --dangerously-skip-permissions</code> without <code>--max-turns</code>, <code>board-chat.ts:255</code>; we pass it).
@@ -3755,7 +3973,7 @@ Proof: track-design ran this with a throwaway <code>fr.json</code> (build 151,17
 <h3 id="116-packaging-and-updates">11.6 Packaging and updates</h3>
 <p>XcodeGen spec <code>apps/macos/project.yml</code> (XcodeGen license MIT per GitHub license API, accessed 2026-12-02) -&gt; <code>xcodebuild archive</code> -&gt; Developer ID export -&gt; notarize -&gt; staple -&gt; DMG -&gt; Sparkle 2 appcast. Sparkle README: "Updates are verified using EdDSA signatures and Apple Code Signing" (https://github.com/sparkle-project/Sparkle, accessed 2026-12-02). <code>locales/</code> is bundled as a folder resource so adding a locale needs no code change (ADR 0011).</p>
 <h3 id="117-performance-targets-targets-not-measurements">11.7 Performance targets (targets, not measurements)</h3>
-<table>
+<div class="tbl"><table>
 <thead>
 <tr>
 <th>Metric</th>
@@ -3790,9 +4008,9 @@ Proof: track-design ran this with a throwaway <code>fr.json</code> (build 151,17
 <td>DeviceKit frame counter; track-devices section 8 estimates [INFERENCE]</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h3 id="118-milestones-m0-m9">11.8 Milestones M0-M9</h3>
-<table>
+<div class="tbl"><table>
 <thead>
 <tr>
 <th>#</th>
@@ -3885,11 +4103,11 @@ Proof: track-design ran this with a throwaway <code>fr.json</code> (build 151,17
 <td>L10nKit + 3 dictionaries ready</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>Total about 40-47 junior-days. Critical path to closed beta: M0 -&gt; M1 -&gt; M2 -&gt; M4 -&gt; M5 -&gt; M8 -&gt; M9; M3 and M6 in parallel by a second developer.</p>
 <h3 id="119-mvp-plan-for-1000-developers">11.9 MVP plan for 1000 developers</h3>
 <p>Full plan: <code>kmp-ai-studio/docs/mvp-1000-devs.md</code>.</p>
-<table>
+<div class="tbl"><table>
 <thead>
 <tr>
 <th>Phase</th>
@@ -3918,7 +4136,7 @@ Proof: track-design ran this with a throwaway <code>fr.json</code> (build 151,17
 <td>weekly active &gt;= 60% of seats; crash-free &gt;= 99.5%; refund rate &lt; 3%</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>All gates are targets. Crash-free comes from opt-in data; report the opt-in rate with it.</p>
 <p>Server side stays small: website + checkout, license/seat service (offline grace 14 days), Sparkle feed on static hosting, opt-in telemetry and crash endpoints, Team workspace service after GA. Under BYOK, model traffic never passes through our servers.</p>
 <p>Cost at 1000 developers [INFERENCE, arithmetic shown]:
@@ -3954,7 +4172,7 @@ Proof: track-design ran this with a throwaway <code>fr.json</code> (build 151,17
 <p>Repo root: <code>kmp-ai-studio/</code> (generated, not committed; <code>git init</code> is M0 step 1). File list produced by <code>find . -type f</code> on 2026-12-02 (GenUI test fixtures under <code>packages/genui/Tests/GenUIKitTests/Fixtures/</code> omitted: 19 files).</p>
 <h3 id="121-adrs">12.1 ADRs</h3>
 <p>The brief mandates 11 ADRs (0001-0011). ADR 0012 was added because the KMP IDE scope decision constrains M1-M5. Every ADR has the sections Status, Context, Decision, Considered alternatives, Consequences, and Links to code and sources.</p>
-<table>
+<div class="tbl"><table>
 <thead>
 <tr>
 <th>ADR</th>
@@ -4024,11 +4242,11 @@ Proof: track-design ran this with a throwaway <code>fr.json</code> (build 151,17
 <td>No embedded editor or kotlin-lsp in MVP; wizard, preflight, run on Android/iOS, unified logs, "Open in Android Studio/Xcode" for debugging.</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h3 id="122-specs-one-per-milestone">12.2 Specs (one per milestone)</h3>
 <p>Every spec has these sections: Goal, Prerequisites, numbered Steps with commands, Expected result, Troubleshooting, and Definition of Done. Order, dependencies and effort are in section 11.8 and <code>docs/milestones.md</code>.</p>
 <h3 id="123-all-files-109">12.3 All files (109)</h3>
-<table>
+<div class="tbl"><table>
 <thead>
 <tr>
 <th>File</th>
@@ -4473,7 +4691,7 @@ Proof: track-design ran this with a throwaway <code>fr.json</code> (build 151,17
 <td>M9: UI i18n (pt-BR default, plus en and es)</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h3 id="124-verification-of-the-generated-repo">12.4 Verification of the generated repo</h3>
 <p><code>./scripts/test-all.sh</code> output on 2026-12-02 (Linux, Docker <code>swift:latest</code>, Swift 6.4.3):</p>
 <pre><code>agent        PASS  Executed 30 tests, with 0 failures
@@ -4779,7 +4997,7 @@ S18 shared/from-track-*.md (business, chat-a, chat-b, cost, devices) read before
 </ul>
 <h2 id="appendix-a-consolidated-validation-items">Appendix A. Consolidated validation items</h2>
 <p>Rule (from <code>shared/from-orchestrator.md</code>): when a track could not close a gap, the gap becomes a validation item with a command. It is never written as a fact. Each section keeps its own detailed list, as indexed below.</p>
-<table>
+<div class="tbl"><table>
 <thead>
 <tr>
 <th>Section</th>
@@ -4834,9 +5052,9 @@ S18 shared/from-track-*.md (business, chat-a, chat-b, cost, devices) read before
 <td>4</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>Cross-cutting items that block or change decisions:</p>
-<table>
+<div class="tbl"><table>
 <thead>
 <tr>
 <th>#</th>
@@ -4913,4 +5131,9 @@ S18 shared/from-track-*.md (business, chat-a, chat-b, cost, devices) read before
 <td>INPI and USPTO search for "Berilo" and "Beryl" in classes 9 and 42</td>
 </tr>
 </tbody>
-</table></main></body></html>
+</table></div></article></div></main></div><footer class="foot"><span class="sig">Worked out on 2026-12-02. Swap <code>research-brief.md</code> and the same harness studies another topic.</span><a href="report.html">Final report</a><a href="mockup.html">Prototype</a><a href="https://github.com/lomartins/agent-studio">Repository</a></footer><script>
+(()=>{const links=[...document.querySelectorAll('.toc a[href^="#"]')];if(!links.length||!('IntersectionObserver' in window))return;
+const map=new Map(links.map(a=>[decodeURIComponent(a.hash.slice(1)),a]));let cur=null;
+const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){const a=map.get(e.target.id);if(a&&a!==cur){cur&&cur.classList.remove('on');a.classList.add('on');cur=a}}})},{rootMargin:'-80px 0px -70% 0px'});
+map.forEach((a,id)=>{const h=document.getElementById(id);h&&io.observe(h)})})();
+</script></body></html>
