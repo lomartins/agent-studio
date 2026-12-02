@@ -7,6 +7,7 @@ PORT=8771
 mkdir -p "$SITE"
 cp "$CDIR/apps/macos/mockup/index.html" "$SITE/mockup.html"
 cp "$CDIR/docs/assets/favicon.svg" "$SITE/favicon.svg"
+sed -i 's|<head>|<head><link rel="icon" type="image/svg+xml" href="favicon.svg">|' "$SITE/mockup.html"
 python3 - "$CDIR/synth/FINAL-REPORT.md" "$SITE/report.html" <<'EOF'
 import markdown, sys
 src, dst = sys.argv[1], sys.argv[2]
