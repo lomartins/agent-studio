@@ -52,7 +52,7 @@ final class DeviceKitTests: XCTestCase {
         try await c.inject("s1", .text("a b"))
         try await c.inject("s1", .key("KEYCODE_BACK"))
         try await c.openUrl("s1", "myapp://home")
-        try await c.install("s1", path: "/tmp/app.apk")
+        try await c.install("s1", path: "build/app.apk")
         try await c.launch("s1", appId: "com.example.app")
         try await c.shutdown("emulator-5554")
         XCTAssertEqual(r.runs, [
@@ -64,7 +64,7 @@ final class DeviceKitTests: XCTestCase {
             ["adb", "-s", "s1", "shell", "input", "text", "a%sb"],
             ["adb", "-s", "s1", "shell", "input", "keyevent", "KEYCODE_BACK"],
             ["adb", "-s", "s1", "shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "myapp://home"],
-            ["adb", "-s", "s1", "install", "-r", "/tmp/app.apk"],
+            ["adb", "-s", "s1", "install", "-r", "build/app.apk"],
             ["adb", "-s", "s1", "shell", "monkey", "-p", "com.example.app", "-c", "android.intent.category.LAUNCHER", "1"],
             ["adb", "-s", "emulator-5554", "emu", "kill"],
         ])
@@ -120,7 +120,7 @@ final class DeviceKitTests: XCTestCase {
         try await c.inject("U1", .swipe(x1: 1, y1: 2, x2: 3, y2: 4, durationMs: nil))
         try await c.inject("U1", .text("hi"))
         try await c.inject("U1", .key("HOME"))
-        try await c.install("U1", path: "/tmp/A.app")
+        try await c.install("U1", path: "build/A.app")
         try await c.launch("U1", appId: "com.example.ios")
         try Data([1, 2, 3]).write(to: URL(fileURLWithPath: png))
         let shot = try await c.screenshot("U1"); XCTAssertEqual(shot, Data([1, 2, 3]))
@@ -135,7 +135,7 @@ final class DeviceKitTests: XCTestCase {
             ["idb", "ui", "swipe", "--udid", "U1", "1", "2", "3", "4"],
             ["idb", "ui", "text", "--udid", "U1", "hi"],
             ["idb", "ui", "button", "--udid", "U1", "HOME"],
-            ["xcrun", "simctl", "install", "U1", "/tmp/A.app"],
+            ["xcrun", "simctl", "install", "U1", "build/A.app"],
             ["xcrun", "simctl", "launch", "U1", "com.example.ios"],
             ["xcrun", "simctl", "io", "U1", "screenshot", png],
         ])

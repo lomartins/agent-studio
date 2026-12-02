@@ -2210,7 +2210,7 @@ Not built: editor, Swift support, Instruments, Layout Inspector, remote dev, set
 <ol>
 <li>Accept the kotlin-lsp EULA yourself, run the <code>initialize</code>/<code>hover</code> trace in <code>iosMain</code> (5.5).</li>
 <li><code>./gradlew :composeApp:assembleDebug --console=plain</code> on a generated KMP project (Gradle missing on the research host).</li>
-<li>Mac: <code>xcrun simctl help io</code>, <code>list devices available -j</code>, <code>boot</code>, <code>io booted screenshot /tmp/a.png</code>.</li>
+<li>Mac: <code>xcrun simctl help io</code>, <code>list devices available -j</code>, <code>boot</code>, <code>io booted screenshot screen.png</code>.</li>
 <li>Trace child processes of <code>intellij-server --stdio</code> to settle the shell-out question.</li>
 <li>Interview 5 KMP developers to validate the 90 % workflow.</li>
 <li>Copilot third-party backend use: read GitHub Copilot product terms (not done).</li>
@@ -5068,7 +5068,7 @@ S18 shared/from-track-*.md (business, chat-a, chat-b, cost, devices) read before
 <td>V1</td>
 <td>iOS runtime: <code>xcrun simctl io booted screenshot</code>, <code>simctl openurl</code>, <code>log stream</code>, idb input latency, ScreenCaptureKit capture of the Simulator window</td>
 <td>M5, ADR 0006</td>
-<td>on a Mac with Xcode: <code>xcrun simctl boot "iPhone 16" &amp;&amp; time xcrun simctl io booted screenshot /tmp/s.png</code>; <code>idb ui tap 100 200</code>; DeviceKit iOS adapter integration test</td>
+<td>on a Mac with Xcode: <code>xcrun simctl boot "iPhone 16" &amp;&amp; time xcrun simctl io booted screenshot screen.png</code>; <code>idb ui tap 100 200</code>; DeviceKit iOS adapter integration test</td>
 </tr>
 <tr>
 <td>V2</td>

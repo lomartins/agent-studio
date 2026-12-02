@@ -805,7 +805,7 @@ Not built: editor, Swift support, Instruments, Layout Inspector, remote dev, set
 
 1. Accept the kotlin-lsp EULA yourself, run the `initialize`/`hover` trace in `iosMain` (5.5).
 2. `./gradlew :composeApp:assembleDebug --console=plain` on a generated KMP project (Gradle missing on the research host).
-3. Mac: `xcrun simctl help io`, `list devices available -j`, `boot`, `io booted screenshot /tmp/a.png`.
+3. Mac: `xcrun simctl help io`, `list devices available -j`, `boot`, `io booted screenshot screen.png`.
 4. Trace child processes of `intellij-server --stdio` to settle the shell-out question.
 5. Interview 5 KMP developers to validate the 90 % workflow.
 6. Copilot third-party backend use: read GitHub Copilot product terms (not done).
@@ -2160,7 +2160,7 @@ Cross-cutting items that block or change decisions:
 
 | # | Item | Blocks | How to validate |
 |---|---|---|---|
-| V1 | iOS runtime: `xcrun simctl io booted screenshot`, `simctl openurl`, `log stream`, idb input latency, ScreenCaptureKit capture of the Simulator window | M5, ADR 0006 | on a Mac with Xcode: `xcrun simctl boot "iPhone 16" && time xcrun simctl io booted screenshot /tmp/s.png`; `idb ui tap 100 200`; DeviceKit iOS adapter integration test |
+| V1 | iOS runtime: `xcrun simctl io booted screenshot`, `simctl openurl`, `log stream`, idb input latency, ScreenCaptureKit capture of the Simulator window | M5, ADR 0006 | on a Mac with Xcode: `xcrun simctl boot "iPhone 16" && time xcrun simctl io booted screenshot screen.png`; `idb ui tap 100 200`; DeviceKit iOS adapter integration test |
 | V2 | App shell builds and is notarizable | M1, ADR 0001 | `cd kmp-ai-studio/apps/macos && xcodegen generate && xcodebuild -scheme KMPAIStudio -destination 'platform=macOS' build`; then `xcrun notarytool submit --wait` on an archive |
 | V3 | KMP import through kotlin-lsp | ADR 0012 (scope stays "no embedded LSP" until it passes) | accept the EULA, open a KMP sample in VS Code with the kotlin-lsp VSIX, check go-to-definition across `commonMain`/`iosMain` |
 | V4 | Copilot terms for third-party use and seat prices (docs URL returned 404) | ADR 0007 Copilot integration | re-fetch the GitHub Copilot product-specific terms and plan pages; record the URL and access date in `docs/business-plans.md` |

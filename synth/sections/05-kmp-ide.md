@@ -127,7 +127,7 @@ Not built: editor, Swift support, Instruments, Layout Inspector, remote dev, set
 
 1. Accept the kotlin-lsp EULA yourself, run the `initialize`/`hover` trace in `iosMain` (5.5).
 2. `./gradlew :composeApp:assembleDebug --console=plain` on a generated KMP project (Gradle missing on the research host).
-3. Mac: `xcrun simctl help io`, `list devices available -j`, `boot`, `io booted screenshot /tmp/a.png`.
+3. Mac: `xcrun simctl help io`, `list devices available -j`, `boot`, `io booted screenshot screen.png`.
 4. Trace child processes of `intellij-server --stdio` to settle the shell-out question.
 5. Interview 5 KMP developers to validate the 90 % workflow.
 6. Copilot third-party backend use: read GitHub Copilot product terms (not done).

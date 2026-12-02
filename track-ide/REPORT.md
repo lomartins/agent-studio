@@ -344,7 +344,7 @@ Minimal UX (maps to M4, M5, M6):
 Do not build: editor, Swift support, Instruments, Layout Inspector, remote dev, settings sync, marketplace.
 
 ## 9. Runtime gaps and validation commands
-- kotlin-lsp KMP import: section 6.4 command. - Gradle: `./gradlew :composeApp:assembleDebug --console=plain` (gradle missing on this host). - iOS: `xcrun simctl list devices available -j; xcrun simctl boot <udid>; xcrun simctl io booted screenshot /tmp/a.png`. - Android emulator: `emulator -avd owo_dev -no-window -no-audio -grpc 8554` then `adb wait-for-device` (emulator-5554 was "offline" at probe time). - VS Code agent round limit: `code --list-extensions` then set `chat.agent.maxRequests` and count requests. - Copilot terms for third-party use: read the GitHub Copilot product terms page; not done.
+- kotlin-lsp KMP import: section 6.4 command. - Gradle: `./gradlew :composeApp:assembleDebug --console=plain` (gradle missing on this host). - iOS: `xcrun simctl list devices available -j; xcrun simctl boot <udid>; xcrun simctl io booted screenshot screen.png`. - Android emulator: `emulator -avd owo_dev -no-window -no-audio -grpc 8554` then `adb wait-for-device` (emulator-5554 was "offline" at probe time). - VS Code agent round limit: `code --list-extensions` then set `chat.agent.maxRequests` and count requests. - Copilot terms for third-party use: read the GitHub Copilot product terms page; not done.
 
 ## 10. Copy / adapt / avoid (for W8)
 Copy: 11-part layout vocabulary; `when`-context keybindings; configuration scopes for rounds; MCP Apps host context (theme variables + locale); AHP-like chat event vocabulary; Continue-at-limit UX with 1.5x extension; lazy activation by event.

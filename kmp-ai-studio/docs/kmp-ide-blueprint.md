@@ -42,6 +42,6 @@ Embedded editor, Swift support (JetBrains discontinued it in the KMP plugin, blo
 
 1. kotlin-lsp trace in `iosMain` after accepting the EULA yourself.
 2. `./gradlew :composeApp:assembleDebug --console=plain` on a generated project.
-3. On a Mac: `xcrun simctl help io`, `list devices available -j`, `boot`, `io booted screenshot /tmp/a.png`.
+3. On a Mac: `xcrun simctl help io`, `list devices available -j`, `boot`, `io booted screenshot screen.png`.
 4. Template endpoint stability at kmp.jetbrains.com.
 5. Interview 5 KMP developers.
