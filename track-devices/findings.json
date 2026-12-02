@@ -10,7 +10,7 @@
     "avdmanager": "present (cmdline-tools/latest)",
     "sdkmanager": "present",
     "java": "OpenJDK 17.0.21.1",
-    "note": "Android SDK at /home/lomartins/Android/Sdk (Linux host); simctl is macOS-only and was NOT run locally"
+    "note": "Android SDK at ~/Android/Sdk (Linux host); simctl is macOS-only and was NOT run locally"
   },
   "findings": [
     {

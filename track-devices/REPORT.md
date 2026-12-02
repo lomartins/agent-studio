@@ -12,9 +12,9 @@ Evidence standard: every claim carries `path:line` (cloned code / local CLI outp
 Local toolchain (executed on the research Linux host, 2026-12-02):
 
 ```
-adb        1.0.41 (37.0.0-14910828)   /home/lomartins/Android/Sdk/platform-tools/adb
+adb        1.0.41 (37.0.0-14910828)   ~/Android/Sdk/platform-tools/adb
 scrcpy     5.0.1                      /usr/bin/scrcpy
-emulator   36.5.11.0 (build 15261927) /home/lomartins/Android/Sdk/emulator/emulator
+emulator   36.5.11.0 (build 15261927) ~/Android/Sdk/emulator/emulator
 java       OpenJDK 17.0.21.1
 ```
 

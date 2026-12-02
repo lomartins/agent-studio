@@ -3,7 +3,7 @@
 All sources verified 2026-12-02 unless noted. Primary sources (code/CLI output) first, web second.
 
 ## Local tool output (executed on the Linux research host)
-- S-L1  `adb version`  -> Android Debug Bridge 1.0.41, Version 37.0.0-14910828 (path /home/lomartins/Android/Sdk/platform-tools/adb)
+- S-L1  `adb version`  -> Android Debug Bridge 1.0.41, Version 37.0.0-14910828 (path ~/Android/Sdk/platform-tools/adb)
 - S-L2  `scrcpy --version` -> 5.0.1 <https://github.com/Genymobile/scrcpy>
 - S-L3  `emulator -version` -> Android emulator version 36.5.11.0 (build_id 15261927)
 - S-L4  `emulator -help` / `-help-all` -> gRPC/WebRTC/headless flag reference (captured; see findings A7-A10)

@@ -119,10 +119,10 @@ audit_events(id TEXT PK, workspace_id, actor, action, before_json, after_json, i
 
 ### Sources used in this section
 
-- `/home/lomartins/research/agent-studio/track-business/REPORT.md` sections 1-9a, `sources.md` S1-S18
-- `/home/lomartins/research/agent-studio/track-cost/REPORT.md` sections 5.1, 5.2, 11
-- `/home/lomartins/research/agent-studio/track-chat-b/REPORT.md` (Coucou `CLIRelay.swift:130-178`, BYOK facts)
-- `/home/lomartins/research/agent-studio/track-ide/REPORT.md` (`claudeProxyService.ts:62-72`)
+- ` track-business/REPORT.md` sections 1-9a, `sources.md` S1-S18
+- ` track-cost/REPORT.md` sections 5.1, 5.2, 11
+- ` track-chat-b/REPORT.md` (Coucou `CLIRelay.swift:130-178`, BYOK facts)
+- ` track-ide/REPORT.md` (`claudeProxyService.ts:62-72`)
 - `kmp-ai-studio/packages/agent/Sources/AgentKit/{Money,UsageEvent,PriceTable,CostEstimator}.swift`, `Resources/price-table.json`
 - URLs accessed 2026-12-02: claude.com/pricing, claude.com/pricing/team, claude.com/pricing/enterprise, platform.claude.com/docs/en/about-claude/pricing, chatgpt.com/business/pricing, docs.github.com/en/copilot/get-started/plans, anthropic.com/legal/commercial-terms, openai.com/policies/business-terms
 

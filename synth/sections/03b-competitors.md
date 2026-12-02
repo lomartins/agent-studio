@@ -1,6 +1,6 @@
 ### 3.7 Competitors: Continue, Open WebUI, LibreChat
 
-Method: `git clone --depth 1` of each repo into `/home/lomartins/.hermes/cache/scratch/competitors/` on 2026-12-02, then `rg`/`grep` with the file:line citations below. Paths are relative to each clone root at the pinned SHA. No app was run; flows are static reads. No earlier track covered these three, so everything here is first-hand and carries confidence "medium" (single pass, no runtime). Note: the brief's `rg -niE` fails because `-E` is the encoding flag in ripgrep; the regex was run as `rg -ni '<regex>'` instead (`max_?(turns|iterations|steps|tool_?calls)|maxIterations|recursion_?limit`).
+Method: `git clone --depth 1` of each repo into `~/.hermes/cache/scratch/competitors/` on 2026-12-02, then `rg`/`grep` with the file:line citations below. Paths are relative to each clone root at the pinned SHA. No app was run; flows are static reads. No earlier track covered these three, so everything here is first-hand and carries confidence "medium" (single pass, no runtime). Note: the brief's `rg -niE` fails because `-E` is the encoding flag in ripgrep; the regex was run as `rg -ni '<regex>'` instead (`max_?(turns|iterations|steps|tool_?calls)|maxIterations|recursion_?limit`).
 
 #### 3.7.0 Comparison table
 
@@ -66,7 +66,7 @@ Method: `git clone --depth 1` of each repo into `/home/lomartins/.hermes/cache/s
 
 ### Sources used in this section
 
-- `/home/lomartins/.hermes/cache/scratch/competitors/{continue,open-webui,LibreChat}` shallow clones, HEAD SHAs and dates above, command log in this section (accessed 2026-12-02).
+- `~/.hermes/cache/scratch/competitors/{continue,open-webui,LibreChat}` shallow clones, HEAD SHAs and dates above, command log in this section (accessed 2026-12-02).
 - Local files cited inline by `path:line` relative to each clone root.
 
 <!-- section complete -->

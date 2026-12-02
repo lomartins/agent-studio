@@ -378,10 +378,10 @@ Short form; the IDE subsystems are in section 5.
 
 ### Sources used in this section
 
-- `/home/lomartins/research/agent-studio/track-chat-a/REPORT.md` (sections 0-7), `shared/from-track-chat-a.md`
-- `/home/lomartins/research/agent-studio/track-chat-b/REPORT.md` (sections 0-10, probes 8a/8b), `shared/from-track-chat-b.md`
-- `/home/lomartins/research/agent-studio/track-ide/REPORT.md` sections 2, 3, 4.6, 5
-- `/home/lomartins/research/agent-studio/synth/decisions.md` (B4-B7, B9, B12-B14, C4, C5, C8)
+- ` track-chat-a/REPORT.md` (sections 0-7), `shared/from-track-chat-a.md`
+- ` track-chat-b/REPORT.md` (sections 0-10, probes 8a/8b), `shared/from-track-chat-b.md`
+- ` track-ide/REPORT.md` sections 2, 3, 4.6, 5
+- ` synth/decisions.md` (B4-B7, B9, B12-B14, C4, C5, C8)
 - License files fetched 2026-12-02 with `curl -sL https://raw.githubusercontent.com/<owner>/<repo>/<commit>/LICENSE | head -5` for nightly-labs/openbot, paperclipai/paperclip, openai/codex, Louis-CFM/coucou (+ `LICENSE-ASSETS.md`)
 - https://code.claude.com/docs/en/desktop and `.../hooks` (as cited by track-chat-b, accessed 2026-12-02); https://learn.chatgpt.com/docs/app (accessed 2026-12-02 via track-chat-b)
 

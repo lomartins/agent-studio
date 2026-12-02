@@ -209,7 +209,7 @@ turnLimit write 80 / read 25 ; timeLimitMs write 60 min / read 20 min
 ```
 Codex handshake, observed on the wire (stdout of `codex app-server`, trimmed):
 ```
-{"id":1,"result":{"userAgent":"w2-probe/0.128.0 (Arch Linux Rolling Release; x86_64) ...","codexHome":"/home/lomartins/.codex","platformFamily":"unix","platformOs":"linux"}}
+{"id":1,"result":{"userAgent":"w2-probe/0.128.0 (Arch Linux Rolling Release; x86_64) ...","codexHome":"~/.codex","platformFamily":"unix","platformOs":"linux"}}
 {"method":"remoteControl/status/changed","params":{"status":"disabled","environmentId":null}}
 ```
 Claude headless trace, `claude -p ... --max-turns 1` (events in order): `system/init -> assistant(tool_use Bash) -> rate_limit_event -> user(tool_result) -> result{subtype:error_max_turns, num_turns:2, terminal_reason:max_turns, total_cost_usd:0.00076}`.

@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><link rel="icon" type="image/svg+xml" href="../assets/favicon.svg"><meta name="viewport" content="width=device-width,initial-scale=1"><title>W5 devices report</title><style>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>W5 devices report</title><style>
 :root{color-scheme:dark;--bg:#0d1117;--card:#161b22;--line:#30363d;--fg:#e6edf3;--mut:#8b949e;--acc:#2dd4a7;--link:#58a6ff}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,Segoe UI,sans-serif;line-height:1.6}
@@ -23,9 +23,9 @@ Scope: reverse-engineer the practical paths to mirror and control Android (emula
 <hr />
 <h2 id="1-method-and-versions">1. Method and versions</h2>
 <p>Local toolchain (executed on the research Linux host, 2026-12-02):</p>
-<pre><code>adb        1.0.41 (37.0.0-14910828)   /home/lomartins/Android/Sdk/platform-tools/adb
+<pre><code>adb        1.0.41 (37.0.0-14910828)   ~/Android/Sdk/platform-tools/adb
 scrcpy     5.0.1                      /usr/bin/scrcpy
-emulator   36.5.11.0 (build 15261927) /home/lomartins/Android/Sdk/emulator/emulator
+emulator   36.5.11.0 (build 15261927) ~/Android/Sdk/emulator/emulator
 java       OpenJDK 17.0.21.1
 </code></pre>
 <p><code>simctl</code> is macOS-only and was NOT run locally; its behaviour is cited from Apple's archive docs and cross-checked against the Claude Desktop static read in <code>track-chat-b/REPORT.md</code> (S-50). scrcpy was cloned at commit <code>c939183a7cdca4599cee337e60bc0e147b6c9828</code> (2026-11-19, v5.0.1) and reverse-engineered. The emulator gRPC surface is cited from <code>emulator_controller.proto</code> (commit <code>2d138df</code>, 2026-06-28). iOS streaming is cross-checked against the SimStream reference implementation (commit <code>e42485c</code>, 2026-05-23).</p>

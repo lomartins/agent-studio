@@ -3,12 +3,12 @@
 apps/macos/mockup/index.html, between the <script id="kc-data"> markers.
 
 Usage: python3 embed-kotlinconf.py [/path/to/kotlinconf-app]
-Default source: /tmp/kotlinconf-app (git clone --depth 1 https://github.com/JetBrains/kotlinconf-app).
+Default source: .tmp/kotlinconf-app (git clone --depth 1 https://github.com/JetBrains/kotlinconf-app).
 """
 import difflib, json, os, re, subprocess, sys
 from pathlib import Path
 
-SRC = Path(sys.argv[1] if len(sys.argv) > 1 else "/tmp/kotlinconf-app")
+SRC = Path(sys.argv[1] if len(sys.argv) > 1 else str(Path(__file__).resolve().parent / ".tmp" / "kotlinconf-app"))
 HTML = Path(__file__).resolve().parent.parent / "index.html"
 PKG = "org/jetbrains/kotlinconf"
 

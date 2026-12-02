@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><link rel="icon" type="image/svg+xml" href="../assets/favicon.svg"><meta name="viewport" content="width=device-width,initial-scale=1"><title>W2 chat-b report</title><style>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>W2 chat-b report</title><style>
 :root{color-scheme:dark;--bg:#0d1117;--card:#161b22;--line:#30363d;--fg:#e6edf3;--mut:#8b949e;--acc:#2dd4a7;--link:#58a6ff}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,Segoe UI,sans-serif;line-height:1.6}
@@ -297,7 +297,7 @@ Avoid: 4-5k LOC single files; Google and OpenAI chat without streaming (<code>Cl
 <pre><code>turnLimit write 80 / read 25 ; timeLimitMs write 60 min / read 20 min
 </code></pre>
 <p>Codex handshake, observed on the wire (stdout of <code>codex app-server</code>, trimmed):</p>
-<pre><code>{&quot;id&quot;:1,&quot;result&quot;:{&quot;userAgent&quot;:&quot;w2-probe/0.128.0 (Arch Linux Rolling Release; x86_64) ...&quot;,&quot;codexHome&quot;:&quot;/home/lomartins/.codex&quot;,&quot;platformFamily&quot;:&quot;unix&quot;,&quot;platformOs&quot;:&quot;linux&quot;}}
+<pre><code>{&quot;id&quot;:1,&quot;result&quot;:{&quot;userAgent&quot;:&quot;w2-probe/0.128.0 (Arch Linux Rolling Release; x86_64) ...&quot;,&quot;codexHome&quot;:&quot;~/.codex&quot;,&quot;platformFamily&quot;:&quot;unix&quot;,&quot;platformOs&quot;:&quot;linux&quot;}}
 {&quot;method&quot;:&quot;remoteControl/status/changed&quot;,&quot;params&quot;:{&quot;status&quot;:&quot;disabled&quot;,&quot;environmentId&quot;:null}}
 </code></pre>
 <p>Claude headless trace, <code>claude -p ... --max-turns 1</code> (events in order): <code>system/init -&gt; assistant(tool_use Bash) -&gt; rate_limit_event -&gt; user(tool_result) -&gt; result{subtype:error_max_turns, num_turns:2, terminal_reason:max_turns, total_cost_usd:0.00076}</code>.</p>

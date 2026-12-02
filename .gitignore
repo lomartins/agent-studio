@@ -1,3 +1,6 @@
+logs/
+site/
+apps/macos/mockup/tools/.tmp/
 logs/.pid-*
 __pycache__/
 *.pyc

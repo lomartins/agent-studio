@@ -140,8 +140,8 @@ Not built: editor, Swift support, Instruments, Layout Inspector, remote dev, set
 
 ### Sources used in this section
 
-- `/home/lomartins/research/agent-studio/track-ide/REPORT.md` (sections 0-11), `findings.json`, `notes/android-studio-factsheet.md`, `notes/xcode-factsheet.md`
-- `/home/lomartins/research/agent-studio/track-devices/REPORT.md` section 8
+- ` track-ide/REPORT.md` (sections 0-11), `findings.json`, `notes/android-studio-factsheet.md`, `notes/xcode-factsheet.md`
+- ` track-devices/REPORT.md` section 8
 - Local clones `~/.hermes/cache/scratch/ide-src/{vscode,kotlin-lsp}` (searches 2026-12-02)
 - URLs accessed 2026-12-02: https://developer.android.com/studio/debug/logcat, https://code.visualstudio.com/docs/editor/extension-marketplace, https://kmp.jetbrains.com, https://developer.apple.com/programs
 

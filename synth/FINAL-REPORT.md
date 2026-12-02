@@ -470,16 +470,16 @@ Short form; the IDE subsystems are in section 5.
 
 ### Sources used in this section
 
-- `/home/lomartins/research/agent-studio/track-chat-a/REPORT.md` (sections 0-7), `shared/from-track-chat-a.md`
-- `/home/lomartins/research/agent-studio/track-chat-b/REPORT.md` (sections 0-10, probes 8a/8b), `shared/from-track-chat-b.md`
-- `/home/lomartins/research/agent-studio/track-ide/REPORT.md` sections 2, 3, 4.6, 5
-- `/home/lomartins/research/agent-studio/synth/decisions.md` (B4-B7, B9, B12-B14, C4, C5, C8)
+- ` track-chat-a/REPORT.md` (sections 0-7), `shared/from-track-chat-a.md`
+- ` track-chat-b/REPORT.md` (sections 0-10, probes 8a/8b), `shared/from-track-chat-b.md`
+- ` track-ide/REPORT.md` sections 2, 3, 4.6, 5
+- ` synth/decisions.md` (B4-B7, B9, B12-B14, C4, C5, C8)
 - License files fetched 2026-12-02 with `curl -sL https://raw.githubusercontent.com/<owner>/<repo>/<commit>/LICENSE | head -5` for nightly-labs/openbot, paperclipai/paperclip, openai/codex, Louis-CFM/coucou (+ `LICENSE-ASSETS.md`)
 - https://code.claude.com/docs/en/desktop and `.../hooks` (as cited by track-chat-b, accessed 2026-12-02); https://learn.chatgpt.com/docs/app (accessed 2026-12-02 via track-chat-b)
 
 ### 3.7 Competitors: Continue, Open WebUI, LibreChat
 
-Method: `git clone --depth 1` of each repo into `/home/lomartins/.hermes/cache/scratch/competitors/` on 2026-12-02, then `rg`/`grep` with the file:line citations below. Paths are relative to each clone root at the pinned SHA. No app was run; flows are static reads. No earlier track covered these three, so everything here is first-hand and carries confidence "medium" (single pass, no runtime). Note: the brief's `rg -niE` fails because `-E` is the encoding flag in ripgrep; the regex was run as `rg -ni '<regex>'` instead (`max_?(turns|iterations|steps|tool_?calls)|maxIterations|recursion_?limit`).
+Method: `git clone --depth 1` of each repo into `~/.hermes/cache/scratch/competitors/` on 2026-12-02, then `rg`/`grep` with the file:line citations below. Paths are relative to each clone root at the pinned SHA. No app was run; flows are static reads. No earlier track covered these three, so everything here is first-hand and carries confidence "medium" (single pass, no runtime). Note: the brief's `rg -niE` fails because `-E` is the encoding flag in ripgrep; the regex was run as `rg -ni '<regex>'` instead (`max_?(turns|iterations|steps|tool_?calls)|maxIterations|recursion_?limit`).
 
 #### 3.7.0 Comparison table
 
@@ -545,7 +545,7 @@ Method: `git clone --depth 1` of each repo into `/home/lomartins/.hermes/cache/s
 
 ### Sources used in this section
 
-- `/home/lomartins/.hermes/cache/scratch/competitors/{continue,open-webui,LibreChat}` shallow clones, HEAD SHAs and dates above, command log in this section (accessed 2026-12-02).
+- `~/.hermes/cache/scratch/competitors/{continue,open-webui,LibreChat}` shallow clones, HEAD SHAs and dates above, command log in this section (accessed 2026-12-02).
 - Local files cited inline by `path:line` relative to each clone root.
 
 ## 4. Unified business model plus plan table
@@ -669,10 +669,10 @@ audit_events(id TEXT PK, workspace_id, actor, action, before_json, after_json, i
 
 ### Sources used in this section
 
-- `/home/lomartins/research/agent-studio/track-business/REPORT.md` sections 1-9a, `sources.md` S1-S18
-- `/home/lomartins/research/agent-studio/track-cost/REPORT.md` sections 5.1, 5.2, 11
-- `/home/lomartins/research/agent-studio/track-chat-b/REPORT.md` (Coucou `CLIRelay.swift:130-178`, BYOK facts)
-- `/home/lomartins/research/agent-studio/track-ide/REPORT.md` (`claudeProxyService.ts:62-72`)
+- ` track-business/REPORT.md` sections 1-9a, `sources.md` S1-S18
+- ` track-cost/REPORT.md` sections 5.1, 5.2, 11
+- ` track-chat-b/REPORT.md` (Coucou `CLIRelay.swift:130-178`, BYOK facts)
+- ` track-ide/REPORT.md` (`claudeProxyService.ts:62-72`)
 - `kmp-ai-studio/packages/agent/Sources/AgentKit/{Money,UsageEvent,PriceTable,CostEstimator}.swift`, `Resources/price-table.json`
 - URLs accessed 2026-12-02: claude.com/pricing, claude.com/pricing/team, claude.com/pricing/enterprise, platform.claude.com/docs/en/about-claude/pricing, chatgpt.com/business/pricing, docs.github.com/en/copilot/get-started/plans, anthropic.com/legal/commercial-terms, openai.com/policies/business-terms
 
@@ -818,8 +818,8 @@ Not built: editor, Swift support, Instruments, Layout Inspector, remote dev, set
 
 ### Sources used in this section
 
-- `/home/lomartins/research/agent-studio/track-ide/REPORT.md` (sections 0-11), `findings.json`, `notes/android-studio-factsheet.md`, `notes/xcode-factsheet.md`
-- `/home/lomartins/research/agent-studio/track-devices/REPORT.md` section 8
+- ` track-ide/REPORT.md` (sections 0-11), `findings.json`, `notes/android-studio-factsheet.md`, `notes/xcode-factsheet.md`
+- ` track-devices/REPORT.md` section 8
 - Local clones `~/.hermes/cache/scratch/ide-src/{vscode,kotlin-lsp}` (searches 2026-12-02)
 - URLs accessed 2026-12-02: https://developer.android.com/studio/debug/logcat, https://code.visualstudio.com/docs/editor/extension-marketplace, https://kmp.jetbrains.com, https://developer.apple.com/programs
 
@@ -1696,7 +1696,7 @@ Success metrics: weekly active / seats; turns per active dev; stop-reason mix (`
 
 ## 12. List of generated ADRs and new repo files
 
-Repo root: `/home/lomartins/research/agent-studio/kmp-ai-studio/` (generated, not committed; `git init` is M0 step 1). File list produced by `find . -type f` on 2026-12-02 (GenUI test fixtures under `packages/genui/Tests/GenUIKitTests/Fixtures/` omitted: 19 files).
+Repo root: ` kmp-ai-studio/` (generated, not committed; `git init` is M0 step 1). File list produced by `find . -type f` on 2026-12-02 (GenUI test fixtures under `packages/genui/Tests/GenUIKitTests/Fixtures/` omitted: 19 files).
 
 ### 12.1 ADRs
 
@@ -1995,7 +1995,7 @@ S18 shared/from-track-*.md (business, chat-a, chat-b, cost, devices) read before
 All sources verified 2026-12-02 unless noted. Primary sources (code/CLI output) first, web second.
 
 ##### Local tool output (executed on the Linux research host)
-- S-L1  `adb version`  -> Android Debug Bridge 1.0.41, Version 37.0.0-14910828 (path /home/lomartins/Android/Sdk/platform-tools/adb)
+- S-L1  `adb version`  -> Android Debug Bridge 1.0.41, Version 37.0.0-14910828 (path ~/Android/Sdk/platform-tools/adb)
 - S-L2  `scrcpy --version` -> 5.0.1 <https://github.com/Genymobile/scrcpy>
 - S-L3  `emulator -version` -> Android emulator version 36.5.11.0 (build_id 15261927)
 - S-L4  `emulator -help` / `-help-all` -> gRPC/WebRTC/headless flag reference (captured; see findings A7-A10)

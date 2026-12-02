@@ -1,6 +1,6 @@
 ## 12. List of generated ADRs and new repo files
 
-Repo root: `/home/lomartins/research/agent-studio/kmp-ai-studio/` (generated, not committed; `git init` is M0 step 1). File list produced by `find . -type f` on 2026-12-02 (GenUI test fixtures under `packages/genui/Tests/GenUIKitTests/Fixtures/` omitted: 19 files).
+Repo root: ` kmp-ai-studio/` (generated, not committed; `git init` is M0 step 1). File list produced by `find . -type f` on 2026-12-02 (GenUI test fixtures under `packages/genui/Tests/GenUIKitTests/Fixtures/` omitted: 19 files).
 
 ### 12.1 ADRs
 
