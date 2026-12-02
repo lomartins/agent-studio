@@ -1,0 +1,217 @@
+<!-- Landing demo: an auto-playing, non-interactive recreation of the prototype UI.
+     Injected by scripts/build-docs.py into docs/index.html. No input handling: the window is inert and aria-hidden;
+     the only control is the pause button outside it. Theme values mirror the mockup's tokens. -->
+<style>
+.demo{--side:#163A6B;container-type:inline-size;margin:0}
+.dm{/*THEMES*/}
+.dm{position:relative;height:600px;display:grid;grid-template-columns:44px 214px minmax(0,1fr) 292px;grid-template-rows:40px minmax(0,1fr) 24px;
+background:var(--paper);color:var(--ink);font:13px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI","Adwaita Sans","Noto Sans",sans-serif;
+border-radius:10px;overflow:hidden;box-shadow:0 0 0 1px rgba(0,0,0,.5),0 26px 50px -22px rgba(0,0,0,.9);user-select:none;pointer-events:none;
+transition:background-color .35s,color .35s;font-variant-numeric:tabular-nums;text-align:left}
+.dm *{transition:background-color .35s,color .35s,border-color .35s}
+.dm svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.dm-top{grid-column:1/-1;display:flex;align-items:center;gap:12px;padding:0 12px;background:var(--sheet);border-bottom:1px solid var(--hair)}
+.dm-top .tl{display:flex;gap:7px;width:246px}.dm-top .tl i{width:11px;height:11px;border-radius:50%;background:#FF5F57}
+.dm-top .tl i+i{background:#FEBC2E}.dm-top .tl i+i+i{background:#28C840}
+.dm-seg{display:flex;gap:2px;padding:2px;border:1px solid var(--hair);border-radius:7px;background:var(--paper);margin:0 auto}
+.dm-seg span{padding:3px 12px;border-radius:5px;color:var(--ink-2);font-weight:500}
+.dm-seg span.on{background:var(--sheet);color:var(--ink);box-shadow:0 0 0 1px var(--hair)}
+.dm-top .r{display:flex;align-items:center;gap:8px;color:var(--ink-2)}
+.dm-top .pill{border:1px solid var(--hair);border-radius:999px;padding:2px 10px;font-size:12px}
+.dm-top .ib{width:26px;height:26px;display:grid;place-items:center;border-radius:6px}
+.dm-top .ib.hot{background:color-mix(in srgb,var(--accent) 22%,transparent);color:var(--ink)}
+.dm-rail{grid-row:2/3;grid-column:1;background:var(--side);border-right:1px solid var(--side-2);display:flex;flex-direction:column;align-items:center;gap:6px;padding-top:8px;color:var(--on-side-3)}
+.dm-rail span{width:30px;height:30px;display:grid;place-items:center;border-radius:7px}
+.dm-rail span.on{background:color-mix(in srgb,var(--on-side) 14%,transparent);color:var(--on-side)}
+.dm-list{grid-row:2/3;grid-column:2;background:var(--side);color:var(--on-side);padding:12px 8px;overflow:hidden;border-right:1px solid var(--side-2)}
+.dm-list h4{margin:0 8px 8px;font-size:11.5px;font-weight:600;color:var(--on-side-2);letter-spacing:.01em}
+.dm-list li{list-style:none;display:grid;grid-template-columns:16px minmax(0,1fr);gap:1px 8px;padding:7px 8px;border-radius:7px;font-size:12.5px;animation:none}
+.dm-list ul{margin:0;padding:0}
+.dm-list li b{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dm-list li small{grid-column:2;color:var(--on-side-3);font-size:11px}
+.dm-list li svg{width:13px;height:13px;margin-top:3px;color:var(--on-side-3)}
+.dm-list li.cur{background:color-mix(in srgb,var(--on-side) 13%,transparent)}
+.dm-list li.new{animation:dmIn .45s cubic-bezier(.16,1,.3,1)}
+.dm-list li .spin{color:var(--accent);animation:dmSpin 1s linear infinite}
+.dm-main{grid-row:2/3;grid-column:3;display:flex;flex-direction:column;min-width:0;background:var(--paper)}
+.dm-head{display:flex;align-items:center;gap:10px;padding:10px 20px;border-bottom:1px solid var(--hair);background:var(--sheet);font-weight:600}
+.dm-head .n{font:500 12px ui-monospace,"SF Mono","JetBrains Mono",monospace;color:var(--ink-3)}
+.dm-head .st{margin-left:auto;font-size:11.5px;font-weight:600;border-radius:999px;padding:2px 9px;background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent-ink)}
+.dm-head .st.ok{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
+.dm-tx{flex:1;overflow:hidden;padding:16px 20px;display:flex;flex-direction:column;justify-content:flex-end;gap:12px}
+.dm-msg{display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;animation:dmIn .4s cubic-bezier(.16,1,.3,1)}
+.dm-av{width:26px;height:26px;border-radius:7px;display:grid;place-items:center;font-size:10.5px;font-weight:700;background:var(--primary);color:var(--on-primary)}
+.dm-av.a{background:color-mix(in srgb,var(--accent) 20%,var(--sheet));color:var(--accent-ink)}
+.dm-mb{min-width:0}.dm-mb b{font-size:12px}.dm-mb b small{font-weight:400;color:var(--ink-3);margin-left:6px}
+.dm-mb p{margin:2px 0 0;color:var(--ink)}
+.dm-mb code{font:12px ui-monospace,"SF Mono","JetBrains Mono",monospace;padding:0 4px;border-radius:4px;background:var(--sheet-2);border:1px solid var(--hair)}
+.dm-dots{display:flex;gap:4px;padding:8px 0}.dm-dots i{width:6px;height:6px;border-radius:50%;background:var(--ink-3);animation:dmDot 1s ease-in-out infinite}
+.dm-dots i:nth-child(2){animation-delay:.15s}.dm-dots i:nth-child(3){animation-delay:.3s}
+.dm-run{margin-top:8px;border:1px solid var(--hair);border-radius:8px;background:var(--sheet);overflow:hidden}
+.dm-run .h{display:flex;gap:8px;align-items:center;padding:6px 12px;border-bottom:1px solid var(--hair);font-size:12px;font-weight:600}
+.dm-run .h span{margin-left:auto;font:11.5px ui-monospace,monospace;color:var(--ink-3);font-weight:400}
+.dm-run ol{margin:0;padding:4px 0;list-style:none}
+.dm-run li{display:flex;align-items:center;gap:9px;padding:3px 12px;color:var(--ink-3);font-size:12.5px}
+.dm-run li svg{width:13px;height:13px}
+.dm-run li.go{color:var(--ink);background:color-mix(in srgb,var(--accent) 9%,transparent)}.dm-run li.go svg{color:var(--accent);animation:dmSpin 1s linear infinite}
+.dm-run li.ok{color:var(--ink-2)}.dm-run li.ok svg{color:var(--ok)}
+.dm-run li em{margin-left:auto;font:normal 11.5px ui-monospace,monospace;color:var(--ink-3)}
+.dm-run .meter{display:flex;align-items:center;gap:10px;padding:6px 12px 8px;font-size:11.5px;color:var(--ink-3);border-top:1px solid var(--hair)}
+.dm-run .meter i{flex:1;height:4px;border-radius:2px;background:var(--hair);position:relative;overflow:hidden}
+.dm-run .meter i::after{content:"";position:absolute;inset:0 auto 0 0;width:var(--w,0%);background:var(--accent);transition:width .5s}
+.dm-comp{margin:0 20px 14px;border:1px solid var(--hair);border-radius:10px;background:var(--sheet);padding:10px 12px;display:flex;align-items:center;gap:10px;min-height:56px}
+.dm-comp .t{flex:1;color:var(--ink);min-height:20px}
+.dm-comp .t.ph{color:var(--ink-3)}
+.dm-comp .t .caret{display:inline-block;width:1.5px;height:1.05em;background:var(--accent);vertical-align:-.15em;margin-left:1px;animation:dmBlink 1s steps(1) infinite}
+.dm-send{width:28px;height:28px;border-radius:7px;background:var(--primary);color:var(--on-primary);display:grid;place-items:center}
+.dm-send.press{transform:scale(.9)}
+.dm-dev{grid-row:2/3;grid-column:4;border-left:1px solid var(--hair);background:var(--sheet);display:flex;flex-direction:column;min-width:0}
+.dm-tabs{display:flex;gap:16px;padding:0 14px;border-bottom:1px solid var(--hair);font-size:12.5px;color:var(--ink-3)}
+.dm-tabs span{padding:10px 0 8px;border-bottom:2px solid transparent}.dm-tabs span.on{color:var(--ink);border-color:var(--accent)}
+.dm-job{margin:10px 12px 0;border:1px solid var(--hair);border-radius:8px;padding:8px 10px;font-size:12px;background:var(--paper);opacity:0;transform:translateY(-4px);transition:opacity .35s,transform .35s}
+.dm-job.on{opacity:1;transform:none}
+.dm-job .row{display:flex;justify-content:space-between;color:var(--ink-2)}
+.dm-job .row b{color:var(--ink);font-weight:600}
+.dm-job .bar{height:4px;border-radius:2px;background:var(--hair);margin:7px 0 2px;overflow:hidden}
+.dm-job .bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .45s}
+.dm-job code{font:11px ui-monospace,monospace;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.dm-stage{flex:1;display:grid;place-items:center;background:radial-gradient(circle at 1px 1px,var(--hair) 1px,transparent 0) 0 0/12px 12px,var(--paper)}
+.dm-phone{width:172px;height:358px;border-radius:30px;background:var(--bezel,#1B1F27);padding:7px;box-shadow:0 0 0 1.5px #5b6270,0 18px 30px -16px rgba(0,0,0,.6)}
+.dm-scr{position:relative;height:100%;border-radius:24px;overflow:hidden;background:var(--sheet);display:flex;flex-direction:column;font-size:10.5px}
+.dm-scr .sb{display:flex;justify-content:space-between;align-items:center;padding:7px 14px 3px;font-size:10px;font-weight:600;color:var(--ink)}
+.dm-scr .sb i{width:8px;height:8px;border-radius:50%;background:#000}
+.dm-scr .home,.dm-scr .splash,.dm-scr .app{position:absolute;inset:22px 0 0;transition:opacity .4s}
+.dm-scr .home{background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 55%,#0c1a2a),#0c1220);display:grid;grid-template-columns:repeat(4,1fr);align-content:start;gap:14px 2px;padding:20px 6px;color:#fff;font-size:8px;text-align:center}
+.dm-scr .home span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dm-scr .home span i{display:block;width:28px;height:28px;border-radius:9px;margin:0 auto 4px;background:rgba(255,255,255,.22)}
+.dm-scr .home span.kc i{background:linear-gradient(135deg,#7F52FF,#E44857)}
+.dm-scr .home span.kc.inst i{filter:grayscale(1) brightness(.75);box-shadow:0 0 0 2px rgba(255,255,255,.3)}
+.dm-scr .splash{display:grid;place-items:center;background:#fff;color:#27282C;font-weight:700;font-size:13px}
+.dm-scr .splash i{display:block;width:40px;height:40px;border-radius:11px;margin:0 auto 8px;background:linear-gradient(135deg,#7F52FF,#E44857)}
+.dm-scr .app{padding:4px 10px 0;display:flex;flex-direction:column;gap:5px;color:var(--ink);background:var(--sheet)}
+.dm-scr .app h5{margin:2px 0 2px;font-size:16px;letter-spacing:-.01em;display:flex;justify-content:space-between;align-items:center}
+.dm-scr .app h5 i{width:22px;height:22px;border-radius:7px;background:var(--accent)}
+.dm-scr .app .d{font-weight:600;color:var(--ink-2);margin-top:3px}
+.dm-scr .app .c{border:1px solid var(--hair);border-radius:8px;padding:5px 7px;background:var(--sheet-2)}
+.dm-scr .app .c small{display:block;color:var(--ink-3);font-size:9px}
+.dm-scr .app .none{border:1px dashed var(--hair);border-radius:8px;padding:6px;text-align:center;color:var(--ink-3)}
+.dm-scr .hide{opacity:0}
+.dm-stat{grid-column:1/-1;display:flex;gap:16px;align-items:center;padding:0 12px;background:var(--sheet);border-top:1px solid var(--hair);font-size:11px;color:var(--ink-3)}
+.dm-stat .th{margin-left:auto;display:flex;align-items:center;gap:6px}.dm-stat .th i{width:9px;height:9px;border-radius:50%;background:var(--accent)}
+.dm-menu{position:absolute;top:36px;right:10px;width:200px;border:1px solid var(--hair);border-radius:9px;background:var(--sheet);box-shadow:0 18px 34px -14px rgba(0,0,0,.55);padding:6px;opacity:0;transform:translateY(-4px);transition:opacity .25s,transform .25s;z-index:4}
+.dm-menu.on{opacity:1;transform:none}
+.dm-menu b{display:block;font-size:11px;color:var(--ink-3);padding:4px 8px 6px;font-weight:600}
+.dm-menu span{display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:6px;font-size:12.5px}
+.dm-menu span i{width:12px;height:12px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}
+.dm-menu span.on{background:color-mix(in srgb,var(--accent) 18%,transparent)}
+.dm-menu span.hov{background:var(--sheet-2);box-shadow:inset 0 0 0 1px var(--hair)}
+.dm-cur{position:absolute;left:0;top:0;width:18px;height:18px;z-index:6;transition:transform .7s cubic-bezier(.45,0,.2,1);filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.5))}
+.dm-cur svg{width:18px;height:18px;fill:#fff;stroke:#111;stroke-width:1.2}
+.dm-cur.click::after{content:"";position:absolute;left:-7px;top:-7px;width:14px;height:14px;border-radius:50%;border:2px solid var(--accent);animation:dmRing .45s ease-out}
+.dm-fade{transition:opacity .45s}.dm-fade.out{opacity:0}
+@keyframes dmIn{from{opacity:0;transform:translateY(6px)}}
+@keyframes dmSpin{to{transform:rotate(1turn)}}
+@keyframes dmDot{50%{opacity:.25}}
+@keyframes dmBlink{50%{opacity:0}}
+@keyframes dmRing{from{transform:scale(.4);opacity:1}to{transform:scale(1.6);opacity:0}}
+.demo-cap{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-top:14px;color:var(--chalk-3);font-size:.92rem}
+.demo-cap .live{display:inline-flex;align-items:center;gap:8px;color:var(--chalk-2);font-weight:600}
+.demo-cap .live i{width:8px;height:8px;border-radius:50%;background:var(--beryl)}
+.demo-cap button{margin-left:auto;font:inherit;font-size:.88rem;color:var(--chalk);background:none;border:1.5px solid var(--chalk-3);border-radius:3px;padding:5px 12px;cursor:pointer}
+.demo-cap button:hover{border-color:var(--chalk)}
+@container (max-width:980px){.dm{grid-template-columns:44px 0 minmax(0,1fr) 250px}.dm-list{padding:0;border:0}.dm-top .tl{width:auto}.dm-phone{width:160px;height:334px}}
+@container (max-width:640px){.dm{grid-template-columns:0 0 minmax(0,1fr) 0;height:520px}.dm-rail,.dm-list,.dm-dev,.dm-seg{display:none}.dm-top .tl{margin-right:auto}
+.dm-tx{padding:12px 12px}.dm-comp{margin:0 12px 12px}.dm-head{padding:9px 12px}.dm-stat span:nth-child(2){display:none}}
+@media (prefers-reduced-motion:reduce){.dm *,.dm-cur{animation:none!important;transition:none!important}}
+</style>
+<figure class="demo" aria-labelledby="demo-cap">
+<div class="dm" data-theme="studio-light" aria-hidden="true" inert>
+ <div class="dm-top"><span class="tl"><i></i><i></i><i></i></span>
+  <span class="dm-seg"><span class="on">Chat</span><span>Agent</span><span>Rules</span></span>
+  <span class="r"><span class="pill" data-model>Sonnet 5.5</span><span class="ib" data-phone><svg viewBox="0 0 16 16"><rect x="4.3" y="1.8" width="7.4" height="12.4" rx="1.7"/><path d="M7 11.9h2"/></svg></span>
+  <span class="ib" data-gear><svg viewBox="0 0 16 16"><path d="M2.5 4.5h6M11.5 4.5h2M2.5 11.5h2M7.5 11.5h6"/><circle cx="10" cy="4.5" r="1.5"/><circle cx="6" cy="11.5" r="1.5"/></svg></span></span></div>
+ <div class="dm-rail"><span class="on"><svg viewBox="0 0 16 16"><path d="M2.5 3.5h11v7h-6l-3 2.5v-2.5h-2z"/></svg></span><span><svg viewBox="0 0 16 16"><path d="M5.5 1.8h4.6l2.6 2.6v7.8H5.5z"/><path d="M10 1.8v2.7h2.7"/><path d="M3.3 4.4v9.8h7"/></svg></span></div>
+ <div class="dm-list"><h4>Conversations</h4><ul data-list></ul></div>
+ <div class="dm-main"><div class="dm-head"><span class="n" data-seq>#16</span><span data-title>New conversation</span><span class="st" data-state>New</span></div>
+  <div class="dm-tx dm-fade" data-tx></div>
+  <div class="dm-comp"><div class="t ph" data-comp>Ask for a change. The agent uses the pinned files and the rules.</div><span class="dm-send" data-send><svg viewBox="0 0 16 16"><path d="M8 13V3M3.8 7.2 8 3l4.2 4.2"/></svg></span></div></div>
+ <div class="dm-dev"><div class="dm-tabs"><span>Context</span><span class="on">Device</span></div>
+  <div class="dm-job" data-job><div class="row"><b data-jobstep>Building</b><span>Pixel 8 · API 35</span></div><div class="bar"><i data-jobbar></i></div><code data-jobcmd>./gradlew :app:androidApp:assembleDebug</code></div>
+  <div class="dm-stage"><div class="dm-phone"><div class="dm-scr"><div class="sb"><span>9:41</span><i></i><span>5G</span></div>
+   <div class="home hide" data-home><span><i></i>Phone</span><span><i></i>Messages</span><span><i></i>Camera</span><span><i></i>Photos</span><span><i></i>Clock</span><span><i></i>Files</span><span><i></i>Maps</span><span class="kc inst" data-kc><i></i>Installing…</span></div>
+   <div class="splash hide" data-splash><div><i></i>KotlinConf</div></div>
+   <div class="app" data-app><h5>Schedule<i></i></h5><div class="d">Wednesday, May 21</div><div class="c">Opening keynote<small>09:00 · Hall A</small></div><div class="c">Compose Multiplatform on iOS<small>10:15 · Room 1</small></div>
+    <div class="d">Thursday, May 22</div><div class="none" data-none>No favorites this day</div><div class="d">Friday, May 23</div><div class="c">KMP for Android teams<small>10:15 · Room 3</small></div></div></div></div></div></div>
+ <div class="dm-stat"><span>context 19.3k tokens · cache 91%</span><span data-rounds>rounds 0/80</span><span class="th"><i></i><span data-themename>Studio Light</span></span></div>
+ <div class="dm-menu" data-menu><b>Theme</b></div>
+ <div class="dm-cur" data-cur><svg viewBox="0 0 18 18"><path d="M3 2v13l3.6-3.3 2.4 5 2.2-1-2.4-4.9H14z"/></svg></div>
+</div>
+<figcaption class="demo-cap" id="demo-cap"><span class="live"><i></i>Auto-playing demo</span><span>Not interactive: a request is typed and sent, the agent runs, the app installs on the Pixel 8 emulator, and the theme changes. It loops.</span>
+<button type="button" data-demo-pause aria-pressed="false">Pause demo</button></figcaption>
+</figure>
+<script>
+// innerHTML/outerHTML below only receive constants from this script (ASK is escaped); no user or network input.
+(()=>{const root=document.querySelector('.demo .dm');if(!root)return;
+const q=s=>root.querySelector(s),sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const THEMES=[["studio-light","Studio Light"],["dracula","Dracula"],["nord","Nord"],["tokyo-night","Tokyo Night"],["github-light","GitHub Light"]];
+const SW={"studio-light":"#163A6B","dracula":"#BD93F9","nord":"#88C0D0","tokyo-night":"#7AA2F7","github-light":"#0969DA"};
+const CHAT='<svg viewBox="0 0 16 16"><path d="M2.5 3.5h11v7h-6l-3 2.5v-2.5h-2z"/></svg>',OK='<svg viewBox="0 0 16 16"><path d="M3.5 8.5 6.5 11.5 12.5 4.5"/></svg>',
+SPIN='<svg viewBox="0 0 16 16" class="spin"><path d="M8 2.5a5.5 5.5 0 1 0 5.5 5.5"/></svg>',DOT='<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="1.6"/></svg>';
+const OLD=[["Review the #14 diff before the PR","#15 review",OK],["Schedule: one notice per day","#14 change",OK],["KDoc: what does visibleTalks return?","#13 question",CHAT],["Run on Pixel 8 and iPhone 15 Pro","#12 device",OK],["Help: theme, language, mascot","#11 help",CHAT]];
+const ASK="Show one \u201cNo favorites\u201d notice per day, then run it on the Pixel 8.";
+const STEPS=[["Read pinned context","1"],["Plan the change","2"],["Edit: one notice per day","5"],["Run :app:shared:jvmTest","2"]];
+const JOB=[["Building","./gradlew :app:androidApp:assembleDebug",34],["Installing","adb -s emulator-5554 install -r app-debug.apk",72],["Launching","adb shell am start -n org.jetbrains.kotlinconf.android/.MainActivity",100]];
+let paused=false,visible=true,ti=0;
+const gate=async()=>{while(paused||!visible||document.hidden)await sleep(250)};
+const wait=async ms=>{const end=Date.now()+ms;while(Date.now()<end){await gate();await sleep(Math.min(120,end-Date.now()))}};
+const list=(fresh,st)=>{q('[data-list]').innerHTML=(fresh?`<li class="cur new">${st==='go'?SPIN:OK}<b>${fresh}</b><small>#16 change</small></li>`:'')+OLD.map(([t,s,i])=>`<li>${i}<b>${t}</b><small>${s}</small></li>`).join('')};
+const msg=(who,html,me)=>{const d=document.createElement('div');d.className='dm-msg';d.innerHTML=`<span class="dm-av${me?'':' a'}">${me?'LM':'B'}</span><div class="dm-mb"><b>${who}<small>14:${me?'40':'41'}</small></b>${html}</div>`;q('[data-tx]').append(d);return d};
+const head=(title,st,cls)=>{q('[data-title]').textContent=title;const s=q('[data-state]');s.textContent=st;s.className='st'+(cls?' '+cls:'')};
+const screen=w=>['home','splash','app'].forEach(k=>q('[data-'+k+']').classList.toggle('hide',k!==w));
+const setTheme=i=>{const[id,name]=THEMES[i];root.dataset.theme=id;q('[data-themename]').textContent=name};
+const menu=()=>{q('[data-menu]').innerHTML='<b>Theme</b>'+THEMES.map(([id,n],i)=>`<span data-ti="${i}" class="${i===ti?'on':''}"><i style="background:${SW[id]}"></i>${n}</span>`).join('')};
+const cur=q('[data-cur]');
+const moveTo=async(el,dx=.5,dy=.6)=>{const a=root.getBoundingClientRect(),b=el.getBoundingClientRect();cur.style.transform=`translate(${b.left-a.left+b.width*dx}px,${b.top-a.top+b.height*dy}px)`;await wait(750)};
+const click=async()=>{cur.classList.remove('click');void cur.offsetWidth;cur.classList.add('click');await wait(260)};
+const reset=()=>{q('[data-tx]').innerHTML='';q('[data-tx]').classList.remove('out');list(null);head('New conversation','New');
+ const c=q('[data-comp]');c.className='t ph';c.textContent='Ask for a change. The agent uses the pinned files and the rules.';
+ q('[data-job]').classList.remove('on');q('[data-jobbar]').style.width='0';screen('app');q('[data-rounds]').textContent='rounds 0/80';
+ const r=root.getBoundingClientRect();cur.style.transition='none';cur.style.transform=`translate(${r.width*.62}px,${r.height*.72}px)`;void cur.offsetWidth;cur.style.transition=''};
+async function loop(){
+ for(;;){
+  reset();await wait(900);
+  const c=q('[data-comp]');c.className='t';
+  for(let i=1;i<=ASK.length;i++){c.innerHTML=ASK.slice(0,i).replace(/&/g,'&amp;').replace(/</g,'&lt;')+'<span class="caret"></span>';await wait(ASK[i-1]===' '?55:32)}
+  await wait(350);await moveTo(q('[data-send]'));await click();q('[data-send]').classList.add('press');await wait(120);q('[data-send]').classList.remove('press');
+  c.className='t ph';c.textContent='Ask for a change. The agent uses the pinned files and the rules.';
+  msg('You',`<p>${ASK}</p>`,true);list('Show one notice per day, then run…','go');head('Show one notice per day, then run on Pixel 8','Running');
+  const t=msg('Berilo','<div class="dm-dots"><i></i><i></i><i></i></div>');await wait(1100);
+  t.querySelector('.dm-mb').innerHTML=`<b>Berilo<small>14:41</small></b><p>Working from <code>ScheduleViewModel.kt</code> and 7 active rules. No code in the chat.</p>
+   <div class="dm-run"><div class="h">Run #16<span>Sonnet 5.5</span></div><ol>${STEPS.map(([s,r])=>`<li>${DOT}${s}<em>–</em></li>`).join('')}</ol><div class="meter">rounds<i></i><span data-m>0 of 80</span></div></div>`;
+  const lis=[...t.querySelectorAll('li')];let used=0;
+  for(let i=0;i<lis.length;i++){lis[i].className='go';lis[i].firstElementChild.outerHTML=SPIN;await wait(650);
+   lis[i].className='ok';lis[i].firstElementChild.outerHTML=OK;used+=+STEPS[i][1];lis[i].querySelector('em').textContent=STEPS[i][1];
+   t.querySelector('.meter i').style.setProperty('--w',used/80*100+'%');t.querySelector('[data-m]').textContent=used+' of 80';q('[data-rounds]').textContent=`rounds ${used}/80`}
+  await wait(400);
+  msg('Berilo','<p>Done: one notice per day, <code>jvmTest</code> passed. Installing on the Pixel 8 emulator.</p>');
+  await moveTo(q('[data-phone]'));await click();
+  head('Show one notice per day, then run on Pixel 8','Installing');const job=q('[data-job]');job.classList.add('on');screen('home');q('[data-kc]').classList.add('inst');q('[data-kc]').lastChild.textContent='Installing…';
+  for(const[step,cmd,pct]of JOB){q('[data-jobstep]').textContent=step;q('[data-jobcmd]').textContent=cmd;q('[data-jobbar]').style.width=pct+'%';
+   if(step==='Launching'){q('[data-kc]').classList.remove('inst');q('[data-kc]').lastChild.textContent='KotlinConf';await wait(500);screen('splash')}
+   await wait(1100)}
+  screen('app');q('[data-jobstep]').textContent='Running';list('Show one notice per day, then run…','ok');head('Show one notice per day, then run on Pixel 8','Done','ok');
+  await wait(1500);
+  const nx=(ti+1)%THEMES.length;menu();await moveTo(q('[data-gear]'));await click();q('[data-menu]').classList.add('on');await wait(500);
+  const opt=q(`[data-menu] [data-ti="${nx}"]`);await moveTo(opt,.3,.55);opt.classList.add('hov');await click();
+  ti=nx;setTheme(ti);menu();await wait(380);q('[data-menu]').classList.remove('on');await wait(3200);
+  q('[data-tx]').classList.add('out');await wait(500)}
+}
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const btn=document.querySelector('[data-demo-pause]');
+if(reduce){reset();list('Show one notice per day, then run…','ok');head('Show one notice per day, then run on Pixel 8','Done','ok');
+ msg('You',`<p>${ASK}</p>`,true);msg('Berilo','<p>Done: one notice per day, <code>jvmTest</code> passed. Installed and launched on the Pixel 8 emulator.</p>');
+ cur.hidden=true;if(btn)btn.hidden=true;return}
+if(btn)btn.addEventListener('click',()=>{paused=!paused;btn.setAttribute('aria-pressed',paused);btn.textContent=paused?'Play demo':'Pause demo'});
+if('IntersectionObserver'in window)new IntersectionObserver(es=>{visible=es[0].isIntersecting},{threshold:.15}).observe(root);
+setTheme(0);loop()})();
+</script>

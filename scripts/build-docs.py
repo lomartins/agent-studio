@@ -327,10 +327,10 @@ body{font-size:16px}
 }
 """
 
-GEM = ('<svg viewBox="0 0 64 64" aria-hidden="true"><polygon points="32,4 56,22 32,60 8,22" fill="#1F9AA8"/>'
-       '<polygon points="32,4 56,22 32,26 8,22" fill="#7FE3D3"/><polygon points="32,26 56,22 32,60" fill="#0B6F7C"/>'
-       '<polygon points="32,26 8,22 32,60" fill="#3FC1C0"/>'
-       '<path d="M8 22h48M32 4v56" stroke="#ECEAE2" stroke-width="1.5" opacity=".6"/></svg>')
+# Logo: a beryl crystal cluster with a spark (the agent, Berilo). Also written to docs/assets/favicon.svg.
+LOGO_BODY = ('<g transform="translate(-4 1)"><polygon points="49.7,37.0 54.8,42.0 48.0,60.8 42.9,55.8" fill="#1F9AA8"/><polygon points="54.8,42.0 61.9,41.4 55.1,60.2 48.0,60.8" fill="#0B6F7C"/><polygon points="59.3,29.8 54.8,42.0 49.7,37.0" fill="#3FC1C0"/><polygon points="59.3,29.8 61.9,41.4 54.8,42.0" fill="#1F9AA8"/><polygon points="10.1,30.4 22.5,33.1 25.4,61.0 13.1,58.3" fill="#26A9AE"/><polygon points="22.5,33.1 34.0,27.9 36.9,55.7 25.4,61.0" fill="#0B6F7C"/><polygon points="20.2,11.3 22.5,33.1 10.1,30.4" fill="#B8F0E8"/><polygon points="20.2,11.3 34.0,27.9 22.5,33.1" fill="#4FCBC4"/><path d="M40 0.5Q42.38 6.62 48.5 9Q42.38 11.379999999999999 40 17.5Q37.62 11.379999999999999 31.5 9Q37.62 6.62 40 0.5z" fill="#F2C14E"/></g>')
+GEM = f'<svg viewBox="0 0 64 64" aria-hidden="true">{LOGO_BODY}</svg>'
+FAVICON = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">{LOGO_BODY}</svg>\n'
 ARROW = ('<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8h10M8.5 3.8 12.7 8l-4.2 4.2" '
          'fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>')
 OUT = ('<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3H3v10h10v-3M9 3h4v4M13 3 7.5 8.5" '
@@ -543,7 +543,22 @@ def track_rail(prefix: str, current: str) -> str:
             f'<li><a href="{report}"{cur}><i style="--c:#ECEAE2">W8</i>synthesis</a></li></ol>')
 
 
-def build_index() -> str:
+DEMO_THEMES = ("studio-light", "dracula", "nord", "tokyo-night", "github-light")
+
+
+def demo_block(mock: str) -> str:
+    """Landing demo (scripts/templates/demo.html) with the mockup's own theme tokens, so both stay in step."""
+    rules = []
+    for name in DEMO_THEMES:
+        m = re.search(r"(?:^|\n)[^\n{]*\[data-theme=" + name + r"\]\{([^}]*)\}", mock)
+        decls = ";".join(d.strip() for d in m.group(1).split(";") if d.strip().startswith("--"))
+        sel = ".dm" if name == "studio-light" else f".dm[data-theme={name}]"
+        rules.append(f"{sel}{{{decls}}}")
+    demo = (ROOT / "scripts/templates/demo.html").read_text(encoding="utf-8")
+    return demo.replace(".dm{/*THEMES*/}", "\n".join(rules))
+
+
+def build_index(mock: str) -> str:
     eqs = "".join(
         f'<li><p><b>{lead}</b> {rest}<span class="ref">{ref}</span></p>'
         f'<a class="eqn" href="report.html#1-executive-summary" aria-label="Finding {n} in the report">({n})</a></li>'
@@ -567,8 +582,16 @@ def build_index() -> str:
 macOS AI coding studio for Kotlin Multiplatform developers.</p>
 <figure>{diagram_wide()}{diagram_tall()}</figure></div>
 <div class="ledge"><a class="btn primary" href="report.html">Read the final report{ARROW}</a>
-<a class="btn chalk" href="mockup.html">Open the prototype</a>
+<a class="btn chalk" href="mockup.html">Try the interactive prototype</a>
 <span class="note">665 API calls, 914k output tokens, about $26.7 API-equivalent</span></div></section>
+
+<section class="board" aria-labelledby="d-h"><div class="bd">
+<h2 class="chalked" id="d-h">The studio it describes, running</h2>
+<p class="lede">A recording-free demo of the prototype UI, drawn in HTML and CSS: a request goes in, the agent runs
+against its round budget, the KotlinConf app installs on an emulator, and the theme changes.</p>
+{demo_block(mock)}</div>
+<div class="ledge"><a class="btn primary" href="mockup.html">Try the interactive prototype{ARROW}</a>
+<span class="note">The demo is a loop; the prototype takes your input.</span></div></section>
 
 <section class="board" aria-labelledby="v-h"><div class="bd">
 <h2 class="chalked" id="v-h"><u>The verdict</u></h2>
@@ -591,15 +614,16 @@ macOS AI coding studio for Kotlin Multiplatform developers.</p>
 
 <section class="board" aria-labelledby="p-h"><div class="bd split">
 <div><h2 class="chalked" id="p-h">The prototype</h2>
-<p class="lede">One self-contained HTML file: a macOS window with chat, agent runs and rules, nothing else. The agent
-works from pinned files and project rules. Code opens only in an on-demand, read-only review with Kotlin
-highlighting and KDoc on hover.</p>
+<p class="lede">One self-contained HTML file: a macOS window with chat, agent runs and rules. Conversations and the
+project explorer are separate panes; a device panel previews the app on iPhone and Android frames and walks through
+build, install and launch. Settings cover model, nine themes, language and the mascot, saved in the browser. Code
+opens only in an on-demand, read-only review with Kotlin highlighting and KDoc on hover.</p>
 <p class="lede">Project files are the real JetBrains/kotlinconf-app at <code>146e891</code>; conversations, runs and
 costs are demonstration data.</p>
-<a class="btn primary" href="mockup.html">Open the prototype{ARROW}</a></div>
+<a class="btn primary" href="mockup.html">Try the interactive prototype{ARROW}</a></div>
 <figure class="print"><img src="assets/prototype-pt.png" width="1440" height="900" loading="lazy"
-alt="The prototype in pt-BR: a blue project sidebar, a chat where the agent Berilo reports a six-step run, and a context panel listing pinned files and active rules.">
-<figcaption>pt-BR, 1440 by 900. Open it to switch to en or es.</figcaption></figure>
+alt="The prototype in pt-BR: an activity bar and conversation list on the left, a chat where the agent Berilo reports a run, and a device panel with the KotlinConf app on an iPhone frame.">
+<figcaption>pt-BR, 1440 by 900. Open it to switch theme, language or device.</figcaption></figure>
 </div></section>
 
 <section class="board" aria-labelledby="m-h"><div class="bd">
@@ -688,9 +712,9 @@ def main() -> None:
     exhibit = f"""<main id="main" class="wall">
 <section class="board exhibit" aria-labelledby="ex-h"><div class="bd"><div>
 <h1 id="ex-h">The prototype</h1>
-<p>KMP AI Studio as a macOS window: chat, agent runs and rules. The agent works from pinned files and project rules;
-code opens only in an on-demand, read-only review. Switch the language inside the window (pt-BR, en, es).
-Project files are the real JetBrains/kotlinconf-app; conversations, runs and costs are demonstration data.</p></div>
+<p>KMP AI Studio as a macOS window: chat, agent runs and rules, with a project explorer, a device panel and settings.
+Try a message in any conversation, run the app on an iPhone or Android frame, or switch theme and language (pt-BR, en,
+es) in Settings. Project files are the real JetBrains/kotlinconf-app; conversations, runs and costs are demonstration data.</p></div>
 <button class="btn chalk" type="button" data-full aria-pressed="false">{EXPAND}Full window</button></div>
 <div class="stage"><div class="win"><iframe title="KMP AI Studio prototype" srcdoc="{html.escape(mock, quote=True)}"></iframe></div>
 <button class="btn primary exit" type="button" data-full aria-pressed="false">Exit full window</button></div></section>
@@ -701,8 +725,9 @@ Project files are the real JetBrains/kotlinconf-app; conversations, runs and cos
         encoding="utf-8",
     )
 
+    (DOCS / "assets" / "favicon.svg").write_text(FAVICON, encoding="utf-8")
     (DOCS / "index.html").write_text(
-        page("agent-studio: seven AI researchers, one blackboard, one verdict", build_index(), tail=footer("")),
+        page("agent-studio: seven AI researchers, one blackboard, one verdict", build_index(mock), tail=footer("")),
         encoding="utf-8",
     )
     print("docs built:", sorted(p.name for p in DOCS.iterdir()))

@@ -6,7 +6,7 @@ English | [Português (BR)](README.pt-BR.md)
 
 ![Mockup, dark theme, pt-BR](docs/assets/mockup-dark-pt.png)
 
-*The W7 prototype: a self-contained HTML file, dark theme, pt-BR. Open [`apps/macos/mockup/index.html`](apps/macos/mockup/index.html) in any browser. It also runs in English and Spanish, in light and dark.*
+*The prototype: one self-contained HTML file, Studio Dark theme, pt-BR. Open [`apps/macos/mockup/index.html`](apps/macos/mockup/index.html) in any browser, or [try it online](https://lomartins.github.io/agent-studio/mockup.html). Conversations and the project explorer are separate panes; a device panel previews the app on iPhone and Android frames with a build, install and launch flow; Settings switch model, nine themes (Dracula, Nord, One Dark, GitHub, Solarized, Tokyo Night and more), language (pt-BR, en, es) and the mascot.*
 
 ## What this is
 
@@ -84,7 +84,7 @@ Measured from the Hermes session store and reported in section 2.1 of the final 
 | | |
 |---|---|
 | ![Mockup, light theme, English](docs/assets/mockup-light-en.png) | ![Rendered final report](docs/assets/report.png) |
-| Mockup in light theme and English | The rendered final report |
+| Mockup in English: a device run installing on the Pixel 8 frame | The rendered final report |
 
 ## Repo map
 

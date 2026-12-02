@@ -6,7 +6,7 @@
 
 ![Mockup, tema escuro, pt-BR](docs/assets/mockup-dark-pt.png)
 
-*O protótipo do W7: um único arquivo HTML autocontido, tema escuro, pt-BR. Abra [`apps/macos/mockup/index.html`](apps/macos/mockup/index.html) em qualquer navegador. Também funciona em inglês e espanhol, nos temas claro e escuro.*
+*O protótipo: um único arquivo HTML autocontido, tema Studio Dark, pt-BR. Abra [`apps/macos/mockup/index.html`](apps/macos/mockup/index.html) em qualquer navegador ou [teste online](https://lomartins.github.io/agent-studio/mockup.html). Conversas e explorador do projeto ficam em painéis separados; um painel de dispositivo mostra o app em molduras de iPhone e Android, com fluxo de compilar, instalar e abrir; os Ajustes trocam modelo, nove temas (Dracula, Nord, One Dark, GitHub, Solarized, Tokyo Night e outros), idioma (pt-BR, en, es) e mascote.*
 
 ## O que é
 
@@ -84,7 +84,7 @@ Medido no armazenamento de sessões do Hermes e registrado na seção 2.1 do rel
 | | |
 |---|---|
 | ![Mockup, tema claro, inglês](docs/assets/mockup-light-en.png) | ![Relatório final renderizado](docs/assets/report.png) |
-| Mockup em tema claro e inglês | O relatório final renderizado |
+| Mockup em inglês: rodando no Pixel 8, instalação em andamento | O relatório final renderizado |
 
 ## Mapa do repositório
 

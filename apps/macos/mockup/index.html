@@ -5,93 +5,155 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>KMP AI Studio · kotlinconf-app</title>
 <style>
-:root{
-  --blue:#163A6B; --blue-2:#1D467D; --blue-3:#25528D; --blue-line:rgba(214,228,246,.20);
-  --on-blue:#E9F0FA; --on-blue-2:#B4C8E2; --on-blue-3:#93ADCF;
+:root,[data-theme=studio-light]{
+  /* theme inputs: every theme sets these; washes, lines and gutters derive from them below */
+  --side:#163A6B; --side-2:#1D467D; --side-3:#25528D;
+  --on-side:#E9F0FA; --on-side-2:#B4C8E2; --on-side-3:#93ADCF;
   --paper:#F2F5F9; --sheet:#FFFFFF; --sheet-2:#F8FAFC;
   --ink:#13233F; --ink-2:#41516B; --ink-3:#5E6C82;
   --hair:#D6DEE9; --hair-2:#B5C3D5;
-  --aqua:#1F9AA8; --aqua-ink:#0B6F7C; --aqua-wash:#DDF2F4; --aqua-wash-2:#C4E9ED;
-  --ok:#1C7445; --ok-wash:#E1F2E8; --warn:#8C5A00; --warn-wash:#FBF0DA; --err:#B3263A; --err-wash:#FBE5E8;
-  --add:#E4F4EA; --add-gut:#C9EAD5; --del:#FBE9EB; --del-gut:#F3CCD2;
+  --accent:#1F9AA8; --accent-ink:#0B6F7C;
+  --primary:#163A6B; --primary-2:#25528D; --on-primary:#FFFFFF;
+  --ok:#1C7445; --warn:#8C5A00; --err:#B3263A;
+  --f-kt:#9FD9DF; --f-kts:#F4C77A; --sh:19 35 63; --bezel:#1B1F27;
   --k-kw:#1D3FA6; --k-type:#0B6F7C; --k-fn:#6A2E91; --k-str:#2E6E1F; --k-num:#A3460C; --k-com:#6B7786; --k-doc:#5D6E52; --k-ann:#8C5A00; --k-tag:#7A3E00;
   --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Adwaita Sans","Noto Sans",system-ui,sans-serif;
   --mono:ui-monospace,"SF Mono","JetBrains Mono","JetBrainsMono Nerd Font",Menlo,monospace;
   --ease:cubic-bezier(.16,1,.3,1);
+  color-scheme:light;
+}
+[data-theme=studio-dark]{color-scheme:dark;
+  --side:#0E1828; --side-2:#17253C; --side-3:#203455; --on-side:#DCE6F5; --on-side-2:#A9BBD6; --on-side-3:#8499BA;
+  --paper:#0C1422; --sheet:#121C2E; --sheet-2:#172338; --ink:#E3EAF5; --ink-2:#B3C0D4; --ink-3:#8A9AB3; --hair:#243250; --hair-2:#34466A;
+  --accent:#3FC1C0; --accent-ink:#6FD8D5; --primary:#3FC1C0; --primary-2:#6FD8D5; --on-primary:#062126;
+  --ok:#5BC98A; --warn:#E7B65A; --err:#F27C8A; --sh:0 0 0; --bezel:#05080D;
+  --k-kw:#82AAFF; --k-type:#6FD8D5; --k-fn:#D7A6FF; --k-str:#A9D8A0; --k-num:#F5A46B; --k-com:#8291A9; --k-doc:#9BB08F; --k-ann:#E7B65A; --k-tag:#F2C48D}
+[data-theme=github-light]{
+  --side:#F6F8FA; --side-2:#EAEEF2; --side-3:#DDE3EA; --on-side:#1F2328; --on-side-2:#424A53; --on-side-3:#59636E;
+  --paper:#FFFFFF; --sheet:#FFFFFF; --sheet-2:#F6F8FA; --ink:#1F2328; --ink-2:#424A53; --ink-3:#59636E; --hair:#D8DEE4; --hair-2:#AFB8C1;
+  --accent:#0969DA; --accent-ink:#0969DA; --primary:#1F883D; --primary-2:#1A7F37; --on-primary:#FFFFFF;
+  --ok:#1A7F37; --warn:#9A6700; --err:#D1242F; --f-kt:#0969DA; --f-kts:#9A6700; --sh:31 35 40;
+  --k-kw:#CF222E; --k-type:#953800; --k-fn:#8250DF; --k-str:#0A3069; --k-num:#0550AE; --k-com:#59636E; --k-doc:#59636E; --k-ann:#0550AE; --k-tag:#116329}
+[data-theme=github-dark]{color-scheme:dark;
+  --side:#010409; --side-2:#161B22; --side-3:#21262D; --on-side:#E6EDF3; --on-side-2:#B1BAC4; --on-side-3:#9198A1;
+  --paper:#0D1117; --sheet:#161B22; --sheet-2:#1C2128; --ink:#E6EDF3; --ink-2:#C9D1D9; --ink-3:#9198A1; --hair:#30363D; --hair-2:#3D444D;
+  --accent:#2F81F7; --accent-ink:#58A6FF; --primary:#238636; --primary-2:#2EA043; --on-primary:#FFFFFF;
+  --ok:#3FB950; --warn:#D29922; --err:#F85149; --f-kt:#79C0FF; --f-kts:#E3B341; --sh:1 4 9; --bezel:#000000;
+  --k-kw:#FF7B72; --k-type:#FFA657; --k-fn:#D2A8FF; --k-str:#A5D6FF; --k-num:#79C0FF; --k-com:#9198A1; --k-doc:#9198A1; --k-ann:#79C0FF; --k-tag:#7EE787}
+[data-theme=dracula]{color-scheme:dark;
+  --side:#21222C; --side-2:#2B2D3A; --side-3:#44475A; --on-side:#F8F8F2; --on-side-2:#CDCFDD; --on-side-3:#A2A8CA;
+  --paper:#282A36; --sheet:#2E303E; --sheet-2:#343746; --ink:#F8F8F2; --ink-2:#D2D4E2; --ink-3:#A6ABCB; --hair:#3E4155; --hair-2:#575B7C;
+  --accent:#BD93F9; --accent-ink:#CFB0FF; --primary:#BD93F9; --primary-2:#CFB0FF; --on-primary:#1E1F29;
+  --ok:#50FA7B; --warn:#F1FA8C; --err:#FF6E6E; --f-kt:#8BE9FD; --f-kts:#FFB86C; --sh:0 0 0; --bezel:#121218;
+  --k-kw:#FF79C6; --k-type:#8BE9FD; --k-fn:#50FA7B; --k-str:#F1FA8C; --k-num:#BD93F9; --k-com:#8A93C2; --k-doc:#8A93C2; --k-ann:#50FA7B; --k-tag:#FFB86C}
+[data-theme=nord]{color-scheme:dark;
+  --side:#2A303B; --side-2:#353C4A; --side-3:#434C5E; --on-side:#ECEFF4; --on-side-2:#D8DEE9; --on-side-3:#AAB4C5;
+  --paper:#2E3440; --sheet:#3B4252; --sheet-2:#414859; --ink:#ECEFF4; --ink-2:#D8DEE9; --ink-3:#B0B9C9; --hair:#4C566A; --hair-2:#5E6982;
+  --accent:#88C0D0; --accent-ink:#8FBCBB; --primary:#88C0D0; --primary-2:#8FBCBB; --on-primary:#2E3440;
+  --ok:#A3BE8C; --warn:#EBCB8B; --err:#D9838B; --f-kt:#88C0D0; --f-kts:#EBCB8B; --sh:16 19 26; --bezel:#1C2027;
+  --k-kw:#81A1C1; --k-type:#8FBCBB; --k-fn:#88C0D0; --k-str:#A3BE8C; --k-num:#B48EAD; --k-com:#8F9BB3; --k-doc:#8F9BB3; --k-ann:#D08770; --k-tag:#EBCB8B}
+[data-theme=one-dark]{color-scheme:dark;
+  --side:#21252B; --side-2:#2C313A; --side-3:#3A3F4B; --on-side:#D7DAE0; --on-side-2:#ABB2BF; --on-side-3:#8F96A3;
+  --paper:#282C34; --sheet:#2C313C; --sheet-2:#323842; --ink:#DCDFE4; --ink-2:#B4BAC6; --ink-3:#9097A4; --hair:#3B4048; --hair-2:#4B5263;
+  --accent:#61AFEF; --accent-ink:#7CC0F5; --primary:#61AFEF; --primary-2:#7CC0F5; --on-primary:#1B1F27;
+  --ok:#98C379; --warn:#E5C07B; --err:#E88690; --f-kt:#56B6C2; --f-kts:#D19A66; --sh:0 0 0; --bezel:#111317;
+  --k-kw:#C678DD; --k-type:#E5C07B; --k-fn:#61AFEF; --k-str:#98C379; --k-num:#D19A66; --k-com:#8A909C; --k-doc:#8A909C; --k-ann:#56B6C2; --k-tag:#E06C75}
+[data-theme=solarized-dark]{color-scheme:dark;
+  --side:#00212B; --side-2:#062E39; --side-3:#0A4252; --on-side:#EEE8D5; --on-side-2:#A9B6B6; --on-side-3:#93A3A5;
+  --paper:#002B36; --sheet:#073642; --sheet-2:#0B3E4B; --ink:#EEE8D5; --ink-2:#B4C0BF; --ink-3:#95A6A8; --hair:#0F4B5A; --hair-2:#2B6170;
+  --accent:#2AA198; --accent-ink:#4DBFB5; --primary:#2AA198; --primary-2:#4DBFB5; --on-primary:#002B36;
+  --ok:#A5B814; --warn:#D1A21A; --err:#F2706D; --f-kt:#2AA198; --f-kts:#B58900; --sh:0 10 13; --bezel:#00151B;
+  --k-kw:#9DB30A; --k-type:#D1A21A; --k-fn:#4AA3E0; --k-str:#2AA198; --k-num:#E25B9C; --k-com:#7E979B; --k-doc:#7E979B; --k-ann:#E0683A; --k-tag:#9A9EE6}
+[data-theme=tokyo-night]{color-scheme:dark;
+  --side:#16161E; --side-2:#1F2030; --side-3:#292E42; --on-side:#C0CAF5; --on-side-2:#A9B1D6; --on-side-3:#8189B4;
+  --paper:#1A1B26; --sheet:#1F2335; --sheet-2:#24283B; --ink:#C0CAF5; --ink-2:#A9B1D6; --ink-3:#8790BB; --hair:#292E42; --hair-2:#3B4261;
+  --accent:#7AA2F7; --accent-ink:#7DCFFF; --primary:#7AA2F7; --primary-2:#9AB8FA; --on-primary:#16161E;
+  --ok:#9ECE6A; --warn:#E0AF68; --err:#F7768E; --f-kt:#7DCFFF; --f-kts:#FF9E64; --sh:0 0 0; --bezel:#0B0B10;
+  --k-kw:#BB9AF7; --k-type:#2AC3DE; --k-fn:#7AA2F7; --k-str:#9ECE6A; --k-num:#FF9E64; --k-com:#8189B4; --k-doc:#8189B4; --k-ann:#E0AF68; --k-tag:#73DACA}
+:root,[data-theme]{
+  /* derived: recomputed per theme because they resolve on the same element */
+  --accent-wash:color-mix(in srgb,var(--accent) 13%,var(--sheet)); --accent-wash-2:color-mix(in srgb,var(--accent) 28%,var(--sheet));
+  --ok-wash:color-mix(in srgb,var(--ok) 13%,var(--sheet)); --ok-line:color-mix(in srgb,var(--ok) 34%,var(--sheet));
+  --warn-wash:color-mix(in srgb,var(--warn) 13%,var(--sheet)); --warn-line:color-mix(in srgb,var(--warn) 34%,var(--sheet));
+  --err-wash:color-mix(in srgb,var(--err) 12%,var(--sheet));
+  --add:color-mix(in srgb,var(--ok) 11%,var(--sheet)); --add-gut:color-mix(in srgb,var(--ok) 22%,var(--sheet));
+  --del:color-mix(in srgb,var(--err) 10%,var(--sheet)); --del-gut:color-mix(in srgb,var(--err) 20%,var(--sheet));
+  --side-line:color-mix(in srgb,var(--on-side) 17%,transparent); --side-hv:color-mix(in srgb,var(--on-side) 8%,transparent); --side-sel:color-mix(in srgb,var(--on-side) 14%,transparent);
+  --gut:color-mix(in srgb,var(--ink-3) 85%,var(--sheet-2));
 }
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
 body{font:13px/1.45 var(--sans);color:var(--ink);background:var(--paper);-webkit-font-smoothing:antialiased;min-width:980px;overflow:hidden;font-variant-numeric:tabular-nums}
-::selection{background:var(--aqua-wash-2);color:var(--ink)}
-.sidebar ::selection{background:rgba(196,233,237,.35);color:#fff}
+::selection{background:var(--accent-wash-2);color:var(--ink)}
+.sidebar ::selection{background:color-mix(in srgb,var(--accent) 40%,transparent);color:var(--on-side)}
 input,textarea,select,button{font:inherit;color:inherit}
-textarea,input{caret-color:var(--aqua-ink)}
+textarea,input{caret-color:var(--accent-ink)}
 button{cursor:pointer}
-:focus-visible{outline:2px solid var(--aqua);outline-offset:2px;border-radius:4px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
 *{scrollbar-width:thin;scrollbar-color:var(--hair-2) transparent}
 ::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:var(--hair-2);border-radius:10px;border:3px solid transparent;background-clip:content-box}
-.sidebar *{scrollbar-color:rgba(214,228,246,.3) transparent}
+.sidebar *,.activity *{scrollbar-color:var(--side-line) transparent}
 svg.i{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .mono{font-family:var(--mono)}
 
 /* window */
-.app{display:grid;grid-template-columns:264px minmax(0,1fr) 328px;grid-template-rows:52px minmax(0,1fr) 26px;height:100vh}
-.titlebar{grid-column:1/-1;display:grid;grid-template-columns:264px minmax(0,1fr) 328px;align-items:center;border-bottom:1px solid var(--hair);background:var(--sheet)}
-.tb-left{height:100%;display:flex;align-items:center;gap:14px;padding:0 14px;background:var(--blue);color:var(--on-blue);border-right:1px solid var(--blue-2)}
+.app{display:grid;grid-template-columns:48px 264px minmax(0,1fr) 340px;grid-template-rows:52px minmax(0,1fr) 26px;height:100vh}
+.titlebar{grid-column:1/-1;display:grid;grid-template-columns:312px minmax(0,1fr) 340px;align-items:center;border-bottom:1px solid var(--hair);background:var(--sheet)}
+.tb-left{height:100%;display:flex;align-items:center;gap:14px;padding:0 14px;background:var(--side);color:var(--on-side);border-right:1px solid var(--side-2)}
 .lights{display:flex;gap:8px}.lights i{width:12px;height:12px;border-radius:50%;display:block;box-shadow:inset 0 0 0 .5px rgba(0,0,0,.25)}
 .lights i:nth-child(1){background:#FF5F57}.lights i:nth-child(2){background:#FEBC2E}.lights i:nth-child(3){background:#28C840}
 .proj{display:flex;flex-direction:column;line-height:1.2;min-width:0}
 .proj b{font-weight:600;font-size:13px}
-.proj>span{font-size:11px;color:var(--on-blue-2);display:flex;gap:5px;align-items:center}
+.proj>span{font-size:11px;color:var(--on-side-2);display:flex;gap:5px;align-items:center}
 .proj>span svg{width:12px;height:12px}
 .tb-mid{display:flex;justify-content:center}
 .seg{display:inline-flex;background:var(--paper);border:1px solid var(--hair);border-radius:8px;padding:2px;gap:2px}
 .seg button{border:0;background:transparent;padding:5px 14px;border-radius:6px;display:flex;align-items:center;gap:7px;color:var(--ink-2);font-weight:500}
 .seg button:hover{color:var(--ink)}
-.seg button[aria-selected=true]{background:var(--sheet);color:var(--ink);box-shadow:0 1px 2px rgba(19,35,63,.14),0 0 0 1px var(--hair)}
-.seg button[aria-selected=true] svg{color:var(--aqua-ink)}
+.seg button[aria-selected=true],.seg button[aria-checked=true]{background:var(--sheet);color:var(--ink);box-shadow:0 1px 2px rgb(var(--sh) / .14),0 0 0 1px var(--hair)}
+.seg button[aria-selected=true] svg,.seg button[aria-checked=true] svg{color:var(--accent-ink)}
 .tb-right{display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:0 14px}
 .pill-select{appearance:none;border:1px solid var(--hair);background:var(--sheet) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%2341516B' fill='none' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 9px center;border-radius:6px;padding:4px 26px 4px 9px;font-size:12px}
 .pill-select:hover{border-color:var(--hair-2)}
 .demo-tag{font-size:11px;color:var(--ink-3);border:1px dashed var(--hair-2);border-radius:4px;padding:1px 6px}
 
 /* sidebar */
-.sidebar{grid-row:2/3;background:var(--blue);color:var(--on-blue);display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--blue-2)}
+.sidebar{grid-row:2/3;grid-column:2;background:var(--side);color:var(--on-side);display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--side-2)}
 .sb-sec{padding:12px 10px 8px}
-.sb-h{display:flex;align-items:center;justify-content:space-between;padding:0 6px 6px;font-size:11.5px;font-weight:600;color:var(--on-blue-2)}
-.sb-h button{border:0;background:transparent;color:var(--on-blue-2);padding:3px;border-radius:4px;display:flex}
-.sb-h button:hover{background:rgba(255,255,255,.08);color:var(--on-blue)}
+.sb-h{display:flex;align-items:center;justify-content:space-between;padding:0 6px 6px;font-size:11.5px;font-weight:600;color:var(--on-side-2)}
+.sb-h button{border:0;background:transparent;color:var(--on-side-2);padding:3px;border-radius:4px;display:flex}
+.sb-h button:hover{background:var(--side-hv);color:var(--on-side)}
 .chats{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:1px}
-.chats button{width:100%;border:0;background:transparent;text-align:left;display:grid;grid-template-columns:30px 1fr auto;gap:8px;align-items:baseline;padding:6px 6px;border-radius:5px;color:var(--on-blue)}
-.chats button:hover{background:rgba(255,255,255,.07)}
-.chats button[aria-current=true]{background:rgba(255,255,255,.13)}
-.chats .seq{font-family:var(--mono);font-size:11px;color:var(--on-blue-3)}
+.chats button{width:100%;border:0;background:transparent;text-align:left;display:grid;grid-template-columns:30px 1fr auto;gap:8px;align-items:baseline;padding:6px 6px;border-radius:5px;color:var(--on-side)}
+.chats button:hover{background:var(--side-hv)}
+.chats button[aria-current=true]{background:var(--side-sel)}
+.chats .seq{font-family:var(--mono);font-size:11px;color:var(--on-side-3)}
 .chats .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.chats .w{font-size:11px;color:var(--on-blue-3)}
-.chats .w.stop{color:#F4C77A}
-.sb-tree{flex:1;min-height:0;display:flex;flex-direction:column;border-top:1px solid var(--blue-line);padding-top:10px}
+.chats .w{font-size:11px;color:var(--on-side-3)}
+.chats .w.stop{color:var(--f-kts)}
+.sb-tree{flex:1;min-height:0;display:flex;flex-direction:column;border-top:1px solid var(--side-line);padding-top:10px}
 .tree-scroll{flex:1;overflow:auto;padding:2px 6px 12px}
 .tree,.tree ul{list-style:none;margin:0;padding:0}
 .tree ul{padding-left:12px}
-.trow{display:flex;align-items:center;gap:5px;height:24px;padding:0 4px 0 2px;border-radius:4px;color:var(--on-blue);white-space:nowrap;cursor:default;position:relative}
-.trow:hover{background:rgba(255,255,255,.07)}
-.trow[aria-selected=true]{background:rgba(255,255,255,.14)}
-.trow .tw{width:14px;height:14px;display:flex;align-items:center;justify-content:center;color:var(--on-blue-3);flex:none}
+.trow{display:flex;align-items:center;gap:5px;height:24px;padding:0 4px 0 2px;border-radius:4px;color:var(--on-side);white-space:nowrap;cursor:default;position:relative}
+.trow:hover{background:var(--side-hv)}
+.trow[aria-selected=true]{background:var(--side-sel)}
+.trow .tw{width:14px;height:14px;display:flex;align-items:center;justify-content:center;color:var(--on-side-3);flex:none}
 .trow .tw svg{width:10px;height:10px;transition:transform .18s var(--ease)}
 [aria-expanded=true]>.trow .tw svg{transform:rotate(90deg)}
-.trow .ic{width:14px;height:14px;color:var(--on-blue-2)}
-.trow .ic.kt{color:#9FD9DF}.trow .ic.kts{color:#F4C77A}
+.trow .ic{width:14px;height:14px;color:var(--on-side-2)}
+.trow .ic.kt{color:var(--f-kt)}.trow .ic.kts{color:var(--f-kts)}
 .trow .nm{overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
-.trow .dirnm{color:var(--on-blue-2)}
-.trow .pin{border:0;background:transparent;color:var(--on-blue-3);padding:2px;border-radius:4px;display:flex;opacity:0}
+.trow .dirnm{color:var(--on-side-2)}
+.trow .pin{border:0;background:transparent;color:var(--on-side-3);padding:2px;border-radius:4px;display:flex;opacity:0}
 .trow:hover .pin,.trow .pin:focus-visible{opacity:1}
-.trow .pin:hover{color:var(--on-blue);background:rgba(255,255,255,.1)}
-.trow .num{font-family:var(--mono);font-size:10.5px;color:var(--blue);background:#CFEFF2;border-radius:3px;padding:0 4px;line-height:16px}
-.trow.pinned .pin{opacity:1;color:#9FD9DF}
+.trow .pin:hover{color:var(--on-side);background:var(--side-sel)}
+.trow .num{font-family:var(--mono);font-size:10.5px;color:var(--side);background:var(--f-kt);border-radius:3px;padding:0 4px;line-height:16px}
+.trow.pinned .pin{opacity:1;color:var(--f-kt)}
 
 /* main */
-.main{grid-row:2/3;display:flex;flex-direction:column;min-width:0;min-height:0;background:var(--paper);position:relative}
+.main{grid-row:2/3;grid-column:3;display:flex;flex-direction:column;min-width:0;min-height:0;background:var(--paper);position:relative}
 .view{display:none;flex:1;min-height:0;flex-direction:column}
 .view.on{display:flex}
 .conv-head{display:flex;align-items:center;gap:12px;padding:14px max(28px,calc((100% - 760px) / 2)) 12px;border-bottom:1px solid var(--hair);background:var(--sheet)}
@@ -99,17 +161,17 @@ svg.i{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .conv-head .seq{font-family:var(--mono);font-size:12px;color:var(--ink-3)}
 .chip{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;padding:2px 8px;border-radius:999px;border:1px solid var(--hair);color:var(--ink-2);background:var(--sheet);white-space:nowrap}
 .chip svg{width:12px;height:12px}
-.chip.ok{color:var(--ok);background:var(--ok-wash);border-color:#BFE0CB}
-.chip.run{color:var(--aqua-ink);background:var(--aqua-wash);border-color:var(--aqua-wash-2)}
+.chip.ok{color:var(--ok);background:var(--ok-wash);border-color:var(--ok-line)}
+.chip.run{color:var(--accent-ink);background:var(--accent-wash);border-color:var(--accent-wash-2)}
 .chip.run svg{animation:spin 1s linear infinite}
 .chip.run.still svg{animation:none}
-.chip.warn{color:var(--warn);background:var(--warn-wash);border-color:#EED7A6}
-.transcript{flex:1;overflow:auto;padding:22px 28px 30px}
+.chip.warn{color:var(--warn);background:var(--warn-wash);border-color:var(--warn-line)}
+.transcript{flex:1;overflow:auto;padding:22px 28px 30px;-webkit-mask-image:linear-gradient(#000 calc(100% - 28px),transparent);mask-image:linear-gradient(#000 calc(100% - 28px),transparent)}
 .tx{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:22px}
 .msg{display:grid;grid-template-columns:28px 1fr;gap:12px}
 .av{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600}
-.av.u{background:var(--blue);color:var(--on-blue)}
-.av.a{background:var(--aqua-wash);border:1px solid var(--aqua-wash-2)}
+.av.u{background:var(--primary);color:var(--on-primary)}
+.av.a{background:var(--accent-wash);border:1px solid var(--accent-wash-2)}
 .av.a svg{width:20px;height:20px}
 .mh{display:flex;gap:8px;align-items:baseline;margin-bottom:3px}
 .mh b{font-weight:600}
@@ -119,7 +181,7 @@ svg.i{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .mb ol{margin:4px 0 8px;padding-left:20px;max-width:66ch}.mb li{margin:2px 0}
 code.id{font-family:var(--mono);font-size:12px;background:var(--sheet-2);border:1px solid var(--hair);border-radius:3px;padding:0 3px}
 .ref{font-family:var(--mono);font-size:11.5px;line-height:16px;border:1px solid var(--hair-2);background:var(--sheet);border-radius:3px;padding:0 4px;margin:0 1px;color:var(--ink);vertical-align:1px;transition:background .15s,border-color .15s,color .15s}
-.ref:hover,.ref.lit{border-color:var(--aqua);background:var(--aqua-wash);color:var(--aqua-ink)}
+.ref:hover,.ref.lit{border-color:var(--accent);background:var(--accent-wash);color:var(--accent-ink)}
 .ref.ref-rule{border-style:dashed}
 
 /* run */
@@ -135,42 +197,45 @@ code.id{font-family:var(--mono);font-size:12px;background:var(--sheet-2);border:
 .rt .n{width:48px;font-family:var(--mono);color:var(--ink-3)}
 .rt .r{width:84px;font-family:var(--mono);text-align:right}
 .rt .s{width:132px}
+.rt .st{white-space:nowrap}.rt .r{white-space:nowrap}
+.tape.full i{background:var(--warn)!important}
+.run.devrun .rt .r{width:96px}
 .rt .refs{width:128px}
 .st{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--ink-3)}
 .st svg{width:14px;height:14px}
-.st.ok{color:var(--ok)}.st.go{color:var(--aqua-ink)}
+.st.ok{color:var(--ok)}.st.go{color:var(--accent-ink)}
 .st.go svg{animation:spin 1s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-.rt tr.go td{background:var(--aqua-wash)}
+.rt tr.go td{background:var(--accent-wash)}
 .budget{display:flex;align-items:center;gap:6px;padding:10px 14px;border-top:1px solid var(--hair);background:var(--sheet-2);font-size:12px;color:var(--ink-2)}
 .tape{flex:1;margin-left:8px;height:10px;border:1px solid var(--hair-2);border-radius:2px;position:relative;background:repeating-linear-gradient(90deg,transparent 0 calc(12.5% - 1px),var(--hair) calc(12.5% - 1px) 12.5%)}
-.tape i{position:absolute;left:0;top:0;bottom:0;background:var(--aqua);border-radius:1px;transition:width .5s var(--ease)}
+.tape i{position:absolute;left:0;top:0;bottom:0;background:var(--accent);border-radius:1px;transition:width .5s var(--ease)}
 .budget .mono{color:var(--ink)}
 .result{margin-top:10px;border:1px solid var(--hair);border-radius:8px;background:var(--sheet);padding:12px 14px;display:grid;grid-template-columns:1fr auto;gap:10px 16px;align-items:center}
 .result .files{font-size:12.5px;color:var(--ink-2)}
 .result .files b{color:var(--ink);font-weight:600}
 .plus{color:var(--ok);font-family:var(--mono)}.minus{color:var(--err);font-family:var(--mono)}
 .nocode{grid-column:1/-1;display:flex;gap:8px;align-items:center;font-size:12px;color:var(--ink-2);border-top:1px solid var(--hair);padding-top:10px}
-.nocode svg{color:var(--aqua-ink)}
+.nocode svg{color:var(--accent-ink)}
 .actions{display:flex;gap:8px}
 .btn{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--hair-2);background:var(--sheet);border-radius:6px;padding:5px 12px;font-weight:500;color:var(--ink);white-space:nowrap}
 .btn:hover{border-color:var(--ink-3);background:var(--sheet-2)}
-.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
-.btn.primary:hover{background:var(--blue-3)}
+.btn.primary{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
+.btn.primary:hover{background:var(--primary-2);border-color:var(--primary-2)}
 .btn[disabled]{opacity:.55;cursor:not-allowed}
 .btn.sm{padding:3px 9px;font-size:12px}
 .sysnote{font-size:12px;color:var(--ink-2);display:flex;gap:8px;align-items:center;justify-content:center;margin:0}
 
 /* composer */
 .composer{padding:10px 28px 14px;border-top:1px solid var(--hair);background:var(--paper)}
-.cbox{max-width:760px;margin:0 auto;border:1px solid var(--hair-2);background:var(--sheet);border-radius:10px;box-shadow:0 1px 2px rgba(19,35,63,.06),0 8px 20px -12px rgba(19,35,63,.22)}
-.cbox:focus-within{border-color:var(--aqua)}
+.cbox{max-width:760px;margin:0 auto;border:1px solid var(--hair-2);background:var(--sheet);border-radius:10px;box-shadow:0 1px 2px rgb(var(--sh) / .06),0 8px 20px -12px rgb(var(--sh) / .3)}
+.cbox:focus-within{border-color:var(--accent)}
 .cbox textarea{width:100%;border:0;resize:none;outline:0;padding:12px 14px 4px;min-height:48px;max-height:160px;background:transparent;line-height:1.45;display:block}
 .cbox textarea::placeholder{color:var(--ink-3)}
 .cbar{display:flex;align-items:center;gap:8px;padding:6px 8px 8px 12px}
 .cbar .ctx{display:flex;gap:4px;flex-wrap:wrap;flex:1;align-items:center;font-size:11.5px;color:var(--ink-3)}
-.send{width:30px;height:30px;border-radius:7px;border:0;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center}
-.send:hover{background:var(--blue-3)}.send[disabled]{background:var(--hair-2);cursor:not-allowed}
+.send{width:30px;height:30px;border-radius:7px;border:0;background:var(--primary);color:var(--on-primary);display:flex;align-items:center;justify-content:center}
+.send:hover{background:var(--primary-2)}.send[disabled]{background:var(--hair-2);cursor:not-allowed}
 .hint{max-width:760px;margin:6px auto 0;font-size:12px;color:var(--ink-3)}
 .hint kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--hair);border-radius:3px;padding:0 3px;background:var(--sheet)}
 
@@ -196,16 +261,16 @@ code.id{font-family:var(--mono);font-size:12px;background:var(--sheet-2);border:
 .field small{grid-column:1/2;color:var(--ink-3);font-size:12px}
 .stepper{display:inline-flex;align-items:center;border:1px solid var(--hair-2);border-radius:6px;overflow:hidden;grid-row:1/3;grid-column:2}
 .stepper button{border:0;background:var(--sheet-2);width:26px;height:26px;display:flex;align-items:center;justify-content:center;color:var(--ink-2)}
-.stepper button:hover{background:var(--aqua-wash);color:var(--aqua-ink)}
+.stepper button:hover{background:var(--accent-wash);color:var(--accent-ink)}
 .stepper output{min-width:40px;text-align:center;font-family:var(--mono);font-size:12.5px}
 .field .pill-select{grid-row:1/3;grid-column:2}
 .switch{grid-row:1/3;grid-column:2;position:relative;width:34px;height:20px;border-radius:999px;border:0;background:var(--hair-2);padding:0;transition:background .2s;flex:none}
-.switch::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(19,35,63,.3);transition:transform .2s var(--ease)}
-.switch[aria-checked=true]{background:var(--aqua-ink)}
+.switch::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgb(var(--sh) / .3);transition:transform .2s var(--ease)}
+.switch[aria-checked=true]{background:var(--accent-ink)}
 .switch[aria-checked=true]::after{transform:translateX(14px)}
 .checks{grid-column:1/-1;display:flex;flex-direction:column;gap:6px;margin-top:10px}
 .checks label{font-weight:400;display:flex;gap:8px;align-items:center;color:var(--ink-2)}
-input[type=checkbox]{accent-color:var(--aqua-ink);width:14px;height:14px;margin:0}
+input[type=checkbox]{accent-color:var(--accent-ink);width:14px;height:14px;margin:0}
 
 .rules{list-style:none;margin:0;padding:0}
 .rule{display:grid;grid-template-columns:56px 1fr auto;gap:4px 14px;padding:12px 14px;border-bottom:1px solid var(--hair);align-items:start}
@@ -220,7 +285,7 @@ input[type=checkbox]{accent-color:var(--aqua-ink);width:14px;height:14px;margin:
 .rule-form{padding:14px;border-bottom:1px solid var(--hair);background:var(--sheet-2);display:none;gap:10px;flex-direction:column}
 .rule-form.on{display:flex}
 .rule-form textarea,.rule-form input{width:100%;border:1px solid var(--hair-2);border-radius:6px;padding:7px 9px;background:var(--sheet);outline:0}
-.rule-form textarea:focus,.rule-form input:focus{border-color:var(--aqua)}
+.rule-form textarea:focus,.rule-form input:focus{border-color:var(--accent)}
 .rule-form label{font-size:12px;font-weight:500;display:flex;flex-direction:column;gap:4px}
 .rule-form .err{color:var(--err);font-size:12px;min-height:16px}
 .panel-h{display:flex;align-items:center;justify-content:space-between;padding:8px 10px 8px 14px;border-bottom:1px solid var(--hair)}
@@ -229,7 +294,7 @@ input[type=checkbox]{accent-color:var(--aqua-ink);width:14px;height:14px;margin:
 .src-note code{color:var(--ink-2)}
 
 /* context sheet */
-.context{grid-row:2/3;background:var(--sheet);border-left:1px solid var(--hair);display:flex;flex-direction:column;min-height:0}
+.context{flex:1;display:flex;flex-direction:column;min-height:0}
 .plate{padding:14px 16px 12px;border-bottom:1px solid var(--hair);display:grid;grid-template-columns:118px 1fr;gap:12px;align-items:center}
 .plate figure{margin:0}
 .plate figcaption{font-family:var(--mono);font-size:11px;color:var(--ink-3);text-align:center;margin-top:-4px;letter-spacing:.06em}
@@ -238,7 +303,7 @@ input[type=checkbox]{accent-color:var(--aqua-ink);width:14px;height:14px;margin:
 .moods{display:flex;gap:4px;margin-top:8px;flex-wrap:wrap}
 .moods button{border:1px solid var(--hair);background:var(--sheet);border-radius:4px;font-size:11px;padding:1px 7px;color:var(--ink-2)}
 .moods button:hover{border-color:var(--hair-2)}
-.moods button[aria-pressed=true]{border-color:var(--aqua);color:var(--aqua-ink);background:var(--aqua-wash)}
+.moods button[aria-pressed=true]{border-color:var(--accent);color:var(--accent-ink);background:var(--accent-wash)}
 .ctx-scroll{flex:1;overflow:auto;padding:2px 0 14px}
 .ctx-sec{padding:12px 16px 4px}
 .ctx-sec h2{font-size:12px;font-weight:600;margin:0 0 6px;color:var(--ink);display:flex;justify-content:space-between;align-items:baseline}
@@ -254,15 +319,15 @@ input[type=checkbox]{accent-color:var(--aqua-ink);width:14px;height:14px;margin:
 .part:hover .acts,.part:focus-within .acts{display:flex}
 .iconbtn{border:0;background:transparent;color:var(--ink-3);padding:4px;border-radius:4px;display:flex}
 .iconbtn:hover{background:var(--paper);color:var(--ink)}
-.part.lit{background:var(--aqua-wash)}
-.part.lit .lead{background:var(--aqua)}
-.part.lit .pn{color:var(--aqua-ink)}
+.part.lit{background:var(--accent-wash)}
+.part.lit .lead{background:var(--accent)}
+.part.lit .pn{color:var(--accent-ink)}
 .part.rule-part{align-items:start}
 .part.rule-part .pn,.part.rule-part .lead{margin-top:8px}.part.rule-part .pn{margin-top:0;line-height:17px}
 .part.rule-part .pt b{white-space:normal;font-weight:400;line-height:1.35;font-size:12px}
 .empty{font-size:12px;color:var(--ink-3);padding:6px 0;margin:0}
 .ctx-foot{border-top:1px solid var(--hair);padding:10px 16px;font-size:12px;color:var(--ink-2);display:flex;gap:8px;align-items:flex-start;background:var(--sheet-2)}
-.ctx-foot svg{color:var(--aqua-ink);margin-top:1px}
+.ctx-foot svg{color:var(--accent-ink);margin-top:1px}
 
 /* status bar */
 .status{grid-column:1/-1;display:flex;align-items:center;gap:16px;padding:0 12px;border-top:1px solid var(--hair);background:var(--sheet);font-size:12px;color:var(--ink-2)}
@@ -272,25 +337,25 @@ input[type=checkbox]{accent-color:var(--aqua-ink);width:14px;height:14px;margin:
 
 /* leader overlay (signature move) */
 .leaders{position:fixed;inset:0;pointer-events:none;z-index:40;width:100vw;height:100vh}
-.leaders path{fill:none;stroke:var(--aqua);stroke-width:1.25;stroke-dasharray:var(--len);stroke-dashoffset:var(--len);animation:draw .42s var(--ease) forwards}
-.leaders circle{fill:var(--aqua)}
+.leaders path{fill:none;stroke:var(--accent);stroke-width:1.25;stroke-dasharray:var(--len);stroke-dashoffset:var(--len);animation:draw .42s var(--ease) forwards}
+.leaders circle{fill:var(--accent)}
 .leaders path.tie{stroke-dasharray:1.5 3;stroke-dashoffset:0;animation:none;opacity:.8;stroke-width:1}
 @keyframes draw{to{stroke-dashoffset:0}}
 
 /* review */
 .review{position:absolute;inset:0;z-index:20;background:var(--sheet);display:none;flex-direction:column}
 .app.reviewing .review{display:flex}
-.app.reviewing .context{display:none}
-.app.reviewing .main{grid-column:2/4}
+.app.reviewing .inspector{display:none}
+.app.reviewing .main{grid-column:3/5}
 .rv-head{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--hair)}
 .rv-head h2{font-size:14px;font-weight:600;margin:0;white-space:nowrap}
 .rv-head p{margin:0 0 0 6px;font-size:12px;color:var(--ink-2);flex:1}
 .tabs{display:flex;border-bottom:1px solid var(--hair);background:var(--sheet-2);overflow-x:auto;min-height:34px}
 .tab{display:flex;align-items:center;gap:6px;padding:0 6px 0 12px;height:34px;border-right:1px solid var(--hair);font-size:12.5px;color:var(--ink-2);white-space:nowrap;position:relative;cursor:pointer}
 .tab:hover{color:var(--ink)}
-.tab svg.i{width:14px;height:14px;color:var(--aqua-ink)}
+.tab svg.i{width:14px;height:14px;color:var(--accent-ink)}
 .tab[aria-selected=true]{background:var(--sheet);color:var(--ink)}
-.tab[aria-selected=true]::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--aqua)}
+.tab[aria-selected=true]::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--accent)}
 .tab .x{display:flex;padding:2px;border-radius:3px;color:var(--ink-3)}
 .tab .x:hover{background:var(--hair);color:var(--ink)}
 .tab .x svg.i{width:12px;height:12px;color:inherit}
@@ -300,25 +365,25 @@ input[type=checkbox]{accent-color:var(--aqua-ink);width:14px;height:14px;margin:
 .editor{flex:1;overflow:auto;font-family:var(--mono);font-size:12.5px;line-height:19px;background:var(--sheet);position:relative;outline-offset:-2px}
 .editor .ln{display:grid;grid-template-columns:46px 46px 18px 1fr;min-width:max-content}
 .editor.plain .ln{grid-template-columns:52px 0 14px 1fr}
-.editor .g1,.editor .g2{color:#7F8DA1;text-align:right;padding-right:10px;user-select:none;background:var(--sheet-2)}
+.editor .g1,.editor .g2{color:var(--gut);text-align:right;padding-right:10px;user-select:none;background:var(--sheet-2)}
 .editor.plain .g2{padding:0}
 .editor .mk{user-select:none;text-align:center;color:var(--ink-3)}
 .editor .cd{white-space:pre;padding-right:32px;tab-size:4}
 .editor .ln.a{background:var(--add)}.editor .ln.a .g1,.editor .ln.a .g2{background:var(--add-gut)}.editor .ln.a .mk{color:var(--ok)}
 .editor .ln.d{background:var(--del)}.editor .ln.d .g1,.editor .ln.d .g2{background:var(--del-gut)}.editor .ln.d .mk{color:var(--err)}
-.editor .ln.d .cd{text-decoration:line-through;text-decoration-color:rgba(179,38,58,.35)}
+.editor .ln.d .cd{text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--err) 40%,transparent)}
 .k-kw{color:var(--k-kw);font-weight:600}.k-type{color:var(--k-type)}.k-fn{color:var(--k-fn)}.k-fnd{color:var(--k-fn);font-weight:600}
 .k-str{color:var(--k-str)}.k-num{color:var(--k-num)}.k-com{color:var(--k-com);font-style:italic}.k-doc{color:var(--k-doc);font-style:italic}
 .k-tag{color:var(--k-tag);font-weight:600;font-style:normal}.k-ann{color:var(--k-ann)}.k-esc{color:var(--k-num)}.k-tpl{color:var(--k-kw)}
-.doc{border-bottom:1px dotted var(--aqua-ink);cursor:help;border-radius:2px}
-.doc:hover,.doc:focus,.doc.on{background:var(--aqua-wash);outline:0}
+.doc{border-bottom:1px dotted var(--accent-ink);cursor:help;border-radius:2px}
+.doc:hover,.doc:focus,.doc.on{background:var(--accent-wash);outline:0}
 .notembedded{padding:40px;font-family:var(--sans);color:var(--ink-2);max-width:62ch}
 .notembedded b{color:var(--ink)}
 .rv-foot{display:flex;gap:16px;align-items:center;padding:4px 16px;min-height:26px;border-top:1px solid var(--hair);font-size:12px;color:var(--ink-2);background:var(--sheet-2)}
 .rv-foot .sp{flex:1}
 
 /* quick documentation popup */
-.qd{position:fixed;z-index:60;width:min(500px,calc(100vw - 24px));background:var(--sheet);border:1px solid var(--hair-2);border-radius:8px;box-shadow:0 2px 4px rgba(19,35,63,.08),0 18px 40px -12px rgba(19,35,63,.38);font-size:12.5px;display:none;overflow:hidden}
+.qd{position:fixed;z-index:60;width:min(500px,calc(100vw - 24px));background:var(--sheet);border:1px solid var(--hair-2);border-radius:8px;box-shadow:0 2px 4px rgb(var(--sh) / .1),0 18px 40px -12px rgb(var(--sh) / .45);font-size:12.5px;display:none;overflow:hidden}
 .qd.on{display:block;animation:qdIn .16s var(--ease)}
 @keyframes qdIn{from{opacity:0;transform:translateY(-3px)}}
 .qd-sig{font-family:var(--mono);font-size:12px;line-height:18px;padding:10px 14px;background:var(--sheet-2);border-bottom:1px solid var(--hair);white-space:pre-wrap;word-break:break-word}
@@ -340,6 +405,7 @@ input[type=checkbox]{accent-color:var(--aqua-ink);width:14px;height:14px;margin:
 .berilo .b-body{transform-origin:70px 126px}
 .berilo .b-shadow{transform-origin:70px 136px}
 .berilo .b-eyes{transform-origin:70px 84px}
+.berilo{color:var(--ink)}
 .berilo .ink{fill:none;stroke:#13233F;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
 .berilo .hair{fill:none;stroke:#13233F;stroke-width:.8;opacity:.4;stroke-linecap:round}
 .berilo .b-glint{animation:glint 7s var(--ease) infinite}
@@ -382,11 +448,247 @@ input[type=checkbox]{accent-color:var(--aqua-ink);width:14px;height:14px;margin:
   .leaders path{stroke-dashoffset:0}
   .berilo[data-mood=success] .b-spark g{transform:scale(1)}
 }
+/* themed details the tokens cannot reach */
+[data-scheme=dark] .pill-select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23B3C0D4' fill='none' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E")}
+.berilo .b-think .ink,.berilo .b-spark .ink,.berilo>.hair{stroke:currentColor}
+.berilo .b-think .dot,.berilo text{fill:currentColor}
+[hidden]{display:none!important}
+body,.titlebar,.sidebar,.activity,.inspector,.main,.status,.cbox,.panel,.run,.btn,.chip{transition:background-color .35s var(--ease),border-color .35s var(--ease),color .35s var(--ease)}
+
+/* activity bar: switches the sidebar between conversations and the explorer, never one list */
+.activity{grid-row:2/3;grid-column:1;background:var(--side);border-right:1px solid var(--side-line);display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 0}
+.activity button{width:36px;height:36px;border:0;border-radius:8px;background:transparent;color:var(--on-side-3);display:flex;align-items:center;justify-content:center;position:relative}
+.activity button svg.i{width:19px;height:19px;stroke-width:1.4}
+.activity button:hover{color:var(--on-side);background:var(--side-hv)}
+.activity button[aria-selected=true]{color:var(--on-side);background:var(--side-sel)}
+.activity .badge{position:absolute;right:3px;top:3px;min-width:15px;height:15px;border-radius:8px;background:var(--f-kt);color:var(--side);font:600 9.5px/15px var(--mono);padding:0 3px}
+.activity .sp{flex:1}
+.sb-pane{flex:1;min-height:0;display:flex;flex-direction:column;padding-top:12px}
+.sb-pane .sb-h{padding:0 16px 8px;text-transform:none}
+.sb-h .ttl{font-size:11.5px;font-weight:600;color:var(--on-side-2)}
+.sb-h .acts{display:flex;gap:2px;align-items:center}
+.sb-h .mono{font-weight:400;color:var(--on-side-3)}
+.chats-scroll{flex:1;overflow:auto;padding:0 8px 12px}
+.chats button{grid-template-columns:16px minmax(0,1fr) auto;grid-template-rows:auto auto;gap:1px 8px;align-items:center;padding:7px 8px}
+.chats .si{grid-row:1/3;width:16px;height:16px;color:var(--on-side-3);align-self:start;margin-top:1px}
+.chats .si.ok{color:var(--f-kt)}.chats .si.warn{color:var(--f-kts)}.chats .si.run{color:var(--f-kt);animation:spin 1s linear infinite}
+.chats .t{font-weight:500}
+.chats .sub{grid-column:2/4;font-size:11.5px;color:var(--on-side-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chats .sub .seq{margin-right:5px}
+.proj-row{display:flex;align-items:center;gap:6px;margin:0 8px 4px;padding:4px 8px;border-radius:5px;color:var(--on-side);font-weight:600;font-size:12px}
+.proj-row svg.i{width:14px;height:14px;color:var(--on-side-3)}
+.sb-foot{border-top:1px solid var(--side-line);padding:8px 16px;font-size:11.5px;color:var(--on-side-3);display:flex;gap:6px;align-items:center}
+.sb-foot svg.i{width:13px;height:13px}
+
+/* inspector: context sheet or device preview */
+.inspector{grid-row:2/3;grid-column:4;background:var(--sheet);border-left:1px solid var(--hair);display:flex;flex-direction:column;min-height:0;min-width:0}
+.insp-tabs{display:flex;gap:2px;padding:0 10px;border-bottom:1px solid var(--hair);min-height:38px;align-items:stretch}
+.insp-tabs button{border:0;background:transparent;display:flex;align-items:center;gap:6px;padding:0 10px;color:var(--ink-3);font-weight:500;position:relative}
+.insp-tabs button:hover{color:var(--ink)}
+.insp-tabs button[aria-selected=true]{color:var(--ink)}
+.insp-tabs button[aria-selected=true]::after{content:"";position:absolute;left:8px;right:8px;bottom:-1px;height:2px;border-radius:2px 2px 0 0;background:var(--accent)}
+.insp-tabs button[aria-selected=true] svg{color:var(--accent-ink)}
+.insp-tabs .live{width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 3px var(--ok-wash)}
+.tb-right .iconbtn{color:var(--ink-2)}
+.tb-right .iconbtn:hover{background:var(--sheet-2)}
+.tb-right .iconbtn svg.i{width:17px;height:17px}
+.btn svg.i{width:14px;height:14px}
+
+/* device preview */
+.device{flex:1;min-height:0;display:flex;flex-direction:column}
+.dev-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--hair)}
+.dev-bar>*{flex-shrink:0}
+.dev-bar #devSel{flex:1 1 130px;min-width:130px}
+.dev-bar #devState{white-space:nowrap}
+.dev-bar .seg button{padding:4px 10px;font-size:12px}
+.dev-bar .pill-select{flex:1;min-width:0}
+.dev-bar .btn{flex:1;justify-content:center}
+.dev-bar .state{font-size:11.5px;color:var(--ink-3);display:flex;align-items:center;gap:6px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dev-bar .state i{width:7px;height:7px;border-radius:50%;background:var(--hair-2);flex:none}
+.dev-bar .state.on i{background:var(--ok)}
+.dev-bar .state.busy i{background:var(--accent);animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.35}}
+.job{margin:10px 14px 0;border:1px solid var(--hair);border-radius:8px;background:var(--sheet-2);overflow:hidden}
+.job-h{display:flex;gap:8px;align-items:center;padding:8px 10px;font-size:12px}
+.job-h b{font-weight:600}
+.job-h .sp{flex:1}
+.job-h .mono{color:var(--ink-3);font-size:11.5px}
+.job ol{list-style:none;margin:0;padding:0 10px 6px}
+.job li{display:grid;grid-template-columns:16px 1fr auto;gap:2px 8px;align-items:center;padding:4px 0;font-size:12px;color:var(--ink-3)}
+.job li svg.i{width:14px;height:14px}
+.job li code{grid-column:2/4;font:11px/1.35 var(--mono);color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.job li .d{font-family:var(--mono);font-size:11px}
+.job li.go{color:var(--ink)}.job li.go svg{color:var(--accent-ink);animation:spin 1s linear infinite}
+.job li.ok{color:var(--ink-2)}.job li.ok svg{color:var(--ok)}
+.job .tape{margin:0 10px 8px}
+.job .log{margin:0;padding:6px 10px;border-top:1px solid var(--hair);font:10.5px/1.5 var(--mono);color:var(--ink-3);height:56px;overflow:hidden;white-space:pre;display:flex;flex-direction:column;justify-content:flex-end}
+.job-a{display:flex;gap:6px;padding:0 10px 10px}
+.job-a .btn{flex:1;justify-content:center}
+.dev-stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:14px 14px 34px;position:relative;background:radial-gradient(circle at 1px 1px,var(--hair) 1px,transparent 0) 0 0/14px 14px,var(--paper)}
+.dev-cap{position:absolute;left:14px;bottom:10px;right:14px;display:flex;justify-content:space-between;font:11px var(--mono);color:var(--ink-3);pointer-events:none}
+.frame{position:relative;background:var(--bezel);box-shadow:0 0 0 1px rgb(var(--sh) / .35),0 2px 3px rgb(var(--sh) / .2),0 22px 40px -18px rgb(var(--sh) / .55);flex:none}
+.frame .btn-side{position:absolute;background:var(--bezel);border-radius:2px}
+.frame .home{position:absolute;left:50%;transform:translateX(-50%);border-radius:50%;border:1.5px solid color-mix(in srgb,var(--bezel) 60%,#888)}
+.screen{position:absolute;overflow:hidden;background:#000}
+.vp{position:absolute;left:0;top:0;transform-origin:0 0;font-family:var(--sans);color:var(--ink);background:var(--paper);display:flex;flex-direction:column;overflow:hidden}
+.vp .sbar{height:var(--sbh);flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 var(--sbpad);font-weight:600;font-size:15px;position:relative;z-index:2}
+.vp .sbar svg{height:13px;fill:currentColor}
+.vp .island{position:absolute;left:50%;top:11px;transform:translateX(-50%);width:124px;height:36px;border-radius:20px;background:#000}
+.vp .punch{position:absolute;left:50%;top:12px;transform:translateX(-50%);width:22px;height:22px;border-radius:50%;background:#000}
+.vp .gest{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);width:var(--gw,134px);height:5px;border-radius:3px;background:var(--ink);opacity:.85;z-index:3}
+.app-top{display:flex;align-items:center;gap:10px;padding:10px 18px 6px}
+.app-top h3{margin:0;font-size:26px;font-weight:700;letter-spacing:-.02em;flex:1}
+.app-top button{width:40px;height:40px;border-radius:20px;border:0;background:var(--sheet);color:var(--ink);display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 1px var(--hair)}
+.app-top button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.app-top button[aria-pressed=true]{background:var(--accent);color:var(--on-primary);box-shadow:none}
+.app-top button[aria-pressed=true] svg{fill:currentColor}
+.app-days{display:flex;gap:8px;padding:6px 18px 10px}
+.app-days span{padding:7px 14px;border-radius:18px;font-size:14px;font-weight:600;background:var(--sheet);box-shadow:0 0 0 1px var(--hair);color:var(--ink-2)}
+.app-days span.on{background:var(--ink);color:var(--paper);box-shadow:none}
+.app-list{flex:1;overflow:hidden;padding:0 14px;display:flex;flex-direction:column;gap:8px}
+.app-list .dh{font-size:20px;font-weight:700;margin:10px 4px 0;letter-spacing:-.01em}
+.app-list .ts{font-size:13px;font-weight:600;color:var(--ink-3);margin:4px 4px 0;font-variant-numeric:tabular-nums}
+.app-list .card{background:var(--sheet);border-radius:14px;padding:12px 14px;display:grid;grid-template-columns:1fr auto;gap:4px 10px;box-shadow:0 0 0 1px var(--hair)}
+.app-list .card b{font-size:15px;font-weight:600;line-height:1.3}
+.app-list .card small{grid-column:1;font-size:13px;color:var(--ink-3)}
+.app-list .card button{grid-row:1/3;grid-column:2;border:0;background:transparent;color:var(--accent-ink);padding:2px;align-self:start}
+.app-list .card button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+.app-list .card button[aria-pressed=true] svg{fill:currentColor}
+.app-list .none{border:1.5px dashed var(--hair-2);border-radius:14px;padding:16px;text-align:center;color:var(--ink-3);font-size:14px}
+.app-list .none.slot{padding:10px;font-size:13px}
+.app-nav{display:flex;justify-content:space-around;border-top:1px solid var(--hair);background:var(--sheet);padding:8px 0 var(--navpad,10px);flex:none}
+.app-nav span{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;color:var(--ink-3);font-weight:500}
+.app-nav span.on{color:var(--accent-ink)}
+.app-nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.home-scr{flex:1;display:grid;grid-template-columns:repeat(4,1fr);align-content:start;gap:26px 0;padding:40px 18px;background:radial-gradient(120% 80% at 20% 0%,color-mix(in srgb,var(--accent) 45%,#0B1020),#0B1020)}
+.home-scr .ap{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;color:#fff}
+.home-scr .ap i{width:60px;height:60px;border-radius:15px;background:rgba(255,255,255,.16);display:block;position:relative}
+.home-scr .ap:nth-child(8n+1) i{background:#E8574F}.home-scr .ap:nth-child(8n+2) i{background:#3E8EF0}.home-scr .ap:nth-child(8n+3) i{background:#5E6670}.home-scr .ap:nth-child(8n+4) i{background:#F2B33D}
+.home-scr .ap:nth-child(8n+5) i{background:#2A2F36}.home-scr .ap:nth-child(8n+6) i{background:#F5C84C}.home-scr .ap:nth-child(8n+7) i{background:#4A90D9}.home-scr .ap:nth-child(8n) i{background:#8E959E}
+.home-scr .ap i::before{content:"";position:absolute;inset:18px;border:2.5px solid rgba(255,255,255,.85);border-radius:6px}
+.home-scr .ap.kc i::before{display:none}
+.home-scr .ap.kc i{background:linear-gradient(135deg,#7F52FF,#E44857)}
+.home-scr .ap.kc i::after{content:"";position:absolute;inset:16px;background:#fff;clip-path:polygon(0 0,100% 0,50% 50%,100% 100%,0 100%)}
+.home-scr .ap.kc.inst i{filter:grayscale(1) brightness(.7)}
+.home-scr .ap.kc .ring{position:absolute;inset:-6px;border-radius:20px;border:4px solid rgba(255,255,255,.25);border-top-color:#fff;animation:spin 1s linear infinite}
+.splash{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:var(--paper)}
+.splash i{width:84px;height:84px;border-radius:22px;background:linear-gradient(135deg,#7F52FF,#E44857);position:relative}
+.splash i::after{content:"";position:absolute;inset:22px;background:#fff;clip-path:polygon(0 0,100% 0,50% 50%,100% 100%,0 100%)}
+.splash b{font-size:22px;letter-spacing:-.01em}
+.vp.fade>*:not(.sbar):not(.gest){animation:scrIn .45s var(--ease)}
+@keyframes scrIn{from{opacity:0;transform:scale(.985)}}
+
+/* inline run card for the device thread */
+.devrun{margin-top:10px;border:1px solid var(--hair);background:var(--sheet);border-radius:8px;overflow:hidden}
+.devrun .rt td:nth-child(2){white-space:nowrap}
+
+/* KDoc answer card in chat */
+.kcard{margin-top:10px;border:1px solid var(--hair);background:var(--sheet);border-radius:8px;overflow:hidden;max-width:620px}
+.kcard .qd-sig{border-bottom:1px solid var(--hair)}
+.kcard .actions{padding:0 14px 12px}
+.finding{display:grid;grid-template-columns:auto 1fr auto;gap:2px 10px;align-items:baseline;padding:10px 14px;border-bottom:1px solid var(--hair)}
+.finding:last-child{border-bottom:0}
+.finding .sev{font:600 10.5px/16px var(--mono);border-radius:3px;padding:0 5px;border:1px solid var(--hair-2);color:var(--ink-2)}
+.finding .sev.hi{color:var(--warn);border-color:var(--warn-line);background:var(--warn-wash)}
+.finding p{margin:0}
+.finding small{grid-column:2;color:var(--ink-3);font-size:12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chips .btn{padding:3px 10px;font-size:12px}
+.swatch{width:10px;height:10px;border-radius:3px;display:inline-block;box-shadow:0 0 0 1px rgb(var(--sh) / .25)}
+
+/* settings dialog */
+dialog.settings{width:min(640px,calc(100vw - 40px));max-height:calc(100vh - 60px);padding:0;border:1px solid var(--hair-2);border-radius:12px;background:var(--sheet);color:var(--ink);box-shadow:0 2px 6px rgb(var(--sh) / .14),0 30px 70px -20px rgb(var(--sh) / .55);overflow:hidden}
+dialog.settings[open]{display:flex;flex-direction:column;animation:dlgIn .22s var(--ease)}
+@keyframes dlgIn{from{opacity:0;transform:translateY(8px) scale(.985)}}
+dialog.settings::backdrop{background:rgb(var(--sh) / .38);backdrop-filter:blur(2px)}
+.st-h{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--hair)}
+.st-h h2{margin:0;font-size:15px;font-weight:600;flex:1}
+.st-b{overflow:auto;padding:4px 18px 8px}
+.st-sec{padding:14px 0;border-bottom:1px solid var(--hair)}
+.st-sec:last-child{border-bottom:0}
+.st-sec h3{margin:0 0 2px;font-size:13px;font-weight:600}
+.st-sec>p{margin:0 0 10px;font-size:12px;color:var(--ink-3)}
+.opts{display:grid;gap:8px}
+.opts.models{grid-template-columns:repeat(3,1fr)}
+.opts.themes{grid-template-columns:repeat(3,1fr)}
+.opt{position:relative;border:1px solid var(--hair-2);border-radius:8px;background:var(--sheet);padding:9px 11px;text-align:left;display:flex;flex-direction:column;gap:2px}
+.opt:hover{border-color:var(--ink-3)}
+.opt[aria-checked=true]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent);background:var(--accent-wash)}
+.opt b{font-weight:600;font-size:12.5px}
+.opt small{color:var(--ink-3);font-size:11.5px}
+.opt .ck{position:absolute;right:8px;top:8px;color:var(--accent-ink);opacity:0}
+.opt[aria-checked=true] .ck{opacity:1}
+.opt .ck svg.i{width:14px;height:14px}
+.opt.th{padding:0;overflow:hidden;gap:0}
+.opt.th .pv{display:grid;grid-template-columns:22px 1fr;height:58px;border-bottom:1px solid var(--hair)}
+.opt.th .pv i{background:var(--side);display:block;border-right:1px solid var(--side-line)}
+.opt.th .pv pre{margin:0;background:var(--sheet);color:var(--ink);font:9.5px/1.45 var(--mono);padding:7px 8px;overflow:hidden;white-space:pre}
+.opt.th .nm{display:flex;align-items:center;gap:6px;padding:6px 9px;font-size:12px;font-weight:500;background:var(--sheet);color:var(--ink)}
+.opt.th .nm .swatch{background:var(--accent)}
+.opt.th[aria-checked=true]{background:var(--sheet)}
+.opt.th .ck{top:auto;bottom:6px;color:var(--accent-ink)}
+.st-row{display:flex;align-items:center;gap:12px}
+.st-row>div{flex:1}
+.st-row .switch{position:relative}
+.st-f{display:flex;align-items:center;gap:8px;padding:12px 18px;border-top:1px solid var(--hair);background:var(--sheet-2);font-size:12px;color:var(--ink-3)}
+.st-f .sp{flex:1}
+
+@media (prefers-reduced-motion:reduce){
+  .chats .si.run,.job li.go svg,.home-scr .ap.kc .ring,.dev-bar .state.busy i,.vp.fade>*,dialog.settings[open]{animation:none!important}
+  *{transition-duration:0s!important}
+}
 @media (max-width:1180px){
-  .app{grid-template-columns:232px minmax(0,1fr) 0}
-  .titlebar{grid-template-columns:232px minmax(0,1fr) auto}
-  .context{display:none}
+  .app{grid-template-columns:48px 232px minmax(0,1fr) 0}
+  .titlebar{grid-template-columns:280px minmax(0,1fr) auto}
+  .inspector{display:none}
+  .app.insp-open .inspector{display:flex;position:fixed;right:0;top:52px;bottom:26px;width:340px;z-index:30;box-shadow:-18px 0 40px -24px rgb(var(--sh) / .5)}
   .demo-tag{display:none}
+}
+
+.st.stop{color:var(--warn)}
+.av.a>svg.i{display:none}
+.app.no-mascot .av.a>svg:not(.i){display:none}
+.app.no-mascot .av.a>svg.i{display:block;width:15px;height:15px;color:var(--accent-ink)}
+.app.no-mascot .plate{display:none}
+.typing{display:flex;gap:4px;padding:6px 0}
+.typing i{width:6px;height:6px;border-radius:50%;background:var(--ink-3);animation:dot 1.1s ease-in-out infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+.mb .note{font-size:12px;color:var(--ink-3)}
+.mb .actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.empty-conv{max-width:520px;margin:12vh auto 0;text-align:center;color:var(--ink-3)}
+.empty-conv b{display:block;color:var(--ink);font-size:15px;font-weight:600;margin-bottom:6px}
+.empty-conv .chips{justify-content:center;margin-top:14px}
+.st-row p{margin:2px 0 0;font-size:12px;color:var(--ink-3)}
+.st-sec .seg button{padding:5px 14px}
+.sb-swatch{display:inline-flex;align-items:center;gap:6px}
+.vp[data-plat=android] .app-top{padding:8px 16px 4px}
+.vp[data-plat=android] .app-top h3{font-size:22px;font-weight:500;letter-spacing:0}
+.vp[data-plat=android] .app-top button{border-radius:12px}
+.vp[data-plat=android] .app-days span{border-radius:8px}
+.vp[data-plat=android] .app-list .card{border-radius:12px}
+.vp[data-plat=android] .app-nav{padding-top:12px}
+.vp[data-plat=android] .app-nav span svg{width:56px;height:30px;padding:3px 16px;border-radius:15px}
+.vp[data-plat=android] .app-nav span.on svg{background:var(--accent-wash-2)}
+.vp .svc{display:flex;justify-content:space-between;padding:8px 14px;border-radius:10px;background:var(--sheet-2);color:var(--ink-3);font-size:13px}
+@media (max-width:720px){
+  .app{grid-template-columns:48px 0 minmax(0,1fr) 0}
+  .titlebar{grid-template-columns:auto minmax(0,1fr) auto}
+  .tb-left .proj,.tb-mid .seg span{display:none}
+  .sidebar{display:none}
+  .app.sb-open .sidebar{display:flex;position:fixed;left:48px;top:52px;bottom:26px;width:min(300px,calc(100vw - 60px));z-index:31;box-shadow:18px 0 40px -24px rgb(var(--sh) / .6)}
+  .app.insp-open .inspector{width:min(340px,100vw)}
+  .status>span:not(:first-child){display:none}
+  body{min-width:0}
+  .tb-right #model,.tb-right label{display:none}
+  .transcript{padding:16px 14px 24px}
+  .run,.kcard{overflow-x:auto}
+  .mb{min-width:0}
+  .rt .refs{display:none}
+  .rt th,.rt td{padding-left:8px;padding-right:8px}
+  .rt .n{width:30px}.rt .r{width:52px}.rt .s{width:92px}
+  .rt td:nth-child(2){white-space:normal}
+  .conv-head h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .app.sb-open .sidebar,.app.insp-open .inspector{box-shadow:0 0 0 100vmax rgb(var(--sh) / .42)}
 }
 </style>
 </head>
@@ -407,6 +709,12 @@ input[type=checkbox]{accent-color:var(--aqua-ink);width:14px;height:14px;margin:
   <symbol id="i-x" viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></symbol>
   <symbol id="i-up" viewBox="0 0 16 16"><path d="M8 13V3M3.5 7.5 8 3l4.5 4.5"/></symbol>
   <symbol id="i-branch" viewBox="0 0 16 16"><circle cx="4.5" cy="3.5" r="1.5"/><circle cx="4.5" cy="12.5" r="1.5"/><circle cx="11.5" cy="5" r="1.5"/><path d="M4.5 5v6M11.5 6.5c0 3-7 2-7 4.5"/></symbol>
+  <symbol id="i-files" viewBox="0 0 16 16"><path d="M5.5 1.8h4.6l2.6 2.6v7.8H5.5z"/><path d="M10 1.8v2.7h2.7"/><path d="M3.3 4.4v9.8h7"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 16 16"><path d="M2.5 4.5h6M11.5 4.5h2M2.5 11.5h2M7.5 11.5h6"/><circle cx="10" cy="4.5" r="1.5"/><circle cx="6" cy="11.5" r="1.5"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 16 16"><rect x="4.3" y="1.8" width="7.4" height="12.4" rx="1.7"/><path d="M7 11.9h2"/></symbol>
+  <symbol id="i-play" viewBox="0 0 16 16"><path d="M5 3.3v9.4L12.4 8z"/></symbol>
+  <symbol id="i-book" viewBox="0 0 16 16"><path d="M2.5 3.2h3.8A1.7 1.7 0 0 1 8 4.9v8.4a1.3 1.3 0 0 0-1.3-1.3H2.5zM13.5 3.2H9.7A1.7 1.7 0 0 0 8 4.9v8.4a1.3 1.3 0 0 1 1.3-1.3h4.2z"/></symbol>
+  <symbol id="i-panel" viewBox="0 0 16 16"><rect x="2" y="2.6" width="12" height="10.8" rx="1.6"/><path d="M10 2.6v10.8"/></symbol>
   <symbol id="i-plus" viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></symbol>
   <symbol id="i-minus" viewBox="0 0 16 16"><path d="M3 8h10"/></symbol>
   <symbol id="i-shield" viewBox="0 0 16 16"><path d="M8 1.8 13 3.8v4c0 3.2-2.2 5.4-5 6.4-2.8-1-5-3.2-5-6.4v-4z"/><path d="M5.8 8 7.4 9.6 10.4 6.4"/></symbol>
@@ -433,26 +741,38 @@ input[type=checkbox]{accent-color:var(--aqua-ink);width:14px;height:14px;margin:
     <div class="tb-right">
       <label class="sr-only" for="model" data-i18n="model">Modelo</label>
       <select class="pill-select" id="model"><option>Haiku 5.5</option><option>Sonnet 5.5</option><option>Opus 5.5</option></select>
-      <label class="sr-only" for="lang" data-i18n="language">Idioma</label>
-      <select class="pill-select" id="lang"><option value="pt-BR">Português</option><option value="en">English</option><option value="es">Español</option></select>
+      <button class="iconbtn" type="button" id="tbDevice" title="Pré-visualização do aparelho" aria-label="Pré-visualização do aparelho" data-i18n-attr="title:toggleDevice;aria-label:toggleDevice"><svg class="i"><use href="#i-phone"/></svg></button>
+      <button class="iconbtn" type="button" id="tbSettings" title="Ajustes (Ctrl+,)" aria-label="Ajustes" data-i18n-attr="title:settingsKey;aria-label:settings"><svg class="i"><use href="#i-sliders"/></svg></button>
     </div>
   </header>
 
-  <nav class="sidebar" aria-label="Projeto">
-    <div class="sb-sec">
-      <div class="sb-h"><span data-i18n="conversations">Conversas</span><button type="button" id="newChat" aria-label="Nova conversa" data-i18n-attr="aria-label:newChat"><svg class="i"><use href="#i-plus"/></svg></button></div>
-      <ul class="chats" id="chats"></ul>
+  <nav class="activity" aria-label="Barra de atividades" data-i18n-attr="aria-label:activity">
+    <div role="tablist" aria-orientation="vertical" id="actTabs" style="display:contents">
+      <button role="tab" id="act-chats" aria-selected="true" aria-controls="pane-chats" data-pane="chats" title="Conversas" data-i18n-attr="title:conversations"><svg class="i"><use href="#i-chat"/></svg></button>
+      <button role="tab" id="act-files" aria-selected="false" aria-controls="pane-files" data-pane="files" tabindex="-1" title="Explorador" data-i18n-attr="title:explorer"><svg class="i"><use href="#i-files"/></svg></button>
     </div>
-    <div class="sb-tree">
-      <div class="sb-h" style="padding:0 16px 6px"><span data-i18n="projectFiles">Arquivos do projeto</span><span class="mono" style="font-weight:400;color:var(--on-blue-3)" id="fileCount"></span></div>
-      <div class="tree-scroll"><ul class="tree" id="tree" role="tree" aria-label="kotlinconf-app"></ul></div>
-    </div>
+    <span class="sp"></span>
+    <button type="button" id="actSettings" title="Ajustes" aria-label="Ajustes" data-i18n-attr="title:settings;aria-label:settings"><svg class="i"><use href="#i-sliders"/></svg></button>
   </nav>
+
+  <div class="sidebar" id="sidebar">
+    <section class="sb-pane" id="pane-chats" role="tabpanel" aria-labelledby="act-chats">
+      <div class="sb-h"><span class="ttl" data-i18n="conversations">Conversas</span><span class="acts"><button type="button" id="newChat" aria-label="Nova conversa" title="Nova conversa" data-i18n-attr="aria-label:newChat;title:newChat"><svg class="i"><use href="#i-plus"/></svg></button></span></div>
+      <div class="chats-scroll"><ul class="chats" id="chats"></ul></div>
+      <div class="sb-foot"><svg class="i"><use href="#i-branch"/></svg><span>kotlinconf-app · <span class="mono">main</span></span></div>
+    </section>
+    <section class="sb-pane" id="pane-files" role="tabpanel" aria-labelledby="act-files" hidden>
+      <div class="sb-h"><span class="ttl" data-i18n="explorer">Explorador</span><span class="mono" id="fileCount"></span></div>
+      <div class="proj-row"><svg class="i"><use href="#i-module"/></svg>kotlinconf-app</div>
+      <div class="tree-scroll"><ul class="tree" id="tree" role="tree" aria-label="kotlinconf-app"></ul></div>
+      <div class="sb-foot"><svg class="i"><use href="#i-pin"/></svg><span data-i18n="pinHint">P fixa o arquivo no contexto do agente.</span></div>
+    </section>
+  </div>
 
   <main class="main" id="main">
     <section class="view on" id="view-chat" role="tabpanel" aria-labelledby="tab-chat">
       <div class="conv-head">
-        <span class="seq">#14</span>
+        <span class="seq" id="convSeq">#14</span>
         <h1 id="convTitle">Agenda: um aviso por dia em “só favoritos”</h1>
         <span class="chip ok" id="convState"><svg class="i"><use href="#i-check"/></svg><span data-i18n="done">Concluída</span></span>
       </div>
@@ -522,7 +842,7 @@ input[type=checkbox]{accent-color:var(--aqua-ink);width:14px;height:14px;margin:
 
     <section class="review" id="review" aria-label="Revisão de código" data-i18n-attr="aria-label:review">
       <div class="rv-head">
-        <svg class="i" style="color:var(--aqua-ink)"><use href="#i-eye"/></svg>
+        <svg class="i" style="color:var(--accent-ink)"><use href="#i-eye"/></svg>
         <h2 data-i18n="review">Revisão de código</h2>
         <p data-i18n="reviewWhy">Somente leitura. O agente não precisou mostrar este código; ele aparece porque você abriu a revisão.</p>
         <button class="btn sm" type="button" id="closeReview"><svg class="i"><use href="#i-eyeoff"/></svg><span data-i18n="closeReview">Fechar revisão</span> <kbd class="mono" style="font-size:11px;color:var(--ink-3)">Esc</kbd></button>
@@ -534,7 +854,12 @@ input[type=checkbox]{accent-color:var(--aqua-ink);width:14px;height:14px;margin:
     </section>
   </main>
 
-  <aside class="context" aria-label="Contexto do agente" data-i18n-attr="aria-label:context">
+  <aside class="inspector" id="inspector" aria-label="Inspetor" data-i18n-attr="aria-label:inspector">
+   <div class="insp-tabs" role="tablist" id="inspTabs">
+     <button role="tab" id="it-ctx" aria-selected="true" aria-controls="ip-ctx" data-ip="ctx"><svg class="i"><use href="#i-layers"/></svg><span data-i18n="contextTab">Contexto</span></button>
+     <button role="tab" id="it-dev" aria-selected="false" aria-controls="ip-dev" data-ip="dev" tabindex="-1"><svg class="i"><use href="#i-phone"/></svg><span data-i18n="deviceTab">Dispositivo</span><i class="live" id="devLive" hidden></i></button>
+   </div>
+   <div class="context" id="ip-ctx" role="tabpanel" aria-labelledby="it-ctx">
     <div class="plate">
       <figure>
         <svg class="berilo" id="berilo" viewBox="0 0 140 150" data-mood="idle" role="img" aria-labelledby="beriloT">
@@ -542,7 +867,7 @@ input[type=checkbox]{accent-color:var(--aqua-ink);width:14px;height:14px;margin:
           <defs>
             <pattern id="hatchL" width="4.5" height="4.5" patternUnits="userSpaceOnUse" patternTransform="rotate(40)"><line x1="0" y1="0" x2="0" y2="4.5" stroke="#13233F" stroke-width=".7" opacity=".55"/></pattern>
             <pattern id="hatchR" width="3.4" height="3.4" patternUnits="userSpaceOnUse" patternTransform="rotate(-35)"><line x1="0" y1="0" x2="0" y2="3.4" stroke="#13233F" stroke-width=".7" opacity=".6"/></pattern>
-            <pattern id="hatchS" width="3" height="3" patternUnits="userSpaceOnUse"><line x1="0" y1="1.5" x2="3" y2="1.5" stroke="#13233F" stroke-width=".6" opacity=".45"/></pattern>
+            <pattern id="hatchS" width="3" height="3" patternUnits="userSpaceOnUse"><line x1="0" y1="1.5" x2="3" y2="1.5" stroke="currentColor" stroke-width=".6" opacity=".45"/></pattern>
             <clipPath id="frontClip"><polygon points="52,52 88,52 88,124 52,124"/></clipPath>
           </defs>
           <g class="b-shadow"><ellipse cx="70" cy="136" rx="30" ry="4.5" fill="url(#hatchS)"/></g>
@@ -593,6 +918,17 @@ input[type=checkbox]{accent-color:var(--aqua-ink);width:14px;height:14px;margin:
       <section class="ctx-sec"><h2><span data-i18n="activeRulesCtx">Regras ativas</span><span id="ruleCtxCount"></span></h2><ul class="parts" id="ruleParts"></ul></section>
     </div>
     <div class="ctx-foot"><svg class="i"><use href="#i-shield"/></svg><span data-i18n="nocodeFoot">O agente trabalha com os arquivos fixados e as regras. O código não aparece aqui; para ver, abra uma revisão.</span></div>
+   </div>
+   <div class="device" id="ip-dev" role="tabpanel" aria-labelledby="it-dev" hidden>
+     <div class="dev-bar">
+       <div class="seg" role="radiogroup" aria-label="Plataforma" data-i18n-attr="aria-label:platform" id="platSeg"><button type="button" role="radio" aria-checked="true" data-plat="ios">iOS</button><button type="button" role="radio" aria-checked="false" data-plat="android">Android</button></div>
+       <label class="sr-only" for="devSel" data-i18n="device">Aparelho</label><select class="pill-select" id="devSel"></select>
+       <button class="btn primary" type="button" id="runDev"><svg class="i"><use href="#i-play"/></svg><span data-i18n="runOnDevice">Rodar no dispositivo</span></button>
+       <span class="state on" id="devState" aria-live="polite"><i></i><span></span></span>
+     </div>
+     <div class="job" id="job" hidden></div>
+     <div class="dev-stage" id="devStage"><div class="frame" id="frame"></div><div class="dev-cap"><span id="capL"></span><span id="capR"></span></div></div>
+   </div>
   </aside>
 
   <footer class="status">
@@ -600,10 +936,22 @@ input[type=checkbox]{accent-color:var(--aqua-ink);width:14px;height:14px;margin:
     <span><svg class="i"><use href="#i-agent"/></svg><span id="sbRounds"></span></span>
     <span><svg class="i"><use href="#i-coin"/></svg><span id="sbCost">US$ 0,0031</span></span>
     <span class="sp"></span>
+    <span class="sb-swatch"><i class="swatch" style="background:var(--accent)"></i><span id="sbTheme"></span></span>
     <span class="demo-tag" data-i18n="demo">dados de demonstração</span>
     <span><svg class="i"><use href="#i-module"/></svg><span>JetBrains/kotlinconf-app @ <span class="mono" id="sbSha"></span></span></span>
   </footer>
 </div>
+
+<dialog class="settings" id="settings" aria-labelledby="stTitle">
+  <div class="st-h"><svg class="i"><use href="#i-sliders"/></svg><h2 id="stTitle" data-i18n="settings">Ajustes</h2><button class="iconbtn" type="button" id="stClose" aria-label="Fechar" data-i18n-attr="aria-label:close"><svg class="i"><use href="#i-x"/></svg></button></div>
+  <div class="st-b">
+    <section class="st-sec"><h3 data-i18n="model">Modelo</h3><p data-i18n="modelHelp">Vale para as próximas execuções. Sua chave (BYOK).</p><div class="opts models" role="radiogroup" aria-label="Modelo" data-i18n-attr="aria-label:model" id="optModels"></div></section>
+    <section class="st-sec"><h3 data-i18n="theme">Tema</h3><p data-i18n="themeHelp">Vale para o chat, o código da revisão e a pré-visualização do aparelho.</p><div class="opts themes" role="radiogroup" aria-label="Tema" data-i18n-attr="aria-label:theme" id="optThemes"></div></section>
+    <section class="st-sec"><h3 data-i18n="language">Idioma</h3><p data-i18n="langHelp">Idioma da interface. A conversa segue o idioma em que você escreve.</p><div class="seg" role="radiogroup" aria-label="Idioma" data-i18n-attr="aria-label:language" id="optLang"></div></section>
+    <section class="st-sec st-row"><div><h3 id="mascotL" data-i18n="mascot">Mascote</h3><p data-i18n="mascotHelp">Mostra o Berilo no contexto e como avatar das respostas.</p></div><button type="button" class="switch" role="switch" aria-checked="true" aria-labelledby="mascotL" id="optMascot"></button></section>
+  </div>
+  <div class="st-f"><svg class="i"><use href="#i-check"/></svg><span data-i18n="savedLocal">Salvo neste navegador.</span><span class="sp"></span><button class="btn sm" type="button" id="stReset" data-i18n="reset">Restaurar padrão</button><button class="btn sm primary" type="button" id="stDone" data-i18n="doneBtn">Pronto</button></div>
+</dialog>
 
 <svg class="leaders" id="leaders" aria-hidden="true"></svg>
 <div class="qd" id="qd" role="tooltip"></div>
@@ -630,6 +978,10 @@ const I18N = {
   en: {mode:"Mode",chat:"Chat",agent:"Agent",rules:"Rules",demo:"demo data",model:"Model",language:"Language",conversations:"Conversations",newChat:"New conversation",projectFiles:"Project files",done:"Done",running:"Running",stopped:"Stopped at limit",askLabel:"Message to the agent",placeholder:"Ask for a change. The agent uses pinned files and rules.",send:"Send",hint1:"Enter sends, Shift+Enter adds a line.",hint2:"changes the limit for this conversation only.",agentTitle:"Agent",agentLede:"Every run counts rounds. The agent works from pinned files and rules; code only shows up when you open a review.",runs:"Runs",task:"Task",roundsCol:"Rounds",cost:"Cost",state:"State",limits:"Limits and model",readLimit:"Read and chat rounds",readLimitHelp:"Default 25. Questions and explanations.",writeLimit:"Write rounds",writeLimitHelp:"Default 80. The agent stops at the limit and asks to continue.",defaultModel:"Default model",defaultModelHelp:"Your key (BYOK).",escalate:"Escalate to Sonnet 5.5 when:",esc1:"the change touches 3 or more files",esc2:"a test fails twice in a row",esc3:"the task spans iosMain and androidMain",codeInChat:"Show code in chat",codeInChatHelp:"Off: code only appears in review, when you ask.",rulesTitle:"Project rules",rulesLede:"The agent follows these rules on every run. Imported ones come from the repo's CLAUDE.md; the number matches the context sheet and the chat.",activeRules:"Rules",newRule:"New rule",ruleText:"Rule",ruleScope:"Applies to (glob)",rulePh:"E.g. Every visible string goes to composeResources.",save:"Save rule",cancel:"Cancel",rulesSrc:"Rules file:",imported:"imported from",review:"Code review",reviewWhy:"Read-only. The agent did not need to show this code; it is here because you opened a review.",closeReview:"Close review",kdocHint:"Hover an underlined name to see its KDoc",context:"Agent context",moodGroup:"Mood",mIdle:"calm",mThinking:"thinking",mSuccess:"done",pinned:"Pinned files",activeRulesCtx:"Active rules",nocodeFoot:"The agent works from pinned files and rules. Code does not appear here; open a review to see it.",reviewCode:"Review code",apply:"Apply to branch",applied:"Applied to main",nocodeLine:"No code appeared in this conversation.",filesChanged:"1 file changed",kdocAdded:"1 function documented",run:"Run",step:"Step",refs:"Refs",queued:"Queued",inProgress:"Working",ok:"Done",roundsOf:"of",roundsUsed:"write rounds",you:"You",idleText:"Ready. Tell me what to change.",thinkingText:"Working from the pinned files.",successText:"Done. Review only if you want.",openReview:"Open in review",unpin:"Unpin",pin:"Pin to context",notEmbedded:"Not embedded in this mockup",notEmbeddedBody:"The real app reads this file from disk. This mockup ships the real text of {n} kotlinconf-app files; the tree is complete.",lines:"lines",ctxTokens:"context",thousand:"k tokens",cache:"cache",roundsStatus:"rounds",changes:"agent changes",params:"Params:",returns:"Returns:",throws:"Throws:",noDesc:"No description.",limitSet:"Limit for this conversation: {n} write rounds.",ruleEmpty:"Write the rule before saving.",ruleScopeEmpty:"Give a glob, for example app/shared/**.",files:"files",closeTab:"Close",limitShort:"limit",yesterday:"yesterday",mon:"Mon",noteSig:"signatures + KDoc",noteModels:"core models",noteBuild:"build file"},
   es: {mode:"Modo",chat:"Chat",agent:"Agente",rules:"Reglas",demo:"datos de demostración",model:"Modelo",language:"Idioma",conversations:"Conversaciones",newChat:"Nueva conversación",projectFiles:"Archivos del proyecto",done:"Terminada",running:"En curso",stopped:"Paró en el límite",askLabel:"Mensaje para el agente",placeholder:"Pide un cambio. El agente usa los archivos fijados y las reglas.",send:"Enviar",hint1:"Enter envía, Shift+Enter agrega una línea.",hint2:"cambia el límite solo en esta conversación.",agentTitle:"Agente",agentLede:"Cada ejecución cuenta rondas. El agente trabaja con archivos fijados y reglas; el código solo aparece cuando abres una revisión.",runs:"Ejecuciones",task:"Tarea",roundsCol:"Rondas",cost:"Costo",state:"Estado",limits:"Límites y modelo",readLimit:"Rondas de lectura y chat",readLimitHelp:"Por defecto 25. Preguntas y explicaciones.",writeLimit:"Rondas de escritura",writeLimitHelp:"Por defecto 80. El agente se detiene en el límite y pide continuar.",defaultModel:"Modelo por defecto",defaultModelHelp:"Tu clave (BYOK).",escalate:"Escalar a Sonnet 5.5 cuando:",esc1:"el cambio toque 3 o más archivos",esc2:"una prueba falle dos veces seguidas",esc3:"la tarea abarque iosMain y androidMain",codeInChat:"Mostrar código en el chat",codeInChatHelp:"Apagado: el código solo aparece en la revisión, cuando lo pides.",rulesTitle:"Reglas del proyecto",rulesLede:"El agente sigue estas reglas en cada ejecución. Las importadas vienen del CLAUDE.md del repositorio; el número es el mismo del contexto y del chat.",activeRules:"Reglas",newRule:"Nueva regla",ruleText:"Regla",ruleScope:"Dónde aplica (glob)",rulePh:"Ej.: Todo texto visible va a composeResources.",save:"Guardar regla",cancel:"Cancelar",rulesSrc:"Archivo de reglas:",imported:"importado de",review:"Revisión de código",reviewWhy:"Solo lectura. El agente no necesitó mostrar este código; aparece porque abriste la revisión.",closeReview:"Cerrar revisión",kdocHint:"Pasa el mouse por un nombre subrayado para ver su KDoc",context:"Contexto del agente",moodGroup:"Ánimo",mIdle:"tranquilo",mThinking:"pensando",mSuccess:"listo",pinned:"Archivos fijados",activeRulesCtx:"Reglas activas",nocodeFoot:"El agente trabaja con los archivos fijados y las reglas. El código no aparece aquí; abre una revisión para verlo.",reviewCode:"Revisar código",apply:"Aplicar en la rama",applied:"Aplicado en main",nocodeLine:"No apareció código en esta conversación.",filesChanged:"1 archivo cambiado",kdocAdded:"1 función documentada",run:"Ejecución",step:"Paso",refs:"Refs",queued:"En cola",inProgress:"Trabajando",ok:"Hecho",roundsOf:"de",roundsUsed:"rondas de escritura",you:"Tú",idleText:"Listo. Dime qué cambiar.",thinkingText:"Trabajando con los archivos fijados.",successText:"Listo. Revisa solo si quieres.",openReview:"Abrir en revisión",unpin:"Quitar",pin:"Fijar en el contexto",notEmbedded:"No incluido en este mockup",notEmbeddedBody:"La app real lee este archivo del disco. Este mockup trae el texto real de {n} archivos de kotlinconf-app; el árbol está completo.",lines:"líneas",ctxTokens:"contexto",thousand:"mil tokens",cache:"caché",roundsStatus:"rondas",changes:"cambios del agente",params:"Parámetros:",returns:"Devuelve:",throws:"Lanza:",noDesc:"Sin descripción.",limitSet:"Límite de esta conversación: {n} rondas de escritura.",ruleEmpty:"Escribe la regla antes de guardar.",ruleScopeEmpty:"Indica un glob, por ejemplo app/shared/**.",files:"archivos",closeTab:"Cerrar",limitShort:"límite",yesterday:"ayer",mon:"lun",noteSig:"firmas + KDoc",noteModels:"modelos de core",noteBuild:"archivo de build"},
 };
+/* v2 chrome: settings, explorer, device preview */
+Object.assign(PT, {seeOn:"Ver no {d}",agent:"Agente",activity:"Barra de atividades",explorer:"Explorador",settings:"Ajustes",settingsKey:"Ajustes (Ctrl+,)",toggleDevice:"Pré-visualização do aparelho",contextTab:"Contexto",deviceTab:"Dispositivo",inspector:"Inspetor",platform:"Plataforma",device:"Aparelho",runOnDevice:"Rodar no dispositivo",devRunning:"App aberto",devIdle:"Pronto para instalar",j_build:"Compilando",j_install:"Instalando",j_launch:"Abrindo",j_done:"Pronto",jobTitle:"Rodando no aparelho",jobDone:"Instalado e aberto",runAgain:"Rodar de novo",close:"Fechar",cancel:"Cancelar",model:"Modelo",theme:"Tema",language:"Idioma",mFast:"rápido e barato",mBalanced:"equilibrado",mHard:"tarefas difíceis",k_change:"mudança",k_review:"revisão",k_kdoc:"pergunta",k_device:"aparelho",k_settings:"ajuda",answered:"Respondida",newConv:"Nova conversa",emptyTitle:"Conversa nova",emptyBody:"Peça uma mudança, uma revisão, rode no aparelho ou pergunte por um KDoc.",time:"Tempo"});
+Object.assign(I18N.en, {seeOn:"View on {d}",agent:"Agent",activity:"Activity bar",explorer:"Explorer",settings:"Settings",settingsKey:"Settings (Ctrl+,)",toggleDevice:"Device preview",contextTab:"Context",deviceTab:"Device",inspector:"Inspector",platform:"Platform",device:"Device",runOnDevice:"Run on device",devRunning:"App running",devIdle:"Ready to install",j_build:"Building",j_install:"Installing",j_launch:"Launching",j_done:"Done",jobTitle:"Running on device",jobDone:"Installed and launched",runAgain:"Run again",close:"Close",cancel:"Cancel",theme:"Theme",modelHelp:"Applies to the next runs. Your key (BYOK).",themeHelp:"Applies to chat, review code and the device preview.",langHelp:"Interface language. The conversation follows the language you write in.",mascot:"Mascot",mascotHelp:"Shows Berilo in the context sheet and as the reply avatar.",savedLocal:"Saved in this browser.",reset:"Restore defaults",doneBtn:"Done",mFast:"fast and cheap",mBalanced:"balanced",mHard:"hard tasks",k_change:"change",k_review:"review",k_kdoc:"question",k_device:"device",k_settings:"help",answered:"Answered",newConv:"New conversation",emptyTitle:"New conversation",emptyBody:"Ask for a change or a review, run on a device, or ask about a KDoc.",time:"Time",pinHint:"P pins the file to the agent context."});
+Object.assign(I18N.es, {seeOn:"Ver en {d}",agent:"Agente",activity:"Barra de actividad",explorer:"Explorador",settings:"Ajustes",settingsKey:"Ajustes (Ctrl+,)",toggleDevice:"Vista previa del dispositivo",contextTab:"Contexto",deviceTab:"Dispositivo",inspector:"Inspector",platform:"Plataforma",device:"Dispositivo",runOnDevice:"Ejecutar en el dispositivo",devRunning:"App abierta",devIdle:"Listo para instalar",j_build:"Compilando",j_install:"Instalando",j_launch:"Abriendo",j_done:"Listo",jobTitle:"Ejecutando en el dispositivo",jobDone:"Instalada y abierta",runAgain:"Ejecutar de nuevo",close:"Cerrar",cancel:"Cancelar",theme:"Tema",modelHelp:"Vale para las próximas ejecuciones. Tu clave (BYOK).",themeHelp:"Vale para el chat, el código de la revisión y la vista previa del dispositivo.",langHelp:"Idioma de la interfaz. La conversación sigue el idioma en que escribes.",mascot:"Mascota",mascotHelp:"Muestra a Berilo en el contexto y como avatar de las respuestas.",savedLocal:"Guardado en este navegador.",reset:"Restaurar valores",doneBtn:"Listo",mFast:"rápido y barato",mBalanced:"equilibrado",mHard:"tareas difíciles",k_change:"cambio",k_review:"revisión",k_kdoc:"pregunta",k_device:"dispositivo",k_settings:"ayuda",answered:"Respondida",newConv:"Nueva conversación",emptyTitle:"Conversación nueva",emptyBody:"Pide un cambio o una revisión, ejecuta en un dispositivo o pregunta por un KDoc.",time:"Tiempo",pinHint:"P fija el archivo en el contexto del agente."});
 let lang = "pt-BR";
 const ptDefaults = {};
 const t = (k, vars) => { let s = (lang !== "pt-BR" && I18N[lang][k]) || PT[k] || ptDefaults[k] || k; if (vars) for (const v in vars) s = s.replace(`{${v}}`, vars[v]); return s; };
@@ -655,18 +1007,6 @@ const S = {
     {n:38, text:"Função nova em commonMain leva KDoc com @param e @return.", scope:"**/commonMain/**", src:"Regra do projeto", on:true},
     {n:40, text:"Depois de mudar app/shared, rodar :app:shared:jvmTest.", scope:"app/shared/**", src:"CLAUDE.md", on:true},
     {n:42, text:"Não tocar em backend/ sem pedido explícito.", scope:"backend/**", src:"Regra do projeto", on:true},
-  ],
-  chats: [
-    {seq:14, title:"Agenda: um aviso por dia em “só favoritos”", when:"14:04"},
-    {seq:13, title:"Lembrete de sessão em pt-BR e es", when:"yesterday"},
-    {seq:12, title:"Como o YearGraph é criado?", when:"mon"},
-    {seq:11, title:"Atualizar Compose Multiplatform", stop:true},
-  ],
-  runs: [
-    {seq:14, task:"Agenda: um aviso por dia", r:"10/80", cost:"US$ 0,0031", st:"done"},
-    {seq:13, task:"Lembrete de sessão em pt-BR e es", r:"22/80", cost:"US$ 0,0058", st:"done"},
-    {seq:12, task:"Como o YearGraph é criado?", r:"6/25", cost:"US$ 0,0009", st:"done"},
-    {seq:11, task:"Atualizar Compose Multiplatform", r:"80/80", cost:"US$ 0,0214", st:"stopped"},
   ],
   limit: {read:25, write:80}, sessionLimit: null,
   used: 10, running: false, applied: false,
@@ -801,13 +1141,13 @@ const STEPS14 = [
   {step:"Rodar :app:shared:jvmTest", refs:[40], r:2},
 ];
 function stepRow(s, i, state) {
-  const st = state === "ok" ? `<span class="st ok">${icon("i-check")}${t("ok")}</span>` : state === "go" ? `<span class="st go">${icon("i-spin")}${t("inProgress")}</span>` : `<span class="st">${icon("i-dot")}${t("queued")}</span>`;
-  return `<tr class="${state}"><td class="n">${String(i + 1).padStart(2, "0")}</td><td>${esc(s.step)}</td><td class="refs">${s.refs.map(n => ref(n, n >= 30)).join("")}</td><td class="r">${state === "ok" ? s.r : "–"}</td><td class="s">${st}</td></tr>`;
+  const st = state === "ok" ? `<span class="st ok">${icon("i-check")}${t("ok")}</span>` : state === "stop" ? `<span class="st stop">${icon("i-stop")}${t("stopped")}</span>` : state === "go" ? `<span class="st go">${icon("i-spin")}${t("inProgress")}</span>` : `<span class="st">${icon("i-dot")}${t("queued")}</span>`;
+  return `<tr class="${state}"><td class="n">${String(i + 1).padStart(2, "0")}</td><td>${esc(s.step)}</td><td class="refs">${s.refs.map(n => ref(n, n >= 30)).join("")}</td><td class="r">${state === "ok" || state === "stop" ? s.r : "–"}</td><td class="s">${st}</td></tr>`;
 }
-function runBlock(seq, steps, states, used, limit) {
-  return `<div class="run"><div class="run-h">${icon("i-agent")}<b>${t("run")}</b><span class="mono">#${seq}</span><span class="sp"></span><span class="mono">Haiku 5.5</span></div>
+function runBlock(seq, steps, states, used, limit, model = "Haiku 5.5") {
+  return `<div class="run"><div class="run-h">${icon("i-agent")}<b>${t("run")}</b><span class="mono">#${seq}</span><span class="sp"></span><span class="mono">${model}</span></div>
   <table class="rt"><thead><tr><th class="n">#</th><th>${t("step")}</th><th class="refs">${t("refs")}</th><th class="r">${t("roundsCol")}</th><th class="s">${t("state")}</th></tr></thead><tbody>${steps.map((s, i) => stepRow(s, i, states[i])).join("")}</tbody></table>
-  <div class="budget"><span class="mono">${used}</span> ${t("roundsOf")} <span class="mono">${limit}</span> ${t("roundsUsed")}<div class="tape" role="meter" aria-valuemin="0" aria-valuemax="${limit}" aria-valuenow="${used}" aria-label="${t("roundsUsed")}"><i style="width:${Math.min(100, used / limit * 100)}%"></i></div></div></div>`;
+  <div class="budget"><span class="mono">${used}</span> ${t("roundsOf")} <span class="mono">${limit}</span> ${t("roundsUsed")}<div class="tape${used >= limit ? " full" : ""}" role="meter" aria-valuemin="0" aria-valuemax="${limit}" aria-valuenow="${used}" aria-label="${t("roundsUsed")}"><i style="width:${Math.min(100, used / limit * 100)}%"></i></div></div></div>`;
 }
 const countDiff = k => (DATA.diff[P.svm] || []).filter(r => r[0] === k).length;
 function resultBlock() {
@@ -815,22 +1155,378 @@ function resultBlock() {
   <div class="actions"><button class="btn" type="button" data-review="${P.svm}">${icon("i-eye")}${t("reviewCode")}</button><button class="btn primary" type="button" id="applyBtn" ${S.applied ? "disabled" : ""}>${icon(S.applied ? "i-check" : "i-branch")}${S.applied ? t("applied") : t("apply")}</button></div>
   <div class="nocode">${icon("i-shield")}<span>${t("nocodeLine")}</span></div></div>`;
 }
-const msgUser = (text, time = "14:02") => `<div class="msg"><div class="av u" aria-hidden="true">LM</div><div class="mb"><div class="mh"><b>${t("you")}</b><span>${time}</span></div><p>${text}</p></div></div>`;
-const msgAgent = (inner, time) => `<div class="msg"><div class="av a" aria-hidden="true"><svg><use href="#b-mini"/></svg></div><div class="mb"><div class="mh"><b>Berilo</b><span>${time}</span></div>${inner}</div></div>`;
-const extraMsgs = [];
-function renderTranscript() {
-  $("#tx").innerHTML =
-    msgUser("Na agenda com “só favoritos” ligado, cada horário sem favorito vira uma linha “Nenhum favorito”. Quero um único aviso por dia, sem mudar o layout.") +
-    msgAgent(`<p>A lista sai de <code class="id">buildNonSearchItems</code> em ${ref(10)}; ${ref(12)} só entrega a agenda e os modelos de ${ref(14)} não mudam.</p>
-      <ol><li>Tirar o título do horário quando não sobra palestra nem evento de serviço.</li><li>Emitir um <code class="id">NoBookmarksItem</code> por dia, logo depois do cabeçalho.</li><li>Extrair o filtro para <code class="id">visibleTalks</code> com KDoc, como pede ${ref(38, true)}.</li></ol>
-      <p>Fica dentro de ${ref(30, true)}; nada em <code class="id">backend/</code> por causa de ${ref(42, true)}.</p>
-      ${runBlock(14, STEPS14, STEPS14.map(() => "ok"), 10, 80)}`, "14:02") +
-    msgAgent(`<p>Pronto. Cada dia sem favoritos agora mostra um aviso só, e os horários vazios somem. <code class="id">:app:shared:jvmTest</code> passou ${ref(40, true)}.</p>${resultBlock()}`, "14:04") +
-    extraMsgs.map(f => f()).join("");
+/* ---------- preferences: model, theme, language, mascot (persisted) ---------- */
+const THEMES = [
+  {id:"studio-light", name:"Studio Light"}, {id:"studio-dark", name:"Studio Dark", dark:true},
+  {id:"github-light", name:"GitHub Light"}, {id:"github-dark", name:"GitHub Dark", dark:true},
+  {id:"dracula", name:"Dracula", dark:true}, {id:"nord", name:"Nord", dark:true},
+  {id:"one-dark", name:"One Dark", dark:true}, {id:"solarized-dark", name:"Solarized Dark", dark:true},
+  {id:"tokyo-night", name:"Tokyo Night", dark:true},
+];
+const MODELS = [{id:"Haiku 5.5", note:"mFast"}, {id:"Sonnet 5.5", note:"mBalanced"}, {id:"Opus 5.5", note:"mHard"}];
+const LANGS = [["pt-BR", "Português"], ["en", "English"], ["es", "Español"]];
+const PREF_KEY = "kmpstudio.prefs.v2";
+const DEF = {model:"Haiku 5.5", theme:"studio-light", lang:"pt-BR", mascot:true};
+const prefs = {...DEF};
+try { Object.assign(prefs, JSON.parse(localStorage.getItem(PREF_KEY) || "{}")); } catch (e) { /* storage blocked: defaults */ }
+if (!THEMES.some(x => x.id === prefs.theme)) prefs.theme = DEF.theme;
+if (!MODELS.some(x => x.id === prefs.model)) prefs.model = DEF.model;
+if (!LANGS.some(x => x[0] === prefs.lang)) prefs.lang = DEF.lang;
+prefs.mascot = prefs.mascot !== false;
+const themeOf = id => THEMES.find(x => x.id === id) || THEMES[0];
+function applyPrefs(save = true) {
+  const th = themeOf(prefs.theme), root = document.documentElement;
+  root.dataset.theme = th.id; root.dataset.scheme = th.dark ? "dark" : "light";
+  $("#model").value = prefs.model;
+  $("#app").classList.toggle("no-mascot", !prefs.mascot);
+  if (lang !== prefs.lang) { lang = prefs.lang; applyI18n(); } else renderAll();
+  if (save) { try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) { /* not persisted */ } }
 }
+const setPref = (k, v) => { prefs[k] = v; applyPrefs(); };
+const PV = `<span style="color:var(--k-kw)">private fun</span> <span style="color:var(--k-fn)">visibleTalks</span>(
+  talks: <span style="color:var(--k-type)">List</span>&lt;<span style="color:var(--k-type)">Session</span>&gt;,
+) = talks.<span style="color:var(--k-fn)">filter</span> { <span style="color:var(--k-str)">"fav"</span> }`;
+function renderSettings() {
+  $("#optModels").innerHTML = MODELS.map(m => `<button type="button" class="opt" role="radio" aria-checked="${prefs.model === m.id}" data-model="${m.id}"><b>${m.id}</b><small>${t(m.note)}</small><span class="ck">${icon("i-check")}</span></button>`).join("");
+  $("#optThemes").innerHTML = THEMES.map(x => `<button type="button" class="opt th" role="radio" aria-checked="${prefs.theme === x.id}" data-theme="${x.id}" data-set-theme="${x.id}"><span class="pv"><i></i><pre>${PV}</pre></span><span class="nm"><i class="swatch"></i>${x.name}</span><span class="ck">${icon("i-check")}</span></button>`).join("");
+  $("#optLang").innerHTML = LANGS.map(([v, n]) => `<button type="button" role="radio" aria-checked="${lang === v}" data-lang="${v}">${n}</button>`).join("");
+  $("#optMascot").setAttribute("aria-checked", prefs.mascot);
+  $("#sbTheme").textContent = themeOf(prefs.theme).name;
+}
+const dlg = $("#settings");
+function openSettings() { renderSettings(); if (!dlg.open) dlg.showModal(); const c = $("#optThemes [aria-checked=true]"); if (c) c.focus(); }
+$("#settings").addEventListener("click", e => {
+  if (e.target === dlg) { dlg.close(); return; }
+  const m = e.target.closest("[data-model]"); if (m) setPref("model", m.dataset.model);
+  const th = e.target.closest("[data-set-theme]"); if (th) { setPref("theme", th.dataset.setTheme); $(`#optThemes [data-set-theme="${th.dataset.setTheme}"]`).focus(); }
+  const l = e.target.closest("[data-lang]"); if (l) { setPref("lang", l.dataset.lang); $(`#optLang [data-lang="${l.dataset.lang}"]`).focus(); }
+  if (e.target.closest("#optMascot")) { setPref("mascot", !prefs.mascot); $("#optMascot").focus(); }
+  if (e.target.closest("#stReset")) { Object.assign(prefs, DEF); applyPrefs(); }
+  if (e.target.closest("#stClose,#stDone")) dlg.close();
+});
+$("#settings").addEventListener("keydown", e => {
+  const g = e.target.closest("[role=radiogroup]"); if (!g || !/^Arrow/.test(e.key)) return;
+  const items = $$("[role=radio]", g), i = items.indexOf(e.target), step = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : -1;
+  const n = items[(i + step + items.length) % items.length]; e.preventDefault(); n.click();
+});
+$("#model").addEventListener("change", e => setPref("model", e.target.value));
+$("#tbSettings").addEventListener("click", openSettings);
+$("#actSettings").addEventListener("click", openSettings);
+document.addEventListener("keydown", e => { if (e.key === "," && (e.metaKey || e.ctrlKey)) { e.preventDefault(); openSettings(); } });
+
+/* ---------- activity bar: conversations and explorer are separate panes ---------- */
+const narrow = () => innerWidth <= 720;
+function showPane(p) {
+  const app = $("#app"), same = $(`#act-${p}`).getAttribute("aria-selected") === "true";
+  if (narrow()) app.classList.toggle("sb-open", !(same && app.classList.contains("sb-open")));
+  $$("#actTabs [role=tab]").forEach(b => { const on = b.dataset.pane === p; b.setAttribute("aria-selected", on); b.tabIndex = on ? 0 : -1; });
+  $("#pane-chats").hidden = p !== "chats"; $("#pane-files").hidden = p !== "files";
+  if (p === "files") { const sel = $("#tree .trow[aria-selected=true]"); if (sel) sel.scrollIntoView({block: "nearest"}); }
+}
+$("#actTabs").addEventListener("click", e => { const b = e.target.closest("[data-pane]"); if (b) showPane(b.dataset.pane); });
+$("#actTabs").addEventListener("keydown", e => {
+  if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+  const tabs = $$("#actTabs [role=tab]"), i = tabs.indexOf(document.activeElement), j = (i + 1) % tabs.length;
+  e.preventDefault(); showPane(tabs[j].dataset.pane); tabs[j].focus();
+});
+
+/* ---------- inspector: context sheet or device preview ---------- */
+function showInspector(w) {
+  $$("#inspTabs [role=tab]").forEach(b => { const on = b.dataset.ip === w; b.setAttribute("aria-selected", on); b.tabIndex = on ? 0 : -1; });
+  $("#ip-ctx").hidden = w !== "ctx"; $("#ip-dev").hidden = w !== "dev";
+  clearLeaders();
+  if (w === "dev") requestAnimationFrame(renderFrame);
+}
+$("#inspTabs").addEventListener("click", e => { const b = e.target.closest("[data-ip]"); if (b) showInspector(b.dataset.ip); });
+$("#inspTabs").addEventListener("keydown", e => {
+  if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+  const w = $("#it-ctx").getAttribute("aria-selected") === "true" ? "dev" : "ctx"; showInspector(w); $(`#it-${w}`).focus();
+});
+$("#main").addEventListener("pointerdown", () => { const a = $("#app"); if (innerWidth <= 1180) { a.classList.remove("sb-open"); if (innerWidth <= 720) a.classList.remove("insp-open"); } });
+$("#tbDevice").addEventListener("click", () => {
+  const app = $("#app"), devOn = !$("#ip-dev").hidden;
+  if (narrow() || innerWidth <= 1180) app.classList.toggle("insp-open", !(devOn && app.classList.contains("insp-open")));
+  showInspector("dev");
+});
+
+/* ---------- device preview: iOS simulator / Android emulator ---------- */
+const DEVICES = {
+  ios: [
+    {id:"ip15p", name:"iPhone 15 Pro", os:"iOS 18.1", w:393, h:852, b:13, r:58, sr:48, island:true},
+    {id:"ip15pm", name:"iPhone 15 Pro Max", os:"iOS 18.1", w:430, h:932, b:13, r:62, sr:52, island:true},
+    {id:"ipse", name:"iPhone SE", os:"iOS 18.1", w:375, h:667, b:18, bt:92, r:52, sr:0, home:true},
+  ],
+  android: [
+    {id:"px8", name:"Pixel 8", os:"Android 15 · API 35", w:412, h:915, b:12, r:46, sr:36, punch:true},
+    {id:"px8p", name:"Pixel 8 Pro", os:"Android 15 · API 35", w:448, h:998, b:12, r:46, sr:36, punch:true},
+    {id:"s24", name:"Galaxy S24", os:"Android 14 · API 34", w:360, h:780, b:10, r:40, sr:32, punch:true},
+  ],
+};
+const D = {plat:"ios", dev:{ios:"ip15p", android:"px8"}, screen:"app", fav:true, job:null, fade:false};
+const devSpec = (plat = D.plat) => DEVICES[plat].find(d => d.id === D.dev[plat]) || DEVICES[plat][0];
+const SCHED = [
+  {day:"Wednesday, May 21", chip:"Wed 21", slots:[
+    ["09:00", [["Opening keynote", "Hall A", true]]],
+    ["10:15", [["Compose Multiplatform on iOS in production", "Room 1", true], ["Kotlin/Wasm: where we are", "Room 2", false]]],
+    ["11:30", [["Coroutines: cancellation without surprises", "Room 3", false]]],
+    ["13:00", [], "Lunch"]]},
+  {day:"Thursday, May 22", chip:"Thu 22", slots:[
+    ["09:00", [["Faster Gradle with the configuration cache", "Room 1", false]]],
+    ["10:15", [["Testing commonMain in practice", "Room 2", false]]]]},
+  {day:"Friday, May 23", chip:"Fri 23", slots:[
+    ["10:15", [["KMP for Android teams", "Room 3", true]]]]},
+];
+const SVG = {
+  star: '<svg viewBox="0 0 24 24"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-2.9-5.4 2.9 1.1-6-4.5-4.2 6.1-.8z"/></svg>',
+  cal: '<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',
+  ppl: '<svg viewBox="0 0 24 24"><circle cx="9" cy="9" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="9.5" r="2.4"/><path d="M16.5 14.2c2.2.2 3.6 1.8 4 4.3"/></svg>',
+  map: '<svg viewBox="0 0 24 24"><path d="M9 4.5 3.5 6.5v13l5.5-2 6 2 5.5-2v-13l-5.5 2z"/><path d="M9 4.5v13M15 6.5v13"/></svg>',
+  info: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.8v.4"/></svg>',
+  sbI: '<svg viewBox="0 0 66 13"><rect x="0" y="8" width="3" height="5" rx="1"/><rect x="5" y="5.5" width="3" height="7.5" rx="1"/><rect x="10" y="3" width="3" height="10" rx="1"/><rect x="15" y="0" width="3" height="13" rx="1"/><path d="M31 12.6 24.6 6.3a9 9 0 0 1 12.8 0z"/><rect x="41.5" y=".8" width="22" height="11.4" rx="3.4" fill="none" stroke="currentColor" stroke-width="1.1" opacity=".5"/><rect x="43.5" y="2.8" width="16" height="7.4" rx="1.8"/><rect x="64.6" y="4.4" width="1.4" height="4.2" rx=".7" opacity=".5"/></svg>',
+  sbA: '<svg viewBox="0 0 44 13"><path d="M8 12.6 1 5.4a10 10 0 0 1 14 0z"/><path d="M28 1v11.6H16.4z"/><rect x="33" y="1" width="8" height="11.6" rx="1.4"/></svg>',
+};
+function appScreen(spec) {
+  const ios = D.plat === "ios";
+  const list = SCHED.map(d => {
+    let rows = "", any = false;
+    for (const [ts, talks, svc] of d.slots) {
+      const vis = D.fav ? talks.filter(x => x[2]) : talks;
+      if (svc) { rows += `<div class="ts">${ts}</div><div class="svc"><span>${svc}</span><span>Food court</span></div>`; continue; }
+      if (!vis.length) continue;   // the #14 change: empty slots disappear
+      any = true;
+      rows += `<div class="ts">${ts}</div>` + vis.map(([ti, room, fav]) => `<div class="card"><b>${ti}</b><small>${room} · 40 min</small><button type="button" aria-pressed="${fav}" aria-label="Favorite">${SVG.star}</button></div>`).join("");
+    }
+    if (D.fav && !any) rows = `<div class="none">No favorites this day</div>` + rows;
+    return `<div class="dh">${d.day}</div>${rows}`;
+  }).join("");
+  const nav = [["cal", "Schedule"], ["ppl", "Speakers"], ["map", "Map"], ["info", "Info"]].map(([k, l], i) => `<span class="${i ? "" : "on"}">${SVG[k]}${l}</span>`).join("");
+  return `<div class="app-top"><h3>Schedule</h3><button type="button" data-favtoggle aria-pressed="${D.fav}" aria-label="Only favorites">${SVG.star}</button></div>
+    <div class="app-days">${SCHED.map((d, i) => `<span class="${i ? "" : "on"}">${d.chip}</span>`).join("")}</div>
+    <div class="app-list">${list}</div>
+    <div class="app-nav" style="--navpad:${ios ? (spec.home ? 8 : 30) : 18}px">${nav}</div>`;
+}
+function homeScreen() {
+  const j = D.job, inst = j && !j.done && j.phase !== "launch";
+  const apps = (D.plat === "ios" ? ["Calendar", "Photos", "Camera", "Maps", "Clock", "Notes", "Files", "Settings"] : ["Phone", "Messages", "Camera", "Photos", "Clock", "Files", "Contacts", "Settings"])
+    .map(n => `<span class="ap"><i></i>${n}</span>`).join("");
+  const kc = j && j.phase === "build" && !j.done ? "" : `<span class="ap kc${inst ? " inst" : ""}"><i>${inst ? '<b class="ring"></b>' : ""}</i>${inst ? "Installing…" : "KotlinConf"}</span>`;
+  return `<div class="home-scr">${apps}${kc}</div>`;
+}
+function screenHtml(spec) {
+  const ios = D.plat === "ios", se = !!spec.home;
+  const sb = ios ? `<div class="sbar" style="--sbh:${se ? 22 : 54}px;--sbpad:${se ? 8 : 34}px;${se ? "font-size:12px" : ""}"><span>9:41</span>${spec.island ? '<i class="island"></i>' : ""}${SVG.sbI.replace("<svg", `<svg style="height:${se ? 10 : 12}px"`)}</div>`
+    : `<div class="sbar" style="--sbh:40px;--sbpad:22px;font-size:14px;font-weight:500"><span>9:41</span><i class="punch"></i>${SVG.sbA}</div>`;
+  const body = D.screen === "home" ? homeScreen() : D.screen === "splash" ? `<div class="splash"><i></i><b>KotlinConf</b></div>` : appScreen(spec);
+  const gest = se ? "" : `<i class="gest" style="--gw:${ios ? 134 : 108}px"></i>`;
+  return sb + body + gest;
+}
+function renderFrame() {
+  const stage = $("#devStage"), spec = devSpec();
+  if (!stage || stage.offsetParent === null) return;
+  const bt = spec.bt || spec.b, fw = spec.w + spec.b * 2, fh = spec.h + bt * 2;
+  const s = Math.min((stage.clientWidth - 28) / fw, (stage.clientHeight - 56) / fh, 1);
+  if (!(s > 0)) return;
+  const fr = $("#frame"), ios = D.plat === "ios";
+  Object.assign(fr.style, {width: fw * s + "px", height: fh * s + "px", borderRadius: spec.r * s + "px"});
+  const side = ios ? [["left", 120, 26], ["left", 170, 52], ["left", 232, 52], ["right", 190, 84]] : [["right", 180, 60], ["right", 270, 110]];
+  fr.innerHTML = side.map(([sd, y, h]) => `<i class="btn-side" style="${sd}:${-2.5 * s}px;top:${y * s}px;width:${3 * s}px;height:${h * s}px"></i>`).join("") +
+    `<div class="screen" style="left:${spec.b * s}px;top:${bt * s}px;width:${spec.w * s}px;height:${spec.h * s}px;border-radius:${spec.sr * s}px"><div class="vp${D.fade ? " fade" : ""}" data-plat="${D.plat}" style="width:${spec.w}px;height:${spec.h}px;transform:scale(${s})">${screenHtml(spec)}</div></div>` +
+    (spec.home ? `<i class="home" style="width:${52 * s}px;height:${52 * s}px;bottom:${(bt - 52) / 2 * s}px"></i>` : "");
+  D.fade = false;
+  $("#capL").textContent = `${spec.name} · ${spec.os}`;
+  $("#capR").textContent = `${spec.w}×${spec.h} · ${Math.round(s * 100)}%`;
+}
+function renderDevBar() {
+  $$("#platSeg [data-plat]").forEach(b => b.setAttribute("aria-checked", b.dataset.plat === D.plat));
+  $("#devSel").innerHTML = DEVICES[D.plat].map(d => `<option value="${d.id}"${d.id === D.dev[D.plat] ? " selected" : ""}>${esc(d.name)}</option>`).join("");
+  const busy = D.job && !D.job.done, st = $("#devState");
+  st.className = "state" + (busy ? " busy" : D.screen === "app" ? " on" : "");
+  st.lastElementChild.textContent = busy ? t("j_" + D.job.phase) + "…" : D.screen === "app" ? t("devRunning") : t("devIdle");
+  $("#runDev").disabled = !!busy; $("#platSeg").toggleAttribute("inert", !!busy); $("#devSel").disabled = !!busy;
+  $("#devLive").hidden = !(D.screen === "app" || busy);
+}
+function jobSteps(plat) {
+  return plat === "android" ? [
+    {k:"build", cmd:"./gradlew :app:androidApp:assembleDebug", ms:2400, d:"38 s", log:["> Task :core:compileKotlinJvm UP-TO-DATE", "> Task :app:shared:compileDebugKotlinAndroid", "> Task :app:androidApp:mergeDebugResources", "> Task :app:androidApp:dexBuilderDebug", "> Task :app:androidApp:packageDebug", "BUILD SUCCESSFUL in 38s"]},
+    {k:"install", cmd:"adb -s emulator-5554 install -r app-debug.apk", ms:1200, d:"4 s", log:["Performing Streamed Install", "Success"]},
+    {k:"launch", cmd:"adb shell am start -n org.jetbrains.kotlinconf.android/.MainActivity", ms:1100, d:"2 s", log:["Starting: Intent { cmp=org.jetbrains.kotlinconf.android/.MainActivity }", "Displayed …/.MainActivity: +1s184ms"]},
+  ] : [
+    {k:"build", cmd:"xcodebuild -scheme iosApp -sdk iphonesimulator", ms:2600, d:"1 min 12 s", log:["> Task :app:shared:compileKotlinIosSimulatorArm64", "> Task :app:shared:linkDebugFrameworkIosSimulatorArm64", "CompileSwift normal arm64 ContentView.swift", "Ld KotlinConf.app/KotlinConf", "** BUILD SUCCEEDED **"]},
+    {k:"install", cmd:"xcrun simctl install booted KotlinConf.app", ms:1100, d:"3 s", log:["Installing KotlinConf.app on " + devSpec("ios").name, "Installed"]},
+    {k:"launch", cmd:"xcrun simctl launch booted iosApp", ms:1000, d:"2 s", log:["iosApp: 48213", "Launched"]},
+  ];
+}
+let jobTimer = 0;
+function renderJob() {
+  const j = D.job, el = $("#job");
+  if (!j) { el.hidden = true; el.innerHTML = ""; renderDevBar(); return; }
+  el.hidden = false;
+  const doneN = j.steps.filter(x => x.ok).length, cur = j.steps[j.i];
+  const pct = Math.round(Math.min(1, (doneN + (cur && !j.done ? j.li / (cur.log.length + 1) : 0)) / j.steps.length) * 100);
+  el.innerHTML = `<div class="job-h">${icon(j.done ? "i-check" : "i-play")}<b>${t(j.done ? "jobDone" : "jobTitle")}</b><span class="mono">${esc(j.spec.name)}</span><span class="sp"></span><span class="mono">${j.done ? j.total : pct + "%"}</span></div>
+    <div class="tape" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-label="${t("jobTitle")}"><i style="width:${pct}%"></i></div>
+    <ol>${j.steps.map((x, i) => `<li class="${x.ok ? "ok" : i === j.i && !j.done ? "go" : ""}">${icon(x.ok ? "i-check" : i === j.i && !j.done ? "i-spin" : "i-dot")}<span>${t("j_" + x.k)}</span><span class="d">${x.ok ? x.d : ""}</span><code title="${esc(x.cmd)}">${esc(x.cmd)}</code></li>`).join("")}</ol>
+    <pre class="log">${j.log.slice(-3).map(esc).join("\n")}</pre>
+    <div class="job-a">${j.done ? `<button class="btn sm" type="button" data-job-close>${t("close")}</button><button class="btn sm" type="button" data-job-again>${icon("i-play")}${t("runAgain")}</button>` : `<button class="btn sm" type="button" data-job-cancel>${icon("i-stop")}${t("cancel")}</button>`}</div>`;
+  renderDevBar();
+  liveRefresh();
+}
+function renderDevice() { renderDevBar(); renderJob(); renderFrame(); }
+function runOnDevice(plat = D.plat, devId) {
+  if (D.job && !D.job.done) return D.job.promise;
+  D.plat = plat; if (devId) D.dev[plat] = devId;
+  if ($("#ip-dev").hidden) showInspector("dev");
+  if (innerWidth <= 1180) $("#app").classList.add("insp-open");
+  const j = {plat, spec: devSpec(plat), steps: jobSteps(plat), i: 0, li: 0, phase: "build", log: [], done: false};
+  j.promise = new Promise(res => { j.res = res; });
+  j.total = j.plat === "android" ? "44 s" : "1 min 17 s";
+  D.job = j; D.screen = "home";
+  const step = () => {
+    if (D.job !== j) return;
+    if (j.i >= j.steps.length) { j.done = true; j.phase = "done"; D.screen = "app"; D.fade = true; renderDevice(); j.res(j); return; }
+    const x = j.steps[j.i]; j.phase = x.k; j.li = 0;
+    if (x.k === "launch") { D.screen = "splash"; D.fade = true; }
+    renderDevice();
+    const per = x.ms / (x.log.length + 1);
+    const line = () => {
+      if (D.job !== j) return;
+      j.log.push(x.log[j.li++]);
+      if (j.li < x.log.length) { renderJob(); jobTimer = setTimeout(line, per); }
+      else { x.ok = true; j.i++; if (j.steps[j.i]) j.phase = j.steps[j.i].k; renderDevice(); jobTimer = setTimeout(step, Math.min(per, 350)); }
+    };
+    line();
+  };
+  step();
+  return j.promise;
+}
+$("#ip-dev").addEventListener("click", e => {
+  const p = e.target.closest("[data-plat]"); if (p) { D.plat = p.dataset.plat; if (D.job && D.job.done) D.job = null; D.screen = "app"; D.fade = true; renderDevice(); }
+  if (e.target.closest("#runDev,[data-job-again]")) { if (D.job && D.job.done) D.job = null; runOnDevice(); }
+  if (e.target.closest("[data-job-close]")) { D.job = null; renderDevice(); }
+  if (e.target.closest("[data-job-cancel]")) { clearTimeout(jobTimer); D.job = null; D.screen = "app"; renderDevice(); }
+  if (e.target.closest("[data-favtoggle]")) { D.fav = !D.fav; renderFrame(); }
+});
+$("#devSel").addEventListener("change", e => { D.dev[D.plat] = e.target.value; D.fade = true; renderFrame(); });
+addEventListener("resize", () => { if (!$("#ip-dev").hidden) renderFrame(); });
+
+/* ---------- conversations: each thread has its own content and state ---------- */
+let clock = 14 * 60 + 33;
+const stamp = () => { const m = clock++; return `${Math.floor(m / 60)}:${String(m % 60).padStart(2, "0")}`; };
+const TH = [
+  {id:"t15", seq:15, kind:"review", title:"Revisar o diff do #14 antes do PR", when:"14:31", st:"done", used:4, lim:25, cost:"US$ 0,0012", msgs:[]},
+  {id:"t14", seq:14, kind:"change", title:"Agenda: um aviso por dia em “só favoritos”", when:"14:04", st:"done", used:10, lim:80, cost:"US$ 0,0031", msgs:[]},
+  {id:"t13", seq:13, kind:"kdoc", title:"KDoc: o que visibleTalks devolve?", when:"13:12", st:"answered", used:3, lim:25, cost:"US$ 0,0006", msgs:[]},
+  {id:"t12", seq:12, kind:"device", title:"Rodar no Pixel 8 e no iPhone 15 Pro", when:"yesterday", st:"done", used:12, lim:80, cost:"US$ 0,0024", msgs:[]},
+  {id:"t11", seq:11, kind:"settings", title:"Ajuda: tema, idioma e mascote", when:"yesterday", st:"answered", used:2, lim:25, cost:"US$ 0,0004", msgs:[]},
+  {id:"t10", seq:10, kind:"change", title:"Atualizar Compose Multiplatform", when:"mon", st:"stopped", used:80, lim:80, cost:"US$ 0,0214", msgs:[]},
+];
+S.cur = "t14";
+const cur = () => TH.find(x => x.id === S.cur);
+let runSeq = 16;
+const msgUser = (text, time = "14:02") => `<div class="msg"><div class="av u" aria-hidden="true">LM</div><div class="mb"><div class="mh"><b>${t("you")}</b><span>${time}</span></div><p>${text}</p></div></div>`;
+const msgAgent = (inner, time) => `<div class="msg"><div class="av a" aria-hidden="true"><svg><use href="#b-mini"/></svg>${icon("i-agent")}</div><div class="mb"><div class="mh"><b>${prefs.mascot ? "Berilo" : t("agent")}</b><span>${time}</span></div>${inner}</div></div>`;
+const typingMsg = () => msgAgent(`<p class="typing" aria-label="…"><i></i><i></i><i></i></p>`, "");
+const id_ = s => `<code class="id">${s}</code>`;
+const finding = (sev, p, small) => `<div class="finding"><span class="sev${sev === "médio" ? " hi" : ""}">${sev}</span><p>${p}</p><span></span><small>${small}</small></div>`;
+const suggest = list => `<div class="chips">${list.map(s => `<button class="btn" type="button" data-suggest="${esc(s)}">${esc(s)}</button>`).join("")}</div>`;
+function kdocCard(name) {
+  const d = DOCS[name]; if (!d) return "";
+  return `<div class="kcard">${docHtml(d)}<div class="actions" style="padding:10px 14px 12px"><button class="btn sm" type="button" data-review="${esc(d.file)}">${icon("i-eye")}${t("openReview")}</button></div></div>`;
+}
+const STEPS10 = [
+  {step:"Ler gradle/libs.versions.toml", refs:[], r:2},
+  {step:"Subir compose-multiplatform no catálogo", refs:[], r:6},
+  {step:"Corrigir APIs removidas em :ui-components", refs:[36], r:31},
+  {step:"Corrigir :app:shared", refs:[30, 36], r:41},
+  {step:"Rodar :app:shared:jvmTest", refs:[40], r:0},
+];
+const devTable = rows => `<div class="run devrun"><div class="run-h">${icon("i-phone")}<b>${t("deviceTab")}</b><span class="sp"></span><span class="mono">debug</span></div>
+  <table class="rt"><thead><tr><th>${t("device")}</th><th>${t("step")}</th><th class="r">${t("time")}</th><th class="s">${t("state")}</th></tr></thead><tbody>${rows.map(r => `<tr class="${r[3]}"><td>${r[0]}</td><td><code class="id">${r[1]}</code></td><td class="r">${r[2]}</td><td class="s">${r[3] === "ok" ? `<span class="st ok">${icon("i-check")}${t("ok")}</span>` : r[3] === "go" ? `<span class="st go">${icon("i-spin")}${t("inProgress")}</span>` : `<span class="st">${icon("i-dot")}${t("queued")}</span>`}</td></tr>`).join("")}</tbody></table></div>`;
+const themeChips = ids => `<div class="chips">${ids.map(id => `<button class="btn" type="button" data-apply-theme="${id}"><i class="swatch" data-theme="${id}" style="background:var(--accent)"></i>${themeOf(id).name}</button>`).join("")}</div>`;
+const SEED = {
+  t14: () =>
+    msgUser("Na agenda com “só favoritos” ligado, cada horário sem favorito vira uma linha “Nenhum favorito”. Quero um único aviso por dia, sem mudar o layout.") +
+    msgAgent(`<p>A lista sai de ${id_("buildNonSearchItems")} em ${ref(10)}; ${ref(12)} só entrega a agenda e os modelos de ${ref(14)} não mudam.</p>
+      <ol><li>Tirar o título do horário quando não sobra palestra nem evento de serviço.</li><li>Emitir um ${id_("NoBookmarksItem")} por dia, logo depois do cabeçalho.</li><li>Extrair o filtro para ${id_("visibleTalks")} com KDoc, como pede ${ref(38, true)}.</li></ol>
+      <p>Fica dentro de ${ref(30, true)}; nada em ${id_("backend/")} por causa de ${ref(42, true)}.</p>
+      ${runBlock(14, STEPS14, STEPS14.map(() => "ok"), 10, 80)}`, "14:02") +
+    msgAgent(`<p>Pronto. Cada dia sem favoritos agora mostra um aviso só, e os horários vazios somem. ${id_(":app:shared:jvmTest")} passou ${ref(40, true)}.</p>${resultBlock()}
+      <div class="actions"><button class="btn" type="button" data-device="ios">${icon("i-phone")}${t("seeOn", {d: "iPhone"})}</button><button class="btn" type="button" data-device="android">${icon("i-phone")}${t("seeOn", {d: "Android"})}</button></div>`, "14:04"),
+  t15: () =>
+    msgUser("Revisa o diff do #14 em ScheduleViewModel antes de eu abrir o PR. Só aponte; não edite nada.", "14:29") +
+    msgAgent(`<p>Li ${ref(10)} com o diff do #14, contra ${ref(30, true)}, ${ref(38, true)} e ${ref(40, true)}. Nada bloqueia o PR; um ponto pede teste.</p>
+      <div class="kcard">${finding("médio", "Falta um teste para o dia em que nenhum horário tem favorito.", `O caso novo é o aviso único por dia; vale um teste em ${id_(":app:shared:jvmTest")} que monte um dia inteiro sem favoritos.`)}
+      ${finding("baixo", `${id_("removeAt(lastIndex)")} supõe que o título do horário é o último item da lista.`, "Vale hoje, porque o título acabou de ser adicionado; o comentário no código explica.")}
+      ${finding("ok", `O id de ${id_("NoBookmarksItem")} passou a usar a data do dia.`, "Continua único por dia, então as chaves da lista não colidem.")}
+      ${finding("ok", `${id_("visibleTalks")} tem KDoc com @param e @return.`, `Atende ${ref(38, true)}.`)}</div>
+      <div class="actions"><button class="btn" type="button" data-review="${P.svm}">${icon("i-eye")}${t("reviewCode")}</button></div>
+      ${suggest(["Escreve o teste do dia sem favoritos", "Por que removeAt(lastIndex) é seguro?"])}`, "14:31"),
+  t13: () =>
+    msgUser(`O que ${id_("visibleTalks")} devolve? Quero o KDoc, sem colar código.`, "13:11") +
+    msgAgent(`<p>Está em ${ref(10)}, documentada no #14. Devolve as palestras de um horário que a agenda deve listar; com “só favoritos” ligado, só as favoritas. Eventos de serviço não passam por ela.</p>${kdocCard("visibleTalks")}
+      <p class="note">Na revisão, passe o mouse no nome sublinhado para ver o mesmo KDoc.</p>`, "13:12"),
+  t12: () =>
+    msgUser("Roda a agenda no Pixel 8 e no iPhone 15 Pro para eu ver o aviso de favoritos.", "17:40") +
+    msgAgent(`<p>Build de debug dos dois alvos a partir de ${id_("main")} @ ${id_(DATA.sha || "?")}. Os dois abriram na agenda com “só favoritos” ligado.</p>
+      ${devTable([["Pixel 8 · API 35", "assembleDebug → adb install", "44 s", "ok"], ["iPhone 15 Pro · iOS 18.1", "xcodebuild → simctl install", "1 min 17 s", "ok"]])}
+      <div class="actions"><button class="btn" type="button" data-device="android">${icon("i-phone")}${t("seeOn", {d: "Pixel 8"})}</button><button class="btn" type="button" data-device="ios">${icon("i-phone")}${t("seeOn", {d: "iPhone 15 Pro"})}</button><button class="btn primary" type="button" data-device-run="ios">${icon("i-play")}${t("runAgain")}</button></div>`, "17:44"),
+  t11: () =>
+    msgUser("Como troco o tema e o idioma? E dá para esconder o mascote?", "09:15") +
+    msgAgent(`<p>Tudo fica em Ajustes: o botão de controles na barra de título, o último ícone da barra à esquerda, ou Ctrl+, no teclado. Lá você escolhe o modelo, o tema e o idioma da interface; para esconder o Berilo, desligue “Mascote”. A escolha fica salva neste navegador.</p>
+      <p>O tema vale para o chat, o código da revisão e a pré-visualização do aparelho. Experimente um:</p>${themeChips(["dracula", "nord", "tokyo-night", "github-light", "studio-light"])}
+      <div class="actions"><button class="btn" type="button" data-open-settings>${icon("i-sliders")}${t("settings")}</button></div>`, "09:16"),
+  t10: () =>
+    msgUser("Atualiza o Compose Multiplatform para a versão mais nova e ajusta o que quebrar.", "10:02") +
+    msgAgent(`<p>Comecei pelo catálogo de versões e segui pelos módulos que quebraram.</p>${runBlock(10, STEPS10, ["ok", "ok", "ok", "stop", "q"], 80, 80, "Sonnet 5.5")}`, "10:02") +
+    msgAgent(`<p>Parei no limite de 80 rodadas de escrita, no meio de ${id_(":app:shared")}. Nada foi aplicado no branch. Posso continuar com mais 40 rodadas, ou você revisa o catálogo primeiro.</p>
+      <div class="actions"><button class="btn primary" type="button" data-continue>${icon("i-agent")}Continuar com +40 rodadas</button><button class="btn" type="button" data-review="gradle/libs.versions.toml">${icon("i-eye")}${t("reviewCode")}</button></div>`, "10:31"),
+};
+function renderTranscript() {
+  const th = cur();
+  const seed = SEED[th.id] ? SEED[th.id]() : "";
+  const body = seed + th.msgs.map(f => f()).join("");
+  $("#tx").innerHTML = body || `<div class="empty-conv"><b>${t("emptyTitle")}</b><span>${t("emptyBody")}</span>${suggest(["Revisa o ScheduleViewModel", "O que visibleTalks faz?", "Roda no Pixel 8", "Muda o tema para Nord"])}</div>`;
+}
+function liveRefresh() { if (cur().live) renderTranscript(); }
+function stChip(st) {
+  return st === "done" ? ["chip ok", icon("i-check"), t("done")] : st === "stopped" ? ["chip warn", icon("i-stop"), t("stopped")]
+    : st === "running" ? ["chip run", icon("i-spin"), t("running")] : st === "new" ? ["chip", icon("i-plus"), t("newConv")] : ["chip", icon("i-chat"), t("answered")];
+}
+function renderConvHead() {
+  const th = cur(), [cls, ic, label] = stChip(th.st);
+  $("#convSeq").textContent = "#" + th.seq; $("#convTitle").textContent = th.title;
+  const c = $("#convState"); c.className = cls; c.innerHTML = `${ic}<span>${label}</span>`;
+}
+function setThreadState(th, st) { th.st = st; renderChats(); renderRuns(); if (th === cur()) renderConvHead(); }
+function renderChats() {
+  const si = st => st === "running" ? icon("i-spin", "i si run") : st === "stopped" ? icon("i-stop", "i si warn") : st === "done" ? icon("i-check", "i si ok") : icon(st === "new" ? "i-plus" : "i-chat", "i si");
+  $("#chats").innerHTML = TH.map(th => `<li><button type="button" data-thread="${th.id}"${th.id === S.cur ? ' aria-current="true"' : ""}>${si(th.st)}<span class="t">${esc(th.title)}</span><span class="w${th.st === "stopped" ? " stop" : ""}">${th.st === "stopped" ? t("limitShort") : esc(/^\d/.test(th.when) ? th.when : t(th.when))}</span><span class="sub"><span class="seq">#${th.seq}</span>${esc(t("k_" + th.kind))}</span></button></li>`).join("");
+}
+function selectThread(id) {
+  if (!TH.some(x => x.id === id)) return false;
+  S.cur = id; showView("chat"); renderChats(); renderConvHead(); renderTranscript(); renderStatus();
+  $("#transcript").scrollTop = 0;
+  if (narrow()) $("#app").classList.remove("sb-open");
+  return true;
+}
+$("#chats").addEventListener("click", e => { const b = e.target.closest("[data-thread]"); if (b) selectThread(b.dataset.thread); });
+function newThread() {
+  const th = {id:"t" + runSeq, seq:runSeq++, kind:"change", title:t("newConv"), when:stamp(), st:"new", used:0, lim:80, cost:"US$ 0,0000", msgs:[], fresh:true};
+  TH.unshift(th); selectThread(th.id); prompt.focus();
+}
+function renderRuns() {
+  $("#runsTable tbody").innerHTML = TH.filter(x => x.st !== "new").map(x => { const [cls, ic, label] = stChip(x.st); return `<tr><td class="n">#${x.seq}</td><td>${esc(x.title)}</td><td class="num">${x.used}/${x.lim}</td><td class="num">${x.cost}</td><td><span class="${cls}">${ic}${label}</span></td></tr>`; }).join("");
+}
+
 $("#tx").addEventListener("click", e => {
   const r = e.target.closest("[data-review]"); if (r) openReview(r.dataset.review, true);
   if (e.target.closest("#applyBtn")) { S.applied = true; renderTranscript(); }
+  const sg = e.target.closest("[data-suggest]"); if (sg && !S.running) { prompt.value = sg.dataset.suggest; $("#composer").requestSubmit(); }
+  const th = e.target.closest("[data-apply-theme]"); if (th) setPref("theme", th.dataset.applyTheme);
+  if (e.target.closest("[data-open-settings]")) openSettings();
+  const dv = e.target.closest("[data-device]"); if (dv) { D.plat = dv.dataset.device; D.fade = true; if (innerWidth <= 1180) $("#app").classList.add("insp-open"); showInspector("dev"); renderDevice(); }
+  const dr = e.target.closest("[data-device-run]"); if (dr) { if (D.job && D.job.done) D.job = null; runOnDevice(dr.dataset.deviceRun); }
+  if (e.target.closest("[data-continue]") && !S.running) { S.sessionLimit = 120; simulateRun("Continua de onde parou, com +40 rodadas."); }
 });
 
 const prompt = $("#prompt");
@@ -840,15 +1536,85 @@ $("#composer").addEventListener("submit", e => {
   e.preventDefault();
   const text = prompt.value.trim(); if (!text || S.running) return;
   prompt.value = ""; prompt.style.height = "";
+  const th = cur();
   const m = text.match(/^\/rounds\s+(\d{1,3})$/);
-  if (m) { S.sessionLimit = Math.max(5, Math.min(200, +m[1])); const lim = S.sessionLimit; extraMsgs.push(() => `<p class="sysnote">${icon("i-agent")}${esc(t("limitSet", {n: lim}))}</p>`); renderTranscript(); scrollEnd(); renderStatus(); return; }
-  simulateRun(text);
+  if (m) { S.sessionLimit = Math.max(5, Math.min(200, +m[1])); const lim = S.sessionLimit; th.msgs.push(() => `<p class="sysnote">${icon("i-agent")}${esc(t("limitSet", {n: lim}))}</p>`); renderTranscript(); scrollEnd(); renderStatus(); return; }
+  if (th.fresh) { th.fresh = false; th.title = text.length > 56 ? text.slice(0, 55) + "…" : text; th.kind = kindOf(text); renderChats(); renderConvHead(); }
+  reply(th, text);
 });
 const scrollEnd = () => { const tr = $("#transcript"); tr.scrollTop = tr.scrollHeight; };
-let runSeq = 15;
+function kindOf(text) {
+  const x = text.toLowerCase();
+  if (/\b(tema|theme|idioma|language|lenguaje|mascote|mascot|mascota|ajustes|settings)\b/.test(x)) return "settings";
+  if (/\b(roda|rodar|run|instala|install|emulador|emulator|simulador|simulator|pixel|iphone|galaxy|android|ios)\b/.test(x)) return "device";
+  if (/\b(revis\w*|review)\b/.test(x)) return "review";
+  if (/\?\s*$|^(o que|what|qué|como funciona|how does)/.test(x) && docName(text)) return "kdoc";
+  return "change";
+}
+const docName = text => (text.match(/[A-Za-z_]\w*/g) || []).find(w => DOCS[w] && w.length > 3);
+function answer(th, text, build, ms = 1100, after) {
+  // Markup is built with innerHTML: user text is always passed through esc(); everything else is static or embedded repo data.
+  th.msgs.push(() => msgUser(esc(text), stamp()));
+  th.msgs.push(typingMsg);
+  S.running = true; $("#send").disabled = true; setMood("thinking"); setThreadState(th, "running");
+  renderTranscript(); scrollEnd();
+  setTimeout(() => {
+    if (after) after();
+    th.msgs.pop(); const time = stamp(); th.msgs.push(() => msgAgent(build(), time));
+    S.running = false; $("#send").disabled = false; th.used += 1;
+    setThreadState(th, th.kind === "device" ? "done" : "answered"); setMood("success");
+    if (th === cur()) { renderTranscript(); scrollEnd(); } renderStatus();
+    setTimeout(() => { if (berilo.dataset.mood === "success") setMood("idle"); }, 4200);
+  }, ms);
+}
+function reply(th, text) {
+  const x = text.toLowerCase();
+  if (th.kind === "review" && /\b(escreve|escrev\w*|corrig\w*|aplica|fix|write|apply|arregla|escribe)\b/.test(x)) return simulateRun(text);
+  if (th.kind === "review") return answer(th, text, () => `<p>Olhei de novo ${S.pins.slice(0, 2).map(p => ref(p.n)).join(" e ")} com a pergunta “${esc(text)}”. Nesta conversa eu só aponto; nada é editado.</p>
+    <div class="kcard">${finding("ok", `${id_("removeAt(lastIndex)")} roda logo depois de adicionar o título do horário.`, "Não há outra escrita entre as duas linhas, então o último item é sempre esse título.")}
+    ${finding("baixo", "Um teste deixaria isso explícito.", `Posso escrever em ${id_(":app:shared:jvmTest")}; peça “escreve o teste” aqui.`)}</div>`);
+  if (th.kind === "kdoc") {
+    const n = docName(text);
+    if (n) return answer(th, text, () => `<p>${id_(n)} fica em ${id_(base(DOCS[n].file))} (${esc(moduleOf(DOCS[n].file))}). Este é o KDoc, do jeito que a revisão mostra:</p>${kdocCard(n)}`);
+    const names = Object.values(DOCS).filter(d => d.desc).slice(0, 4).map(d => d.name);
+    return answer(th, text, () => `<p>Não achei esse nome entre as ${Object.keys(DOCS).length} declarações com KDoc deste mockup. Posso explicar estas:</p>${suggest(names.map(nm => `O que ${nm} faz?`))}`);
+  }
+  if (th.kind === "device") {
+    const plat = /iphone|ios|simulador|simulator/.test(x) ? "ios" : /android|pixel|galaxy|emulador|emulator/.test(x) ? "android" : D.plat;
+    const dev = [...DEVICES[plat]].sort((a, b) => b.name.length - a.name.length).find(d => x.includes(d.name.toLowerCase())) || devSpec(plat);
+    const tu = stamp(); th.msgs.push(() => msgUser(esc(text), tu));
+    if (D.job && !D.job.done) { th.msgs.push(() => msgAgent(`<p>Já tem uma instalação rodando em ${esc(D.job.spec.name)}. Espere terminar ou cancele na aba ${t("deviceTab")}.</p>`, stamp())); renderTranscript(); scrollEnd(); return; }
+    if (D.job) D.job = null;
+    S.running = true; $("#send").disabled = true; setMood("thinking"); setThreadState(th, "running"); th.live = true;
+    const p = runOnDevice(plat, dev.id), j = D.job;
+    const rows = () => j.steps.map((s, i) => [`${esc(dev.name)}`, esc(s.cmd.split(" ").slice(0, 3).join(" ")), s.ok ? s.d : "–", s.ok ? "ok" : i === j.i && !j.done ? "go" : "q"]);
+    th.msgs.push(() => msgAgent(`<p>Vou compilar e instalar no ${esc(dev.name)} (${esc(dev.os)}). O progresso aparece aqui e na aba ${t("deviceTab")}.</p>${devTable(rows())}`, "14:40"));
+    renderTranscript(); scrollEnd();
+    p.then(() => {
+      th.live = false; S.running = false; $("#send").disabled = false; th.used += 3;
+      th.msgs.push(() => msgAgent(`<p>Abriu no ${esc(dev.name)} em ${j.total}. A agenda está com “só favoritos” ligado: o dia sem favoritos mostra um aviso só.</p>`, "14:41"));
+      setThreadState(th, "done"); setMood("success"); if (th === cur()) { renderTranscript(); scrollEnd(); } renderStatus();
+    });
+    return;
+  }
+  if (th.kind === "settings") {
+    const done = [];
+    const theme = THEMES.find(z => x.includes(z.name.toLowerCase()) || x.includes(z.id.replace("-", " ")) || x.includes(z.id));
+    if (theme) { prefs.theme = theme.id; done.push(`tema ${theme.name}`); }
+    const lg = /ingl[eê]s|english/.test(x) ? "en" : /espanhol|español|spanish/.test(x) ? "es" : /portugu/.test(x) ? "pt-BR" : null;
+    if (lg) { prefs.lang = lg; done.push(`idioma ${LANGS.find(l => l[0] === lg)[1]}`); }
+    if (/(esconde|oculta|desliga|tira|hide|sem|off|quita).*(mascote|berilo|mascot)/.test(x)) { prefs.mascot = false; done.push("mascote escondido"); }
+    else if (/(mostra|liga|volta|show|on).*(mascote|berilo|mascot)/.test(x)) { prefs.mascot = true; done.push("mascote visível"); }
+    return answer(th, text, () => done.length
+      ? `<p>Pronto: ${esc(done.join(", "))}. Ficou salvo neste navegador; dá para desfazer em ${t("settings")}.</p><div class="actions"><button class="btn" type="button" data-open-settings>${icon("i-sliders")}${t("settings")}</button></div>`
+      : `<p>Não reconheci um tema ou idioma nessa frase. Os temas são ${THEMES.map(z => z.name).join(", ")}; os idiomas, Português, English e Español.</p>${themeChips(["one-dark", "solarized-dark", "github-dark"])}`, 700, done.length ? () => applyPrefs() : null);
+  }
+  return simulateRun(text);
+}
 function simulateRun(text, opts = {}) {
+  const th = cur();
   S.running = true; $("#send").disabled = true;
-  const seq = runSeq++;
+  const seq = th.seq;
   const pins = S.pins.map(p => p.n), rules = S.rules.filter(r => r.on).map(r => r.n);
   const steps = [
     {step:"Ler contexto fixado", refs:pins.slice(0, 3), r:1},
@@ -857,37 +1623,32 @@ function simulateRun(text, opts = {}) {
     {step:"Aplicar a mudança", refs:pins.slice(0, 1), r:4},
     {step:"Rodar :app:shared:jvmTest", refs:rules.filter(n => n === 40), r:2},
   ];
-  const limit = S.sessionLimit || S.limit.write;
+  const limit = S.sessionLimit || th.lim, model = prefs.model, base0 = th.st === "stopped" ? th.used : 0;
   const states = steps.map(() => "q");
-  extraMsgs.push(() => msgUser(esc(text), "14:06"));
-  let shown = 0;
-  extraMsgs.push(() => msgAgent(`<p>Entendi. Vou trabalhar com ${pins.map(n => ref(n)).join(" ")} e as regras ativas, sem trazer código para o chat.</p>${runBlock(seq, steps, states, shown, limit)}`, "14:06"));
-  const paint = used => { shown = used; S.used = used; renderStatus(); renderTranscript(); scrollEnd(); };
-  setMood("thinking"); $("#convState").className = "chip run"; $("#convState").innerHTML = `${icon("i-spin")}<span data-i18n="running">${t("running")}</span>`;
-  let i = 0, used = 0; paint(0);
+  const t0 = stamp();
+  th.msgs.push(() => msgUser(esc(text), t0));
+  let shown = base0;
+  th.msgs.push(() => msgAgent(`<p>Entendi. Vou trabalhar com ${pins.map(n => ref(n)).join(" ")} e as regras ativas, sem trazer código para o chat.</p>${runBlock(seq, steps, states, shown, limit, model)}`, t0));
+  const paint = used => { shown = used; th.used = used; renderStatus(); if (th === cur()) { renderTranscript(); scrollEnd(); } };
+  setMood("thinking"); th.lim = limit; setThreadState(th, "running");
+  let i = 0, used = base0; paint(used);
   const tick = () => {
     if (i > 0) { states[i - 1] = "ok"; used += steps[i - 1].r; }
     if (i < steps.length && !(opts.pauseAt === i)) { states[i] = "go"; paint(used); i++; setTimeout(tick, opts.speed || 700); }
     else if (opts.pauseAt === i) { states[i] = "go"; paint(used); }
     else {
-      paint(used); S.used = used; S.running = false; $("#send").disabled = false;
-      extraMsgs.push(() => msgAgent(`<p>Feito, em modo demonstração: este mockup não altera arquivos. A revisão continua disponível quando você quiser ver código.</p>`, "14:07"));
-      renderTranscript(); scrollEnd(); setMood("success");
-      $("#convState").className = "chip ok"; $("#convState").innerHTML = `${icon("i-check")}<span data-i18n="done">${t("done")}</span>`;
-      renderStatus(); setTimeout(() => { if (berilo.dataset.mood === "success") setMood("idle"); }, 4200);
+      paint(used); S.running = false; $("#send").disabled = false;
+      const t1 = stamp();
+      th.msgs.push(() => msgAgent(`<p>Feito, em modo demonstração: este mockup não altera arquivos. A revisão continua disponível quando você quiser ver código.</p>`, t1));
+      if (th === cur()) { renderTranscript(); scrollEnd(); } setMood("success");
+      setThreadState(th, "done"); renderStatus();
+      setTimeout(() => { if (berilo.dataset.mood === "success") setMood("idle"); }, 4200);
     }
   };
   setTimeout(tick, 500);
 }
 
-/* ---------- chats, agent, rules ---------- */
-function renderChats() {
-  $("#chats").innerHTML = S.chats.map((c, i) => `<li><button type="button" ${i === 0 ? 'aria-current="true"' : ""}><span class="seq">#${c.seq}</span><span class="t">${esc(c.title)}</span><span class="w${c.stop ? " stop" : ""}">${c.stop ? t("limitShort") : esc(/^\d/.test(c.when) ? c.when : t(c.when))}</span></button></li>`).join("");
-}
-function renderRuns() {
-  const chip = st => st === "done" ? `<span class="chip ok">${icon("i-check")}${t("done")}</span>` : `<span class="chip warn">${icon("i-stop")}${t("stopped")}</span>`;
-  $("#runsTable tbody").innerHTML = S.runs.map(r => `<tr><td class="n">#${r.seq}</td><td>${esc(r.task)}</td><td class="num">${r.r}</td><td class="num">${r.cost}</td><td>${chip(r.st)}</td></tr>`).join("");
-}
+/* ---------- agent, rules ---------- */
 function renderRules() {
   $("#rulesList").innerHTML = S.rules.map(r => `<li class="rule${r.on ? "" : " off"}"><span class="rn">${r.n}</span><span class="rt2">${esc(r.text)}</span><span class="meta"><code>${esc(r.scope)}</code><span>${esc(r.src)}</span></span><button type="button" class="switch" role="switch" aria-checked="${r.on}" data-rule="${r.n}" aria-label="${esc(r.n + ": " + r.text)}"></button></li>`).join("");
   $("#ruleCount").textContent = `${S.rules.filter(r => r.on).length}/${S.rules.length}`;
@@ -1023,17 +1784,20 @@ const mdInline = s => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\
 function showDoc(el) {
   const d = DOCS[el.dataset.doc]; if (!d) return;
   if (qdEl) qdEl.classList.remove("on"); qdEl = el; el.classList.add("on");
-  const sigHtml = hlLine(d.sig, {}, "kotlin").html.replace(/<span class="doc"[^>]*>(.*?)<\/span>/g, "$1");
-  const paras = d.desc ? d.desc.split(/\n\s*\n/).map(p => `<p>${mdInline(p.replace(/\n/g, " "))}</p>`).join("") : `<p class="nd">${t("noDesc")}</p>`;
-  const prm = d.sigParams.length ? `<dt>${t("params")}</dt><dd>${d.sigParams.map(p => `<div><code>${esc(p.name)}</code>${p.type ? `<span class="nd">: ${esc(p.type)}</span>` : ""}${d.params[p.name] ? `<span class="pd"> – ${mdInline(d.params[p.name])}</span>` : ""}</div>`).join("")}</dd>` : "";
-  const rt = d.ret ? `<dt>${t("returns")}</dt><dd>${mdInline(d.ret)}</dd>` : "";
-  const th = d.thr ? `<dt>${t("throws")}</dt><dd>${mdInline(d.thr)}</dd>` : "";
-  qd.innerHTML = `<div class="qd-sig">${sigHtml}</div><div class="qd-body">${paras}</div>${prm || rt || th ? `<dl class="qd-sec">${prm}${rt}${th}</dl>` : ""}<div class="qd-foot">${icon("i-module")}<span>${esc(moduleOf(d.file))}</span><span aria-hidden="true">·</span>${icon("i-file")}<span>${esc(base(d.file))}</span></div>`;
+  qd.innerHTML = docHtml(d);
   qd.classList.add("on");
   const r = el.getBoundingClientRect(), w = qd.offsetWidth, h = qd.offsetHeight;
   const x = Math.max(8, Math.min(r.left - 8, innerWidth - w - 12)); let y = r.bottom + 6;
   if (y + h > innerHeight - 8) y = Math.max(8, r.top - h - 6);
   qd.style.left = x + "px"; qd.style.top = y + "px";
+}
+function docHtml(d) {
+  const sigHtml = hlLine(d.sig, {}, "kotlin").html.replace(/<span class="doc"[^>]*>(.*?)<\/span>/g, "$1");
+  const paras = d.desc ? d.desc.split(/\n\s*\n/).map(p => `<p>${mdInline(p.replace(/\n/g, " "))}</p>`).join("") : `<p class="nd">${t("noDesc")}</p>`;
+  const prm = d.sigParams.length ? `<dt>${t("params")}</dt><dd>${d.sigParams.map(p => `<div><code>${esc(p.name)}</code>${p.type ? `<span class="nd">: ${esc(p.type)}</span>` : ""}${d.params[p.name] ? `<span class="pd"> – ${mdInline(d.params[p.name])}</span>` : ""}</div>`).join("")}</dd>` : "";
+  const rt = d.ret ? `<dt>${t("returns")}</dt><dd>${mdInline(d.ret)}</dd>` : "";
+  const th = d.thr ? `<dt>${t("throws")}</dt><dd>${mdInline(d.thr)}</dd>` : "";
+  return `<div class="qd-sig">${sigHtml}</div><div class="qd-body">${paras}</div>${prm || rt || th ? `<dl class="qd-sec">${prm}${rt}${th}</dl>` : ""}<div class="qd-foot">${icon("i-module")}<span>${esc(moduleOf(d.file))}</span><span aria-hidden="true">·</span>${icon("i-file")}<span>${esc(base(d.file))}</span></div>`;
 }
 function hideDoc() { qd.classList.remove("on"); if (qdEl) qdEl.classList.remove("on"); qdEl = null; }
 const ed = $("#editor");
@@ -1044,7 +1808,7 @@ ed.addEventListener("focusout", e => { if (e.target.closest(".doc")) hideDoc(); 
 ed.addEventListener("scroll", hideDoc, {passive: true});
 qd.addEventListener("mouseover", () => clearTimeout(qdHide));
 qd.addEventListener("mouseleave", () => { qdHide = setTimeout(hideDoc, 240); });
-document.addEventListener("keydown", e => { if (e.key === "Escape") { if (qd.classList.contains("on")) hideDoc(); else if ($("#app").classList.contains("reviewing")) closeReview(); } });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("#settings").open) { if (qd.classList.contains("on")) hideDoc(); else if ($("#app").classList.contains("reviewing")) closeReview(); } });
 
 /* ---------- review: explicit, on demand, read-only ---------- */
 function openReview(path, diffFirst) {
@@ -1101,12 +1865,13 @@ function renderStatus() {
   const k = 6.2 + S.pins.length * 4.1 + S.rules.filter(r => r.on).length * .12;
   const tokens = k.toFixed(1).replace(".", lang === "en" ? "." : ",");
   $("#sbCtx").textContent = `${t("ctxTokens")} ${tokens} ${t("thousand")} · ${t("cache")} 91%`;
-  $("#sbCost").textContent = lang === "en" ? "$0.0031" : "US$ 0,0031";
-  $("#sbRounds").textContent = `${t("roundsStatus")} ${S.used}/${S.sessionLimit || S.limit.write}`;
+  const th = cur();
+  $("#sbCost").textContent = lang === "en" ? th.cost.replace("US$ ", "$").replace(",", ".") : th.cost;
+  $("#sbRounds").textContent = `${t("roundsStatus")} ${th.used}/${S.sessionLimit || th.lim}`;
 }
 
 function renderAll() {
-  renderChats(); renderTree(); renderContext(); renderComposerCtx(); renderTranscript(); renderRuns(); renderRules(); renderStatus();
+  renderChats(); renderConvHead(); renderTree(); renderContext(); renderComposerCtx(); renderTranscript(); renderRuns(); renderRules(); renderStatus(); renderSettings(); renderDevice();
   $("#moodText").textContent = t(berilo.dataset.mood + "Text");
   if (S.activeTab && $("#app").classList.contains("reviewing")) { renderTabs(); renderEditor(); }
 }
@@ -1116,10 +1881,13 @@ $("#sbSha").textContent = DATA.sha || "?"; $("#ruleSha").textContent = DATA.sha 
 $("#fileCount").textContent = Object.keys(fileIndex).length;
 expandTo(P.svm);
 buildDocs();
-$("#lang").addEventListener("change", e => { lang = e.target.value; applyI18n(); });
-$("#newChat").addEventListener("click", () => { showView("chat"); prompt.focus(); });
-applyI18n();
-window.__studio = {setMood, openReview, closeReview, showView, simulateRun, docs: () => Object.keys(DATA.files).length && DOCS,
+$("#newChat").addEventListener("click", newThread);
+$("#fileCount").textContent = Object.keys(fileIndex).length;
+applyPrefs(false);
+if (lang === "pt-BR") applyI18n();
+window.__studio = {setMood, openReview: (path = P.svm, diffFirst) => openReview(path, diffFirst), closeReview, showView, simulateRun, selectThread, showPane, showInspector, openSettings, runOnDevice,
+  setTheme: id => setPref("theme", id), setLang: l => setPref("lang", l), setMascot: on => setPref("mascot", !!on), prefs: () => ({...prefs}), threads: () => TH.map(x => x.id),
+  device: (plat, id) => { D.plat = plat; if (id) D.dev[plat] = id; D.job = null; D.screen = "app"; showInspector("dev"); renderDevice(); }, docs: () => Object.keys(DATA.files).length && DOCS,
   showDoc: name => { const el = $(`#editor .doc[data-doc="${name}"]`); if (!el) return false; el.scrollIntoView({block: "center"}); setTimeout(() => showDoc(el), 150); return true; },
   drawLeader: n => { const r = $(`#tx .ref[data-ref="${n}"]`); if (r) drawLeader(r, n); return !!r; }};
 })();
