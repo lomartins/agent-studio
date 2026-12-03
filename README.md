@@ -135,6 +135,11 @@ Rebuild the pages after changing a report: `pip install markdown && python3 scri
 
 Full list: Appendix A of [`synth/FINAL-REPORT.md`](synth/FINAL-REPORT.md).
 
-## Licensing note
+## License
 
-The mascot, palette, mockup and diagrams are original work. The research cites third-party projects (OpenBot is PolyForm-Noncommercial; Coucou's art is not licensed for reuse) strictly as references; no third-party code or assets were copied.
+Code, reports and diagrams: [MIT](LICENSE). The exceptions are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md):
+
+- **Logo and mascot.** Original work, reserved; MIT does not cover them.
+- **KotlinConf app.** The prototype's demo project embeds files from [JetBrains/kotlinconf-app](https://github.com/JetBrains/kotlinconf-app) at commit `146e891`, under Apache-2.0.
+
+Other projects are cited only as references (OpenBot is PolyForm-Noncommercial; Coucou's art is not licensed for reuse). The prototype reuses no code or art from them.

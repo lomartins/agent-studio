@@ -135,6 +135,11 @@ Para regenerar as páginas depois de mudar um relatório: `pip install markdown 
 
 Lista completa: Apêndice A de [`synth/FINAL-REPORT.md`](synth/FINAL-REPORT.md).
 
-## Nota de licenciamento
+## Licença
 
-O mascote, a paleta, o mockup e os diagramas são trabalho original. A pesquisa cita projetos de terceiros (OpenBot é PolyForm-Noncommercial; a arte do Coucou não é licenciada para reuso) apenas como referência; nenhum código ou asset de terceiros foi copiado.
+Código, relatórios e diagramas: [MIT](LICENSE). As exceções estão em [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md):
+
+- **Logo e mascote.** Trabalho original, reservado; a MIT não os cobre.
+- **App do KotlinConf.** O projeto de demonstração do protótipo embute arquivos do [JetBrains/kotlinconf-app](https://github.com/JetBrains/kotlinconf-app) no commit `146e891`, sob Apache-2.0.
+
+Outros projetos são citados só como referência (OpenBot é PolyForm-Noncommercial; a arte do Coucou não é licenciada para reuso). O protótipo não reutiliza código nem arte deles.
