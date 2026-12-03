@@ -1,0 +1,2792 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" type="image/svg+xml" href="assets/favicon.svg"><meta name="description" content="The v2 report of the agent-studio study: market map, a 51-screenshot teardown, developer pains, product thesis, measurements on a real KMP app, 17 ADR verdicts and 26 errata."><meta name="theme-color" content="#0E1512"><title>agent-studio v2: final report | agent-studio</title><style>
+:root{color-scheme:dark;
+--wall:#121A17;--wall-2:#0E1512;--slate:#1D2B26;--slate-2:#24342E;--slate-3:#16221E;
+--frame:#59645F;--frame-hi:#8D9893;--ledge:#2A3732;
+--chalk:#ECEAE2;--chalk-2:#C6CBC3;--chalk-3:#9AA69F;--hair:rgba(236,234,226,.14);--hair-2:rgba(236,234,226,.26);
+--beryl:#7FE3D3;--beryl-2:#A8EEE3;--on-beryl:#0E211C;--focus:#F3D36B;
+--sans:-apple-system,BlinkMacSystemFont,"Segoe UI","Adwaita Sans","Noto Sans","Helvetica Neue",Arial,sans-serif;
+--mono:ui-monospace,"SF Mono","JetBrains Mono","Cascadia Code",Menlo,Consolas,"DejaVu Sans Mono",monospace}
+*{box-sizing:border-box}
+html{scroll-padding-top:84px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--wall);color:var(--chalk);font:400 17px/1.65 var(--sans);
+-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+::selection{background:rgba(127,227,211,.32);color:#fff}
+html{scrollbar-color:var(--frame) var(--wall-2)}
+::-webkit-scrollbar{width:12px;height:12px}::-webkit-scrollbar-track{background:var(--wall-2)}
+::-webkit-scrollbar-thumb{background:var(--frame);border:3px solid var(--wall-2);border-radius:8px}
+a{color:var(--beryl);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em;text-decoration-color:rgba(127,227,211,.5)}
+a:not(.btn):hover{color:var(--beryl-2);text-decoration-color:currentColor}
+:focus-visible{outline:2px solid var(--focus);outline-offset:3px;border-radius:2px}
+code,pre,kbd{font-family:var(--mono);font-size:.86em}
+.ic{width:1em;height:1em;flex:none;vertical-align:-.12em}
+.skip{position:absolute;left:-999px;top:8px;background:var(--beryl);color:var(--on-beryl);padding:8px 12px;z-index:20}
+.skip:focus{left:8px}
+a.skip:hover{color:var(--on-beryl)}
+
+/* header rail */
+.rail-top{position:sticky;top:0;z-index:10;background:var(--wall-2);border-bottom:1px solid var(--frame)}
+.rail-top .in{max-width:1400px;margin:0 auto;padding:0 clamp(14px,3vw,40px);height:60px;display:flex;align-items:center;gap:28px}
+.mark{display:flex;align-items:center;gap:10px;color:var(--chalk);text-decoration:none;font-weight:800;letter-spacing:-.01em;font-size:1.05rem;white-space:nowrap}
+.mark svg{width:22px;height:22px;--logo-tile:transparent}
+.lockup{display:block;height:44px;width:auto;margin:4px 0 16px}
+.rail-top nav{display:flex;gap:4px;margin-left:auto;overflow-x:auto;scrollbar-width:none}
+.rail-top nav a{color:var(--chalk-2);text-decoration:none;padding:8px 12px;font-size:.95rem;border-radius:3px;white-space:nowrap;display:flex;align-items:center;gap:6px}
+.rail-top nav a:hover{color:var(--chalk);background:var(--slate)}
+.rail-top nav a[aria-current]{color:var(--chalk);text-decoration:underline;text-decoration-color:var(--beryl);text-decoration-thickness:2px;text-underline-offset:.45em}
+
+/* the board: slate in an aluminium frame, chalk ledge at its foot */
+.wall{max-width:1400px;margin:0 auto;padding:28px clamp(10px,3vw,40px) 24px;display:grid;grid-template-columns:minmax(0,1fr);gap:44px}
+.board{position:relative;background:
+radial-gradient(48% 36% at 18% 26%,rgba(236,234,226,.035),transparent 72%),
+radial-gradient(42% 30% at 82% 74%,rgba(236,234,226,.03),transparent 72%),var(--slate);
+border:1px solid var(--frame-hi);box-shadow:0 0 0 6px var(--frame),0 22px 40px -18px rgba(0,0,0,.7);border-radius:2px;margin:6px}
+.board>.bd{padding:clamp(22px,4vw,56px)}
+.ledge{display:flex;flex-wrap:wrap;align-items:center;gap:12px 14px;padding:16px clamp(22px,4vw,56px);background:var(--ledge);border-top:1px solid var(--frame-hi)}
+.ledge .note{margin-left:auto;color:var(--chalk-3);font-size:.9rem;font-variant-numeric:tabular-nums}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:12px 20px;border-radius:3px;font-weight:700;font-size:1rem;text-decoration:none;line-height:1.2;border:1.5px solid transparent;font-family:inherit;cursor:pointer;background:none;transition:background-color .2s cubic-bezier(.16,1,.3,1),color .2s}
+.btn.primary{background:var(--beryl);color:var(--on-beryl)}
+.btn.primary:hover{background:var(--beryl-2);color:var(--on-beryl)}
+.btn.chalk{border-color:var(--chalk-2);color:var(--chalk)}
+.btn.chalk:hover{background:rgba(236,234,226,.08);color:#fff}
+h1,h2,h3,h4{line-height:1.15;letter-spacing:-.02em;text-wrap:balance}
+.board h2.chalked{font-size:clamp(1.7rem,2.6vw,2.4rem);font-weight:800;margin:0 0 .35em}
+.board h2.chalked u{text-decoration:underline double;text-decoration-color:var(--beryl);text-decoration-thickness:2px;text-underline-offset:.22em}
+.board h3{font-size:1.15rem;margin:0 0 .6em}
+.lede{color:var(--chalk-2);font-size:1.08rem;max-width:62ch;margin:0 0 1.8em}
+
+/* hero */
+.hero .bd{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:20px 56px;align-items:end}
+.hero h1{font-size:clamp(2.3rem,4vw,3.7rem);font-weight:800;letter-spacing:-.03em;line-height:1.06;margin:0}
+.hero h1 em{font-style:normal;color:var(--beryl)}
+.hero .offer{margin:0;color:var(--chalk-2);font-size:1.12rem;max-width:48ch}
+.hero figure{grid-column:1/-1;margin:10px 0 0}
+.hero>.bd{padding-top:clamp(22px,3.4vw,48px);padding-bottom:clamp(18px,2.6vw,36px)}
+.dia{display:block;width:100%;height:auto;overflow:visible}
+.dia-tall{display:none}
+.dia text{fill:var(--chalk);font-family:var(--sans)}
+.dia .t-m{font-family:var(--mono);font-size:13.5px;fill:var(--chalk)}
+.dia .t-s{font-size:14px;fill:var(--chalk-2)}
+.dia .t-k{font-size:15px;fill:var(--chalk-2)}
+.dia .t-l{font-size:16px;font-weight:700}
+.dia .t-v{font-size:16px;fill:var(--chalk)}
+.dia .t-vh{font-size:19px;font-weight:800;fill:var(--beryl)}
+.dia .ink{fill:none;stroke-linecap:round;stroke-linejoin:round}
+@media (prefers-reduced-motion:no-preference){
+.dia .ink{stroke-dasharray:1;stroke-dashoffset:0;animation:chalk .7s cubic-bezier(.16,1,.3,1) both}
+.dia .d1{animation-delay:.05s}.dia .d2{animation-delay:.3s}.dia .d3{animation-delay:.5s}.dia .d4{animation-delay:.7s}
+.dia .d5{animation-delay:.95s}.dia .d6{animation-delay:1.15s}.dia .d7{animation-delay:1.35s}
+.dia .fade{animation:dust .6s ease-out both;animation-delay:.9s}
+@keyframes chalk{from{stroke-dashoffset:1}}@keyframes dust{from{opacity:0}}}
+
+/* verdict: equation-numbered findings */
+.eqs{list-style:none;margin:0;padding:0;columns:2 30rem;column-gap:64px}
+.eqs li{break-inside:avoid;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:baseline;padding:14px 0;border-bottom:1px solid var(--hair)}
+.eqs p{margin:0;color:var(--chalk-2)}
+.eqs b{color:var(--chalk)}
+.ref{display:block;margin-top:4px;font-family:var(--mono);font-size:.78rem;color:var(--chalk-3);font-weight:400}
+.eqs .eqn{font-variant-numeric:tabular-nums;color:var(--chalk-2);text-decoration:none;font-size:1.05rem;padding:2px 4px}
+.eqs .eqn:hover{color:var(--beryl)}
+.eqs code,.prose code,.lede code,.steps code,.foot code{background:rgba(236,234,226,.08);padding:.08em .35em;border-radius:3px;color:#E9E4CC}
+
+/* what to build: chalk architecture */
+.arch{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 18px}
+.arch .shell{grid-column:1/-1;border:2px solid var(--chalk);padding:16px 20px;border-radius:2px}
+.arch .shell b{font-size:1.15rem}
+.arch .shell .ref{display:inline;margin-left:8px}
+.arch .shell p{margin:4px 0 0;color:var(--chalk-2);font-size:.95rem}
+.arch .pkg{position:relative;margin-top:30px;border:1.5px solid var(--chalk-2);padding:14px 16px;border-radius:2px}
+.arch .pkg::before,.arch .ext::before{content:"";position:absolute;left:50%;top:-31px;height:30px;border-left:1.5px dashed var(--chalk-3)}
+.arch .pkg b{font-family:var(--mono);font-size:1rem;color:var(--beryl)}
+.arch ul{margin:6px 0 0;padding:0;list-style:none;color:var(--chalk-2);font-size:.92rem;line-height:1.5}
+.arch .ext{position:relative;margin-top:30px;padding:10px 14px;border:1.5px dashed var(--chalk-3);color:var(--chalk-2);font-size:.92rem;border-radius:2px}
+.arch .ext b{color:var(--chalk)}
+.arch .gap{margin-top:30px}
+
+/* split boards */
+.split{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:32px 56px;align-items:start}
+.split.rev{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}
+.steps{margin:0 0 2.4em;padding:0;list-style:none;counter-reset:s;columns:2 26rem;column-gap:64px}
+.steps li{break-inside:avoid}
+.crew{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:0 64px;align-items:start}
+.crew .tbl{margin:0}
+.steps li{counter-increment:s;display:grid;grid-template-columns:2.2rem minmax(0,1fr);padding:10px 0;border-bottom:1px solid var(--hair);color:var(--chalk-2)}
+.steps li::before{content:counter(s);font-weight:800;color:var(--chalk-3);font-variant-numeric:tabular-nums}
+.steps b{color:var(--chalk)}
+.print{margin:0;background:#F4F3EE;padding:10px 10px 0;box-shadow:0 18px 30px -16px rgba(0,0,0,.8);position:relative;transform:rotate(-.6deg)}
+.print::before,.print::after{content:"";position:absolute;top:-9px;width:18px;height:18px;border-radius:50%;background:#3E4A45;box-shadow:inset 0 -3px 0 rgba(0,0,0,.35),0 3px 5px rgba(0,0,0,.5)}
+.print::before{left:22px}.print::after{right:22px}
+.print img{display:block;width:100%;height:auto}
+.print figcaption{color:#33403A;font-size:.88rem;padding:12px 4px 14px}
+
+/* tables, ruled in chalk */
+.tbl{overflow-x:auto;margin:1.2em 0 1.6em}
+table{border-collapse:collapse;width:100%;font-size:.92rem;font-variant-numeric:tabular-nums}
+th{font-weight:700;text-align:left;color:var(--chalk);border-bottom:2px solid var(--chalk-2);padding:8px 12px;vertical-align:bottom}
+td{border-bottom:1px solid var(--hair);padding:8px 12px;vertical-align:top;color:var(--chalk-2)}
+th:first-child,td:first-child{padding-left:0}
+td.n,th.n{text-align:right;white-space:nowrap}
+tr.total td{color:var(--chalk);font-weight:700;border-top:2px solid var(--chalk-2);border-bottom:none}
+.notes{margin:0;padding-left:1.2em;color:var(--chalk-2);font-size:.95rem}
+.notes li{margin:.3em 0}
+
+/* tracks roster */
+.roster{list-style:none;margin:0;padding:0;border-top:1px solid var(--hair-2)}
+.roster li{border-bottom:1px solid var(--hair)}
+.roster a{display:grid;grid-template-columns:4.2rem minmax(0,15rem) minmax(0,1fr) minmax(0,1.3fr) 1.2rem;gap:8px 28px;align-items:baseline;padding:18px 8px;color:var(--chalk-2);text-decoration:none;transition:background-color .2s}
+.roster a:hover{background:rgba(236,234,226,.05)}
+.roster a:hover .go{color:var(--beryl);transform:translateX(3px)}
+.roster .wn{font-weight:800;font-size:1.5rem;color:var(--c);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.roster .tn{color:var(--chalk);font-weight:700}
+.roster .tn small{display:block;font-weight:400;color:var(--chalk-3);font-size:.88rem}
+.roster .tq{color:var(--chalk)}
+.roster .to{font-size:.95rem}
+.roster .go{color:var(--chalk-3);transition:transform .2s cubic-bezier(.16,1,.3,1),color .2s;align-self:center}
+
+/* foot */
+.foot{max-width:1400px;margin:0 auto;padding:28px clamp(14px,3vw,40px) 56px;color:var(--chalk-3);font-size:.92rem;display:flex;flex-wrap:wrap;gap:10px 28px;align-items:baseline}
+.foot .sig{color:var(--chalk-2);margin-right:auto}
+.foot a{color:var(--chalk-2)}
+
+/* document pages: the rail is hall signage, the column is one calm board */
+.doc{max-width:1400px;margin:0 auto;padding:36px clamp(10px,3vw,40px) 24px;display:grid;grid-template-columns:250px minmax(0,880px);justify-content:center;gap:48px;align-items:start}
+.toc{position:sticky;top:84px;max-height:calc(100vh - 100px);overflow:auto;font-size:.9rem;padding-right:6px;scrollbar-width:thin}
+.toc h2{font-size:.95rem;letter-spacing:0;color:var(--chalk);margin:0 0 8px}
+.toc ol{list-style:none;margin:0 0 26px;padding:0}
+.toc a{display:block;padding:5px 8px 5px 14px;margin:1px 0;color:var(--chalk-3);text-decoration:none;border-radius:2px;position:relative;line-height:1.35}
+.toc a:hover{color:var(--chalk);background:var(--slate)}
+.toc a.on,.toc a[aria-current]{color:var(--chalk)}
+.toc a.on::before,.toc a[aria-current]::before{content:"";position:absolute;left:0;top:.95em;width:8px;height:2px;background:var(--beryl)}
+.toc .tk a{display:flex;gap:10px;align-items:baseline}
+.toc .tk i{font-style:normal;font-weight:800;color:var(--c);min-width:1.8em}
+.doc .board>.bd{padding:clamp(20px,4.5vw,64px)}
+.dhead{border-bottom:1px solid var(--hair-2);padding-bottom:24px;margin-bottom:8px}
+.dhead .tag{display:inline-flex;align-items:baseline;gap:10px;color:var(--chalk-2);font-size:.95rem;margin:0 0 12px}
+.dhead .tag i{font-style:normal;font-weight:800;font-size:1.3rem;color:var(--c,var(--chalk))}
+.dhead h1{font-size:clamp(1.9rem,3.6vw,3rem);font-weight:800;margin:0;letter-spacing:-.025em;max-width:24ch}
+.dhead p.meta{margin:14px 0 0;color:var(--chalk-3);font-size:.95rem;max-width:70ch}
+.dhead code{background:rgba(236,234,226,.08);padding:.08em .35em;border-radius:3px}
+details.mtoc{display:none}
+.prose{color:#DEDCD3;overflow-wrap:break-word}
+.prose :not(pre)>code,.eqs code,.steps code,.lede code{overflow-wrap:anywhere}
+.prose h2{font-size:1.65rem;font-weight:800;margin:2.6em 0 .6em;padding-top:.2em}
+.prose h3{font-size:1.25rem;font-weight:700;margin:2em 0 .5em;color:var(--chalk)}
+.prose h4{font-size:1.05rem;margin:1.6em 0 .4em;color:var(--chalk)}
+.prose h2+h3{margin-top:1em}
+.prose p,.prose li,.prose h2,.prose h3,.prose h4,.prose blockquote,.prose ul,.prose ol{max-width:38em}
+.prose td code,.prose th code{overflow-wrap:normal;white-space:normal}
+.tbl:has(th:nth-child(5)) table{font-size:.82rem}.tbl:has(th:nth-child(5)) :is(td,th){padding:7px 9px}
+.prose td .nw,.nw{white-space:nowrap}
+.prose strong{color:var(--chalk)}
+.prose ul,.prose ol{padding-left:1.4em}
+.prose li{margin:.25em 0}
+.prose li::marker{color:var(--chalk-3)}
+.prose hr{border:0;border-top:1px solid var(--hair-2);margin:2.4em 0}
+.prose blockquote{margin:1.2em 0;padding:10px 18px;background:rgba(236,234,226,.05);border:1px solid var(--hair);border-radius:3px;color:var(--chalk-2)}
+.prose pre{background:var(--slate-3);border:1px solid var(--hair);border-radius:3px;padding:14px 16px;overflow:auto;line-height:1.5;max-width:none}
+.prose pre code{background:none;padding:0;color:#D9E3DC;font-size:.82rem}
+.prose table{font-size:.86rem}
+.prose td code,.prose th code{font-size:.92em}
+.prose img{display:block;max-width:100%;height:auto;margin:14px 0 6px;border:1px solid var(--hair-2);border-radius:2px}
+.prose a.fig{display:block;width:fit-content;max-width:100%}
+.prose a.url{overflow-wrap:anywhere}
+.prose a.fig{cursor:zoom-in}
+.prose a.fig:hover img{border-color:var(--beryl)}
+.prose .figcap{display:block;margin:0 0 16px;color:var(--chalk-2);font-size:.9rem}
+.dhead p.meta+p.meta{margin-top:8px}
+.pager{justify-content:space-between}
+.pager a{display:flex;flex-direction:column;gap:2px;text-decoration:none;color:var(--chalk);font-weight:700;padding:6px 2px}
+.pager a small{color:var(--chalk-3);font-weight:400;font-size:.85rem}
+.pager a.next{text-align:right;margin-left:auto}
+.pager a:hover{color:var(--beryl)}
+
+/* exhibit: the prototype in a frame */
+.exhibit .bd{display:flex;flex-wrap:wrap;gap:14px 40px;align-items:end;justify-content:space-between}
+.exhibit h1{font-size:clamp(1.9rem,3.6vw,3rem);font-weight:800;margin:0;letter-spacing:-.025em}
+.exhibit p{margin:8px 0 0;color:var(--chalk-2);max-width:72ch}
+.stage{background:var(--slate-3);padding:clamp(8px,1.4vw,18px);border-top:1px solid var(--frame-hi)}
+.stage .win{position:relative;overflow:hidden;height:calc(900px * var(--s,1));box-shadow:0 18px 34px -18px rgba(0,0,0,.9)}
+.stage iframe{position:absolute;left:0;top:0;width:1440px;height:900px;border:0;background:#F2F5F9;transform:scale(var(--s,1));transform-origin:0 0}
+body.full{overflow:hidden}
+body.full .stage{position:fixed;inset:0;z-index:30;padding:0;background:var(--wall-2);overflow:auto;border:0}
+body.full .stage .win{height:100dvh;min-height:760px;width:max(100vw,1180px);box-shadow:none}
+body.full .stage iframe{width:100%;height:100%;transform:none}
+.exit{display:none}
+body.full .exit{display:inline-flex;position:fixed;right:16px;bottom:16px;z-index:31}
+
+@media (max-width:1100px){
+.hero .bd,.split,.split.rev,.crew{grid-template-columns:minmax(0,1fr)}
+.roster a{grid-template-columns:3.6rem minmax(0,1fr) 1.2rem}
+.roster .tq,.roster .to{grid-column:2}
+.roster .go{grid-column:3;grid-row:1}
+.arch{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:900px){
+.doc{grid-template-columns:minmax(0,1fr)}
+.doc .toc{display:none}
+details.mtoc{display:block;margin:0 0 8px;border:1px solid var(--hair-2);border-radius:3px;background:var(--slate-3)}
+details.mtoc summary{cursor:pointer;padding:10px 14px;font-weight:700}
+details.mtoc ol{margin:0;padding:0 14px 12px 34px;font-size:.92rem}
+details.mtoc li{margin:.3em 0}
+}
+@media (max-width:860px){.dia-wide{display:none}.dia-tall{display:block;max-width:440px;margin:0 auto}}
+@media (max-width:640px){
+body{font-size:16px}
+.rail-top .in{gap:10px}.mark span{display:none}
+.rail-top nav a{padding:8px 9px;font-size:.92rem}
+}
+@media (max-width:480px){
+.rail-top nav{gap:0}
+.rail-top nav a{padding:8px 6px;font-size:.875rem;gap:4px}
+}
+@media (max-width:640px){
+.wall{gap:32px;padding-top:24px}
+.board{box-shadow:0 0 0 4px var(--frame),0 16px 30px -18px rgba(0,0,0,.7);margin:4px}
+.arch{grid-template-columns:minmax(0,1fr)}
+.arch .gap{display:none}
+.ledge .note{margin-left:0}
+.btn{width:100%;justify-content:center}
+.pager a{width:auto}
+.roster a{gap:4px 14px;padding:16px 4px}
+.prose pre code{font-size:.78rem}
+}
+</style></head><body><a class="skip" href="#main">Skip to content</a><header class="rail-top"><div class="in"><a class="mark" href="index.html"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M24.72,6L39.28,6C45.83,6 49.11,6 51.61,7.28A11.7,11.7 0 0 1 56.72,12.39C58,14.89 58,18.17 58,24.72L58,39.28C58,45.83 58,49.11 56.72,51.61A11.7,11.7 0 0 1 51.61,56.72C49.11,58 45.83,58 39.28,58L24.72,58C18.17,58 14.89,58 12.39,56.72A11.7,11.7 0 0 1 7.28,51.61C6,49.11 6,45.83 6,39.28L6,24.72C6,18.17 6,14.89 7.28,12.39A11.7,11.7 0 0 1 12.39,7.28C14.89,6 18.17,6 24.72,6Z" style="fill:var(--logo-tile,#101217)"/><g transform="translate(9.25,9.63) scale(0.46)"><path d="M50,40V27L38,15M50,27L62,15" fill="none" stroke="#F5F4EE" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="38" cy="15" r="6.5" fill="#C6F135"/><circle cx="62" cy="15" r="6.5" fill="#C6F135"/><path d="M33,40H67A18,18 0 0 1 85,58V74A18,18 0 0 1 67,92H33A18,18 0 0 1 15,74V58A18,18 0 0 1 33,40Z" fill="#F5F4EE"/><circle cx="35" cy="66" r="7.5" fill="#101217"/><circle cx="65" cy="66" r="7.5" fill="#101217"/></g></svg><span>agent-studio</span></a><nav aria-label="Site"><a href="report-v2.html" aria-current="page">Report</a><a href="resumo.html"><span lang="pt-BR">Resumo</span></a><a href="mockup.html">Prototype</a><a href="index.html#tracks">Tracks</a><a href="https://github.com/lomartins/agent-studio">GitHub<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3H3v10h10v-3M9 3h4v4M13 3 7.5 8.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></nav></div></header><div class="doc"><aside class="toc" aria-label="Contents"><h2>Tracks</h2><ol class="tk"><li><a href="tracks/track-chat-a.html"><i style="--c:#F3D36B">W1</i>chat-a</a></li><li><a href="tracks/track-chat-b.html"><i style="--c:#F5A86E">W2</i>chat-b</a></li><li><a href="tracks/track-business.html"><i style="--c:#F4A0C0">W3</i>business</a></li><li><a href="tracks/track-ide.html"><i style="--c:#C3B0F5">W4</i>ide</a></li><li><a href="tracks/track-devices.html"><i style="--c:#8EC8F5">W5</i>devices</a></li><li><a href="tracks/track-cost.html"><i style="--c:#9EDC8E">W6</i>cost</a></li><li><a href="tracks/track-design.html"><i style="--c:#FF8E7F">W7</i>design</a></li><li><a href="report.html"><i style="--c:#ECEAE2">W8</i>synthesis</a></li><li><a href="report-v2.html" aria-current="page"><i style="--c:#7FE3D3">v2</i>audit</a></li></ol><h2>On this page</h2><ol><li><a href="#1-executive-summary">1. Executive summary</a></li><li><a href="#2-what-v2-did-and-its-limits">2. What v2 did, and its limits</a></li><li><a href="#3-market-map-december-2026">3. Market map, December 2026</a></li><li><a href="#4-visual-teardown-51-official-screenshots">4. Visual teardown (51 official screenshots)</a></li><li><a href="#5-developer-pains-kmp-and-mobile-dec-2026">5. Developer pains (KMP and mobile, Dec 2026)</a></li><li><a href="#6-product-thesis">6. Product thesis</a></li><li><a href="#7-architecture-changes-from-v1">7. Architecture changes from v1</a></li><li><a href="#8-business-model-reversed">8. Business model (reversed)</a></li><li><a href="#9-measurements">9. Measurements</a></li><li><a href="#10-decision-register-adr-verdicts">10. Decision register (ADR verdicts)</a></li><li><a href="#11-plan-and-effort">11. Plan and effort</a></li><li><a href="#12-risks">12. Risks</a></li><li><a href="#13-errata-what-v1-got-wrong-thin-or-stale">13. Errata: what v1 got wrong, thin or stale</a></li><li><a href="#appendix-a-open-validation-items">Appendix A. Open validation items</a></li><li><a href="#appendix-b-screenshot-register-51-images">Appendix B. Screenshot register (51 images)</a></li><li><a href="#appendix-c-evidence-files">Appendix C. Evidence files</a></li></ol></aside><main id="main" class="board"><div class="bd"><div class="dhead"><p class="tag" style="--c:#7FE3D3"><i>v2</i> Audit of the seven-track study</p><h1>agent-studio v2: final report</h1><p class="meta">16 sections, 97 KB of markdown, written 2026-12-02. It supersedes the <a href="report.html">v1 report</a> where they conflict. File paths in the text are relative to <a href="https://github.com/lomartins/agent-studio/tree/main/v2"><code>v2/</code></a> in the repository; each claim carries a file and line, a URL with its access date, or an [INFERENCE] or [UNVERIFIED] tag.</p><p class="meta"><a href="resumo.html" hreflang="pt-BR" lang="pt-BR">Resumo em português</a></p></div><details class="mtoc"><summary>Contents</summary><ol><li><a href="#1-executive-summary">1. Executive summary</a></li><li><a href="#2-what-v2-did-and-its-limits">2. What v2 did, and its limits</a></li><li><a href="#3-market-map-december-2026">3. Market map, December 2026</a></li><li><a href="#4-visual-teardown-51-official-screenshots">4. Visual teardown (51 official screenshots)</a></li><li><a href="#5-developer-pains-kmp-and-mobile-dec-2026">5. Developer pains (KMP and mobile, Dec 2026)</a></li><li><a href="#6-product-thesis">6. Product thesis</a></li><li><a href="#7-architecture-changes-from-v1">7. Architecture changes from v1</a></li><li><a href="#8-business-model-reversed">8. Business model (reversed)</a></li><li><a href="#9-measurements">9. Measurements</a></li><li><a href="#10-decision-register-adr-verdicts">10. Decision register (ADR verdicts)</a></li><li><a href="#11-plan-and-effort">11. Plan and effort</a></li><li><a href="#12-risks">12. Risks</a></li><li><a href="#13-errata-what-v1-got-wrong-thin-or-stale">13. Errata: what v1 got wrong, thin or stale</a></li><li><a href="#appendix-a-open-validation-items">Appendix A. Open validation items</a></li><li><a href="#appendix-b-screenshot-register-51-images">Appendix B. Screenshot register (51 images)</a></li><li><a href="#appendix-c-evidence-files">Appendix C. Evidence files</a></li></ol></details><article class="prose">
+<p>Date: 2026-12-02. Supersedes <code>synth/FINAL-REPORT.md</code> (v1) where they conflict; v1 stays in the repo as the record.
+Workspace evidence lives under <code>v2/</code> (audits, live checks, 51 screenshots, runtime measurements). Paths below are
+relative to <code>v2/</code> unless they start with a v1 folder name.</p>
+<p>Reading guide: section 1 is the decision summary. Sections 3 to 5 are the market evidence (tables, screenshots, pains).
+Section 6 is the product thesis, 7 the architecture changes, 8 the business model, 9 the measurements, 10 the ADR
+verdicts, 11 the plan, 12 the risks, 13 the v1 errata.</p>
+<h2 id="1-executive-summary">1. Executive summary</h2>
+<p><strong>User and job.</strong> A Kotlin Multiplatform developer, usually Android-first and on a Mac, changes shared Kotlin and has to
+see the result on Android and on iOS. In December 2026 that takes Android Studio with its agent, Xcode 27 with its
+agents, and often a terminal agent (Claude Code or Codex). Each verifies one platform or none.</p>
+<p><strong>No longer a differentiator (table stakes, December 2026).</strong> Agent chat with a tool timeline; inline change card with
++/- counts and Undo, Keep or Revert; approvals with auto-approve; plan mode; model picker with BYOK and local models;
+parallel sessions with status; hosting third-party agents over ACP (JetBrains, Zed, Xcode 27); rules files; a
+build-and-fix loop. Evidence: 51 official screenshots in section 4 (for example <code>jetbrains-ai-junie-2.png</code>,
+<code>xcode-intelligence-5.png</code>, <code>zed-1.webp</code>, <code>gemini-android-studio-1.png</code>).</p>
+<p><strong>Three evidenced weaknesses of the incumbents.</strong></p>
+<ol>
+<li><em>Verification is single-platform.</em> The Android Studio agent verifies on Android only; Xcode 27 agents and the
+   Claude Code desktop simulator pane are iOS only (Android is an open request,
+   <a class="url" href="https://github.com/anthropics/claude-code/issues/102400">https://github.com/anthropics/claude-code/issues/102400</a>, accessed 2026-12-02); Junie CLI drives AVDs only; the Codex
+   app previews a web page (<code>codex-2.webp</code>). None of the 51 screenshots shows Android and iOS together. Developer pain
+   sample: "agent cannot run or verify on a device" 5 sources, "iOS side blind spot" 7 sources (<code>market/pains.md</code>).</li>
+<li><em>Agents write stale Kotlin, Compose and Gradle APIs.</em> The most frequent pain in the sample (9 sources, 5 of them
+   KMP-specific; <code>market/pains.md</code> section 1). Incumbents rely on model memory; users patch it with skills and MCP servers.</li>
+<li><em>Money is invisible before the run.</em> 0 of 51 screenshots show currency per turn or per run. The closest is Kiro, "Est. Credits
+   Used: 1.65" (<code>kiro-1.png</code>). Plans moved to credit pools: JetBrains credits at $1, Copilot "AI credits" with a
+   "flex allotment" that "may change over time" (<code>verify/pricing-landscape.md</code>, <code>verify/claims.md</code> K02). BYOK tools show money only as it is spent: Cline's task header adds up a task's API cost (<a class="url" href="https://github.com/cline/cline/issues/8771">https://github.com/cline/cline/issues/8771</a>, accessed 2026-12-02).</li>
+</ol>
+<p><strong>What agent-studio is in v2.</strong> A native macOS studio that turns a chat request into a KMP change that is:</p>
+<ul>
+<li><strong>Grounded</strong>: the agent works from pinned files and project rules plus a version index of the project (version
+  catalog, resolved library versions, their sources and KDoc, the expect/actual map, the Swift-visible API of the shared
+  framework). It does not read the whole tree.</li>
+<li><strong>Verified on both platforms</strong>: one Run plan builds, installs, launches and captures evidence on an Android emulator and
+  an iOS simulator, returns a structured result to the agent, and shows it as a card. Measured on JetBrains/kotlinconf-app
+  (Linux host, section 9): Android edit-to-running-app about 12 s incremental (10.7 s build, 0.5 s install, about 1 s
+  start), 68 s from clean; live emulator frames at about 45 fps over gRPC versus 1.3 fps with the <code>adb screencap</code> path
+  v1 planned for week 1. iOS numbers need a Mac (<code>runtime/mac-validate.sh</code>).</li>
+<li><strong>Reviewed by source set</strong>: changes grouped as commonMain, androidMain, iosMain and tests, with expect/actual pairs
+  side by side, a read-only viewer with Kotlin highlighting and KDoc quick-doc, and a checkpoint per user turn.</li>
+<li><strong>Costed</strong>: a dollar range before the run, spend per turn after it, and a budget cap as the primary guard.</li>
+<li><strong>Agent-neutral</strong>: a built-in BYOK and local-model harness, plus an ACP client for agents the developer already has
+  (Claude Agent, Codex, Copilot CLI, Gemini CLI, OpenCode; <code>zed-1.webp</code>, <code>jetbrains-ai-junie-3.png</code>). The app never stores or routes subscription credentials.</li>
+</ul>
+<p><strong>What it is not.</strong> Not an IDE and not an editor ("Open in Android Studio" and "Open in Xcode" hand-offs). macOS only,
+because the iOS toolchain is. No token resale. No GenUI or code-playground menus (owner decision, <code>PRODUCT.md</code>).</p>
+<p><strong>Business model: reversed.</strong> v1 priced $19/$39/$79 per seat on top of the user's own token bill, with a managed credit
+pool as margin. In December 2026 JetBrains AI Pro is $10/month with credits and hosts Claude Agent, Codex and Junie; Copilot
+Pro is $10 base; the Android Studio agent is free with BYOK; Coucou Cloud is $9/month on the user's own Anthropic key; and
+Anthropic's terms bar paying for, reselling or intermediating Claude usage for end users (<code>verify/terms.md</code>). v2 ships a
+free beta (BYOK + ACP), then tests an individual Pro at about $8-10/month and a Team tier at about $15-20 per seat for
+shared rules, policies, audit and budgets. Those prices are hypotheses until 5 to 10 KMP teams confirm them (section 8).</p>
+<p><strong>Effort.</strong> v1's 40-47 junior-days was the cost of finishing specs on top of package stubs, not a product estimate.
+v2: 125-168 person-days to a closed beta without billing for a team that does not use coding agents (billing +15-25 if
+the pilot validates it). Built with coding agents, the four-layer model gives 230-375 agent rounds and about 41-51 hours
+of the builder's attention, with constants not yet calibrated for this kind of work. Start with two weeks of spikes (iOS
+frames, grounding, ACP hosting) and a benchmark of 10 KMP tasks against a terminal agent and the JetBrains or Android
+Studio agent, before building the shell (section 11).</p>
+<p><strong>Decisions that changed.</strong> ADR 0007 business model reversed; ADR 0006 iOS frame source re-chosen after Xcode 27 replaced
+Simulator.app with Device Hub; ADR 0005 Android uses gRPC from day one; ADR 0003 budget first, rounds second; ADR 0010
+rebuilt on semantic tokens for 10 themes; ADR 0004 cards from typed tool results; ADR 0012 gains a read-only viewer.
+New: ADR 0013 agent hosting over ACP, ADR 0014 Run plan, ADR 0015 grounding index, ADR 0016 review by source set,
+ADR 0017 approvals fail closed (section 10). The 26 errors and gaps found in v1 are listed in section 13.</p>
+<h2 id="2-what-v2-did-and-its-limits">2. What v2 did, and its limits</h2>
+<p>v1 (harness and brief set up with the Muse Spark agent; seven tracks plus a synthesis, 665 API calls) produced a long report built mostly from documentation and source code.
+The owner's critique: no screenshot analysis of the products studied, an executive summary without a product argument,
+and a mockup that missed several requirements (files panel, settings, themes, device preview, more chats, install flow;
+rebuilt in parallel by a separate agent). v2 was run with Claude Opus 5.5 as reviewer and
+Claude Sonnet 5.5 subagents, on 2026-12-02:</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Output (under <code>v2/<wbr></code>)</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Critical audit of every v1 track and the synthesis, 4 parallel auditors</td>
+<td><code>audit/<wbr>chat.md</code>, <code>audit/<wbr>business-cost.md</code>, <code>audit/<wbr>ide-devices.md</code>, <code>audit/<wbr>design-genui-synthesis.md</code></td>
+<td>Re-ran the 78 Swift tests in a copy (all pass) plus mutation tests (2 of 4 mutations survive, section 13 E6, E21)</td>
+</tr>
+<tr>
+<td>Live re-check of v1 claims, prices and terms</td>
+<td><code>verify/<wbr>claims.md</code>, <code>verify/<wbr>pricing-landscape.md</code>, <code>verify/<wbr>terms.md</code></td>
+<td>Every row has a URL and access date</td>
+</tr>
+<tr>
+<td>Market and pains scan</td>
+<td><code>market/<wbr>*.md</code>, <code>market/<wbr>pains.md</code> (22 pages read, 38 URLs cited), <code>market/<wbr>kmp-market.md</code></td>
+<td>Pain frequencies are a small sample, directional only</td>
+</tr>
+<tr>
+<td>Official screenshots, vision teardown</td>
+<td><code>shots/<wbr>web/<wbr></code> (51 images, reduced; sources in <code>shots/<wbr>raw/<wbr>index-b1.json</code>, <code class="nw">index-b2.json</code>), <code>teardown/<wbr>notes-b1.md</code>, <code class="nw">notes-b2.md</code>, <code>shots/<wbr>annotated/<wbr></code></td>
+<td>Marketing images, not runs of the products</td>
+</tr>
+<tr>
+<td>Runtime measurements on a real KMP app</td>
+<td><code>runtime/<wbr>android-measurements.md</code>, <code>runtime/<wbr>run-loop.txt</code>, scripts</td>
+<td>Linux host with KVM; Android only</td>
+</tr>
+<tr>
+<td>iOS and macOS validation script</td>
+<td><code>runtime/<wbr>mac-validate.sh</code></td>
+<td>Not run: no Mac was reachable from the study host</td>
+</tr>
+</tbody>
+</table></div>
+<p>Limits that matter for decisions:</p>
+<ul>
+<li>No product was run except the Android emulator path and the Gradle build of <code>JetBrains/kotlinconf-app</code> @146e891.
+  Competitor UX conclusions come from vendor screenshots and docs, so they show the best case of each product.</li>
+<li>Every iOS number in this report is still unmeasured. The iOS frame source (ADR 0006) is a spike, not a decision.</li>
+<li>The Android emulator ran with SwiftShader software rendering on Linux. CPU numbers do not transfer to Apple Silicon;
+  latencies and frame rates are an upper bound for the gRPC path, not a promise [INFERENCE].</li>
+<li>Pain frequencies come from 22 pages read, not a survey. Willingness to pay is untested.</li>
+</ul>
+<h2 id="3-market-map-december-2026">3. Market map, December 2026</h2>
+<p>Scope: 25 products in four groups, plus two that exited in 2026 (Firebender, Gemini Code Assist), read live on 2026-12-02. Per-product detail: <code>market/*.md</code>; prices: <code>verify/pricing-landscape.md</code>; claim checks: <code>verify/claims.md</code>. Tags: [INFERENCE] reasoned, not sourced; [UNVERIFIED] not confirmed on a live primary page. "Price" cells cite a source key S1..S24 (list at the end; every source accessed 2026-12-02). Column "v1 gap" = what the product does better than v1 assumed.</p>
+<h3 id="31-a-ide-native-agents">3.1 (a) IDE-native agents</h3>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>product</th>
+<th>status <span class="nw">2026-12-02</span> · runs in</th>
+<th>price</th>
+<th>device loop · iOS · KMP</th>
+<th>BYOK/local</th>
+<th>v1 gap</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Gemini in Android Studio</td>
+<td>Active (Android Studio Rabbit 2 Stable, blog <span class="nw">2026-10-28</span>)<br><strong>Runs in:</strong> Android Studio</td>
+<td>Prices not captured [UNVERIFIED] (S1)</td>
+<td><strong>Loop:</strong> Yes: deploy, screenshots, Logcat, <code class="nw">adb shell input</code><br><strong>iOS:</strong> No<br><strong>KMP:</strong> No documented [INFERENCE]</td>
+<td>Yes: API key, Ollama, LM Studio (<code>gemini-android-studio-5.png</code>)</td>
+<td>Per-change approve, parallel sessions, role-based model assignment (<code>gemini-android-studio-7.png</code>)</td>
+</tr>
+<tr>
+<td>JetBrains AI / Junie / Air</td>
+<td>Active (AI Assistant 2026.3); Fleet became Air<br><strong>Runs in:</strong> JetBrains IDEs, Air, CLI, CI</td>
+<td>Free 3 credits/30 d; Pro $10; Ultimate $30; orgs $20/$60; 1 credit = $1 (S2)</td>
+<td><strong>Loop:</strong> Junie CLI Android: AVD, install, logcat, headless <code class="nw">@Preview</code><br><strong>iOS:</strong> [UNVERIFIED]<br><strong>KMP:</strong> Tooling only (Amper schema, kotlin-lsp)</td>
+<td>[UNVERIFIED]</td>
+<td>ACP hub for Claude Agent, Codex, Copilot; best session board (<code>jetbrains-ai-junie-7.png</code>)</td>
+</tr>
+<tr>
+<td>Xcode 26.3 / 27 agents</td>
+<td>Active; 27.3 beta (stable date [UNVERIFIED])<br><strong>Runs in:</strong> Xcode (macOS)</td>
+<td>Xcode free; provider accounts (S3)</td>
+<td><strong>Loop:</strong> Previews, build, run, Device Hub<br><strong>iOS:</strong> Yes, native<br><strong>KMP:</strong> No (Swift/ObjC)</td>
+<td>ACP agents, MCP "Xcode Tools"</td>
+<td>Chat window with transcript + artifacts panes (<code>xcode-intelligence-4.png</code>)</td>
+</tr>
+<tr>
+<td>GitHub Copilot in JetBrains / Xcode</td>
+<td>Active; Xcode native assistant preview from 27.3 beta (<span class="nw">2026-11-04</span>)<br><strong>Runs in:</strong> JetBrains, Xcode, VS Code</td>
+<td>Free $0; Pro $10; Pro+ $39; Max $100; 1 credit = $0.01 (S4)</td>
+<td><strong>Loop:</strong> Not documented<br><strong>iOS:</strong> Chat and agent in Xcode<br><strong>KMP:</strong> No</td>
+<td>[UNVERIFIED]</td>
+<td>Only vendor in both Xcode and Android Studio</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="32-b-agent-desktops">3.2 (b) Agent desktops</h3>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>product</th>
+<th>status · runs in</th>
+<th>price</th>
+<th>device loop · iOS · KMP</th>
+<th>BYOK/local</th>
+<th>v1 gap</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Codex app</td>
+<td>CLI 0.173.0; app macOS <span class="nw">2026-02-02</span><br><strong>Runs in:</strong> macOS, Windows, CLI, IDE</td>
+<td>Included in ChatGPT Free/Go/Plus ($20)/<wbr>Pro/<wbr>Business/<wbr>Edu/<wbr>Enterprise; usage-based API billing also listed (S5)</td>
+<td><strong>Loop:</strong> In-app browser only<br><strong>iOS:</strong> No<br><strong>KMP:</strong> No</td>
+<td>API-key sessions billed separately</td>
+<td>Comment-on-preview (<code class="nw">codex-2.webp</code>)</td>
+</tr>
+<tr>
+<td>Claude Code desktop</td>
+<td>Claude Code 2.1.334 (<span class="nw">2026-12-01</span>)<br><strong>Runs in:</strong> macOS, Windows, Linux beta</td>
+<td>Free $0; Pro $17/mo annual ($20 monthly); Max from $100/mo (S6)</td>
+<td><strong>Loop:</strong> Browser pane; iOS Simulator pane (docs S7)<br><strong>iOS:</strong> Simulator pane<br><strong>KMP:</strong> No</td>
+<td>Via API/Console</td>
+<td>Permission-mode ladder; queue message while running (<code class="nw">claude-desktop-1.webp</code>)</td>
+</tr>
+<tr>
+<td>Cursor (Agents window)</td>
+<td>3.x<br><strong>Runs in:</strong> macOS, Windows, Linux</td>
+<td><strong>UNVERIFIED</strong>: pricing page serves Grok Build content (S8)</td>
+<td><strong>Loop:</strong> Cloud agents, demo screenshots<br><strong>iOS:</strong> No<br><strong>KMP:</strong> No</td>
+<td>Third-party models at API price</td>
+<td>Result = screenshot + tests (<code class="nw">cursor-3.png</code>)</td>
+</tr>
+<tr>
+<td>Conductor</td>
+<td>0.102.0 (<span class="nw">2026-12-01</span>)<br><strong>Runs in:</strong> macOS</td>
+<td>App price not extracted [UNVERIFIED]; uses your own agent subscriptions or keys</td>
+<td><strong>Loop:</strong> Run pane = terminal<br><strong>iOS:</strong> No<br><strong>KMP:</strong> No</td>
+<td>Uses your agent subscriptions</td>
+<td>Worktree per task, PR panel, Checks tab</td>
+</tr>
+<tr>
+<td>Devin Desktop (ex-Windsurf)</td>
+<td>Renamed <span class="nw">2026-06-02</span><br><strong>Runs in:</strong> macOS, Windows, Linux</td>
+<td>Third-party summary only [UNVERIFIED vs official]: Free $0, Pro $20, Max $200, Teams from $80 (S9)</td>
+<td><strong>Loop:</strong> No<br><strong>iOS:</strong> No<br><strong>KMP:</strong> No</td>
+<td>"Use your ChatGPT plan"</td>
+<td>Sessions board with status (<code class="nw">windsurf-1.png</code>)</td>
+</tr>
+<tr>
+<td>Kiro (AWS)</td>
+<td>Version [UNVERIFIED]<br><strong>Runs in:</strong> IDE, CLI, web</td>
+<td>Teams $20/seat, 500 credits, $0.04/extra credit (S10)</td>
+<td><strong>Loop:</strong> No<br><strong>iOS:</strong> No<br><strong>KMP:</strong> No</td>
+<td>[UNVERIFIED]</td>
+<td>Credits and rules applied per turn (<code class="nw">kiro-1.png</code>)</td>
+</tr>
+<tr>
+<td>Warp</td>
+<td>Weekly releases<br><strong>Runs in:</strong> macOS, Linux, Windows</td>
+<td>Start $0 + usage ($3.50/agent hour); Scale $250/mo/team (S11)</td>
+<td><strong>Loop:</strong> No<br><strong>iOS:</strong> No<br><strong>KMP:</strong> No</td>
+<td>Own keys limited (issue warp#7961)</td>
+<td>Review actions with printed shortcuts (<code class="nw">warp-1.png</code>)</td>
+</tr>
+<tr>
+<td>Cline desktop</td>
+<td>v4.1.28 (<span class="nw">2026-11-26</span>)<br><strong>Runs in:</strong> VS Code, JetBrains, CLI, desktop</td>
+<td>Open source BYOK; "Usage-Billing" label, $ [UNVERIFIED]</td>
+<td><strong>Loop:</strong> No<br><strong>iOS:</strong> No<br><strong>KMP:</strong> No</td>
+<td>Yes</td>
+<td>Marketplace of skills/MCP (<code class="nw">cline-2.png</code>)</td>
+</tr>
+<tr>
+<td>Zed</td>
+<td>Stable 1.31.0<br><strong>Runs in:</strong> macOS, Windows, Linux</td>
+<td>Free; Pro $10 incl. $5 tokens; Business $30/seat (S12)</td>
+<td><strong>Loop:</strong> No<br><strong>iOS:</strong> No<br><strong>KMP:</strong> No</td>
+<td>Yes, Ollama (<code class="nw">zed-2.webp</code>)</td>
+<td>ACP registry (<code class="nw">zed-1.webp</code>)</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="33-c-companions-and-chat-apps">3.3 (c) Companions and chat apps</h3>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>product</th>
+<th>status · runs in</th>
+<th>price</th>
+<th>device loop · iOS · KMP</th>
+<th>BYOK/local</th>
+<th>v1 gap</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Coucou</td>
+<td>0.9.1 (<span class="nw">2026-12-01</span>), MIT<br><strong>Runs in:</strong> macOS notch, iPhone app</td>
+<td>Open source; hosted plans Solo/Pro/Max, prices not read [UNVERIFIED] (S13)</td>
+<td><strong>Loop:</strong> No<br><strong>iOS:</strong> iPhone approvals, not simulators<br><strong>KMP:</strong> No</td>
+<td>Cloud needs own Anthropic key</td>
+<td>Cross-agent approval card with key hints (<code class="nw">coucou-4.png</code>)</td>
+</tr>
+<tr>
+<td>Alex Sidebar</td>
+<td>Closed to new users (team joined OpenAI Codex)<br><strong>Runs in:</strong> macOS beside Xcode</td>
+<td>Not captured (S14)</td>
+<td><strong>Loop:</strong> No<br><strong>iOS:</strong> Xcode only<br><strong>KMP:</strong> No</td>
+<td>Yes: OpenRouter, Ollama</td>
+<td>Checkpoint per turn (<code class="nw">alex-sidebar-2.png</code>)</td>
+</tr>
+<tr>
+<td>Paperclip</td>
+<td>Active, MIT (commits <span class="nw">2026-12-02</span>)<br><strong>Runs in:</strong> Self-hosted</td>
+<td>Open source (S15)</td>
+<td><strong>Loop:</strong> No<br><strong>iOS:</strong> No<br><strong>KMP:</strong> No</td>
+<td>Yes</td>
+<td>Reviewers/<wbr>approvers as fields (<code class="nw">paperclip-1.png</code>)</td>
+</tr>
+<tr>
+<td>OpenBot</td>
+<td>Active (daily releases)<br><strong>Runs in:</strong> Electron, iPhone</td>
+<td>Source-available noncommercial licence (PolyForm NC, <code>audit/<wbr>chat.md</code>) (S16)</td>
+<td><strong>Loop:</strong> No<br><strong>iOS:</strong> No<br><strong>KMP:</strong> No</td>
+<td>Yes</td>
+<td>Role-tagged agent rooms</td>
+</tr>
+<tr>
+<td>LibreChat</td>
+<td>v0.8.9<br><strong>Runs in:</strong> Self-hosted web</td>
+<td>Open source (S17)</td>
+<td><strong>Loop:</strong> No<br><strong>iOS:</strong> No<br><strong>KMP:</strong> No</td>
+<td>Yes</td>
+<td>Projects, pinned chats</td>
+</tr>
+<tr>
+<td>Open WebUI</td>
+<td>v0.13.5<br><strong>Runs in:</strong> Self-hosted web</td>
+<td>Open source (S18)</td>
+<td><strong>Loop:</strong> No<br><strong>iOS:</strong> No<br><strong>KMP:</strong> No</td>
+<td>Yes</td>
+<td>Artifact pane with browser (<code class="nw">owui-1.png</code>)</td>
+</tr>
+<tr>
+<td>Continue</td>
+<td>v2.0.0 (<span class="nw">2026-06-19</span>); acquired by Cursor, hosted billing disabled<br><strong>Runs in:</strong> VS Code, JetBrains</td>
+<td>n/a (S19)</td>
+<td><strong>Loop:</strong> No<br><strong>iOS:</strong> No<br><strong>KMP:</strong> No</td>
+<td>Yes</td>
+<td>Collapsed resolved approvals (<code class="nw">continue-2.png</code>)</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="34-d-kmp-plumbing">3.4 (d) KMP plumbing</h3>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>product</th>
+<th>status · runs in</th>
+<th>price</th>
+<th>device loop · iOS · KMP</th>
+<th>BYOK/local</th>
+<th>v1 gap</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>KMP IDE plugin</td>
+<td>Current 262.10968.206-AS (<span class="nw">2026-11-30</span>); Swift language IDE support discontinued, "Open in Xcode" added<br><strong>Runs in:</strong> IntelliJ, Android Studio</td>
+<td>Free [price not stated on page; INFERENCE] (S20)</td>
+<td><strong>Loop:</strong> Run/debug iOS kept<br><strong>iOS:</strong> Yes, run only<br><strong>KMP:</strong> Yes</td>
+<td>n/a</td>
+<td>Ships "Spawn DeviceHub for Xcode 27" (KMT-2719)</td>
+</tr>
+<tr>
+<td>kotlin-lsp</td>
+<td>Alpha; v271.3588.0<br><strong>Runs in:</strong> VS Code, CLI</td>
+<td>Free (S21)</td>
+<td><strong>Loop:</strong> n/a<br><strong>iOS:</strong> n/a<br><strong>KMP:</strong> JVM Gradle yes; KMP "under development"</td>
+<td>n/a</td>
+<td>Official LSP for agents</td>
+</tr>
+<tr>
+<td>Amper / Kotlin Toolchain</td>
+<td>Usable now (KotlinConf'26)<br><strong>Runs in:</strong> CLI, IDE</td>
+<td>Free (S22)</td>
+<td><strong>Loop:</strong> n/a<br><strong>iOS:</strong> n/a<br><strong>KMP:</strong> Project model</td>
+<td>n/a</td>
+<td>JSON-schema'd <code class="nw">module.yaml</code> (<code class="nw">kmp-tooling-1.png</code>)</td>
+</tr>
+<tr>
+<td><code class="nw">kdoc.jar</code></td>
+<td>Announced KotlinConf'26<br><strong>Runs in:</strong> Any consumer</td>
+<td>Free (S22)</td>
+<td><strong>Loop:</strong> n/a<br><strong>iOS:</strong> n/a<br><strong>KMP:</strong> Docs model "consumed by IDEs and AI agents"</td>
+<td>n/a</td>
+<td>Version-exact API docs for agents</td>
+</tr>
+<tr>
+<td>Google <code class="nw">android</code> CLI</td>
+<td>Stable (I/O 2026); local 0.7.x<br><strong>Runs in:</strong> Terminal</td>
+<td>Free (S23)</td>
+<td><strong>Loop:</strong> screen capture, <code class="nw">layout</code> UI tree, <code class="nw">run</code>, emulator<br><strong>iOS:</strong> No<br><strong>KMP:</strong> No</td>
+<td>Any agent</td>
+<td>Free agent-facing Android loop</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="35-exits-and-shifts-in-2026">3.5 Exits and shifts in 2026</h3>
+<ul>
+<li><strong>Firebender ended 2026-10-31</strong>; annual subscribers prorated; vendor points to Codex, Claude Code, OpenCode (S24). Android-native third-party niche is vacant.</li>
+<li><strong>Alex Sidebar closed to new users</strong> after its founders joined OpenAI's Codex team (<a class="url" href="https://www.alexcodes.app/blog/alex-team-joins-openai">https://www.alexcodes.app/blog/alex-team-joins-openai</a>); post year not shown, [INFERENCE] 2025. r/iOSProgramming 2026-03-29 title: "AI in Xcode sucks, Alex Sidebar is gone" (<code>market/pains.md</code> section 3).</li>
+<li><strong>Gemini Code Assist Standard/Enterprise closed to new buyers</strong> after 2026-10-09; agentic work moves to Antigravity (<a class="url" href="https://docs.cloud.google.com/gemini/docs/codeassist/sunset">https://docs.cloud.google.com/gemini/docs/codeassist/sunset</a>; <code>verify/claims.md</code> K05).</li>
+<li><strong>Fleet became Air</strong> (JetBrains blog, May 2026; <code>audit/ide-devices.md</code>); Air pricing/features beyond the headline [UNVERIFIED].</li>
+<li><strong>Cursor pricing page anomaly, UNVERIFIED</strong>: <code>cursor.com/pricing</code> served grok.com/pricing content and the site shows "Cursor is now Grok Build" (<code>verify/claims.md</code> K07). Do not quote Cursor prices before a real-browser check.</li>
+<li><strong>Copilot product-terms page deprecated</strong> effective 2026-03-05 (<a class="url" href="https://github.com/customer-terms/github-copilot-product-specific-terms">https://github.com/customer-terms/github-copilot-product-specific-terms</a>; <code>verify/claims.md</code> K01).</li>
+<li>Windsurf rebranded Devin Desktop (2026-06-02); Continue acquired and wound down (<code>market/continue.md</code>).</li>
+</ul>
+<h3 id="36-table-stakes-in-december-2026">3.6 Table stakes in December 2026</h3>
+<ul>
+<li>Changed-files card with +/- counts, Undo/Review: <code>codex-2.webp</code>, <code>codex-3.webp</code>, <code>cursor-4.png</code>, <code>jetbrains-ai-junie-7.png</code>, <code>conductor-1.webp</code>.</li>
+<li>Per-change accept/reject, with shortcut hints in the best cases: <code>gemini-android-studio-1.png</code>, <code>warp-1.png</code>, <code>jetbrains-ai-junie-6.png</code>.</li>
+<li>Parallel sessions with a status per session ("Input required", "Waiting for approval"): <code>jetbrains-ai-junie-7.png</code>, <code>windsurf-1.png</code>, <code>gemini-android-studio-2.png</code>.</li>
+<li>Agent hosting (ACP/MCP): <code>jetbrains-ai-junie-2.png</code>, <code>xcode-intelligence-6.png</code>, <code>xcode-intelligence-5.png</code>, <code>zed-1.webp</code>. "Supports Claude/Codex" is not a differentiator.</li>
+<li>Model picker grouped by provider, local models included: <code>gemini-android-studio-5.png</code>, <code>zed-3.webp</code>, <code>alex-sidebar-1.png</code>.</li>
+<li>Mode/permission chip in the composer (plan, ask before editing): <code>claude-desktop-1.webp</code>, <code>jetbrains-ai-junie-4.png</code>, <code>codex-1.webp</code>.</li>
+<li>Permissions and sandbox as first-class settings: <code>gemini-android-studio-7.png</code>.</li>
+<li>Context or usage indicator (tokens or quota ring): <code>gemini-android-studio-6.webp</code>, <code>jetbrains-ai-junie-7.png</code>.</li>
+<li>Checkpoint/restore per user turn: <code>alex-sidebar-2.png</code>.</li>
+<li>Build card with pass/fail: <code>gemini-android-studio-3.png</code>.</li>
+</ul>
+<h3 id="37-open-gaps">3.7 Open gaps</h3>
+<ol>
+<li><strong>No Android and iOS preview together.</strong> Xcode shows only a SwiftUI canvas (<code>xcode-intelligence-2.jpg</code>); Android Studio only a Pixel selector (<code>gemini-android-studio-6.webp</code>); Claude Code docs describe only an iOS Simulator pane (S7).</li>
+<li><strong>Money before the run is invisible</strong>: 0 of 51 screenshots show currency per turn; closest is <code>kiro-1.png</code> ("Est. Credits Used: 1.65"). Plan prices moved to credit pools (S2, S4), so subscription users cannot see cost. BYOK tools show it only as it is spent: Cline's task header adds up a task's API cost (<a class="url" href="https://github.com/cline/cline/issues/8771">https://github.com/cline/cline/issues/8771</a>, accessed 2026-12-02). None of the 51 screenshots shows an estimate before a run.</li>
+<li><strong>Run surfaces are terminals</strong>: <code>conductor-1.webp</code> (empty Run pane, "Start Dev"), <code>cline-1.png</code> ("Command Output"). No screenshot shows an app running on a device as the run result.</li>
+<li><strong>Rules and context used are not shown</strong>: only <code>kiro-1.png</code> ("Applied steering files").</li>
+<li><strong>No scoped always-allow</strong>: <code>coucou-4.png</code> ("Toujours autoriser" next to <code>npx prisma migrate deploy</code>), <code>continue-1.png</code> (no path named).</li>
+<li><strong>Result evidence is web-only</strong>: <code>cursor-3.png</code> and <code>codex-2.webp</code> attach screenshots of web pages; no mobile equivalent.</li>
+<li><strong>KMP grounding is absent in every agent product</strong>; kotlin-lsp says KMP support "under development" (<code>audit/ide-devices.md</code> E13). Community patches (ksrc, Spyglass, Specter MCP) show demand (<code>market/pains.md</code> sections 1, 2).</li>
+<li><strong>Legibility</strong>: tiny low-contrast metadata in <code>codex-1.webp</code>, <code>jetbrains-ai-junie-7.png</code>, <code>conductor-1.webp</code>.</li>
+<li><strong>The model is not the moat.</strong> On JetBrains' Kotlin Benchmark (real open-source issues), the top five agent setups score 69.7% to 75.3% at $0.35 to $3.13 per task. The cheapest, Junie at 69.7% for $0.35, is 5.6 points behind the best, Claude Code with Opus 5.5 at 75.3% for $0.84 (<code>market/kmp-market.md:62</code>). The benchmark is run by JetBrains, which owns Junie, and its tasks are JVM-style, not KMP or iOS [INFERENCE]. Cost varies ninefold while the score varies by under six points, so the value sits in grounding, verification and cost control, not in the choice of model.</li>
+</ol>
+<h3 id="38-sources-all-accessed-2026-12-02">3.8 Sources (all accessed 2026-12-02)</h3>
+<p>S1 <a class="url" href="https://developer.android.com/studio/gemini/feature-comparison">https://developer.android.com/studio/gemini/feature-comparison</a> · S2 <a class="url" href="https://www.jetbrains.com/help/ai-assistant/licensing-and-subscriptions.html">https://www.jetbrains.com/help/ai-assistant/licensing-and-subscriptions.html</a> · S3 <a class="url" href="https://developer.apple.com/documentation/xcode/setting-up-coding-intelligence">https://developer.apple.com/documentation/xcode/setting-up-coding-intelligence</a> · S4 <a class="url" href="https://docs.github.com/en/copilot/get-started/plans">https://docs.github.com/en/copilot/get-started/plans</a> · S5 <a class="url" href="https://developers.openai.com/codex/pricing">https://developers.openai.com/codex/pricing</a> · S6 <a class="url" href="https://claude.com/pricing">https://claude.com/pricing</a> · S7 <a class="url" href="https://code.claude.com/docs/en/desktop-ios-simulator">https://code.claude.com/docs/en/desktop-ios-simulator</a> · S8 <a class="url" href="https://cursor.com/pricing">https://cursor.com/pricing</a> · S9 <a class="url" href="https://usepoly.co/windsurf-pricing">https://usepoly.co/windsurf-pricing</a> (third-party; official page redirects to Devin and was not read) · S10 <a class="url" href="https://kiro.dev/pricing">https://kiro.dev/pricing</a> · S11 <a class="url" href="https://warp.dev/pricing">https://warp.dev/pricing</a> · S12 <a class="url" href="https://zed.dev/pricing">https://zed.dev/pricing</a> · S13 <code>market/coucou.md</code> (local clone CHANGELOG.md, HEAD f374e781, 2026-12-02) · S14 <a class="url" href="https://www.alexcodes.app/">https://www.alexcodes.app/</a> · S15 <a class="url" href="https://github.com/paperclipai/paperclip">https://github.com/paperclipai/paperclip</a> · S16 <a class="url" href="https://github.com/nightly-labs/openbot">https://github.com/nightly-labs/openbot</a> (<code>market/openbot.md</code>) · S17 <a class="url" href="https://www.librechat.ai/changelog/v0.8.9">https://www.librechat.ai/changelog/v0.8.9</a> · S18 <a class="url" href="https://github.com/open-webui/open-webui">https://github.com/open-webui/open-webui</a> · S19 <a class="url" href="https://github.com/continuedev/continue">https://github.com/continuedev/continue</a> · S20 <a class="url" href="https://plugins.jetbrains.com/plugin/14936-kotlin-multiplatform">https://plugins.jetbrains.com/plugin/14936-kotlin-multiplatform</a> · S21 <a class="url" href="https://github.com/Kotlin/kotlin-lsp/releases">https://github.com/Kotlin/kotlin-lsp/releases</a> · S22 <a class="url" href="https://blog.jetbrains.com/kotlin/2026/05/kotlinconf26-keynote-highlights/">https://blog.jetbrains.com/kotlin/2026/05/kotlinconf26-keynote-highlights/</a> · S23 <a class="url" href="https://android-developers.googleblog.com/2026/05/17-things-android-developers-google-io.html">https://android-developers.googleblog.com/2026/05/17-things-android-developers-google-io.html</a> · S24 <a class="url" href="https://firebender.com/pricing">https://firebender.com/pricing</a></p>
+<h2 id="4-visual-teardown-51-official-screenshots">4. Visual teardown (51 official screenshots)</h2>
+<h3 id="41-method-and-limits">4.1 Method and limits</h3>
+<ul>
+<li><strong>Sources</strong>: 51 images from vendor docs, product pages, newsroom posts and project READMEs, downloaded 2026-12-02. 21 in batch b1 (IDE-native tools), 30 in b2 (agent desktops, companions, chat apps). Per-image page URL and image URL: <code>shots/raw/index-b1.json</code>, <code>shots/raw/index-b2.json</code>; full table in Appendix B. Four Coucou images come from the project's own repo docs (<code>docs/media</code>, <code>design/captures</code>).</li>
+<li><strong>Vision pass</strong>: one model pass per image on 2026-12-02, recorded in <code>teardown/notes-b1.md</code> and <code>teardown/notes-b2.md</code> (what is visible in the pixels, plus copy/avoid judgement). Contact sheets and full-size raw files stay out of the repo (size, copyright); reduced copies are in <code>shots/web/</code>. Annotated figures were drawn after a second, region-level check of each box.</li>
+<li><strong>Limits</strong>: (1) marketing images, not runs: data is staged, states are curated, no latency or error paths are visible. (2) Crops and composites (<code>gemini-android-studio-6.webp</code>, <code>claude-desktop-1.webp</code>). (3) Counts of "0 of 51" mean absent from this sample, not absent from the product. (4) Internal inconsistencies seen in staged data, e.g. <code>jetbrains-ai-junie-7.png</code> card says "5 files changed" and lists 3, with totals that differ from the activity line. (5) The b1 index captions for <code>jetbrains-ai-junie-1/2/3.png</code> and <code>xcode-intelligence-2.jpg</code> did not match the pixels; they were corrected on 2026-12-02 after an OCR pass (tesseract 5.5.4) and a region-level vision check. This section follows the pixels. (6) Single-viewer judgement; no user test.</li>
+</ul>
+<h3 id="42-eight-cross-cutting-findings">4.2 Eight cross-cutting findings</h3>
+<p>Figures are annotated copies (pink boxes, numbered); reduced originals in <code>shots/web/</code>.</p>
+<ol>
+<li><strong>Review has converged.</strong> "N files changed +A -D" card with Undo/Review in the thread, step-through or PR-style diff in a side pane. Evidence: <code>codex-2.webp</code>, <code>codex-3.webp</code>, <code>cursor-2.png</code>, <code>cursor-4.png</code>, <code>conductor-1.webp</code>, <code>claude-desktop-1.webp</code>, <code>xcode-intelligence-4.png</code>, <code>jetbrains-ai-junie-7.png</code>, <code>gemini-android-studio-1.png</code>. Table stakes, not a differentiator. Approval scope is the weak point: Auto-Approve has no visible scope.
+   <a class="fig" href="assets/v2/fig-6-gemini-accept.jpg"><img alt="Proposed-change card with Accept, Reject, Auto-Approve" src="assets/v2/fig-6-gemini-accept.jpg" width="1392" height="1210" loading="lazy" decoding="async"></a><span class="figcap" aria-hidden="true">Proposed-change card with Accept, Reject, Auto-Approve</span></li>
+<li><strong>Preview-next-to-thread is the new frontier, web only.</strong> Codex in-app browser with comment-on-preview (<code>codex-2.webp</code>), Open WebUI artifact pane (<code>owui-1.png</code>), Cursor demo screenshot in the summary (<code>cursor-3.png</code>). Mobile exists per platform only: Xcode SwiftUI canvas (<code>xcode-intelligence-2.jpg</code>), Android Studio. No screenshot shows Android and iOS together.
+   <a class="fig" href="assets/v2/fig-2-codex-preview.jpg"><img alt="Codex preview pane and Commenting mode" src="assets/v2/fig-2-codex-preview.jpg" width="1600" height="1141" loading="lazy" decoding="async"></a><span class="figcap" aria-hidden="true">Codex preview pane and Commenting mode</span>
+   <a class="fig" href="assets/v2/fig-8-xcode-canvas.jpg"><img alt="Xcode chat beside SwiftUI canvas" src="assets/v2/fig-8-xcode-canvas.jpg" width="980" height="660" loading="lazy" decoding="async"></a><span class="figcap" aria-hidden="true">Xcode chat beside SwiftUI canvas</span></li>
+<li><strong>Run surfaces are terminals.</strong> Conductor "Run" pane is empty with "Start Dev" (<code>conductor-1.webp</code>, <code>conductor-2.webp</code>); Cline shows "Command Output" (<code>cline-1.png</code>). None shows an app running on a device as the run result.
+   <a class="fig" href="assets/v2/fig-3-conductor-run.jpg"><img alt="Conductor empty Run pane and Ready to merge header" src="assets/v2/fig-3-conductor-run.jpg" width="1600" height="1093" loading="lazy" decoding="async"></a><span class="figcap" aria-hidden="true">Conductor empty Run pane and Ready to merge header</span></li>
+<li><strong>Money is invisible before the run.</strong> 0 of 51 screenshots show currency per turn or run; an OCR pass (tesseract 5.5.4) over all 51 agrees, and its only currency strings are app content (<code>codex-2.webp</code>, <code>owui-1.png</code>). Closest: Kiro "Est. Credits Used: 1.65" (<code>kiro-1.png</code>), JetBrains "AI Usage" ring (<code>jetbrains-ai-junie-7.png</code>), Android Studio context counter "72.3K / 1M" (<code>gemini-android-studio-6.webp</code>), Cline "Usage-Billing" label without amount (<code>cline-1.png</code>). Outside the sample, Cline's task header adds up a task's API cost as it runs (<a class="url" href="https://github.com/cline/cline/issues/8771">https://github.com/cline/cline/issues/8771</a>, accessed 2026-12-02), so the open gap is an estimate before the run and a visible dollar budget for it.
+   <a class="fig" href="assets/v2/fig-1-kiro-credits.jpg"><img alt="Kiro credits footer" src="assets/v2/fig-1-kiro-credits.jpg" width="1600" height="977" loading="lazy" decoding="async"></a><span class="figcap" aria-hidden="true">Kiro credits footer</span>
+   <a class="fig" href="assets/v2/fig-7-gemini-context.jpg"><img alt="Android Studio context counter and Keep All / Revert All" src="assets/v2/fig-7-gemini-context.jpg" width="1600" height="1117" loading="lazy" decoding="async"></a><span class="figcap" aria-hidden="true">Android Studio context counter and Keep All / Revert All</span></li>
+<li><strong>Rules are mostly invisible.</strong> Only Kiro shows "Applied steering files" (<code>kiro-1.png</code>); JetBrains shows attachment counts without saying read/edited/referenced (<code>jetbrains-ai-junie-3.png</code>). No product shows which rule changed the agent's behaviour.</li>
+<li><strong>Approvals: best = exact command plus key hints; worst = unscoped.</strong> Best: <code>coucou-4.png</code>, <code>warp-1.png</code>. Weakest: "always allow" with no scope next to a deploy command (<code>coucou-4.png</code>); "Continue wants to read the current file" without a path (<code>continue-1.png</code>). No product shows a scoped always-allow ("this command in this repo").
+   <a class="fig" href="assets/v2/fig-4-coucou-approval.jpg"><img alt="Coucou approval card" src="assets/v2/fig-4-coucou-approval.jpg" width="1440" height="658" loading="lazy" decoding="async"></a><span class="figcap" aria-hidden="true">Coucou approval card</span></li>
+<li><strong>Session supervision is table stakes for parallel agents.</strong> Status per session ("Input required", "Waiting for approval", "Running 2"): <code>jetbrains-ai-junie-7.png</code>, <code>windsurf-1.png</code>, <code>conductor-1.webp</code>, <code>codex-1.webp</code>, <code>gemini-android-studio-2.png</code> (only "Active").
+   <a class="fig" href="assets/v2/fig-5-air-sessions.jpg"><img alt="Air-style session list" src="assets/v2/fig-5-air-sessions.jpg" width="1600" height="1087" loading="lazy" decoding="async"></a><span class="figcap" aria-hidden="true">Air-style session list</span></li>
+<li><strong>Legibility is a common weakness.</strong> Tiny low-contrast metadata in <code>codex-1.webp</code>, <code>cursor-4.png</code>, <code>conductor-1.webp</code>, <code>jetbrains-ai-junie-7.png</code>, <code>zed-3.webp</code>. High-contrast density is an achievable visual differentiator [INFERENCE: not tested with users].</li>
+</ol>
+<p>b1 addendum (agent hosting): ACP/MCP hosting exists in all three IDE families: JetBrains (<code>jetbrains-ai-junie-2.png</code>), Xcode 27 (<code>xcode-intelligence-5.png</code>, <code>xcode-intelligence-6.png</code>), Android Studio BYOK providers (<code>gemini-android-studio-5.png</code>), plus Zed (<code>zed-1.webp</code>). "Bring your own agent" alone does not differentiate.
+<a class="fig" href="assets/v2/fig-9-zed-acp.jpg"><img alt="Zed ACP registry" src="assets/v2/fig-9-zed-acp.jpg" width="1600" height="846" loading="lazy" decoding="async"></a><span class="figcap" aria-hidden="true">Zed ACP registry</span>
+<a class="fig" href="assets/v2/fig-10-cursor-summary.jpg"><img alt="Cursor summary with demo screenshot and Testing checklist" src="assets/v2/fig-10-cursor-summary.jpg" width="1600" height="982" loading="lazy" decoding="async"></a><span class="figcap" aria-hidden="true">Cursor summary with demo screenshot and Testing checklist</span></p>
+<h3 id="43-key-screens">4.3 Key screens</h3>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>product</th>
+<th>file</th>
+<th>what it shows</th>
+<th>copy</th>
+<th>avoid</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Gemini in Android Studio</td>
+<td><code>gemini-android-studio-1.png</code></td>
+<td>Proposed-change card, -0/+19 diff, Accept/<wbr>Reject/<wbr>Auto-Approve, blocking banner with Stop</td>
+<td>Blocking banner naming what it waits for</td>
+<td>~10-line diff viewport, no line numbers, Auto-Approve scope hidden</td>
+</tr>
+<tr>
+<td></td>
+<td><code>gemini-android-studio-6.webp</code></td>
+<td>Changes (2 files) Keep All/Revert All, "Gemini 3.7 Flash", "72.3K / 1M"</td>
+<td>Per-file +N, counter near composer</td>
+<td>All-or-nothing revert, unexplained counter</td>
+</tr>
+<tr>
+<td></td>
+<td><code>gemini-android-studio-7.png</code></td>
+<td>Settings: Agent Permissions, Shell Sandbox, Fast/Thinking model roles with "used for" captions</td>
+<td>Role-based model assignment</td>
+<td>n/a</td>
+</tr>
+<tr>
+<td>JetBrains / Air</td>
+<td><code>jetbrains-ai-junie-7.png</code></td>
+<td>Sessions by project/<wbr>branch, status glyph, "Input required", AI Usage ring, "5 files changed . Since last turn"</td>
+<td>Best parallel-agent supervision</td>
+<td>Tiny metadata; card count mismatch; cryptic "6.1 Sol Medium"</td>
+</tr>
+<tr>
+<td></td>
+<td><code>jetbrains-ai-junie-2.png</code></td>
+<td>Agent picker: Chat, Junie, Claude Agent, Codex, Copilot, "Install From ACP Registry..."</td>
+<td>One picker for agents</td>
+<td>Modes and providers mixed; no auth/cost per agent</td>
+</tr>
+<tr>
+<td></td>
+<td><code>jetbrains-ai-junie-6.png</code></td>
+<td>Junie CLI review: findings as risk + verification, "Accept all ctrl+a / Accept selected ctrl+s"</td>
+<td>Findings with path:line and shortcuts</td>
+<td>No explicit Reject, no severity</td>
+</tr>
+<tr>
+<td>Xcode 27</td>
+<td><code>xcode-intelligence-4.png</code></td>
+<td>Conversation window: sidebar, transcript ("18s . 1 file edited"), artifacts diff pane</td>
+<td>Three togglable panes; per-turn footer</td>
+<td>n/a</td>
+</tr>
+<tr>
+<td></td>
+<td><code>xcode-intelligence-2.jpg</code></td>
+<td>Chat left, editor, SwiftUI canvas right ("Message Codex")</td>
+<td>Cause and effect visible together</td>
+<td>Narrow chat; iOS only</td>
+</tr>
+<tr>
+<td></td>
+<td><code>xcode-intelligence-6.png</code></td>
+<td>"Add an ACP Agent" sheet: name, executable, interpreter</td>
+<td>Plain 3-field setup</td>
+<td>No browse, env/args or connection test</td>
+</tr>
+<tr>
+<td>Copilot for Xcode</td>
+<td><code class="nw">github-copilot-1.png</code></td>
+<td>Agent chat with named tools, <code class="nw">get_errors</code> self-check, floating Diff View</td>
+<td>Named tools build trust</td>
+<td>Floating diff over the work; bare "Done"</td>
+</tr>
+<tr>
+<td>Alex Sidebar</td>
+<td><code class="nw">alex-sidebar-2.png</code></td>
+<td>"Restore Checkpoint" per user turn, bordered tool cards, "Cmd-Backspace stop"</td>
+<td>Checkpoint per turn</td>
+<td>Faint restore control; no composer while running</td>
+</tr>
+<tr>
+<td></td>
+<td><code class="nw">alex-sidebar-1.png</code></td>
+<td>OpenRouter key, custom models, "Test Model", capability flags</td>
+<td>Test Model button</td>
+<td>Copy says no localhost, example is localhost</td>
+</tr>
+<tr>
+<td>Amper</td>
+<td><code class="nw">kmp-tooling-1.png</code></td>
+<td>Hover diagnostic with template provenance and valid values</td>
+<td>Error provenance + valid values</td>
+<td>Not a KMP target demo</td>
+</tr>
+<tr>
+<td>Claude Code</td>
+<td><code class="nw">claude-desktop-1.webp</code></td>
+<td>Tool log, "Queue another message...", "Ask before editing" chip</td>
+<td>Queue while running</td>
+<td>No visible approve on Write</td>
+</tr>
+<tr>
+<td></td>
+<td><code class="nw">claude-desktop-2.webp</code></td>
+<td>Repo + branch picked before the run</td>
+<td>Repo/branch up front</td>
+<td>Dropdown hides sessions</td>
+</tr>
+<tr>
+<td>Codex</td>
+<td><code class="nw">codex-2.webp</code></td>
+<td>Thread + in-app browser, "Commenting", "2 files changed +32 -3" Undo</td>
+<td>Comment on rendered preview</td>
+<td>No cost</td>
+</tr>
+<tr>
+<td></td>
+<td><code class="nw">codex-1.webp</code></td>
+<td>Strip: permissions, model, effort, "Work locally", branch</td>
+<td>All run settings in one strip</td>
+<td>Tiny low-contrast text</td>
+</tr>
+<tr>
+<td></td>
+<td><code class="nw">codex-3.webp</code></td>
+<td>IDE "Codex Diff", "Edited 3 files" Undo/Review</td>
+<td>Screenshots as artifacts</td>
+<td>No cost/time</td>
+</tr>
+<tr>
+<td>Cursor</td>
+<td><code class="nw">cursor-3.png</code></td>
+<td>Summary with demo screenshot, Testing checklist, "Create PR"</td>
+<td>Result = evidence + one action</td>
+<td>Web-only evidence</td>
+</tr>
+<tr>
+<td></td>
+<td><code class="nw">cursor-4.png</code></td>
+<td>PR bar, "21 Files Changed +6234 -1008", Squash &amp; Merge</td>
+<td>PR state above diff</td>
+<td>No cost/time</td>
+</tr>
+<tr>
+<td>Conductor</td>
+<td><code class="nw">conductor-1.webp</code></td>
+<td>"Ready to merge" + Merge, Checks tab, empty Run pane "Start Dev ⌘R"</td>
+<td>Merge-readiness header; run pane per workspace</td>
+<td>Run pane is a terminal</td>
+</tr>
+<tr>
+<td>Coucou</td>
+<td><code class="nw">coucou-4.png</code></td>
+<td>Approval: command chip, Refuser [N] / Toujours autoriser / Autoriser [Y]</td>
+<td>Exact command + key hints</td>
+<td>Unscoped always-allow</td>
+</tr>
+<tr>
+<td></td>
+<td><code class="nw">coucou-3.png</code></td>
+<td>Notch checklist Read/<wbr>Edit/<wbr>Bash/<wbr>Done + live diff</td>
+<td>Progress + diff together</td>
+<td>No stop/approve</td>
+</tr>
+<tr>
+<td>Zed</td>
+<td><code class="nw">zed-1.webp</code></td>
+<td>ACP registry cards with version, ID, Install</td>
+<td>Registry as list</td>
+<td>No trust/<wbr>permission info</td>
+</tr>
+<tr>
+<td></td>
+<td><code class="nw">zed-3.webp</code></td>
+<td>Searchable model picker, "Configure"</td>
+<td>n/a</td>
+<td>No price/context hints</td>
+</tr>
+<tr>
+<td>Kiro</td>
+<td><code class="nw">kiro-1.png</code></td>
+<td>"Applied steering files", "Est. Credits Used: 1.65  Elapsed Time: 2m 4s"</td>
+<td>Spend and rules per turn</td>
+<td>Credits are not currency</td>
+</tr>
+<tr>
+<td>Devin Desktop</td>
+<td><code class="nw">windsurf-1.png</code></td>
+<td>Sessions board: "Waiting for approval", "Working..."</td>
+<td>Board grouped by status</td>
+<td>Unexplained dot colours</td>
+</tr>
+<tr>
+<td>Warp</td>
+<td><code class="nw">warp-1.png</code></td>
+<td>Diff card: Cancel ^C, Refine R, Edit E, Apply Changes ↵</td>
+<td>"Refine" as first-class action</td>
+<td>n/a</td>
+</tr>
+<tr>
+<td>Continue</td>
+<td><code class="nw">continue-1.png</code></td>
+<td>"Continue wants to read the current file"</td>
+<td>n/a</td>
+<td>No tool or path named</td>
+</tr>
+<tr>
+<td>Cline</td>
+<td><code class="nw">cline-1.png</code></td>
+<td>"Worked for 6s and made 2 tool calls", billing/<wbr>model/<wbr>effort</td>
+<td>Turn summary line</td>
+<td>No amount shown</td>
+</tr>
+<tr>
+<td>Paperclip</td>
+<td><code class="nw">paperclip-2.png</code></td>
+<td>MCP gateway "Who can use it"</td>
+<td>Plain-language access rule</td>
+<td>Tool counts inconsistent (15 vs 10)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Remaining files (<code>cline-2</code>, <code>coucou-1/2</code>, <code>continue-2</code>, <code>cursor-1/2</code>, <code>librechat-1</code>, <code>openbot-1</code>, <code>owui-1</code>, <code>paperclip-1</code>, <code>conductor-2</code>, <code>zed-2</code>, <code>gemini-android-studio-2/3/5</code>, <code>jetbrains-ai-junie-1/3/4</code>, <code>xcode-intelligence-3/5</code>) are described in Appendix B and the notes files.</p>
+<h3 id="44-what-agent-studio-copies">4.4 What agent-studio copies</h3>
+<ul>
+<li>Changed-files card with +/- and Undo/Review per turn, scoped "since last turn" (<code>jetbrains-ai-junie-7.png</code>, <code>codex-2.webp</code>).</li>
+<li>Exact command plus key hints on approvals (<code>coucou-4.png</code>, <code>warp-1.png</code>); named tools in the transcript (<code>github-copilot-1.png</code>).</li>
+<li>Merge/ready header and per-workspace run pane (<code>conductor-1.webp</code>); status per session (<code>jetbrains-ai-junie-7.png</code>, <code>windsurf-1.png</code>).</li>
+<li>Preview beside the thread with tap-to-comment, mapped to Android and iOS device frames (<code>codex-2.webp</code>) [INFERENCE: feasibility measured in <code>runtime/</code>, not here].</li>
+<li>Result as evidence: device screenshot plus test list plus one action (<code>cursor-3.png</code>).</li>
+<li>Spend and applied-rules footer per turn, in currency (<code>kiro-1.png</code>).</li>
+<li>Checkpoint per user turn (<code>alex-sidebar-2.png</code>); role-based model assignment (<code>gemini-android-studio-7.png</code>); Test Model button (<code>alex-sidebar-1.png</code>).</li>
+</ul>
+<h3 id="45-what-agent-studio-avoids">4.5 What agent-studio avoids</h3>
+<ul>
+<li>Unscoped "always allow" (<code>coucou-4.png</code>); permission text without the path (<code>continue-1.png</code>); invisible Auto-Approve scope (<code>gemini-android-studio-1.png</code>).</li>
+<li>Floating diff windows over the work (<code>github-copilot-1.png</code>); popovers that hide the transcript (<code>gemini-android-studio-2.png</code>).</li>
+<li>Credits or counters without currency (<code>kiro-1.png</code>, <code>gemini-android-studio-6.webp</code>).</li>
+<li>Terminal-only run panes (<code>conductor-1.webp</code>); all-or-nothing revert (<code>gemini-android-studio-6.webp</code>).</li>
+<li>Tiny low-contrast metadata (<code>codex-1.webp</code>, <code>jetbrains-ai-junie-7.png</code>); three overlapping selectors for mode, autonomy and agent (<code>jetbrains-ai-junie-1.png</code>).</li>
+<li>Staged-looking inconsistencies in our own mockups: counts must match lists (<code>jetbrains-ai-junie-7.png</code>).</li>
+</ul>
+<h2 id="5-developer-pains-kmp-and-mobile-dec-2026">5. Developer pains (KMP and mobile, Dec 2026)</h2>
+<p>Source: <code>market/pains.md</code> (22 pages, all accessed 2026-12-02), <code>market/kmp-market.md</code>. Quotes are verbatim from fetched pages.</p>
+<h3 id="51-method-and-limits">5.1 Method and limits</h3>
+<ul>
+<li>22 pages read: Reddit threads (r/androiddev, r/KotlinMultiplatform, r/Kotlin, r/iOSProgramming, r/Jetbrains, r/cursor, r/vibecoding, r/AI_Agents), one HN thread, dev.to, vendor/community GitHub repos, JetBrains and Google blogs.</li>
+<li>Not covered: X/Twitter, Google Issue Tracker, most YouTrack issues, r/ClaudeAI, Copilot/Codex issue trackers. Skewed to Reddit.</li>
+<li>"Sources" is the count of distinct pages read, not market frequency. Few threads are KMP-specific (5 flagged KMP); most complaints are Android-only or iOS-only, so KMP demand is an [INFERENCE] from the intersection. Dates marked "~" are derived from Reddit relative age or thread ID [UNVERIFIED].</li>
+<li>Demand signal: community tools that patch one pain (ksrc, kotlin-lib-mcp, Library-Insight, AndroJack MCP, compose-skill, kmp-skills, Spyglass, Specter MCP, XcodeBuildMCP/MobileBuildMCP).</li>
+</ul>
+<h3 id="52-ranked-table">5.2 Ranked table</h3>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>pain</th>
+<th>sources</th>
+<th>severity</th>
+<th>incumbents failing</th>
+<th>implication for agent-studio</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Obsolete or wrong KMP/<wbr>Compose/<wbr>Gradle APIs</td>
+<td>9 (5 KMP)</td>
+<td>High</td>
+<td>Gemini in Android Studio, Junie (<code class="nw">build.gradle.kts</code>), Cursor/Claude Code without grounding</td>
+<td>Ground the agent in the project's lockfile/<wbr>catalog, library sources and <code class="nw">kdoc.jar</code>; pre-seed KMP rules. Measure compile-pass rate</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Agent cannot run or verify on a device</td>
+<td>5 + 3 tools</td>
+<td>High</td>
+<td>Xcode agents (iOS only), Android CLI (Android only), Claude Code simulator pane (iOS only), Spyglass (JVM previews only)</td>
+<td>One verify loop: build, install, launch, screenshot on iOS Simulator and Android emulator; make it agent-callable</td>
+</tr>
+<tr>
+<td>3</td>
+<td>iOS blind spot for KMP (Swift/Kotlin boundary, iOS build loop)</td>
+<td>7</td>
+<td>High</td>
+<td>Xcode AI, Android Studio, Junie</td>
+<td>Show the Swift-visible API of shared Kotlin; run iOS tests on simulator; diagnose link/heap failures</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Gradle failures and slow loops</td>
+<td>6 (4 KMP)</td>
+<td>High</td>
+<td>Junie, Gemini, agents in Linux sandboxes</td>
+<td>Drive Gradle safely (targeted tasks, <code class="nw">--continue</code>); diff approval on <code class="nw">build.gradle.kts</code>; cache dependency sources</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Cost and rate-limit surprises</td>
+<td>6</td>
+<td>Medium-high</td>
+<td>Junie credits, Gemini tiers, Claude weekly caps</td>
+<td>Per-turn and per-run cost in currency, budget guard (0 of 51 screenshots show it, see section 4)</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Context limits on large projects</td>
+<td>4</td>
+<td>Medium-high</td>
+<td>Gemini (4 MB, one-file conventions), Xcode</td>
+<td>Pinned files and rules by default (owner decision). [INFERENCE] No evidence yet that developers want pinning, only that whole-project reading fails; validate with a user test</td>
+</tr>
+<tr>
+<td>7</td>
+<td>IDE lock-in, Xcode/Studio switching</td>
+<td>5</td>
+<td>Medium</td>
+<td>Xcode agents, Android Studio Gemini</td>
+<td>App outside both IDEs, opens them only when needed. Weakens as Android Studio adds bring-your-own-agent</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Privacy / company code policy</td>
+<td>3</td>
+<td>Medium (high if regulated)</td>
+<td>Gemini free tier (training), cloud-only tools</td>
+<td>Per-project egress controls, local model option, audit log. LGPD angle [UNVERIFIED]</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Slowness / timeouts</td>
+<td>4</td>
+<td>Medium</td>
+<td>Gemini agent, Xcode AI</td>
+<td>Mostly table stakes; streaming, resumable runs</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Destructive edits / trust</td>
+<td>3</td>
+<td>Medium</td>
+<td>Gemini agent, Junie</td>
+<td>Per-hunk review, checkpoints, protected-file list</td>
+</tr>
+<tr>
+<td>11</td>
+<td>UI/UX friction in IDE chats</td>
+<td>3</td>
+<td>Low</td>
+<td>Android Studio tool window, Xcode</td>
+<td>Low moat; keyboard-first, wide code view</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="53-representative-evidence">5.3 Representative evidence</h3>
+<ul>
+<li>"Either this is almost no documentation or what is there is out of date and the sample code will not compile." u/MKevin3, r/KotlinMultiplatform, 2025-09-17. <a class="url" href="https://reddit.com/r/KotlinMultiplatform/comments/1njoeqr/i_get_ai_is_great_but_it_is_less_than_helpful">https://reddit.com/r/KotlinMultiplatform/comments/1njoeqr/i_get_ai_is_great_but_it_is_less_than_helpful</a></li>
+<li>"it writes a screen, says "done", and then I open Android Studio and the padding is off, text is clipped, or the dark theme is broken. It never saw the UI." Spyglass author, r/Kotlin (date not in extract). <a class="url" href="https://www.reddit.com/r/Kotlin/comments/1x7e998/i_got_tired_of_my_ai_agent_writing_compose_ui_it/">https://www.reddit.com/r/Kotlin/comments/1x7e998/i_got_tired_of_my_ai_agent_writing_compose_ui_it/</a></li>
+<li>"the agent writes Swift, can't run xcodebuild or the Simulator, and hands back code it never compiled." r/AI_Agents, ~Nov-Dec 2026 [UNVERIFIED date]. <a class="url" href="https://www.reddit.com/r/AI_Agents/comments/1y6omf0/coding_agents_fail_quietly_when_they_cant_run_the/">https://www.reddit.com/r/AI_Agents/comments/1y6omf0/coding_agents_fail_quietly_when_they_cant_run_the/</a></li>
+<li>"how are you going to tell me that all my credits are used up for this big project I was doing?" u/CamelSmall7104, r/Jetbrains, 2026-04-12. <a class="url" href="https://www.reddit.com/r/Jetbrains/comments/1sj4ldc/jetbrains_junie_need_to_fix_their_credit_system/">https://www.reddit.com/r/Jetbrains/comments/1sj4ldc/jetbrains_junie_need_to_fix_their_credit_system/</a></li>
+<li>"he tries to delete all my depedencies and configurations for build.gradle.kts files" (Junie, KMP/CMP project), r/Jetbrains, ~2026-02. <a class="url" href="https://reddit.com/r/Jetbrains/comments/1qv0mrf/why_junie_hates_my_buildgradlekts_files">https://reddit.com/r/Jetbrains/comments/1qv0mrf/why_junie_hates_my_buildgradlekts_files</a></li>
+</ul>
+<p>Counterpoint: Anthropic ships an iOS Simulator pane in Claude Code Desktop (<a class="url" href="https://code.claude.com/docs/en/desktop-ios-simulator">https://code.claude.com/docs/en/desktop-ios-simulator</a>); docs describe only iOS [INFERENCE]. JetBrains answered pain 1 with <code>kdoc.jar</code> (KotlinConf'26); Google answered Android-only pain 2 with Android CLI preview rendering (I/O 2026).</p>
+<h3 id="54-adoption-numbers-marketkmp-marketmd-section-1">5.4 Adoption numbers (<code>market/kmp-market.md</code> section 1)</h3>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>metric</th>
+<th>value</th>
+<th>source (accessed <span class="nw">2026-12-02</span>)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Developers with Kotlin experience</td>
+<td>8.1M worldwide (2025)</td>
+<td><a class="url" href="https://kotlinlang.org/state-of-kotlin-2026/">https:/<wbr>/<wbr>kotlinlang.<wbr>org/<wbr>state-of-kotlin-2026/<wbr><wbr></a></td>
+</tr>
+<tr>
+<td>Older, narrower figure</td>
+<td>2.5M "regularly write Kotlin" (different measure; cite both, never mix)</td>
+<td><a class="url" href="https://kotlinlang.org/docs/kotlin-foundation.html">https:/<wbr>/<wbr>kotlinlang.<wbr>org/<wbr>docs/<wbr>kotlin-foundation.<wbr>html</a></td>
+</tr>
+<tr>
+<td>KMP share among cross-platform developers</td>
+<td>7% (2024) to 18% (2025)</td>
+<td><a class="url" href="https://kotlinlang.org/state-of-kotlin-2026/">https:/<wbr>/<wbr>kotlinlang.<wbr>org/<wbr>state-of-kotlin-2026/<wbr><wbr></a></td>
+</tr>
+<tr>
+<td>KMP apps in App Store top 10,000</td>
+<td>nearly tripled since early 2024 (JetBrains claim)</td>
+<td>same page</td>
+</tr>
+<tr>
+<td>Community libraries</td>
+<td>4,000+</td>
+<td>same page</td>
+</tr>
+<tr>
+<td>Professional Android developers using Kotlin</td>
+<td>92%</td>
+<td><a class="url" href="https://blog.jetbrains.com/kotlin/2026/05/kotlinconf26-keynote-highlights/">https://blog.<wbr>jetbrains.<wbr>com/<wbr>kotlin/<wbr>2026/<wbr>05/<wbr>kotlinconf26-keynote-highlights/<wbr><wbr></a></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Caveat: the number of KMP developers is not published.</strong> 18% is a share of cross-platform developers, not of Kotlin developers; never multiply it by 8.1M. [INFERENCE] The upper bound is far below 8.1M; validate against the JetBrains Developer Ecosystem 2025 raw tables. Size the beachhead as Android developers adding iOS plus teams already on KMP.</p>
+<h2 id="6-product-thesis">6. Product thesis</h2>
+<p><strong>One line.</strong> The KMP change you can trust: grounded in your versions, verified on Android and iOS, reviewed by source
+set, with the cost shown before you run it.</p>
+<h3 id="61-who-switches-from-what-and-why">6.1 Who switches, from what, and why</h3>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Today (Dec 2026)</th>
+<th>What breaks for a KMP developer</th>
+<th>What agent-studio offers instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Android Studio + its agent (Gemini or BYOK, <code>gemini-android-studio-*</code>)</td>
+<td>Verifies Android only; iOS is out of scope; agent proposes stale Compose and Gradle APIs (pains 1, 2)</td>
+<td>Same agents via ACP or BYOK, plus iOS in the same run and a version index</td>
+</tr>
+<tr>
+<td>Xcode 27 + Claude Agent or Codex (<code>xcode-intelligence-2/<wbr><wbr>4/<wbr>5</code>)</td>
+<td>Swift-first; the shared Kotlin module is a binary framework to it; no Android</td>
+<td>Kotlin-side change and the Swift-visible API delta in one review</td>
+</tr>
+<tr>
+<td>Claude Code or Codex desktop (<code class="nw">claude-desktop-1</code>, <code class="nw">codex-2</code>)</td>
+<td>General-purpose; preview is a browser or the iOS simulator; no KMP structure in review</td>
+<td>Device evidence on both platforms; review grouped by source set</td>
+</tr>
+<tr>
+<td>JetBrains IDE + Junie/Air (<code class="nw">jetbrains-ai-junie-7</code>)</td>
+<td>Strongest overall; KMP plugin runs iOS targets, but agent-driven iOS verification is not documented (<code>market/<wbr>index-b1.md</code>)</td>
+<td>Narrower but complete loop outside the IDE, any agent</td>
+</tr>
+</tbody>
+</table></div>
+<p>The beachhead is Android developers who already ship or are adding an iOS target with KMP, on macOS. Their number is not
+published; KMP is 18% of cross-platform developers in JetBrains' 2025 data and 8.1M developers have Kotlin experience,
+but multiplying the two is wrong (<code>market/kmp-market.md</code> section 1).</p>
+<h3 id="62-five-pillars-and-how-defensible-each-is">6.2 Five pillars and how defensible each is</h3>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Pillar</th>
+<th>Evidence it matters</th>
+<th>Who could copy it, and how fast [INFERENCE]</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Verify on both platforms (Run plan, device frames, evidence cards)</td>
+<td>Pains 2 and 3 (12 sources); no screenshot shows both platforms</td>
+<td>JetBrains is closest (KMP plugin + ACP agents). Google and Apple have no reason to cover the other platform. Window: months, not years</td>
+</tr>
+<tr>
+<td>Grounding in the project's versions</td>
+<td>Pain 1 (9 sources); JetBrains ships kdoc.jar and kotlin-lsp, Google ships the Android CLI (<code>market/<wbr>kmp-market.md</code>)</td>
+<td>Anyone can consume the same plumbing; value is in packaging it per project, for any agent</td>
+</tr>
+<tr>
+<td>Review by source set (expect/actual pairs, Swift-visible API delta)</td>
+<td>Review UX is table stakes but file-based everywhere (section 4)</td>
+<td>Cheap to copy; nobody has a reason to unless KMP is their focus</td>
+</tr>
+<tr>
+<td>Cost before and after the run</td>
+<td>0 of 51 screenshots show money; credit pools confuse (pain 5, 6 sources)</td>
+<td>Easy to copy; a trust signal more than a moat</td>
+</tr>
+<tr>
+<td>Agent neutrality (BYOK harness + ACP host)</td>
+<td>JetBrains, Zed and Xcode 27 already host ACP agents</td>
+<td>Not unique; required so the developer keeps the agent and plan they pay for</td>
+</tr>
+</tbody>
+</table></div>
+<p>None of the five is a moat alone. The bet is focus: the only tool whose whole surface is the KMP change loop. If the
+benchmark in section 11 does not show a clear gain in device-verified pass rate or time to a verified
+change, the thesis fails and the project should stop or narrow to a plugin.</p>
+<h3 id="63-what-we-copy-table-stakes-and-what-we-avoid">6.3 What we copy (table stakes) and what we avoid</h3>
+<p>Copy, with the source that does it best:</p>
+<ul>
+<li>Change card in the thread with "N files changed +A -D", Undo and Review (<code>codex-2.webp</code>, <code>codex-3.webp</code>,
+  <code>jetbrains-ai-junie-7.png</code>); step-through review (<code>cursor-2.png</code> "Review Next File").</li>
+<li>Per-turn footer with duration and files edited (<code>xcode-intelligence-4.png</code> "18s . 1 file edited"; <code>cline-1.png</code>
+  "Worked for 6s and made 2 tool calls"); add dollars, which none of them show.</li>
+<li>Session list with live status, including "Input required" (<code>jetbrains-ai-junie-7.png</code>), "Waiting for approval"
+  (<code>windsurf-1.png</code>).</li>
+<li>Composer strip with permission mode, model, effort and branch in one row (<code>codex-1.webp</code>); "Queue another message"
+  while running (<code>claude-desktop-1.webp</code>).</li>
+<li>Approval card with the exact command and keyboard hints (<code>coucou-4.png</code>, <code>warp-1.png</code>).</li>
+<li>Result summary that carries evidence and one action (<code>cursor-3.png</code>: screenshot, test checklist, Create PR).</li>
+<li>Model assignment by role with "used for" captions (<code>gemini-android-studio-7.png</code>); "Test Model" for custom
+  endpoints (<code>alex-sidebar-1.png</code>); checkpoint per user turn (<code>alex-sidebar-2.png</code>).</li>
+</ul>
+<p>Avoid:</p>
+<ul>
+<li>Tiny, low-contrast metadata (Codex, Cursor, Conductor, Air, Zed). Legible density is an achievable visual difference.</li>
+<li>Unscoped "always allow" next to a risky command (<code>coucou-4.png</code>); permission prompts that do not name the path
+  (<code>continue-1.png</code>).</li>
+<li>Floating diff windows over the work (<code>github-copilot-1.png</code>); all-or-nothing Keep All/Revert All only
+  (<code>gemini-android-studio-6.webp</code>).</li>
+<li>Run panes that are empty terminals (<code>conductor-1.webp</code>): the run result should be the app on the device.</li>
+<li>Usage shown as tokens or credits without currency (<code>gemini-android-studio-6.webp</code> "72.3K / 1M", <code>kiro-1.png</code>).</li>
+</ul>
+<h3 id="64-owner-requirements-that-stay-fixed">6.4 Owner requirements that stay fixed</h3>
+<p>From <code>PRODUCT.md</code> and the owner's mockup feedback: chat + agent + rules; no GenUI or code-playground menus; read-only
+code view with Kotlin highlighting and KDoc quick-doc, no editor; files panel separate from the chat list; several
+chats; settings for model, theme, language and mascot, persisted; device preview for iOS and Android; themes including
+Dracula, Nord, One Dark, GitHub Dark and Light, Solarized Dark and Tokyo Night; an install flow; pt-BR by default with en
+and es; the mascot Berilo (Beryl in English).</p>
+<h2 id="7-architecture-changes-from-v1">7. Architecture changes from v1</h2>
+<p>v1's split stays: SwiftUI shell, <code>packages/agent</code> (AgentKit), <code>packages/devices</code> (DeviceKit), <code>packages/genui</code>,
+<code>packages/i18n</code>, typed event stream (decision B5). v2 changes what plugs into it.</p>
+<h3 id="71-agent-hosting-built-in-harness-plus-acp-host-new-adr-0013">7.1 Agent hosting: built-in harness plus ACP host (new ADR 0013)</h3>
+<pre><code>ConversationEngine ── AgentHost (protocol)
+                        ├─ BuiltInHarness   BYOK HTTP: Anthropic, OpenAI, Gemini, OpenAI-compatible local (Ollama, LM Studio)
+                        └─ ACPHost          JSON-RPC over stdio to an ACP agent process the user installed and signed in to:
+                                            Claude Agent adapter, Codex, Copilot CLI (ACP server), Gemini CLI, OpenCode
+both ──&gt; normalised AgentEvent stream (v1 B5) ──&gt; approvals, cost ledger, cards, transcript
+</code></pre>
+<ul>
+<li>The app never reads, stores or proxies subscription credentials. Each ACP agent runs its own login. This follows
+  Anthropic's Claude Code terms (no third-party claude.ai login, no routing of Free/Pro/Max credentials, no
+  intermediating usage; <a class="url" href="https://code.claude.com/docs/en/legal-and-compliance">https://code.claude.com/docs/en/legal-and-compliance</a>, accessed 2026-12-02) and OpenAI's rule
+  that app-server authentication was never allowed for commercial or hosted services (<code>verify/terms.md</code> T4-T6).</li>
+<li>Hosting the user's own unmodified Claude Code is likely inside the terms' carve-out but not explicitly confirmed for a
+  local desktop host: get written confirmation before release (V11).</li>
+<li>Direct Codex app-server integration with "Sign in with ChatGPT" needs an OpenAI client ID; paid closed-source apps go
+  through an interest form. Until then Codex is reached over ACP or BYOK.</li>
+<li>Gemini CLI OAuth tokens must not be reused by third-party tools (<code>verify/terms.md</code> T10).</li>
+<li>Bounds: hosted agents get their own flags where they exist (<code>--max-turns</code>, <code>--max-budget-usd</code> for Claude Code); the
+  v1 round counter applies to the built-in harness only.</li>
+</ul>
+<h3 id="72-run-plan-new-adr-0014">7.2 Run plan (new ADR 0014)</h3>
+<p>A <code>RunPlan</code> is one observable unit per platform: <code>resolve -&gt; build -&gt; install -&gt; launch -&gt; capture -&gt; report</code>. Each phase
+records start, duration, exit cause and artifacts. The agent calls one tool, <code>run_on_devices(platforms, checks)</code>, and
+receives a compact structured result (status per phase, first error with file:line, screenshot ids, UI tree summary),
+not raw logs, to keep tokens down.</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Platform</th>
+<th>Build</th>
+<th>Install and launch</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Android</td>
+<td>Gradle <code>:&lt;app&gt;:installDebug</code> or Google's Android CLI (<code class="nw">android run</code>, stable since I/O 2026)</td>
+<td><code class="nw">adb install -r</code>, <code class="nw">am start -W</code> (TotalTime recorded)</td>
+<td>gRPC screenshot, logcat slice, UI tree</td>
+</tr>
+<tr>
+<td>iOS</td>
+<td><code>xcodebuild -scheme &lt;s&gt; -destination 'platform=iOS Simulator,id=&lt;udid&gt;' build</code> (runs the Gradle framework task)</td>
+<td><code class="nw">simctl install</code>, <code class="nw">simctl launch</code></td>
+<td>frame capture (7.3), <code class="nw">simctl</code> log slice, idb UI tree if present</td>
+</tr>
+</tbody>
+</table></div>
+<p>Measured constraints (section 9): about 12 s per incremental Android cycle and about 6 GB of build memory. Verification
+runs once per plan step, not per tool call. Failures must be named: an OOM-killed Gradle daemon surfaces as "Gradle daemon
+killed: out of memory", not "exit 1" (seen during this study).</p>
+<h3 id="73-device-frames-and-input-adr-0005-revised-adr-0006-re-chosen">7.3 Device frames and input (ADR 0005 revised, ADR 0006 re-chosen)</h3>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Target</th>
+<th>Live frames</th>
+<th>Input</th>
+<th>Fallbacks</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Android emulator</td>
+<td>emulator gRPC <code class="nw">streamScreenshot</code> (measured about 45 fps, touch-to-frame p50 31 ms)</td>
+<td>gRPC <code class="nw">sendTouch</code>, <code class="nw">sendKey</code></td>
+<td><code class="nw">screencap</code> for evidence only (1.3 fps); <code class="nw">screenrecord</code> stops at 180 s</td>
+</tr>
+<tr>
+<td>Android device</td>
+<td>scrcpy 5.x (<code class="nw">--video-source</code>, <code class="nw">--new-display</code>)</td>
+<td>scrcpy control</td>
+<td><code class="nw">screencap</code></td>
+</tr>
+<tr>
+<td>iOS simulator</td>
+<td>Spike decides, in this order: (1) <code class="nw">idb video-stream</code> h264 (idb 1.7.8 is maintained; Xcode 27 Device Hub compatibility unverified), (2) ScreenCaptureKit capture of the Device Hub window (needs Screen Recording permission), (3) polled <code class="nw">simctl io screenshot</code></td>
+<td>idb <code>ui tap/<wbr>swipe</code>, or <code class="nw">simctl io</code> where available</td>
+<td>(3) is the degraded path</td>
+</tr>
+</tbody>
+</table></div>
+<p>v1 designed iOS around capturing the <code>Simulator.app</code> window. Xcode 27 replaced it with Device Hub (JetBrains KMP plugin
+issue KMT-2719 "Spawn DeviceHub for Xcode 27"; <a class="url" href="https://developer.apple.com/documentation/xcode/device-hub">https://developer.apple.com/documentation/xcode/device-hub</a>). The
+3-day spike runs <code>runtime/mac-validate.sh</code> first.</p>
+<h3 id="74-grounding-index-new-adr-0015">7.4 Grounding index (new ADR 0015)</h3>
+<p>Built on project open and refreshed on Gradle sync:</p>
+<ol>
+<li>Versions: parse <code>gradle/libs.versions.toml</code> and the resolved dependency graph (Gradle tooling API) per source set.</li>
+<li>Library knowledge: download <code>-sources</code> artifacts and KDoc for the resolved versions (kdoc.jar where JetBrains
+   publishes it); index symbols with signatures and KDoc.</li>
+<li>KMP structure: targets, source sets, expect/actual pairs, and after an iOS build the Swift-visible API of the shared
+   framework (from the generated header).</li>
+<li>Agent tools: <code>project_versions()</code>, <code>kotlin_api(symbol)</code>, <code>expect_actual(symbol)</code>, <code>swift_api(symbol)</code>.</li>
+</ol>
+<p>kotlin-lsp is not the base: its KMP support is still "under development" (<a class="url" href="https://kotlinlang.org/docs/kotlin-lsp.html">https://kotlinlang.org/docs/kotlin-lsp.html</a>,
+checked 2026-12-02). The index is what the pinned-files design needs: precise context instead of whole-tree reads.
+Success metric for the spike: compile-pass rate on 10 KMP tasks with and without the index (pain 1).</p>
+<h3 id="75-review-by-source-set-new-adr-0016-and-the-read-only-viewer-adr-0012-amended">7.5 Review by source set (new ADR 0016) and the read-only viewer (ADR 0012 amended)</h3>
+<ul>
+<li><code>ChangeSet</code> per turn, grouped by source set (commonMain, androidMain, iosMain, test sets), expect and actual
+  declarations adjacent, plus the Swift-visible API delta when the iOS build ran.</li>
+<li>Per-file Keep or Revert; checkpoint per user turn (git snapshot in a worktree); "since last turn" scope.</li>
+<li>Read-only viewer: tree-sitter-kotlin highlighting and syntactic KDoc hover, with library KDoc from the grounding index.
+  kotlin-lsp hover is an optional later mode. "Open in Android Studio" and "Open in Xcode" for editing.</li>
+</ul>
+<h3 id="76-approvals-new-adr-0017-decision-b6-revised">7.6 Approvals (new ADR 0017, decision B6 revised)</h3>
+<ul>
+<li>Fail closed: no handler, a crash or a timeout means deny and tell the agent. v1's suite lets a fail-open mutation
+  survive (section 13 E6); the test is a release blocker.</li>
+<li>The card shows the exact command or path, cwd, and the files it touches; Y and N shortcuts.</li>
+<li>"Always allow" is scoped and visible: tool + command pattern + repository, listed in Settings, revocable.</li>
+<li>Timeout: for hosted agents, the host's hook timeout minus a margin (Coucou: 115 s for Claude, 110 s for others,
+  under a 120 s hook); none for the in-process harness.</li>
+</ul>
+<h3 id="77-cost-ledger-adr-0003-and-0009-revised">7.7 Cost ledger (ADR 0003 and 0009 revised)</h3>
+<p>int64 micro-USD as in v1. New: a pre-run envelope (min, likely, max) from the price table, the pinned context size and
+the round cap; spend per turn in the turn footer; a per-run budget cap on by default as the primary guard, rounds as the
+secondary guard; unknown price fails closed. For hosted agents the ledger records what the agent reports and labels it
+"estimate"; one ledger across agents, exportable.</p>
+<h3 id="78-cards-adr-0004-revised">7.8 Cards (ADR 0004 revised)</h3>
+<p>Closed native catalog. First-party cards come from typed tool results: <code>RunResult</code> (both platforms, screenshots),
+<code>TestResult</code>, <code>ChangeSet</code>, <code>CostEnvelope</code>, <code>ApprovalRequest</code>. MCP Apps <code>ui://</code> content is off by default and pinned to
+the dated spec (2026-01-26) if enabled. No GenUI menu.</p>
+<h3 id="79-themes-adr-0010-rebuilt">7.9 Themes (ADR 0010 rebuilt)</h3>
+<p>A semantic token layer of about 40 roles (surfaces, text, borders, accents, status, diff, syntax), one JSON file per
+theme, a contrast gate per theme in CI, and optional import of VS Code or JetBrains themes. The v1 palette becomes one
+theme among about ten.</p>
+<h2 id="8-business-model-reversed">8. Business model (reversed)</h2>
+<h3 id="81-what-v1-proposed-and-why-it-no-longer-holds">8.1 What v1 proposed and why it no longer holds</h3>
+<p>v1 (ADR 0007): Starter $19, Team $39, Enterprise from $79 per seat per month, BYOK on every plan, plus a managed credit
+pool as a margin source. The arithmetic is correct (re-computed in <code>audit/business-cost.md</code>: $5.64 Sonnet, $0.289 Haiku,
+$11.28 Opus, $22.28 Fable per seat-month on v1's workload; the Haiku figure holds only for prompts up to 100K tokens, above which Haiku 5.5 costs five times as much; see E26), but three facts break the model:</p>
+<ol>
+<li>The workload behind those numbers (2.0M input and 0.4M output tokens per seat-month) is small for agentic use, and
+   Fable already exceeds the $12 managed credit (<code>audit/business-cost.md</code>).</li>
+<li>Reselling or intermediating model usage is barred or needs partner approval: Anthropic (no claude.ai login for third
+   parties, no routing of Free/Pro/Max credentials, no paying for or intermediating usage; resale barred without express
+   approval), OpenAI (app-server auth never permitted for commercial or hosted services; account resale barred). Gemini
+   CLI OAuth tokens may not be reused by third-party tools (<code>verify/terms.md</code>, Answer first and T1-T10).</li>
+<li>Incumbent prices, live on 2026-12-02 (<code>verify/pricing-landscape.md</code>):</li>
+</ol>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Offer</th>
+<th>Entry price</th>
+<th>What the developer gets</th>
+<th>Limits and catches</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Android Studio agent</td>
+<td>Free (API key, Google One AI Pro or Ultra raise limits)</td>
+<td>Agent Mode, MCP, Skills, Compose preview generation, Journeys</td>
+<td>Android only; Free tier data used for training (developer.android.com/<wbr>studio/<wbr>gemini/<wbr>feature-comparison, updated <span class="nw">2026-11-05</span>)</td>
+</tr>
+<tr>
+<td>JetBrains AI</td>
+<td>Pro $10/mo = 10 credits at $1; Ultimate $30 = 35 credits</td>
+<td>AI chat, Junie, ACP agents (Claude Agent, Codex) in the IDE</td>
+<td>Credits run out; IDE-bound (jetbrains.com/<wbr>help/<wbr>ai-assistant/<wbr>licensing-and-subscriptions.html)</td>
+</tr>
+<tr>
+<td>GitHub Copilot</td>
+<td>Pro $10 (1,000 base + 500 flex credits at $0.01)</td>
+<td>Agent mode in VS Code, JetBrains, Xcode; CLI with ACP</td>
+<td>"Flex allotment" can change; Pro+ $39 for third-party agents (docs.github.com, Copilot billing)</td>
+</tr>
+<tr>
+<td>ChatGPT with Codex</td>
+<td>Free (limited), Go $8, Plus $20</td>
+<td>Codex app, CLI, IDE extension</td>
+<td>Per-5-hour message estimates "not fixed" (chatgpt.com/<wbr>pricing)</td>
+</tr>
+<tr>
+<td>Claude with Claude Code</td>
+<td>Pro $20 monthly ($17 annual), Max $100</td>
+<td>Claude Code CLI and desktop, iOS simulator pane</td>
+<td>Weekly and 5-hour limits (claude.com/<wbr>pricing)</td>
+</tr>
+<tr>
+<td>Coucou Cloud</td>
+<td>$9/mo on the user's own Anthropic key</td>
+<td>Companion app, phone approvals; Solo/Pro/Max "coming"</td>
+<td>v0.9.1, <span class="nw">2026-12-01</span> (github.com/<wbr>Louis-CFM/<wbr>coucou)</td>
+</tr>
+<tr>
+<td>Devin Desktop (Windsurf)</td>
+<td>Free; Pro $20; Teams $80 flat up to 100 members</td>
+<td>Agent IDE, parallel sessions</td>
+<td>(windsurf.com/<wbr>pricing)</td>
+</tr>
+</tbody>
+</table></div>
+<p>A KMP developer already pays $10-20 a month for an agent and its tokens. v1 asked $19-39 more for a shell around the
+same tokens. That is about 2x JetBrains AI Pro and Copilot Pro, for less breadth.</p>
+<h3 id="82-v2-model">8.2 v2 model</h3>
+<p>Principle: the developer keeps the agent and the plan they already pay for; agent-studio charges for the KMP
+verification loop and for team control, never for tokens.</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Plan</th>
+<th>Price (hypothesis)</th>
+<th>Killer feature</th>
+<th>Includes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Free</td>
+<td>$0</td>
+<td>Verify a KMP change on Android and iOS in one run, with your own agent</td>
+<td>BYOK and local models, ACP agents, one project open, one Android and one iOS target, review by source set, cost ledger, pt-BR/en/es</td>
+</tr>
+<tr>
+<td>Pro</td>
+<td>about $8-10 per month</td>
+<td>Parallel agents in worktrees, each verified on devices, with evidence history</td>
+<td>Unlimited projects and targets, physical devices (scrcpy), run history and evidence export, scheduled verification runs</td>
+</tr>
+<tr>
+<td>Team</td>
+<td>about $15-20 per seat per month</td>
+<td>Shared rules and policies with per-person budgets and an audit trail</td>
+<td>Shared rules and scoped allowlists, budget caps per member and per run, audit log export, central billing; SSO later</td>
+</tr>
+</tbody>
+</table></div>
+<p>No managed provider pool; the v1 <code>MANAGED_POOL</code> flag stays off unless a provider partnership allows it.</p>
+<p>Unit economics. With BYOK our token cost is zero. Assumptions, to validate: payment processing plus merchant-of-record
+tax handling 10% [ASSUMPTION], infrastructure (update feed, crash reports, license and policy sync) $0.50 per paying user
+per month [ASSUMPTION].</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Plan</th>
+<th>Price</th>
+<th>Fees</th>
+<th>Infra</th>
+<th>Contribution</th>
+<th>Margin</th>
+<th>Paying users per $100k of annual cost</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pro</td>
+<td>$9.00</td>
+<td>$0.90</td>
+<td>$0.50</td>
+<td>$7.60</td>
+<td>84%</td>
+<td>about 1,100</td>
+</tr>
+<tr>
+<td>Team</td>
+<td>$18.00</td>
+<td>$1.80</td>
+<td>$0.50</td>
+<td>$15.70</td>
+<td>87%</td>
+<td>about 530 seats</td>
+</tr>
+</tbody>
+</table></div>
+<p>Arithmetic: 100,000 / (7.60 x 12) = 1,096; 100,000 / (15.70 x 12) = 531. The KMP developer population is not published
+(<code>market/kmp-market.md</code>), so these counts cannot be checked against a market size yet. Read them as the bar the beta must
+show a path to, not as a forecast.</p>
+<h3 id="83-distribution-option-inference">8.3 Distribution option [INFERENCE]</h3>
+<p>Developers patch stale-API and device blind spots with skills and MCP servers today (<code>market/pains.md</code>). Publishing the
+device and grounding tools as a free MCP server for Claude Code, Codex and Junie would put agent-studio's core capability
+where developers already work and make the app the best interface to it. Trade-off: it gives away part of the free tier's
+value. Decide after the benchmark in section 11: ship it if the app's review, live frames and cost ledger are what beta
+users value most; keep the tools in the app if verification itself is the reason they come.</p>
+<h3 id="84-pilot-playbook">8.4 Pilot playbook</h3>
+<ul>
+<li>Cohort: 10 KMP developers or 3-5 teams, macOS with Xcode 27, a real KMP app with Android and iOS targets.</li>
+<li>Pilot: 14 days, one project, free, with a 30-minute onboarding call and a feedback form at day 7 and day 14.</li>
+<li>Activation within 48 hours: app installed (notarized), project detected (targets, source sets), AVD and simulator found,
+  BYOK key or ACP agent connected, first Run plan green on both platforms, first change reviewed and kept.</li>
+<li>Success: at least 3 device-verified changes per developer per week; at least half of runs use both platforms; at least
+  6 of 10 say they would pay about $9 a month.</li>
+<li>Cut: if fewer than 3 of 10 developers run both platforms weekly after two cohorts, or the benchmark in section 11 shows
+  no gain, stop or narrow to the MCP server.</li>
+</ul>
+<h2 id="9-measurements">9. Measurements</h2>
+<p>All numbers below were measured on 2026-12-02 on one Linux host (x86_64, 16 cores, 31 GB RAM, KVM). Raw data and scripts:
+<code>runtime/android-measurements.md</code>, <code>runtime/android-measurements*.json</code>, <code>runtime/run-loop.txt</code>, <code>runtime/measure_android*.py</code>,
+<code>runtime/run_loop.sh</code>. Emulator 36.5.11, AVD Pixel 7 (1080x2400), Android 15 (API 35), x86_64 image, SwiftShader software
+rendering (no host GPU), scrcpy 5.0.1.</p>
+<h3 id="91-getting-frames-out-of-the-android-emulator">9.1 Getting frames out of the Android emulator</h3>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Path</th>
+<th>p50</th>
+<th>p95</th>
+<th>Payload</th>
+<th>Verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>adb exec-out screencap -p</code> (v1 week-1 plan)</td>
+<td>756 ms</td>
+<td>1176 ms</td>
+<td>1.37 MB PNG</td>
+<td>about 1.3 fps; evidence shots only</td>
+</tr>
+<tr>
+<td><code>adb exec-out screencap</code> raw</td>
+<td>343 ms</td>
+<td>642 ms</td>
+<td>10.4 MB</td>
+<td>about 3 fps; not live</td>
+</tr>
+<tr>
+<td>gRPC <code class="nw">getScreenshot</code> PNG, 540x1200</td>
+<td>18.8 ms</td>
+<td>21.1 ms</td>
+<td>125 KB</td>
+<td>agent "eyes": cheap enough after every step</td>
+</tr>
+<tr>
+<td>gRPC <code class="nw">streamScreenshot</code> RGB888, 540x1200, under continuous swipes</td>
+<td>19.5 ms gap</td>
+<td>31.5 ms gap</td>
+<td>1.94 MB/frame</td>
+<td>363 frames in 8 s, about 45 fps</td>
+</tr>
+<tr>
+<td>gRPC <code class="nw">sendTouch</code> swipe to next streamed frame (n=15)</td>
+<td>31 ms</td>
+<td>43 ms</td>
+<td></td>
+<td>interactive</td>
+</tr>
+<tr>
+<td><code class="nw">adb shell input tap</code> round trip</td>
+<td>24 ms</td>
+<td>27 ms</td>
+<td></td>
+<td>fine for agent taps, not for drags</td>
+</tr>
+<tr>
+<td><code>screenrecord --output-format=h264</code></td>
+<td>TTFB 818 ms</td>
+<td></td>
+<td>3.5 Mbit/s</td>
+<td>slow start; stops at 180 s</td>
+</tr>
+<tr>
+<td>scrcpy <code class="nw">--no-window --record</code>, H.264, max 1200</td>
+<td>254 frames in 6 s</td>
+<td></td>
+<td>2.5 Mbit/s</td>
+<td>about 43 fps; the path for physical devices</td>
+</tr>
+</tbody>
+</table></div>
+<p>Resource use: emulator RSS 3.1-3.8 GB. Implication: the live Android view is a day-one feature at the same
+implementation cost as polling (one proto file, one gRPC client). v1's ADR 0005 ordering was wrong (section 13 E12).</p>
+<h3 id="92-run-on-device-on-a-real-kmp-app">9.2 Run on device, on a real KMP app</h3>
+<p>Target: <code>JetBrains/kotlinconf-app</code> @146e891, <code>:app:androidApp:assembleDebug</code>; Java 21; Gradle daemon <code>-Xmx4g</code>, Kotlin
+daemon <code>-Xmx3g</code>; dependency cache warm.</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cold build (<code class="nw">clean</code>, <code class="nw">--no-build-cache</code>)</td>
+<td>68.2 s, 129 tasks</td>
+</tr>
+<tr>
+<td>Incremental build after editing one commonMain file</td>
+<td>10.7 s</td>
+</tr>
+<tr>
+<td>No-change build</td>
+<td>1.5 s</td>
+</tr>
+<tr>
+<td><code class="nw">adb install -r</code> (51.1 MB debug APK)</td>
+<td>0.4-0.5 s</td>
+</tr>
+<tr>
+<td>Cold start, <code class="nw">am start -W</code> TotalTime</td>
+<td>1157 ms first, 988 ms after the incremental install</td>
+</tr>
+<tr>
+<td>Peak memory of the build (systemd MemoryPeak, includes page cache)</td>
+<td>6.10 GB</td>
+</tr>
+</tbody>
+</table></div>
+<p>One edit-build-install-launch cycle on Android costs about 12-13 s on this host. With the emulator (3.1-3.8 GB) the
+Android side alone needs about 10 GB; the iOS simulator and Xcode build come on top. A 16 GB Mac will be tight; the
+product needs a memory budget view and a one-platform-at-a-time mode [INFERENCE: measure on Apple Silicon].</p>
+<p>Failure found while measuring: the first three builds died with "exit 1" and no Gradle error. The kernel had OOM-killed
+the Gradle daemon inside a 4 GiB process scope (<code>dmesg</code>, CONSTRAINT_MEMCG). The Run plan must detect and name this.</p>
+<h3 id="93-not-measured-needs-a-mac">9.3 Not measured (needs a Mac)</h3>
+<p>iOS: <code>xcodebuild</code> time for the shared framework and the app, <code>simctl install</code> and launch, frame rate and latency of
+<code>idb video-stream</code>, ScreenCaptureKit capture of a Device Hub window, <code>simctl io screenshot</code> cost, idb input latency on
+Xcode 27, and the whole loop on Apple Silicon. <code>runtime/mac-validate.sh</code> collects these (<code>--with-idb</code>, <code>--kotlinconf
+&lt;clone&gt;</code>) into <code>~/kmp-mac-validate/summary.json</code>; it collects no personal data. Until it runs, every iOS number in v1
+and v2 is an estimate.</p>
+<h2 id="10-decision-register-adr-verdicts">10. Decision register (ADR verdicts)</h2>
+<p>v1 ADRs live in <code>kmp-ai-studio/docs/adr/</code>. Verdicts come from the four audits (<code>audit/*.md</code>), the live checks (<code>verify/</code>)
+and the measurements (section 9). KEEP = stands; REVISE = direction stands, details change; REVERSE = replaced.</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>ADR</th>
+<th>v1 decision</th>
+<th>v2 verdict</th>
+<th>What changes</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0001</td>
+<td>Native SwiftUI app (not Tauri, not Electron)</td>
+<td>KEEP, conditional</td>
+<td>Spike: streaming markdown with code blocks at agent output rates before M1</td>
+<td><code>audit/<wbr>chat.md</code>, <code>audit/<wbr>design-genui-synthesis.md</code></td>
+</tr>
+<tr>
+<td>0002</td>
+<td>Chat store and persistence</td>
+<td>REVISE</td>
+<td>Store per-conversation state (run results, review state, checkpoints), several chats, files panel separate from chat list</td>
+<td><code>audit/<wbr>design-genui-synthesis.md</code></td>
+</tr>
+<tr>
+<td>0003</td>
+<td>Agent loop, 25 read / 80 write rounds</td>
+<td>REVISE</td>
+<td>Dollar budget per run on by default is the primary guard; rounds secondary; hosted agents use their own flags (<code class="nw">--max-turns</code>, <code class="nw">--max-budget-usd</code>)</td>
+<td><code>audit/<wbr>business-cost.md</code>; VS Code <code>chat.agent.maxRequests</code> default 25</td>
+</tr>
+<tr>
+<td>0004</td>
+<td>GenUI protocol, closed catalog + HTML escape hatch</td>
+<td>REVISE</td>
+<td>First-party cards from typed tool results (RunResult, TestResult, ChangeSet, CostEnvelope, ApprovalRequest); MCP Apps pinned to spec <span class="nw">2026-01-26</span>, <code>ui:/<wbr>/<wbr></code> off by default; no GenUI menu</td>
+<td><code>audit/<wbr>design-genui-synthesis.md</code> section 5</td>
+</tr>
+<tr>
+<td>0005</td>
+<td>Android: <code class="nw">adb screencap</code> first, gRPC later</td>
+<td>REVISE</td>
+<td>gRPC stream and input from day one (45 fps measured); scrcpy for physical devices; <code class="nw">screencap</code> for evidence; <code class="nw">screenrecord</code> last (180 s cap); fix boot flags and AVD-name vs serial</td>
+<td>section 9; <code>audit/<wbr>ide-devices.md</code></td>
+</tr>
+<tr>
+<td>0006</td>
+<td>iOS: capture the Simulator.app window, find the device by Accessibility</td>
+<td>REVISE, re-choose after spike</td>
+<td>Xcode 27 replaced Simulator.app with Device Hub; spike order idb <code class="nw">video-stream</code>, ScreenCaptureKit on Device Hub, polled <code class="nw">simctl io screenshot</code></td>
+<td><code>audit/<wbr>ide-devices.md</code>; KMT-2719</td>
+</tr>
+<tr>
+<td>0007</td>
+<td>$19/$39/$79 per seat over BYOK, managed credit pool</td>
+<td>REVERSE</td>
+<td>Free tier with BYOK and ACP; Pro about $8-10; Team about $15-20 per seat; no provider pool; no Enterprise tier until a cost model exists</td>
+<td>section 8; <code>verify/<wbr>terms.md</code>, <code>verify/<wbr>pricing-landscape.md</code></td>
+</tr>
+<tr>
+<td>0008</td>
+<td>Telemetry and privacy</td>
+<td>KEEP, re-check</td>
+<td>Privacy-first default stays; check against the cost ledger (opt-in medians) and BYOK paths; body not fully re-audited</td>
+<td><code>audit/<wbr>design-genui-synthesis.md</code></td>
+</tr>
+<tr>
+<td>0009</td>
+<td>Cost and performance optimisation</td>
+<td>REVISE</td>
+<td>Unknown price fails closed; cache hit telemetry; compaction threshold; pre-run envelope</td>
+<td><code>audit/<wbr>business-cost.md</code></td>
+</tr>
+<tr>
+<td>0010</td>
+<td>Design system, layout, stone mascot</td>
+<td>REVERSE in parts</td>
+<td>Semantic tokens (about 40 roles), 10 themes as JSON, contrast gate per theme; mascot is Berilo/Beryl; no permanent code panel</td>
+<td><code>audit/<wbr>design-genui-synthesis.md</code> section 6</td>
+</tr>
+<tr>
+<td>0011</td>
+<td>UI i18n</td>
+<td>KEEP</td>
+<td>Strongest delivered area (17 tests); add <code class="nw">es</code>, mascot and theme names, persisted language</td>
+<td><code>audit/<wbr>design-genui-synthesis.md</code></td>
+</tr>
+<tr>
+<td>0012</td>
+<td>KMP IDE scope, no embedded editor</td>
+<td>KEEP, amended</td>
+<td>Read-only viewer: tree-sitter-kotlin highlighting, KDoc hover from the grounding index; "Open in Android Studio" and "Open in Xcode"</td>
+<td><code>audit/<wbr>ide-devices.md</code></td>
+</tr>
+<tr>
+<td>0013 (new)</td>
+<td>Agent hosting</td>
+<td>NEW</td>
+<td>Built-in BYOK harness plus ACP host; the app never stores or routes subscription credentials; written confirmation from Anthropic before advertising hosted Claude Code</td>
+<td>section 7.1; <code>verify/<wbr>terms.md</code></td>
+</tr>
+<tr>
+<td>0014 (new)</td>
+<td>Run plan</td>
+<td>NEW</td>
+<td>One observable build, install, launch, capture, report unit per platform; compact structured result to the agent; named failures</td>
+<td>section 7.2</td>
+</tr>
+<tr>
+<td>0015 (new)</td>
+<td>Grounding index</td>
+<td>NEW</td>
+<td>Versions, library sources and KDoc for resolved versions, expect/actual map, Swift-visible API; exposed as agent tools</td>
+<td>section 7.4</td>
+</tr>
+<tr>
+<td>0016 (new)</td>
+<td>Review by source set</td>
+<td>NEW</td>
+<td>ChangeSet grouped by source set, expect/actual adjacent, Swift API delta, per-file Keep/Revert, checkpoint per turn</td>
+<td>section 7.5</td>
+</tr>
+<tr>
+<td>0017 (new)</td>
+<td>Approvals fail closed</td>
+<td>NEW</td>
+<td>No handler, crash or timeout means deny; scoped, listed, revocable allowlist; timeout tied to the host's hook timeout</td>
+<td>section 7.6; section 13 E6</td>
+</tr>
+</tbody>
+</table></div>
+<p>Product decisions B1-B9 from <code>synth/decisions.md</code> stand except B5 (event stream: add events for pinned context, rules,
+run results and the read-only viewer; BYOK HTTP is the primary adapter) and B6 (approvals, replaced by ADR 0017).</p>
+<h2 id="11-plan-and-effort">11. Plan and effort</h2>
+<h3 id="111-order-of-work-prove-the-thesis-before-building-the-shell">11.1 Order of work: prove the thesis before building the shell</h3>
+<ol>
+<li><strong>Spikes, 2 weeks (S0).</strong> (a) iOS frames on Xcode 27: run <code>runtime/mac-validate.sh</code>, then try the three paths of
+   section 7.3; exit criterion: live frames at 10 fps or more with working input, or an accepted degraded mode.
+   (b) Grounding: build the version index for kotlinconf-app and run 10 KMP tasks with and without it; exit criterion:
+   a clear rise in compile-pass rate on both targets. (c) ACP host: run two installed agents (Claude Agent adapter and
+   Codex or Copilot CLI) through one host with approvals.</li>
+<li><strong>Benchmark, 1 week.</strong> 10 scripted KMP tasks on a real app (add a shared field shown on both platforms, migrate a
+   deprecated Compose API, bump a library with API changes, fix an expect/actual mismatch, rename a Swift-visible API,
+   and five more). Arms: a terminal agent alone, the Android Studio or JetBrains agent, the agent-studio loop with the
+   same model, the loop without grounding. Metrics: build passes on both targets, device-verified correctness (rated
+   from screenshots), time to a verified change, dollars, human interventions.</li>
+<li><strong>Gate.</strong> Continue only if the loop beats the best incumbent arm on device-verified correctness or time by a clear
+   margin (proposal: +20% pass rate or -30% time). Otherwise narrow to the MCP server option (section 8.3) or stop.</li>
+<li><strong>Build M0-M10</strong>, then the 14-day pilot of section 8.4.</li>
+</ol>
+<h3 id="112-effort-human-only-person-days">11.2 Effort, human-only (person-days)</h3>
+<p>v1 said 40-47 junior-days (<code>kmp-ai-studio/docs/milestones.md:18</code>): the cost of finishing specs on top of package stubs.</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Block</th>
+<th>Scope</th>
+<th>Person-days</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S0</td>
+<td>iOS frames 3, grounding 3, ACP host 2</td>
+<td>8</td>
+</tr>
+<tr>
+<td>M0</td>
+<td>repo, CI, signing, notarization</td>
+<td>3</td>
+</tr>
+<tr>
+<td>M1</td>
+<td>shell: chats, files panel, settings, persistence, streaming markdown, rules</td>
+<td>22-28</td>
+</tr>
+<tr>
+<td>M2</td>
+<td>built-in harness, tools, approvals, checkpoints</td>
+<td>10-14</td>
+</tr>
+<tr>
+<td>M2b</td>
+<td>ACP host</td>
+<td>6-9</td>
+</tr>
+<tr>
+<td>M3</td>
+<td>grounding index</td>
+<td>10-14</td>
+</tr>
+<tr>
+<td>M4</td>
+<td>Android Run plan, live frames, input</td>
+<td>10-14</td>
+</tr>
+<tr>
+<td>M5</td>
+<td>iOS Run plan, frames, input</td>
+<td>15-22</td>
+</tr>
+<tr>
+<td>M6</td>
+<td>review by source set, read-only viewer</td>
+<td>8-12</td>
+</tr>
+<tr>
+<td>M7</td>
+<td>cost ledger, budgets, cards</td>
+<td>6-8</td>
+</tr>
+<tr>
+<td>M8</td>
+<td>themes and mascot</td>
+<td>8-12</td>
+</tr>
+<tr>
+<td>M9</td>
+<td>i18n pt-BR, en, es</td>
+<td>4-5</td>
+</tr>
+<tr>
+<td>M10</td>
+<td>auto-update, crash reports, accessibility, QA</td>
+<td>10-14</td>
+</tr>
+<tr>
+<td>M11</td>
+<td>benchmark and pilot operations</td>
+<td>5</td>
+</tr>
+<tr>
+<td>Total</td>
+<td></td>
+<td>125-168</td>
+</tr>
+</tbody>
+</table></div>
+<p>Billing adds 15-25 if the pilot validates a paid tier. With two developers: about 3.5-4.5 months to a closed beta
+[INFERENCE: includes coordination; the iOS spike can move M5 by weeks].</p>
+<h3 id="113-effort-agent-built-four-layers">11.3 Effort, agent-built (four layers)</h3>
+<p>The project would likely be built with coding agents. Their work and the builder's time are different quantities, so they
+are kept apart (computed in <code>estimate.json</code>; 32 modules of at most 10 base rounds; risk and familiarity
+multipliers; 20% integration).</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>Low</th>
+<th>Expected (PERT)</th>
+<th>Committed (P80)</th>
+<th>High</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>L1 agent rounds</td>
+<td>230</td>
+<td>296</td>
+<td>317</td>
+<td>375</td>
+</tr>
+<tr>
+<td>L2 unattended agent time (2.5 min/round)</td>
+<td>9.6 h</td>
+<td>12.3 h</td>
+<td>13.2 h</td>
+<td>15.6 h</td>
+</tr>
+<tr>
+<td>L3 builder attention (steer, review, rework, gates, device checks, 10 pilot calls)</td>
+<td>41 h</td>
+<td>46 h</td>
+<td>47 h</td>
+<td>51 h</td>
+</tr>
+<tr>
+<td>L4 calendar at 2 usable hours per weekday evening</td>
+<td>31 business days</td>
+<td>33</td>
+<td>34</td>
+<td>38</td>
+</tr>
+</tbody>
+</table></div>
+<p>Largest areas by attention: devices (7.8-10.6 h), foundation (6.0-7.4 h), agent (5.2-6.6 h). Waits: Apple Developer
+enrollment (started on day 1, off the critical path); pilot recruitment (about 10 business days [ASSUMPTION], parallel to
+M4-M6); Anthropic written confirmation (blocks only the hosted Claude Code claim, not the build).</p>
+<p>Read with care: the round and attention constants of this model come from smaller web projects and are uncalibrated for
+platform work such as frame capture and the Gradle tooling API. Log actuals for the first five modules (the spikes and
+M0) and re-estimate before committing to a date. The two tables answer different questions: 11.2 is what a team without
+agents would spend; 11.3 is the attention a builder who directs agents would spend.</p>
+<h2 id="12-risks">12. Risks</h2>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Risk</th>
+<th>Likelihood</th>
+<th>Impact</th>
+<th>Mitigation</th>
+<th>Early signal</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>JetBrains closes the gap (agent-driven iOS verification in Air/Junie with the KMP plugin)</td>
+<td>High</td>
+<td>High</td>
+<td>Speed to beta; agent neutrality; depth on KMP review and grounding; consider the MCP server route (8.3)</td>
+<td>KMP plugin and Air release notes</td>
+</tr>
+<tr>
+<td>iOS frame capture breaks on Xcode updates (Device Hub, idb compatibility)</td>
+<td>High</td>
+<td>High</td>
+<td>Three paths with automatic fallback (7.3); degraded screenshot mode always works</td>
+<td>Spike S0(a); each Xcode beta</td>
+</tr>
+<tr>
+<td>Provider terms change (Anthropic changed twice in 2026; OpenAI client IDs gated)</td>
+<td>Medium</td>
+<td>High</td>
+<td>BYOK default; never handle subscription credentials; written confirmations</td>
+<td>Terms pages diff monthly (<code>verify/<wbr>terms.md</code> URLs)</td>
+</tr>
+<tr>
+<td>Market too small to fund development (KMP developer count unpublished)</td>
+<td>Medium</td>
+<td>High</td>
+<td>Free tier and pilot before billing; Team tier; MCP distribution; stop rule (8.4)</td>
+<td>Pilot activation and willingness to pay</td>
+</tr>
+<tr>
+<td>Machine load: Gradle about 6 GB plus AVD 3-4 GB plus iOS simulator and Xcode build</td>
+<td>Medium</td>
+<td>Medium</td>
+<td>Memory budget view; one platform at a time; named OOM failures</td>
+<td><code class="nw">mac-validate.sh</code> on a 16 GB Mac</td>
+</tr>
+<tr>
+<td>Screenshot-verified is not correct (UI renders, logic wrong)</td>
+<td>Medium</td>
+<td>High</td>
+<td>Tests in the Run plan; review by source set; human rating in the benchmark</td>
+<td>Benchmark false positives</td>
+</tr>
+<tr>
+<td>Agent runs shell commands; v1 approvals fail open</td>
+<td>Medium</td>
+<td>High</td>
+<td>ADR 0017 fail closed, release-blocking test, scoped allowlists, cwd jail</td>
+<td>Mutation test E6</td>
+</tr>
+<tr>
+<td>Scope creep into an IDE</td>
+<td>Medium</td>
+<td>Medium</td>
+<td>ADR 0012: read-only viewer and Open in Android Studio/Xcode</td>
+<td>Feature requests for editing</td>
+</tr>
+<tr>
+<td>Name or mascot conflicts with a trademark</td>
+<td>Low</td>
+<td>Medium</td>
+<td>Trademark search before launch (open validation)</td>
+<td>Search result</td>
+</tr>
+<tr>
+<td>Competitor screenshots in this report</td>
+<td>Low</td>
+<td>Low</td>
+<td>Reduced size, attribution and source link per image, commentary use</td>
+<td>Takedown request</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="13-errata-what-v1-got-wrong-thin-or-stale">13. Errata: what v1 got wrong, thin or stale</h2>
+<p>Every row was found by the v2 audits (<code>audit/*.md</code> in the v2 workspace, 2026-12-02) and, where marked, re-checked live or
+measured. Severity: H changes a decision, M changes a spec, L is wording. v1 text is not edited; v2 supersedes it.</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>v1 claim or gap (location)</th>
+<th>What is true (evidence)</th>
+<th>Sev</th>
+<th>v2 action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>E1</td>
+<td>Revenue model: $19/$39/$79 per seat on top of BYOK, managed credit pool as margin source (<code>kmp-ai-studio/<wbr>docs/<wbr>business-plans.md</code>, ADR 0007)</td>
+<td>Incumbents give a KMP developer agents for $0 to ~$10/month: Android Studio agent free with BYOK; JetBrains AI Pro ~$100/year with Claude Agent, Codex, Junie and ACP agents; Copilot Pro $10. Anthropic forbids paying for, reselling or intermediating Claude usage for end users in Claude Code/Agent SDK products (code.claude.com/<wbr>docs/<wbr>en/<wbr>legal-and-compliance).</td>
+<td>H</td>
+<td>Reverse the revenue model (section 8). Keep BYOK and the engine.</td>
+</tr>
+<tr>
+<td>E2</td>
+<td>Competitor set: Paperclip, OpenBot, Claude Desktop, Codex, Coucou + Continue/Open WebUI/<wbr>LibreChat (<code>synth/<wbr>sections/<wbr>03-tools.md</code>, <code class="nw">03b</code>)</td>
+<td>The tools a KMP developer actually uses were missing: Android Studio agent (Gemini), JetBrains AI/Junie/Air, Copilot, Xcode 27 agents, Cursor, Claude Code desktop, Codex app, Conductor.</td>
+<td>H</td>
+<td>Market map rebuilt (section 3) with screenshots (section 4).</td>
+</tr>
+<tr>
+<td>E3</td>
+<td>Codex desktop app described in one line (<code class="nw">03-tools.md:233</code>)</td>
+<td>Codex app shipped on macOS <span class="nw">2026-02-02</span>; now inside ChatGPT desktop with worktree threads, inline diff comments, stage/revert, commit/PR, scheduled automations and a review queue (developers.openai.com/<wbr>codex, learn.chatgpt.com/<wbr>docs/<wbr>app). It is the reference UX for "agent + review".</td>
+<td>H</td>
+<td>Teardown in section 4.</td>
+</tr>
+<tr>
+<td>E4</td>
+<td>iOS live view captures the <code class="nw">Simulator.app</code> window and finds the device rect with Accessibility (<code>track-devices/<wbr>REPORT.md:120,272</code>, ADR 0006, M5 step 9)</td>
+<td>Xcode 27 replaced Simulator.app with Device Hub (secondary sources: bitrise.io <span class="nw">2026-06-18</span>, mjtsai.com <span class="nw">2026-06-25</span>; JetBrains KMP plugin ships "Spawn DeviceHub for Xcode 27", KMT-2719).</td>
+<td>H</td>
+<td>Re-spec iOS frame source: idb video-stream first, SCStream fallback, polled screenshot last (section 7.3). Spike before M5.</td>
+</tr>
+<tr>
+<td>E5</td>
+<td>"Run on device" has no build step; controllers only install and launch (<code>DeviceController.swift</code>, M4/M5)</td>
+<td>Owner requirement is build, install, launch. Android build measured on kotlinconf-app (section 9).</td>
+<td>H</td>
+<td><code class="nw">RunPlan</code> API with visible phases (section 7.4).</td>
+</tr>
+<tr>
+<td>E6</td>
+<td>Approval path: no handler means allow (<code class="nw">AgentLoop.swift</code>)</td>
+<td>Mutation test: removing the deny default survives the suite (<code>audit/<wbr>design-genui-synthesis.md</code> section 3). Fail-open is untested.</td>
+<td>H</td>
+<td>Add a test: no handler = deny. Release blocker.</td>
+</tr>
+<tr>
+<td>E7</td>
+<td>Estimate 40-47 junior-days to MVP (<code>kmp-ai-studio/<wbr>docs/<wbr>milestones.md:18</code>)</td>
+<td>Package-ready number, not a product estimate. Realistic: about 110-165 person-days to closed beta for one competent macOS developer.</td>
+<td>H</td>
+<td>Section 11.</td>
+</tr>
+<tr>
+<td>E8</td>
+<td>Workload for unit economics: 2.0M input + 0.4M output tokens per seat-month (<code class="nw">04-business.md:66</code>)</td>
+<td>Arithmetic correct (recomputed: $0.289 / $5.64 / $11.28 / $22.28), assumption small for agentic use; Fable exceeds the $12 credit.</td>
+<td>H</td>
+<td>Sensitivity table x1/x5/x10 (section 8.4).</td>
+</tr>
+<tr>
+<td>E9</td>
+<td>Executive summary lists engineering decisions (<code>01-executive-summary.md</code>)</td>
+<td>Never says who switches, from what, and why.</td>
+<td>M</td>
+<td>Rewritten (section 1).</td>
+</tr>
+<tr>
+<td>E10</td>
+<td>Claude Desktop "ships iOS and Android drivers" (C4; <code class="nw">track-chat-b</code> 1.1)</td>
+<td>Public docs cover the iOS Simulator pane only; Android is an open request (anthropics/<wbr>claude-code#102400); third-party plugins give Android panels. Strings in a Linux repack are not a shipped feature.</td>
+<td>M</td>
+<td>Treated as iOS-only incumbent.</td>
+</tr>
+<tr>
+<td>E11</td>
+<td>Coucou = macOS notch companion (<code class="nw">03-tools.md</code> 3.5)</td>
+<td>0.9.1 (<span class="nw">2026-12-01</span>): Windows/<wbr>Linux/<wbr>Android ports, iPhone Lock Screen approvals, Coucou Cloud $9/month on the user's Anthropic key, paid plans "coming". Closest analog to our business model.</td>
+<td>M</td>
+<td>Section 3, section 8.</td>
+</tr>
+<tr>
+<td>E12</td>
+<td>Android week-1 preview = <code class="nw">adb screencap</code> polling; gRPC "later" (ADR 0005)</td>
+<td>Measured: adb PNG 756 ms p50 (1.3 fps); emulator gRPC <code class="nw">streamScreenshot</code> ~45 fps, touch-to-frame 31 ms p50 (section 9).</td>
+<td>M</td>
+<td>gRPC from day one for AVDs.</td>
+</tr>
+<tr>
+<td>E13</td>
+<td>Device latency table (35-70 ms, 1-3 fps, 2 GB floor) (<code>track-devices/<wbr>REPORT.md:147,165,297</code>)</td>
+<td>Advertised or guessed. Measured AVD RSS 3.1-3.8 GB.</td>
+<td>M</td>
+<td>Replaced by measurements.</td>
+</tr>
+<tr>
+<td>E14</td>
+<td><code class="nw">screenrecord</code> fallback (ADR 0005)</td>
+<td>Default and maximum 180 s per run (<code>adb shell screenrecord --help</code> on the AVD).</td>
+<td>M</td>
+<td>Restart before 180 s or avoid.</td>
+</tr>
+<tr>
+<td>E15</td>
+<td><code>AndroidController.boot</code> flags; <code class="nw">boot(id)</code> takes an AVD name, <code class="nw">shutdown(id)</code> needs a serial (<code>AndroidController.swift:26-28,73-77</code>)</td>
+<td>Flags the v1 report recommends are missing; no AVD-to-serial handle. Input uses one <code class="nw">adb shell input</code> process per event.</td>
+<td>M</td>
+<td>Fix in M4; input via gRPC <code class="nw">sendTouch</code>.</td>
+</tr>
+<tr>
+<td>E16</td>
+<td>Design system: one stone + jewel palette in two modes (<code class="nw">09-design.md</code>, ADR 0010)</td>
+<td>Owner requires 9+ themes (Dracula, Nord, One Dark, GitHub Dark/Light, Solarized Dark, Tokyo Night) re-skinning chat, code and device chrome. No semantic token layer, no per-theme contrast gate.</td>
+<td>M</td>
+<td>Semantic tokens + per-theme gate (section 7.7).</td>
+</tr>
+<tr>
+<td>E17</td>
+<td>MCP Apps cited from <code>specification/<wbr>draft/<wbr>apps.mdx</code> (<code class="nw">07-genui.md:14,175</code>)</td>
+<td>Dated spec <code>specification/<wbr><span class="nw">2026-01-26</span>/<wbr>apps.mdx</code> exists; v1's WKWebView <code class="nw">genui</code> handler is not wire-compatible. A2UI and AG-UI never mentioned.</td>
+<td>M</td>
+<td>First-party cards from typed tool results; <code>ui:/<wbr>/<wbr></code> off by default (section 7.6).</td>
+</tr>
+<tr>
+<td>E18</td>
+<td>Agent bounds: 25 read / 80 write rounds as the primary guard (ADR 0003)</td>
+<td>25 is the VS Code Copilot default (<code>chat.agent.maxRequests</code>); Claude Code has <code class="nw">--max-budget-usd</code>. Money is the guard users understand.</td>
+<td>M</td>
+<td>Budget primary, rounds secondary (section 7.7).</td>
+</tr>
+<tr>
+<td>E19</td>
+<td>Missing 2026 facts (track-ide)</td>
+<td>KMP plugin discontinued Swift IDE support (AS Rabbit 2, 2026.2.2) and added "Open in Xcode"; Fleet became Air; Google ships an agent-facing <code class="nw">android</code> CLI (0.7.x); kotlin-lsp says KMP support "under development".</td>
+<td>M</td>
+<td>Section 3, 7.5.</td>
+</tr>
+<tr>
+<td>E20</td>
+<td><code class="nw">price_known = 0</code> yields cost 0 silently (M7)</td>
+<td>Budget enforcement would pass unknown-priced models.</td>
+<td>M</td>
+<td>Fail closed.</td>
+</tr>
+<tr>
+<td>E21</td>
+<td>GenUI <code class="nw">href</code> forbidden-key check</td>
+<td>Mutation survives the suite.</td>
+<td>M</td>
+<td>Add test.</td>
+</tr>
+<tr>
+<td>E22</td>
+<td>"Stop response in 16 languages" (Coucou evidence)</td>
+<td>The file has 11 languages, 21 strings (<code>ClaudeDesktopChat.swift:7-20</code>).</td>
+<td>L</td>
+<td>Wording.</td>
+</tr>
+<tr>
+<td>E23</td>
+<td>B6 approval timeout 115 s</td>
+<td>Coucou uses 115 s for Claude and 110 s for Copilot/Muse, tied to a 120 s hook timeout.</td>
+<td>L</td>
+<td>Timeout = provider hook timeout minus margin; none for in-process BYOK.</td>
+</tr>
+<tr>
+<td>E24</td>
+<td>Device fixtures (<code>packages/<wbr>devices/<wbr>Fixtures</code>)</td>
+<td>Synthetic text; "9 tests pass" proves parsing of invented output.</td>
+<td>L</td>
+<td>Replace with captured output (Android done in v2 runtime; iOS via <code class="nw">mac-validate.sh</code>).</td>
+</tr>
+<tr>
+<td>E25</td>
+<td>Track self-reports (chat-a "25 calls" vs "11 rounds"; business REPORT with 0 inline URLs)</td>
+<td>Internal contradictions and untraceable claims.</td>
+<td>L</td>
+<td>v2 cites inline.</td>
+</tr>
+<tr>
+<td>E26</td>
+<td>Haiku 5.5 priced flat at $0.10 in / $0.50 out per MTok (<code>kmp-ai-studio/<wbr>packages/<wbr>agent/<wbr>Sources/<wbr>AgentKit/<wbr>Resources/<wbr>price-table.json:12-14</code>)</td>
+<td>That rate holds only for prompts up to 100K tokens; above that Haiku 5.5 costs $0.50 / $2.50 (<code>verify/<wbr>claims.md:23</code>, <code>verify/<wbr>pricing-landscape.md:16</code>). The table has no prompt-size tier.</td>
+<td>M</td>
+<td>Price each request by its prompt-size tier, so the run meter and <code class="nw">maxBudgetUsd</code> match the bill.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="appendix-a-open-validation-items">Appendix A. Open validation items</h2>
+<p>Every item below is unverified today and changes a decision or a number in this report. v1's own list (<code>synth/FINAL-REPORT.md</code>,
+Appendix A) still applies; its iOS and macOS items (V1-V6, V8-V11) are folded into M1-M4 here.</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Item</th>
+<th>How to check</th>
+<th>Blocks</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>M1</td>
+<td>iOS live frames on Xcode 27: frame rate and input latency of <code class="nw">idb video-stream</code>, ScreenCaptureKit on a Device Hub window, cost of <code class="nw">simctl io screenshot</code></td>
+<td><code>runtime/<wbr>mac-validate.sh --with-idb</code> on a Mac with Xcode 27</td>
+<td>ADR 0006, spike S0(a)</td>
+</tr>
+<tr>
+<td>M2</td>
+<td>iOS Run plan timings on kotlinconf-app: shared framework build, app build, <code class="nw">simctl install</code>, launch</td>
+<td><code>runtime/<wbr>mac-validate.sh --kotlinconf &lt;clone&gt;</code></td>
+<td>ADR 0014, section 9.3</td>
+</tr>
+<tr>
+<td>M3</td>
+<td>Android numbers with GPU rendering on Apple Silicon (gRPC stream fps, touch to frame, emulator RSS)</td>
+<td>Re-run <code>runtime/<wbr>measure_android.py</code> and <code class="nw">measure_android_2.py</code> on the Mac</td>
+<td>Section 9.1</td>
+</tr>
+<tr>
+<td>M4</td>
+<td>Memory with both platforms running (Gradle, emulator, simulator, Xcode build) on a 16 GB Mac</td>
+<td>Activity Monitor or <code class="nw">vm_stat</code> during one full Run on both platforms</td>
+<td>Risk "machine load", memory budget view</td>
+</tr>
+<tr>
+<td>L1</td>
+<td>Running the user's installed Claude Code from a third-party app</td>
+<td>Written confirmation from Anthropic (<code>verify/<wbr>terms.md</code> T3, T11)</td>
+<td>Claim "hosts your Claude Code"</td>
+</tr>
+<tr>
+<td>L2</td>
+<td>Sign in with ChatGPT for a local, then a paid app</td>
+<td>Apply for the client ID; partner form for paid use (<code>verify/<wbr>terms.md</code> T4-T6)</td>
+<td>Codex sign-in path</td>
+</tr>
+<tr>
+<td>L3</td>
+<td>GitHub Copilot CLI through an ACP host in a third-party app</td>
+<td>Ask GitHub; read the Generative AI Services Terms (<code>verify/<wbr>terms.md</code> T9)</td>
+<td>Copilot in the agent picker</td>
+</tr>
+<tr>
+<td>L4</td>
+<td>kotlin-lsp licence terms for redistribution or bundling</td>
+<td>Read the licence and EULA of the release asset</td>
+<td>Optional LSP hover mode (ADR 0012)</td>
+</tr>
+<tr>
+<td>L5</td>
+<td>Product name and mascot (Berilo, Beryl) trademark conflicts</td>
+<td>USPTO, EUIPO and INPI searches</td>
+<td>Launch</td>
+</tr>
+<tr>
+<td>K1</td>
+<td>Cursor prices (the pricing page served Grok Build content)</td>
+<td>Open <code>cursor.com/<wbr>pricing</code> in a real browser</td>
+<td>Section 3 and 8 comparisons</td>
+</tr>
+<tr>
+<td>K2</td>
+<td>Devin Desktop official prices (third-party summary used)</td>
+<td>Official pricing page</td>
+<td>Section 3</td>
+</tr>
+<tr>
+<td>K3</td>
+<td>Number of KMP developers (not published)</td>
+<td>JetBrains Developer Ecosystem 2025 raw tables</td>
+<td>Market size in section 8</td>
+</tr>
+<tr>
+<td>K4</td>
+<td>Gemini in Android Studio tiers and limits</td>
+<td><code>developer.android.com/<wbr><wbr>studio/<wbr>gemini</code> pricing and quota pages</td>
+<td>Section 3</td>
+</tr>
+<tr>
+<td>K5</td>
+<td>Apple primary source for Simulator.app retirement in Xcode 27</td>
+<td>Xcode 27 release notes</td>
+<td>ADR 0006 premise</td>
+</tr>
+<tr>
+<td>P1</td>
+<td>The thesis: does the loop beat incumbents on device-verified correctness or time</td>
+<td>Benchmark of 10 KMP tasks (section 11.1, steps 2 and 3)</td>
+<td>Build gate</td>
+</tr>
+<tr>
+<td>P2</td>
+<td>Grounding uplift on compile-pass rate</td>
+<td>Spike S0(b)</td>
+<td>ADR 0015</td>
+</tr>
+<tr>
+<td>P3</td>
+<td>Do developers want pinned context over whole-project reading</td>
+<td>Ask the pilot users; compare task success</td>
+<td>ADR 0002, pain 6</td>
+</tr>
+<tr>
+<td>P4</td>
+<td>Willingness to pay for Pro and Team</td>
+<td>14-day pilot with 5 to 10 KMP teams (section 8.4)</td>
+<td>Billing, ADR 0007</td>
+</tr>
+<tr>
+<td>E1</td>
+<td>Approvals fail open when no handler is set (mutation survived)</td>
+<td>Add a release-blocking test; re-run <code>runtime/<wbr>mutate.sh</code></td>
+<td>ADR 0017</td>
+</tr>
+<tr>
+<td>E2</td>
+<td>GenUI href forbidden-key check removable without a failing test (mutation survived)</td>
+<td>Add the missing test; re-run <code>runtime/<wbr>mutate.sh</code></td>
+<td>ADR 0004</td>
+</tr>
+<tr>
+<td>E3</td>
+<td>Streaming markdown with code blocks at agent output rates in SwiftUI</td>
+<td>One-day spike on a Mac</td>
+<td>ADR 0001</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="appendix-b-screenshot-register-51-images">Appendix B. Screenshot register (51 images)</h2>
+<p>(c) respective owners; reproduced at reduced size for review and commentary, with source links.</p>
+<p>The file column names the original download; the repo keeps only reduced copies, <code>shots/web/&lt;basename&gt;.jpg</code>.</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>file</th>
+<th>product</th>
+<th>page_url</th>
+<th>accessed</th>
+<th>content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>shots/<wbr>raw/<wbr>gemini-android-studio-1.png</code></td>
+<td>Gemini in Android Studio</td>
+<td><a class="url" href="https://developer.android.com/studio/gemini/agent-mode">https:/<wbr>/<wbr>developer.<wbr>android.<wbr>com/<wbr>studio/<wbr>gemini/<wbr>agent-mode</a></td>
+<td><span class="nw">2026-12-02</span></td>
+<td>Agent proposed KDoc change on MainActivityViewModel.kt with Accept/<wbr>Reject/<wbr>Auto-Approve and Stop.</td>
+</tr>
+<tr>
+<td><code>shots/<wbr>raw/<wbr>gemini-android-studio-2.png</code></td>
+<td>Gemini in Android Studio</td>
+<td><a class="url" href="https://developer.android.com/studio/gemini/agent-mode">https:/<wbr>/<wbr>developer.<wbr>android.<wbr>com/<wbr>studio/<wbr>gemini/<wbr>agent-mode</a></td>
+<td><span class="nw">2026-12-02</span></td>
+<td>Agent Sessions panel with Recent Chats list and activity log.</td>
+</tr>
+<tr>
+<td><code>shots/<wbr>raw/<wbr>gemini-android-studio-3.png</code></td>
+<td>Gemini in Android Studio</td>
+<td><a class="url" href="https://developer.android.com/studio/gemini/agent-mode">https:/<wbr>/<wbr>developer.<wbr>android.<wbr>com/<wbr>studio/<wbr>gemini/<wbr>agent-mode</a></td>
+<td><span class="nw">2026-12-02</span></td>
+<td>Agent fixing build errors; Gradle output log shows build finished.</td>
+</tr>
+<tr>
+<td><code>shots/<wbr>raw/<wbr>gemini-android-studio-5.png</code></td>
+<td>Gemini in Android Studio</td>
+<td><a class="url" href="https://developer.android.com/studio/gemini/use-a-local-model">https:/<wbr>/<wbr>developer.<wbr>android.<wbr>com/<wbr>studio/<wbr>gemini/<wbr>use-a-local-model</a></td>
+<td><span class="nw">2026-12-02</span></td>
+<td>Model picker: Google AI Studio, Ollama, LM Studio models.</td>
+</tr>
+<tr>
+<td><code>shots/<wbr>raw/<wbr>gemini-android-studio-6.webp</code></td>
+<td>Gemini in Android Studio</td>
+<td><a class="url" href="https://developer.android.com/blog/posts/ai-agents-android-studio-integration">https:/<wbr>/<wbr>developer.<wbr>android.<wbr>com/<wbr>blog/<wbr>posts/<wbr>ai-agents-android-studio-integration</a></td>
+<td><span class="nw">2026-12-02</span></td>
+<td>IDE with Changes list (Keep All/Revert All), model selector and token counter.</td>
+</tr>
+<tr>
+<td><code>shots/<wbr>raw/<wbr>gemini-android-studio-7.png</code></td>
+<td>Gemini in Android Studio</td>
+<td><a class="url" href="https://developer.android.com/studio/preview/features">https:/<wbr>/<wbr>developer.<wbr>android.<wbr>com/<wbr>studio/<wbr>preview/<wbr>features</a></td>
+<td><span class="nw">2026-12-02</span></td>
+<td>Settings &gt; Tools &gt; AI &gt; Model Providers, Model Assignment (Fast vs Thinking).</td>
+</tr>
+<tr>
+<td><code>shots/<wbr>raw/<wbr>jetbrains-ai-junie-1.png</code></td>
+<td>JetBrains AI Assistant / Junie</td>
+<td><a class="url" href="https://www.jetbrains.com/help/ai-assistant/junie-agent.html">https://www.<wbr>jetbrains.<wbr>com/<wbr>help/<wbr>ai-assistant/<wbr>junie-agent.<wbr>html</a></td>
+<td><span class="nw">2026-12-02</span></td>
+<td>Chat with a refactoring plan beside a side-by-side diff of OwnerController.java (spring-petclinic, 12 differences).</td>
+</tr>
+<tr>
+<td><code>shots/<wbr>raw/<wbr>jetbrains-ai-junie-2.png</code></td>
+<td>JetBrains AI Assistant / Junie</td>
+<td><a class="url" href="https://www.jetbrains.com/help/ai-assistant/junie-agent.html">https://www.<wbr>jetbrains.<wbr>com/<wbr>help/<wbr>ai-assistant/<wbr>junie-agent.<wbr>html</a></td>
+<td><span class="nw">2026-12-02</span></td>
+<td>Agent picker: Chat, Junie, Claude Agent, Codex, GitHub Copilot, 'Install From ACP Registry...'.</td>
+</tr>
+<tr>
+<td><code>shots/<wbr>raw/<wbr>jetbrains-ai-junie-3.png</code></td>
+<td>JetBrains AI Assistant / Junie</td>
+<td><a class="url" href="https://www.jetbrains.com/help/ai-assistant/junie-agent.html">https://www.<wbr>jetbrains.<wbr>com/<wbr>help/<wbr>ai-assistant/<wbr>junie-agent.<wbr>html</a></td>
+<td><span class="nw">2026-12-02</span></td>
+<td>AI Assistant chat answering 'What is this project about?' for Spring PetClinic, the user attached 1 file; the assistant added 5 files as context (listed).</td>
+</tr>
+<tr>
+<td><code>shots/<wbr>raw/<wbr>jetbrains-ai-junie-4.png</code></td>
+<td>JetBrains AI Assistant / Junie</td>
+<td><a class="url" href="https://www.jetbrains.com/help/ai-assistant/junie-agent.html">https://www.<wbr>jetbrains.<wbr>com/<wbr>help/<wbr>ai-assistant/<wbr>junie-agent.<wbr>html</a></td>
+<td><span class="nw">2026-12-02</span></td>
+<td>Junie input with Mode menu (Default/<wbr>Plan/<wbr>Goal), model Gemini 3.7 Flash, effort.</td>
+</tr>
+<tr>
+<td><code>shots/<wbr>raw/<wbr>jetbrains-ai-junie-6.png</code></td>
+<td>JetBrains AI Assistant / Junie</td>
+<td><a class="url" href="https://junie.jetbrains.com/docs/junie-cli.html">https://junie.<wbr>jetbrains.<wbr>com/<wbr>docs/<wbr>junie-cli.<wbr>html</a></td>
+<td><span class="nw">2026-12-02</span></td>
+<td>Junie CLI terminal Code Review with Accept all/selected.</td>
+</tr>
+<tr>
+<td><code>shots/<wbr>raw/<wbr>jetbrains-ai-junie-7.png</code></td>
+<td>JetBrains AI Assistant / Junie (Air)</td>
+<td><a class="url" href="https://www.jetbrains.com/air/ides/">https://www.<wbr>jetbrains.<wbr>com/<wbr>air/<wbr>ides/<wbr></a></td>
+<td><span class="nw">2026-12-02</span></td>
+<td>JetBrains Air-style Agent sessions list + agent chat with changed-files card (possibly staged data; not a KMP project).</td>
+</tr>
+<tr>
+<td><code>shots/<wbr>raw/<wbr>xcode-intelligence-2.jpg</code></td>
+<td>Apple Xcode intelligence</td>
+<td><a class="url" href="https://www.apple.com/newsroom/2026/02/xcode-26-point-3-unlocks-the-power-of-agentic-coding/">https://www.<wbr>apple.<wbr>com/<wbr>newsroom/<wbr>2026/<wbr>02/<wbr>xcode-26-point-3-unlocks-the-power-of-agentic-coding/<wbr><wbr></a></td>
+<td><span class="nw">2026-12-02</span></td>
+<td>Xcode 26.3: Codex chat ('Message Codex') adding a weather feature to Landmarks, code editor, SwiftUI canvas on iPhone 17 Pro, Build Succeeded.</td>
+</tr>
+<tr>
+<td><code>shots/<wbr>raw/<wbr>xcode-intelligence-3.jpg</code></td>
+<td>Apple Xcode intelligence</td>
+<td><a class="url" href="https://www.apple.com/newsroom/2026/02/xcode-26-point-3-unlocks-the-power-of-agentic-coding/">https://www.<wbr>apple.<wbr>com/<wbr>newsroom/<wbr>2026/<wbr>02/<wbr>xcode-26-point-3-unlocks-the-power-of-agentic-coding/<wbr><wbr></a></td>
+<td><span class="nw">2026-12-02</span></td>
+<td>Xcode Codex chat adding a feature, preview shown, Build Succeeded.</td>
+</tr>
+<tr>
+<td><code>shots/<wbr>raw/<wbr>xcode-intelligence-4.png</code></td>
+<td>Apple Xcode intelligence</td>
+<td><a class="url" href="https://developer.apple.com/documentation/xcode/writing-code-with-intelligence-in-xcode">https:/<wbr>/<wbr>developer.<wbr>apple.<wbr>com/<wbr>documentation/<wbr>xcode/<wbr>writing-code-with-intelligence-in-xcode</a></td>
+<td><span class="nw">2026-12-02</span></td>
+<td>Xcode 27 conversation window: conversation sidebar, transcript, artifacts pane with diff, model picker.</td>
+</tr>
+<tr>
+<td><code>shots/<wbr>raw/<wbr>xcode-intelligence-5.png</code></td>
+<td>Apple Xcode intelligence</td>
+<td><a class="url" href="https://developer.apple.com/documentation/xcode/setting-up-coding-intelligence">https:/<wbr>/<wbr>developer.<wbr>apple.<wbr>com/<wbr>documentation/<wbr>xcode/<wbr>setting-up-coding-intelligence</a></td>
+<td><span class="nw">2026-12-02</span></td>
+<td>Settings &gt; Intelligence: Claude Agent, Codex, Antigravity, MCP external-agent toggle, chat providers.</td>
+</tr>
+<tr>
+<td><code>shots/<wbr>raw/<wbr>xcode-intelligence-6.png</code></td>
+<td>Apple Xcode intelligence</td>
+<td><a class="url" href="https://developer.apple.com/documentation/xcode/setting-up-coding-intelligence">https:/<wbr>/<wbr>developer.<wbr>apple.<wbr>com/<wbr>documentation/<wbr>xcode/<wbr>setting-up-coding-intelligence</a></td>
+<td><span class="nw">2026-12-02</span></td>
+<td>Add an ACP Agent dialog (name, executable, interpreter).</td>
+</tr>
+<tr>
+<td><code>shots/<wbr>raw/<wbr>github-copilot-1.png</code></td>
+<td>GitHub Copilot for Xcode</td>
+<td><a class="url" href="https://github.com/github/CopilotForXcode">https:/<wbr>/<wbr>github.<wbr>com/<wbr>github/<wbr>CopilotForXcode</a></td>
+<td><span class="nw">2026-12-02</span></td>
+<td>Frame of Copilot Agent mode chat in Xcode.</td>
+</tr>
+<tr>
+<td><code>shots/<wbr>raw/<wbr>alex-sidebar-1.png</code></td>
+<td>Alex Sidebar</td>
+<td><a class="url" href="https://www.alexcodes.app/">https://www.<wbr>alexcodes.<wbr>app/<wbr></a></td>
+<td><span class="nw">2026-12-02</span></td>
+<td>Alex settings: OpenRouter key, custom OpenAI-compatible models (Ollama), base models.</td>
+</tr>
+<tr>
+<td><code>shots/<wbr>raw/<wbr>alex-sidebar-2.png</code></td>
+<td>Alex Sidebar</td>
+<td><a class="url" href="https://www.alexcodes.app/">https://www.<wbr>alexcodes.<wbr>app/<wbr></a></td>
+<td><span class="nw">2026-12-02</span></td>
+<td>Alex chat: web search + SPM package add tool calls, Restore Checkpoint.</td>
+</tr>
+<tr>
+<td><code>shots/<wbr>raw/<wbr>kmp-tooling-1.png</code></td>
+<td>JetBrains Kotlin Toolchain (Amper) in IDE</td>
+<td><a class="url" href="https://blog.jetbrains.com/kotlin/">https://blog.<wbr>jetbrains.<wbr>com/<wbr>kotlin/<wbr></a></td>
+<td><span class="nw">2026-12-02</span></td>
+<td>JetBrains IDE editing Amper module.yaml with template error popup; New Session button visible.</td>
+</tr>
+<tr>
+<td><code>shots/<wbr>raw/<wbr>claude-desktop-1.webp</code></td>
+<td>Claude Code</td>
+<td><a class="url" href="https://claude.com/product/claude-code">https:/<wbr>/<wbr>claude.<wbr>com/<wbr>product/<wbr>claude-code</a></td>
+<td><span class="nw">2026-12-02</span></td>
+<td>Claude Code session view with prompt, Read/Write tool timeline, green code diff preview, "Ask before editing" mode chip and stop button (marketing crop of the web/desktop client).</td>
+</tr>
+<tr>
+<td><code>shots/<wbr>raw/<wbr>claude-desktop-2.webp</code></td>
+<td>Claude Code</td>
+<td><a class="url" href="https://claude.com/product/claude-code">https:/<wbr>/<wbr>claude.<wbr>com/<wbr>product/<wbr>claude-code</a></td>
+<td><span class="nw">2026-12-02</span></td>
+<td>Claude Code new-session screen: prompt box, GitHub repo selector and open branch-search dropdown over a sessions list (cropped marketing image).</td>
+</tr>
+<tr>
+<td><code>shots/<wbr>raw/<wbr>codex-1.webp</code></td>
+<td>Codex app</td>
+<td><a class="url" href="https://developers.openai.com/codex/changelog">https:/<wbr>/<wbr>developers.<wbr>openai.<wbr>com/<wbr>codex/<wbr>changelog</a></td>
+<td><span class="nw">2026-12-02</span></td>
+<td>Codex desktop app start screen: left sidebar (pinned, projects, chats), Commit/<wbr>diff-stats toolbar, composer with permissions, model, reasoning and branch selectors.</td>
+</tr>
+<tr>
+<td><code>shots/<wbr>raw/<wbr>codex-2.webp</code></td>
+<td>Codex app</td>
+<td><a class="url" href="https://developers.openai.com/codex/changelog">https:/<wbr>/<wbr>developers.<wbr>openai.<wbr>com/<wbr>codex/<wbr>changelog</a></td>
+<td><span class="nw">2026-12-02</span></td>
+<td>Codex app with thread pane (diff summary, composer, model picker) beside an in-app browser previewing the built page.</td>
+</tr>
+<tr>
+<td><code>shots/<wbr>raw/<wbr>codex-3.webp</code></td>
+<td>Codex IDE extension</td>
+<td><a class="url" href="https://developers.openai.com/codex/ide">https:/<wbr>/<wbr>developers.<wbr>openai.<wbr>com/<wbr>codex/<wbr>ide</a></td>
+<td><span class="nw">2026-12-02</span></td>
+<td>Codex in a VS Code-like IDE: activity bar, Codex Diff editor, right chat/task panel with Edited-files summary, Undo/Review and follow-up box.</td>
+</tr>
+<tr>
+<td><code>shots/<wbr>raw/<wbr>cursor-1.png</code></td>
+<td>Cursor</td>
+<td><a class="url" href="https://cursor.com/changelog/3-1">https:/<wbr>/<wbr>cursor.<wbr>com/<wbr>changelog/<wbr>3-1</a></td>
+<td><span class="nw">2026-12-02</span></td>
+<td>Cursor editor with project search/replace panel on the left and Markdown editor on the right.</td>
+</tr>
+<tr>
+<td><code>shots/<wbr>raw/<wbr>cursor-2.png</code></td>
+<td>Cursor</td>
+<td><a class="url" href="https://cursor.com/docs/agent/agents-window">https:/<wbr>/<wbr>cursor.<wbr>com/<wbr>docs/<wbr>agent/<wbr>agents-window</a></td>
+<td><span class="nw">2026-12-02</span></td>
+<td>Cursor on macOS: agent chat panel (Agent/<wbr>Composer 2 input) left, editor right, "&gt;agents" command palette overlay listing agent commands.</td>
+</tr>
+<tr>
+<td><code>shots/<wbr>raw/<wbr>cursor-3.png</code></td>
+<td>Cursor</td>
+<td><a class="url" href="https://cursor.com/docs/agent/agents-window">https:/<wbr>/<wbr>cursor.<wbr>com/<wbr>docs/<wbr>agent/<wbr>agents-window</a></td>
+<td><span class="nw">2026-12-02</span></td>
+<td>Cursor Agents window: agent conversation/<wbr>summary with follow-up input beside the source editor.</td>
+</tr>
+<tr>
+<td><code>shots/<wbr>raw/<wbr>cursor-4.png</code></td>
+<td>Cursor</td>
+<td><a class="url" href="https://cursor.com/docs/agent/agents-window">https:/<wbr>/<wbr>cursor.<wbr>com/<wbr>docs/<wbr>agent/<wbr>agents-window</a></td>
+<td><span class="nw">2026-12-02</span></td>
+<td>Cursor Agents window with agent thread, PR/diff view and command palette offering Open Editor Window / New agent.</td>
+</tr>
+<tr>
+<td><code>shots/<wbr>raw/<wbr>conductor-1.webp</code></td>
+<td>Conductor</td>
+<td><a class="url" href="https://www.conductor.build/">https://www.<wbr>conductor.<wbr>build/<wbr></a></td>
+<td><span class="nw">2026-12-02</span></td>
+<td>Conductor Mac app: workspace sidebar, agent chat with tabs, PR panel with Changes list and Run/Terminal area.</td>
+</tr>
+<tr>
+<td><code>shots/<wbr>raw/<wbr>conductor-2.webp</code></td>
+<td>Conductor</td>
+<td><a class="url" href="https://www.conductor.build/">https://www.<wbr>conductor.<wbr>build/<wbr></a></td>
+<td><span class="nw">2026-12-02</span></td>
+<td>Conductor light theme: pinned and per-workspace list, chat thread with tool-call collapses and changed-file chips, right PR panel (Ready to merge, Merge button, Changes 74, Checks, Review) and Run pane.</td>
+</tr>
+<tr>
+<td><code>shots/<wbr>raw/<wbr>coucou-1.png</code></td>
+<td>Coucou</td>
+<td><a class="url" href="https://github.com/Louis-CFM/coucou/blob/main/docs/media/hub-dictation.png">https:/<wbr>/<wbr>github.<wbr>com/<wbr>Louis-CFM/<wbr>coucou/<wbr>blob/<wbr>main/<wbr>docs/<wbr>media/<wbr>hub-dictation.<wbr>png</a> (local clone: docs/<wbr>media/<wbr>hub-dictation.png)</td>
+<td><span class="nw">2026-12-02</span></td>
+<td>Coucou macOS window: Flow/Notch sidebar, hero banner, dictation history, stats and Notetaker cards.</td>
+</tr>
+<tr>
+<td><code>shots/<wbr>raw/<wbr>coucou-2.png</code></td>
+<td>Coucou</td>
+<td>local clone docs/<wbr>media/<wbr>chat.png</td>
+<td><span class="nw">2026-12-02</span></td>
+<td>Coucou notch overlay chat: Claude conversation card with mascot and Continue input.</td>
+</tr>
+<tr>
+<td><code>shots/<wbr>raw/<wbr>coucou-3.png</code></td>
+<td>Coucou</td>
+<td>local clone docs/<wbr>media/<wbr>claude-code.png</td>
+<td><span class="nw">2026-12-02</span></td>
+<td>Coucou notch overlay tracking a Claude Code session: agent status checklist (Read/<wbr>Edit/<wbr>Bash/<wbr>Done) beside live diff of src/<wbr>invoice.ts.</td>
+</tr>
+<tr>
+<td><code>shots/<wbr>raw/<wbr>coucou-4.png</code></td>
+<td>Coucou</td>
+<td>local clone design/<wbr>captures/<wbr>04_approval.png</td>
+<td><span class="nw">2026-12-02</span></td>
+<td>Coucou notch approval card: Claude Code wants to run a command, Refuser / Toujours autoriser / Autoriser with key hints and other session avatars.</td>
+</tr>
+<tr>
+<td><code>shots/<wbr>raw/<wbr>zed-1.webp</code></td>
+<td>Zed</td>
+<td><a class="url" href="https://zed.dev/blog/acp-registry">https://zed.<wbr>dev/<wbr>blog/<wbr>acp-registry</a></td>
+<td><span class="nw">2026-12-02</span></td>
+<td>Zed ACP Registry tab with agent cards and command palette query "acp".</td>
+</tr>
+<tr>
+<td><code>shots/<wbr>raw/<wbr>zed-2.webp</code></td>
+<td>Zed</td>
+<td><a class="url" href="https://zed.dev/agentic">https://zed.<wbr>dev/<wbr>agentic</a></td>
+<td><span class="nw">2026-12-02</span></td>
+<td>Zed AI settings: Ollama provider configuration with API URL field.</td>
+</tr>
+<tr>
+<td><code>shots/<wbr>raw/<wbr>zed-3.webp</code></td>
+<td>Zed</td>
+<td><a class="url" href="https://zed.dev/agentic">https://zed.<wbr>dev/<wbr>agentic</a></td>
+<td><span class="nw">2026-12-02</span></td>
+<td>Zed agent panel model-selector dropdown (search, Zed provider group, Configure) over blurred diff editor and recent threads.</td>
+</tr>
+<tr>
+<td><code>shots/<wbr>raw/<wbr>kiro-1.png</code></td>
+<td>Kiro</td>
+<td><a class="url" href="https://kiro.dev/autonomous-agent/">https://kiro.<wbr>dev/<wbr>autonomous-agent/<wbr><wbr></a></td>
+<td><span class="nw">2026-12-02</span></td>
+<td>Kiro session UI: sessions sidebar, conversation with PR table and tool rows, credits/<wbr>elapsed footer, prompt box with repo chips and Auto selector.</td>
+</tr>
+<tr>
+<td><code>shots/<wbr>raw/<wbr>windsurf-1.png</code></td>
+<td>Windsurf / Devin Desktop</td>
+<td><a class="url" href="https://windsurf.com">https:/<wbr>/<wbr>windsurf.<wbr>com</a> (redirects to devin.ai)</td>
+<td><span class="nw">2026-12-02</span></td>
+<td>Devin Desktop (Cognition, successor branding of Windsurf) window: Agent/Editor toggle, Spaces and sessions sidebar, Sessions Board with Running column (promo banner crop).</td>
+</tr>
+<tr>
+<td><code>shots/<wbr>raw/<wbr>warp-1.png</code></td>
+<td>Warp</td>
+<td><a class="url" href="https://github.com/warpdotdev/warp">https:/<wbr>/<wbr>github.<wbr>com/<wbr>warpdotdev/<wbr>warp</a></td>
+<td><span class="nw">2026-12-02</span></td>
+<td>Warp split panes: agent debugging output left, plan and green code diff with Cancel/<wbr>Refine/<wbr>Edit/<wbr>Apply Changes right (README banner).</td>
+</tr>
+<tr>
+<td><code>shots/<wbr>raw/<wbr>continue-1.png</code></td>
+<td>Continue</td>
+<td><a class="url" href="https://github.com/continuedev/continue">https:/<wbr>/<wbr>github.<wbr>com/<wbr>continuedev/<wbr>continue</a></td>
+<td><span class="nw">2026-12-02</span></td>
+<td>Continue panel in VS Code-style editor showing tool-permission prompt (Cancel / Continue).</td>
+</tr>
+<tr>
+<td><code>shots/<wbr>raw/<wbr>continue-2.png</code></td>
+<td>Continue</td>
+<td><a class="url" href="https://github.com/continuedev/continue">https:/<wbr>/<wbr>github.<wbr>com/<wbr>continuedev/<wbr>continue</a></td>
+<td><span class="nw">2026-12-02</span></td>
+<td>Continue chat panel with agent response, mode/model dropdowns and @ context button.</td>
+</tr>
+<tr>
+<td><code>shots/<wbr>raw/<wbr>cline-1.png</code></td>
+<td>Cline</td>
+<td><a class="url" href="https://github.com/cline/cline">https:/<wbr>/<wbr>github.<wbr>com/<wbr>cline/<wbr>cline</a></td>
+<td><span class="nw">2026-12-02</span></td>
+<td>Cline desktop app: sessions sidebar, chat with collapsed tool calls and command output, composer with billing/<wbr>model/<wbr>effort and branch indicator.</td>
+</tr>
+<tr>
+<td><code>shots/<wbr>raw/<wbr>cline-2.png</code></td>
+<td>Cline</td>
+<td><a class="url" href="https://github.com/cline/cline">https:/<wbr>/<wbr>github.<wbr>com/<wbr>cline/<wbr>cline</a></td>
+<td><span class="nw">2026-12-02</span></td>
+<td>Cline desktop Marketplace: Skills/<wbr>MCP/<wbr>Plugins tabs, category chips and verified list.</td>
+</tr>
+<tr>
+<td><code>shots/<wbr>raw/<wbr>paperclip-1.png</code></td>
+<td>Paperclip</td>
+<td><a class="url" href="https://github.com/paperclipai/paperclip">https:/<wbr>/<wbr>github.<wbr>com/<wbr>paperclipai/<wbr>paperclip</a></td>
+<td><span class="nw">2026-12-02</span></td>
+<td>Paperclip issue detail with worktree banner, company rail, nav, planning-mode reply composer and Properties panel.</td>
+</tr>
+<tr>
+<td><code>shots/<wbr>raw/<wbr>paperclip-2.png</code></td>
+<td>Paperclip</td>
+<td><a class="url" href="https://github.com/paperclipai/paperclip">https:/<wbr>/<wbr>github.<wbr>com/<wbr>paperclipai/<wbr>paperclip</a></td>
+<td><span class="nw">2026-12-02</span></td>
+<td>Paperclip MCP gateway detail: summary cards for On/<wbr>Apps/<wbr>Tokens/<wbr>Health and Who-can-use-it permissions card.</td>
+</tr>
+<tr>
+<td><code>shots/<wbr>raw/<wbr>openbot-1.webp</code></td>
+<td>OpenBot</td>
+<td><a class="url" href="https://openbot.run">https:/<wbr>/<wbr>openbot.<wbr>run</a></td>
+<td><span class="nw">2026-12-02</span></td>
+<td>OpenBot multi-agent chat: workspace rail, conversation list (Launch room, Chief, Research, Builder) and delegated thread with file attachment.</td>
+</tr>
+<tr>
+<td><code>shots/<wbr>raw/<wbr>librechat-1.png</code></td>
+<td>LibreChat</td>
+<td><a class="url" href="https://www.librechat.ai/">https://www.<wbr>librechat.<wbr>ai/<wbr></a></td>
+<td><span class="nw">2026-12-02</span></td>
+<td>LibreChat v0.8.8 dark: icon rail, Projects/<wbr>Pinned/<wbr>Chats sidebar, endpoint selector, composer.</td>
+</tr>
+<tr>
+<td><code>shots/<wbr>raw/<wbr>owui-1.png</code></td>
+<td>Open WebUI</td>
+<td><a class="url" href="https://docs.openwebui.com/">https://docs.<wbr>openwebui.<wbr>com/<wbr></a></td>
+<td><span class="nw">2026-12-02</span></td>
+<td>Open WebUI with sidebar (models, notes, channels, folders, chats) and a tabbed in-app web preview of a Revenue Dashboard.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="appendix-c-evidence-files">Appendix C. Evidence files</h2>
+<p>All paths are relative to <code>v2/</code>. Nothing here was edited after the report was assembled.</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Folder</th>
+<th>Files</th>
+<th>What they hold</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>audit/<wbr></code></td>
+<td><code class="nw">chat.md</code>, <code class="nw">business-cost.md</code>, <code class="nw">ide-devices.md</code>, <code>design-genui-synthesis.md</code></td>
+<td>The four critical audits of v1, with ADR verdicts, recomputed arithmetic, test and mutation runs</td>
+</tr>
+<tr>
+<td><code>verify/<wbr></code></td>
+<td><code class="nw">claims.md</code>, <code class="nw">pricing-landscape.md</code>, <code class="nw">terms.md</code></td>
+<td>Live re-checks of v1 claims, every price used in section 8, and the provider terms behind ADR 0013</td>
+</tr>
+<tr>
+<td><code>market/<wbr></code></td>
+<td>one file per product, <code class="nw">kmp-market.md</code>, <code class="nw">pains.md</code>, <code class="nw">index-b1.md</code>, <code class="nw">index-b2.md</code></td>
+<td>Product profiles, KMP adoption figures, the developer pains sample with quotes</td>
+</tr>
+<tr>
+<td><code>teardown/<wbr></code></td>
+<td><code class="nw">notes-b1.md</code>, <code class="nw">notes-b2.md</code></td>
+<td>Per-image vision notes: what is visible, what to copy, what to avoid</td>
+</tr>
+<tr>
+<td><code>shots/<wbr></code></td>
+<td><code>web/<wbr></code> (51 reduced screenshots), <code>annotated/<wbr></code> (10 figures), <code>raw/<wbr>index-b1.json</code>, <code>raw/<wbr>index-b2.json</code> (page and image URLs), <code>runtime/<wbr></code></td>
+<td>Screenshots (c) their owners, reproduced at reduced size for commentary</td>
+</tr>
+<tr>
+<td><code>runtime/<wbr></code></td>
+<td><code class="nw">measure_android.py</code>, <code class="nw">measure_android_2.py</code>, <code class="nw">run_loop.sh</code>, <code class="nw">mac-validate.sh</code>, <code class="nw">mutate.sh</code>, <code>android-measurements.md</code>, <code class="nw">*.json</code>, <code class="nw">run-loop.txt</code></td>
+<td>Scripts and raw results of section 9; the Mac script for Appendix A M1-M4</td>
+</tr>
+<tr>
+<td><code>sections/<wbr></code></td>
+<td><code class="nw">01-summary.md</code> to <code class="nw">13-errata.md</code>, appendices</td>
+<td>The sources of this report; <code class="nw">assemble.py</code> joins them</td>
+</tr>
+<tr>
+<td><code class="nw">estimate.json</code></td>
+<td></td>
+<td>Inputs and outputs of the four-layer estimate in section 11.3</td>
+</tr>
+</tbody>
+</table></div></article></div></main></div><footer class="foot"><span class="sig">Worked out on 2026-12-02 and audited the same day. Swap <code>research-brief.md</code> and the same harness studies another topic.</span><a href="report-v2.html">Report</a><a href="resumo.html" hreflang="pt-BR"><span lang="pt-BR">Resumo</span></a><a href="mockup.html">Prototype</a><a href="https://github.com/lomartins/agent-studio">Repository</a></footer><script>
+(()=>{const links=[...document.querySelectorAll('.toc a[href^="#"]')];if(!links.length||!('IntersectionObserver' in window))return;
+const map=new Map(links.map(a=>[decodeURIComponent(a.hash.slice(1)),a]));let cur=null;
+const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){const a=map.get(e.target.id);if(a&&a!==cur){cur&&cur.classList.remove('on');a.classList.add('on');cur=a}}})},{rootMargin:'-80px 0px -70% 0px'});
+map.forEach((a,id)=>{const h=document.getElementById(id);h&&io.observe(h)})})();
+</script></body></html>

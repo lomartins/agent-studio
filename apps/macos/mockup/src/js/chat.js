@@ -1,0 +1,346 @@
+"use strict";
+/* chat: session state, sidebar (search, pinned and archived chats, row menus), transcript (turns without avatars,
+   reasoning disclosure, tool rows, message actions), composer (model, permission and branch menus; envelope),
+   replies, runs. Files moved to the inspector (F7). */
+const P = loadPrefs();
+const S = {cur: "t16", view: "chat", rtab: "changes", page: null, code: {tabs: [], cur: null, tid: null, line: 0},
+  dev: {ios: "ip15p", android: "px8"}, devPlat: "android", rules: RULES.map(r => Object.assign({}, r)),
+  skills: SKILLS.map(s => Object.assign({}, s)), mcps: MCPS.map(s => Object.assign({}, s)), plugins: PLUGINS.map(s => Object.assign({}, s)),
+  aps: JSON.parse(JSON.stringify(APS)), chg: {}, ckpt: {}, restored: {}, threads: JSON.parse(JSON.stringify(TH)), live: null, queue: [],
+  mood: "idle", perm: "ask", mpane: "main", insp: false, open: {}, emptyList: false, job: null, fav: false, day: 0, screen: "app",
+  q: "", atab: "instructions", bot: BOTS[0].id, branch: "main", target: "both", filter: "", tasks: {}, taskLog: null, web: {h: ["/"], i: 0}, renaming: null};
+S.aps.ap17.deadline = Date.now() + model("Codex").hook * 1000;
+const thread = id => S.threads.find(x => x.id === id);
+const title = th => th.title != null ? th.title : t(th.id + "_title");
+const BADGE = {running: "clock", input: "chat", approval: "shield", done: "check", answered: "check", stopped: "stop", new: "plus"};
+const badge = st => `<span class="badge ${st}">${icon(BADGE[st] || "info", "s")}${t("b_" + st)}</span>`;
+function threadSpend(th) {
+  let c = 0, metered = model(th.model).g === "api" && model(th.model).p;
+  th.turns.forEach(x => { if (x.foot && metered) c += costOf(th.model, x.foot.tok); });
+  return metered ? c : null;
+}
+
+/* ---------- sidebar: search field and chat list ---------- */
+function threadText(th) {
+  const parts = [title(th)];
+  th.turns.forEach(x => {
+    if (x.text != null) parts.push(x.text); else if (x.u) parts.push(t(x.u));
+    if (x.a) parts.push(t(x.a));
+    if (x.html) parts.push(x.html.replace(/<[^>]+>/g, " "));
+    if (x.tools) x.tools.forEach(r => parts.push(r[1]));
+  });
+  return parts.join(" \n ").replace(/[`*]/g, "");
+}
+function renderSide() {
+  const el = $("#side");
+  el.innerHTML = `<div class="side-h"><h2>${t("chats")}</h2><button class="btn sm newchat" data-act="newchat" data-tip="${esc(t("newChat"))}">${icon("plus", "s")}${t("newChat")}</button></div>
+    <div class="search" role="search"><label class="sr" for="q">${t("searchChats")}</label>${icon("search", "s")}<input id="q" type="search" placeholder="${esc(t("searchPh"))}" value="${esc(S.q)}" autocomplete="off" spellcheck="false"><kbd class="kbd" aria-hidden="true">/</kbd></div>
+    <div id="chatlist" class="chatlist"></div>`;
+  renderChatList();
+}
+function renderChatList() {
+  const box = $("#chatlist"); if (!box) return;
+  const q = S.q.trim();
+  const live = S.emptyList ? [] : S.threads.filter(th => !th.archived);
+  const hits = q ? live.filter(th => findIn(threadText(th), q) >= 0) : live;
+  const arch = S.emptyList ? [] : S.threads.filter(th => th.archived && (!q || findIn(threadText(th), q) >= 0));
+  const row = th => {
+    const sp = threadSpend(th), ti = title(th);
+    const snip = q && findIn(ti, q) < 0 ? snippet(threadText(th), q) : "";
+    const cur = th.id === S.cur;
+    const body = S.renaming === th.id
+      ? `<input class="ren" id="ren" value="${esc(ti)}" aria-label="${esc(t("renameChat"))}">`
+      : `<button class="chat" data-act="thread" data-id="${th.id}" ${cur ? 'aria-current="true"' : ""}><span class="tt">${th.pinned ? icon("pin", "s pin") : ""}${q ? markText(ti, q) : esc(ti)}</span><span class="when">${th.when}</span>
+        <span class="sub">${badge(th.st)}<span class="mdl">${esc(th.model)}</span>${sp != null ? `<span class="cst">${usd(sp)}</span>` : model(th.model).g === "acp" ? `<span class="cst na" data-tip="${esc(t("notMetered"))}"><span aria-hidden="true">-</span><span class="sr">${t("notMetered")}</span></span>` : ""}</span>${snip ? `<span class="snip">${snip}</span>` : ""}</button>`;
+    return `<li class="crow${cur ? " cur" : ""}">${body}<button class="more" data-menu="chat" data-id="${th.id}" aria-haspopup="menu" aria-expanded="false" aria-label="${esc(t("chatActions", {n: ti}))}" data-tip="${esc(t("moreActions"))}">${icon("more", "s")}</button></li>`;
+  };
+  const pinned = hits.filter(th => th.pinned), rest = hits.filter(th => !th.pinned);
+  let html = "";
+  if (!live.length && !arch.length) html = `<div class="empty">${mascotSlot("md", "idle")}<b>${t("emptyTitle")}</b><p>${t("emptyBody")}</p><button class="btn primary sm" data-act="newchat">${icon("plus", "s")}${t("newChat")}</button></div>`;
+  else if (q && !hits.length && !arch.length) html = `<div class="empty">${icon("search")}<b>${md(t("noHits", {q}))}</b><p>${t("noHitsHelp")}</p><button class="btn sm" data-ui="clearq">${t("clearSearch")}</button></div>`;
+  else {
+    if (q) html += `<p class="hits" role="status">${t(hits.length === 1 ? "hitsN1" : "hitsN", {n: hits.length})}</p>`;
+    if (pinned.length) html += `<h3 class="grp">${t("pinnedChats")}</h3><ul class="chats" aria-label="${esc(t("pinnedChats"))}">${pinned.map(row).join("")}</ul>`;
+    if (rest.length) html += `${pinned.length ? `<h3 class="grp">${t("recentChats")}</h3>` : ""}<ul class="chats" id="chats" aria-label="${esc(t("chats"))}">${rest.map(row).join("")}</ul>`;
+    if (arch.length) html += `<details class="arch"${q ? " open" : ""}><summary>${icon("chev", "s chev")}${t("archivedN", {n: arch.length})}</summary><ul class="chats">${arch.map(row).join("")}</ul></details>`;
+  }
+  box.innerHTML = html;
+  // a title cut by the row width gets the whole title as its tooltip
+  $$(".chat .tt", box).forEach(e => { if (e.scrollWidth > e.clientWidth + 1) e.parentElement.dataset.tip = e.textContent; });
+  const ren = $("#ren");
+  if (ren) {
+    ren.focus(); ren.select();
+    const done = ok => { if (S.renaming == null) return; const th = thread(S.renaming), v = ren.value.trim(); S.renaming = null; if (ok && th && v) th.title = v; renderChatList(); if (th && S.cur === th.id) renderMain(); const b = $(`[data-act="thread"][data-id="${th ? th.id : ""}"]`); if (b) b.focus(); };
+    ren.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); done(true); } else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); done(false); } });
+    ren.addEventListener("blur", () => done(true));
+  }
+}
+function chatAction(id, act) {
+  const th = thread(id); if (!th) return;
+  const i = S.threads.indexOf(th);
+  if (act === "rename") { S.renaming = id; renderChatList(); return; }
+  if (act === "pin") { th.pinned = !th.pinned; toast(t(th.pinned ? "pinnedOk" : "unpinnedOk")); }
+  if (act === "dup") {
+    const c = JSON.parse(JSON.stringify(th)); c.id = "d" + Date.now(); c.title = t("copyOf", {n: title(th)}); c.pinned = false; c.archived = false; c.when = now();
+    S.threads.splice(i, 0, c); S.cur = c.id; toast(t("dupOk"));
+  }
+  if (act === "archive") {
+    th.archived = !th.archived;
+    if (th.archived && S.cur === id) { const nx = S.threads.find(x => !x.archived); S.cur = nx ? nx.id : null; }
+    toast(t(th.archived ? "archivedOk" : "unarchivedOk"));
+  }
+  if (act === "delete") {
+    S.threads.splice(i, 1);
+    if (S.cur === id) { const nx = S.threads.find(x => !x.archived); S.cur = nx ? nx.id : null; }
+    toastUndo(t("deletedOk", {n: title(th)}), () => { S.threads.splice(i, 0, th); S.cur = th.id; renderAll(); });
+  }
+  renderAll();
+}
+
+/* ---------- transcript (F5: no avatars, no names per message) ---------- */
+function agentName(th) { const m = model(th.model); return m.g === "acp" ? m.id : t("agentName"); }
+function paras(s) { return s.split(/\n\n/).map(p => `<p>${md(p)}</p>`).join(""); }
+function mact(i, kind) {
+  const b = (a, ic, lbl) => `<button data-mact="${a}" data-i="${i}" aria-label="${esc(lbl)}" data-tip="${esc(lbl)}">${icon(ic, "s")}</button>`;
+  return `<div class="mact" role="toolbar" aria-label="${esc(t("msgActions"))}">${b("copy", "copy", t("copy"))}${kind === "u" ? b("edit", "edit", t("editResend")) : b("retry", "refresh", t("retryTurn"))}<button data-menu="msg" data-i="${i}" aria-haspopup="menu" aria-expanded="false" aria-label="${esc(t("moreActions"))}" data-tip="${esc(t("moreActions"))}">${icon("more", "s")}</button></div>`;
+}
+function reasonBlock(turn) {
+  if (!turn.reason || P.reasoning === "hidden") return "";
+  const r = turn.reason;
+  return `<details class="reason"${P.reasoning === "expanded" ? " open" : ""}><summary>${icon("chev", "s chev")}${icon("sparkle", "s")}<span>${t("reasonSum", {s: r.s, tok: kTok(r.tok / 1000)})}</span></summary>
+    <div class="reason-b"><p class="reason-l">${t("reasonLabel")}</p>${paras(t(r.k))}</div></details>`;
+}
+function renderTurn(th, turn, i) {
+  if (turn.u || turn.text != null) {
+    const text = turn.text != null ? turn.text : t(turn.u);
+    const r = S.restored[th.id];
+    let ck = "";
+    if (turn.ckpt) {
+      if (S.ckpt[th.id] === i) {
+        const later = th.turns.slice(i).filter(x => x.chg).map(x => changeSet(x.chg).length).reduce((a, b) => a + b, 0);
+        ck = `<div class="ckpt"><div class="lost" role="group" aria-label="${esc(t("restoreTitle"))}"><b>${t("restoreTitle")}</b><ul><li>${t("lostMsgs", {n: th.turns.length - i})}</li>${later ? `<li>${t("lostFiles", {n: later})}</li>` : ""}<li>${t("lostKeep")}</li></ul>
+          <div class="actions"><button class="btn primary sm" data-act="restore" data-i="${i}">${t("restoreNow")}</button><button class="btn sm" data-act="ckcancel">${t("cancel")}</button></div></div></div>`;
+      } else if (r === i) ck = `<div class="ckpt">${icon("undo", "s")}<span>${t("restoredHere")}</span><button class="btn sm" data-act="unrestore">${t("undoRestore")}</button></div>`;
+      else ck = `<div class="ckpt">${icon("flag", "s")}<span>${t("checkpoint")}</span><button class="btn ghost sm" data-act="ckpt" data-i="${i}">${t("restoreHere")}</button></div>`;
+    }
+    return `<div class="turn u" data-i="${i}"><span class="sr">${esc(t("speaker", {who: t("you")}))}</span><div class="ub"><span class="pm" aria-hidden="true">›</span><div class="ut">${paras(text)}</div></div>
+      <div class="tfoot"><span>${turn.time || th.when}</span>${mact(i, "u")}</div>${ck}</div>`;
+  }
+  const parts = [reasonBlock(turn)];
+  if (turn.a) parts.push(paras(t(turn.a)));
+  if (turn.html) parts.push(turn.html);
+  if (turn.tools) parts.push(toolRows(turn.tools));
+  if (turn.plan) parts.push(steps(turn.plan));
+  if (turn.ap) parts.push(approvalCard(turn.ap));
+  if (turn.tests) parts.push(testsCard(turn.tests));
+  if (turn.chg) parts.push(changeCard(turn.chg));
+  if (turn.kdoc) parts.push(kdocCard(turn.kdoc));
+  if (turn.notidx) parts.push(notIdxCard(turn.notidx));
+  if (turn.findings) parts.push(`<section class="card">${turn.findings.map(([sv, k, sk]) => `<div class="finding"><span class="sev ${sv}">${t(sv === "mid" ? "sevMid" : "sevOk")}</span><span>${md(t(k))}</span><small>${md(t(sk))}</small></div>`).join("")}</section>`);
+  if (turn.help) parts.push(`<div class="chips">${THEMES.slice(0, 6).map(x => `<button class="chip" data-act="theme" data-v="${x}"><span class="swatch" style="background:${themeSwatch(x)}"></span>${esc(t("th_" + x))}</button>`).join("")}</div>
+    <div class="chips">${LANGS.map(l => `<button class="chip" data-act="lang" data-v="${l[0]}">${esc(l[1])}</button>`).join("")}<button class="chip" data-act="mascot">${t(P.mascot ? "mascotHide" : "mascotShow")}</button></div>`);
+  if (turn.steps10) parts.push(steps(["t10_s1", "t10_s2", "t10_s3", "t10_s4", "t10_s5"], ["ok", "ok", "ok", "stop", "q"]));
+  if (turn.stop) parts.push(`<section class="card fail-c"><div class="card-h">${icon("stop")}<b>${t("stopBudget")}</b></div><div class="card-b"><p>${md(t("stopBudgetBody", {spent: usd(costOf(th.model, turn.foot.tok)), cap: usd(P.budget, 2)}))}</p>
+    <p class="fix"><b>${t("doneSoFar")}</b></p><ul class="checks"><li>${icon("check", "s")}${tm("t10_d1")}</li><li>${icon("check", "s")}${tm("t10_d2")}</li><li>${icon("check", "s")}${tm("t10_d3")}</li></ul>
+    <div class="actions"><button class="btn" data-act="settings" data-sec="budget">${t("changeBudget")}</button></div></div></section>`);
+  if (turn.run) parts.push(runCard(turn.run, {run: turn.runData, live: turn.liveState, reveal: turn.reveal}));
+  if (turn.fail) parts.push(failCard());
+  if (turn.checks) parts.push(`<ul class="checks">${turn.checks.map(k => k[0] === "-" ? `<li class="na">${icon("info", "s")}<span>${md(t(k.slice(1)))}</span></li>` : `<li>${icon("check", "s")}<span>${md(t(k))}</span></li>`).join("")}</ul>`);
+  if (turn.review) parts.push(`<div class="actions"><button class="btn" data-act="review" data-t="${th.id}">${icon("eye", "s")}${t("reviewChanges")}</button></div>`);
+  if (turn.ask) parts.push(`<p class="ask">${tm(turn.ask)}</p><div class="chips"><button class="chip" data-act="ask" data-q="${esc(t("t15_r1"))}">${t("t15_r1")}</button><button class="chip" data-act="ask" data-q="${esc(t("t15_r2"))}">${t("t15_r2")}</button></div>`);
+  if (turn.typing) parts.push(`<div class="typing" role="status" aria-label="${esc(t("thinking"))}"><i></i><i></i><i></i><span>${t("thinking")}</span></div>`);
+  const meta = (turn.grounded ? grounded() : "") + applied(turn);
+  if (meta) parts.push(`<div class="tmeta">${meta}</div>`);
+  const who = `<span class="mdl">${icon("cpu", "s")}${esc(th.model)}</span><span>${turn.time || th.when}</span>`;
+  const f = turn.foot ? foot(th, turn.foot, who) : `<div class="foot">${who}</div>`;
+  return `<div class="turn a" data-i="${i}"><span class="sr">${esc(t("speaker", {who: agentName(th)}))}</span>${parts.join("")}${turn.typing ? "" : `<div class="tfoot">${f}${mact(i, "a")}</div>`}</div>`;
+}
+function renderChat() {
+  const th = thread(S.cur), main = $("#main");
+  if (!th) { main.innerHTML = emptyChat(); return; }
+  const r = S.restored[th.id];
+  const turns = th.turns.map((x, i) => (r != null && i > r) ? "" : renderTurn(th, x, i)).join("");
+  const seq = /^t\d+$/.test(th.id) ? "#" + th.id.slice(1) : "";
+  main.innerHTML = `<header class="conv-h"><h1>${esc(title(th))}</h1>${seq ? `<span class="seq">${seq}</span>` : ""}${badge(th.st)}<span class="end"><span class="meta${th.rounds ? " rnd" : ""}">${th.rounds ? t("roundsOf", {u: th.rounds[0], n: th.rounds[1]}) : esc(t("estSubShort"))}</span>
+      <button class="ibtn" data-menu="chat" data-id="${th.id}" data-from="head" aria-haspopup="menu" aria-expanded="false" aria-label="${esc(t("chatActions", {n: title(th)}))}" data-tip="${esc(t("chatMenuTip"))}">${icon("more")}</button></span></header>
+    <div class="tx" id="tx" aria-live="polite"><div class="tx-in">${th.turns.length ? turns : emptyThread()}</div></div>${composer()}`;
+  bindComposer();
+}
+function emptyThread() {
+  return `<div class="empty-c">${mascotSlot("lg", "idle")}<h2>${t("newTitle")}</h2><p>${t("newBody")}</p><div class="chips">${["sug1", "sug2", "sug3"].map(k => `<button class="chip" data-act="ask" data-q="${esc(t(k))}">${esc(t(k))}</button>`).join("")}</div></div>`;
+}
+function emptyChat() { return `<div class="page"><div class="empty-c">${mascotSlot("lg", "idle")}<h2>${t("emptyTitle")}</h2><p>${t("emptyBody")}</p><button class="btn primary" data-act="newchat">${icon("plus", "s")}${t("newChat")}</button></div></div>`; }
+function themeSwatch(id) { const m = THEME_CSS.match(new RegExp("\\[data-theme=" + id + "\\]\\{[^}]*--accent:(#[0-9A-Fa-f]{6})")); return m ? m[1] : "var(--ink-3)"; }
+
+/* ---------- composer + envelope (CostEnvelope) ---------- */
+/* context estimate: base prompt 12k, 0.1k per active instruction, 0.2k per enabled skill description (bodies load on demand) */
+function ctxK() { return 12 + S.rules.filter(r => r.on).length * 0.1 + S.skills.filter(s => s.on).length * 0.2; }
+function chatModel() { const th = thread(S.cur); return th && th.model ? th.model : P.model; }
+function envelope() {
+  const m = model(chatModel()), k = ctxK();
+  if (m.g === "acp") return {cls: "acp", block: false, html: `${icon("info", "s")}<span class="lbl">${t("estSub")}</span><span>${t("acpNote")}</span>${m.flags ? `<span class="basis">${md(t("acpFlags", {a: m.id, f: m.flags}))}</span>` : ""}`};
+  if (m.g === "local") return {cls: "acp", block: false, html: `${icon("monitor", "s")}<span class="lbl">${t("estLocal")}</span><span>${t("localNote", {a: m.vendor})}</span>`};
+  if (!m.p) return {cls: "block", block: true, html: `${icon("alert", "s")}<span class="lbl">${t("estNoPrice", {m: m.id})}</span><span class="basis">${t("estNoPriceHelp")}</span>`};
+  const per = (k * 1000 * (0.09 * m.p[0] + 0.91 * m.p[2]) + 700 * m.p[1]) / 1e6, cap = 80;
+  const lo = per * 3, li = per * 8, hiRaw = per * cap, hi = P.budgetOn ? Math.min(hiRaw, P.budget) : hiRaw;
+  const v = {m: m.id, k: kTok(k), n: cap};
+  return {cls: "", block: false, html: `${icon("coin", "s")}<span class="lbl">${t("estLabel")}</span>
+    <span>${t("estMin")} ${src("<b>" + usd(lo) + "</b>", "srcEnv", v)}</span><span>${t("likely")} ${src("<b>" + usd(li) + "</b>", "srcEnv", v)}</span><span>${t("estMax")} ${src("<b>" + usd(hi) + "</b>", "srcEnv", v)}</span>
+    <span>${P.budgetOn ? md(t("budgetStop", {b: usd(P.budget, 2)})) : `<b class="warn-t">${t("budgetOffWarn")}</b>`}</span>
+    <span class="basis">${md(t("estBasis", v))} ${t("estAssume")}</span>`};
+}
+const PERMS = ["ask", "listed", "plan"];
+function composer() {
+  const e = envelope(), running = !!S.live, m = model(chatModel());
+  const send = running
+    ? `<button class="btn" data-act="stop">${icon("stop", "s")}<span class="slbl">${t("stop")}</span></button><button class="btn primary" data-act="send" id="sendBtn">${icon("send", "s")}<span class="slbl">${t("queue")}</span></button>`
+    : `<button class="btn primary" data-act="send" id="sendBtn" ${e.block || !(S.draft || "").trim() ? "disabled" : ""} data-tip="${esc(e.block ? t("sendBlocked") : t("sendHint"))}">${icon("send", "s")}<span class="slbl">${t("send")}</span></button>`;
+  return `<div class="composer"><div class="composer-in">
+    <div class="env ${e.cls}" id="envelope" aria-live="polite">${e.html}</div>
+    <div class="cbox"><label class="sr" for="input">${t("inputLabel")}</label><textarea id="input" rows="2" placeholder="${esc(t(running ? "phQueue" : "phAsk"))}">${esc(S.draft || "")}</textarea>
+      <div class="strip" role="toolbar" aria-label="${esc(t("composerStrip"))}">
+        ${menuTrig("model", `${icon("cpu", "s")}<span class="lbl">${t("modelLbl")}</span><b>${esc(m.id)}</b>`, {id: "modelBtn", tip: t("modelPicker")})}
+        ${menuTrig("perm", `${icon("shield", "s")}<span class="lbl">${t("permLbl")}</span><b>${t("perm_" + S.perm)}</b>`, {tip: t("permHelp")})}
+        ${menuTrig("branch", `${icon("branch", "s")}<span class="lbl">${t("branchLbl")}</span><b>${esc(S.branch)}</b>`, {tip: t("branchHelp"), data: 'data-from="composer"'})}
+        <button class="sbtn" data-act="settings" data-sec="budget" data-tip="${esc(t("budgetTip"))}">${icon("coin", "s")}<span class="lbl keep">${t("budgetLbl")}</span><b>${P.budgetOn ? usd(P.budget, 2) : t("off")}</b></button>
+        <span class="grow"></span>${send}
+      </div></div>
+    <p class="hint"><span><kbd class="kbd">Enter</kbd> ${t("kSend")}</span><span><kbd class="kbd">Shift+Enter</kbd> ${t("kLine")}</span><span><kbd class="kbd">⌘/Ctrl+K</kbd> ${t("kPalette")}</span>${e.block ? `<span class="err-t">${t("sendBlocked")}</span>` : ""}</p>
+  </div></div>`;
+}
+function bindComposer() {
+  const ta = $("#input"); if (!ta) return;
+  ta.addEventListener("input", () => { S.draft = ta.value; const b = $("#sendBtn"); if (b && !S.live) b.disabled = envelope().block || !ta.value.trim(); });
+  ta.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(); } });
+}
+function refreshComposer() { const c = $(".composer"); if (c) { const f = document.activeElement && document.activeElement.id === "input"; c.outerHTML = composer(); bindComposer(); if (f) $("#input").focus(); } renderStatus(); }
+
+/* ---------- composer menus (F3): model, permission, branch ---------- */
+function setChatModel(id, forDefault) {
+  if (forDefault) { P.model = id; savePrefs(); renderAll(); return; }
+  const th = thread(S.cur);
+  if (th) { th.model = id; } else { P.model = id; savePrefs(); }
+  renderAll();
+}
+MENUS.model = trig => {
+  const def = trig.dataset.for === "default", cur = def ? P.model : chatModel();
+  const grp = (g, head, note) => ({head: t(head), note: t(note), items: MODELS.filter(m => m.g === g).map(m => ({
+    label: m.id, checked: m.id === cur, tag: m.g === "local" ? t("localOnly") : "", sub: priceLine(m) + " · " + (m.g === "api" ? t("runsCloud", {v: m.vendor}) : m.g === "local" ? t("runsLocal", {a: m.vendor}) : t("runsAcp", {v: m.vendor}) + (m.id === "Claude Agent" ? " · " + t("claudeSignin") : "")),
+    run: () => setChatModel(m.id, def)}))});
+  return {label: t("modelPicker"), wide: true, groups: [grp("api", "gApi", "gApiNote"), grp("local", "gLocal", "gLocalNote"), grp("acp", "gAcp", "acpNote")], foot: t("pricesFrom")};
+};
+MENUS.perm = () => ({label: t("permLbl"), groups: [{items: PERMS.map(p => ({label: t("perm_" + p), sub: t("permD_" + p), checked: S.perm === p, run: () => { S.perm = p; refreshComposer(); toast(t("permSet", {v: t("perm_" + p)})); }}))}]});
+MENUS.branch = () => ({label: t("branchLbl"), groups: [
+  {head: t("branchLocal"), items: BRANCHES.map(b => ({label: b.n, mono: true, tag: b.demo ? t("demoTag") : "", sub: b.demo ? t(b.k) : t("branchMainSub", {sha: KC.sha}), checked: S.branch === b.n, run: () => { S.branch = b.n; renderAll(); toast(t("branchSet", {v: b.n})); }}))},
+  {items: [{label: t("branchNew"), icon: "plus", sub: t("branchNewSub"), run: () => { const th = thread(S.cur), n = "agent/" + (th ? th.id : "new"); if (!BRANCHES.some(b => b.n === n)) BRANCHES.push({n, demo: true, k: "branchNewDemo"}); S.branch = n; renderAll(); toast(t("branchSet", {v: n})); }}]}]});
+function closePops() { closeMenu(false); $$(".pop,.qd").forEach(p => p.remove()); $$('#gchip[aria-expanded="true"]').forEach(b => b.setAttribute("aria-expanded", "false")); }
+
+/* ---------- replies ---------- */
+function kindOf(q) {
+  const s = q.toLowerCase();
+  if (/(tema|theme|idioma|language|lengua|mascot|mascote|chin[eê]s|chinese|中文|语言|主题|吉祥物|portugu|english|ingl[eê]s|espa[nñ]ol|spanish)/.test(s)) return "settings";
+  if (/(\brod(a|ar|e)\b|\brun\b|ejecut|corre\b|运行|在设备)/.test(s)) return "run";
+  if (/(kdoc|o que|what does|what is|qué (hace|devuelve|es)|devolve|返回|做什么|是什么|`)/.test(s)) return "kdoc";
+  if (/(revis|review|审查|检查)/.test(s)) return "review";
+  return "change";
+}
+function now() { const d = new Date(); return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); }
+function send(text) {
+  const q = (text != null ? text : S.draft || "").trim();
+  if (!q) return;
+  if (S.live) { S.queue.push(q); S.draft = ""; toast(t("queued", {n: S.queue.length})); refreshComposer(); return; }
+  if (envelope().block) { toast(t("sendBlocked")); return; }
+  let th = thread(S.cur);
+  if (!th) { newChat(); th = thread(S.cur); }
+  if (th.title === "") th.title = q.length > 48 ? q.slice(0, 46) + "…" : q;
+  if (!th.model) th.model = P.model;
+  th.turns.push({text: q, time: now()});
+  S.draft = "";
+  const kind = kindOf(q);
+  if (kind === "run") { renderChat(); renderSide(); return startRun(); }
+  const turn = {typing: true, time: now()};
+  th.turns.push(turn); th.st = "running"; setMood("thinking");
+  renderChat(); renderSide(); scrollEnd();
+  setTimeout(() => { delete turn.typing; answer(th, turn, q, kind); th.st = kind === "change" ? "input" : "answered"; setMood("done"); renderAll(); scrollEnd(); }, reduced() ? 50 : 900);
+}
+function answer(th, turn, q, kind) {
+  const tok = [5200, 24000, 900];
+  turn.foot = {s: 3, files: 0, tok};
+  if (kind === "settings") {
+    const s = q.toLowerCase(), done = [];
+    const th_ = THEMES.find(x => s.includes(x) || s.includes(x.replace("-", " ")) || s.includes(t("th_" + x).toLowerCase()));
+    if (th_) { P.theme = th_; done.push(t("setTheme", {v: t("th_" + th_)})); }
+    const L = /chin|中文|简体/.test(s) ? "zh-CN" : /espa|spanish/.test(s) ? "es" : /ingl|english/.test(s) ? "en" : /portugu/.test(s) ? "pt-BR" : null;
+    if (L) { P.lang = L; done.push(t("setLang", {v: LANGS.find(l => l[0] === L)[1]})); }
+    if (/(mascot|mascote|吉祥物)/.test(s)) { P.mascot = !/(off|deslig|ocult|hide|esconde|quita|apaga|关|隐藏)/.test(s); done.push(t(P.mascot ? "setMascotOn" : "setMascotOff")); }
+    savePrefs(); applyPrefs();
+    turn.html = `<p>${md(done.length ? t("setDone", {list: done.join("; ")}) : t("setHow"))}</p>`; turn.help = true; return;
+  }
+  if (kind === "kdoc") {
+    const sym = (q.match(/`([\w.]+)`/) || q.match(/([A-Za-z_]\w*)\s*(\(\))?\s*\??\s*$/) || [])[1] || "";
+    const name = sym.split(".").pop().replace(/\(\)$/, "");
+    turn.grounded = true; turn.skills = ["kdoc-lookup"];
+    if (DOCS[name]) { turn.html = `<p>${md(t("kdocReply", {n: name}))}</p>`; turn.kdoc = name; } else { turn.html = `<p>${md(t("notIdxReply"))}</p>`; turn.notidx = name || "?"; }
+    return;
+  }
+  if (kind === "review") { turn.html = `<p>${md(t("reviewReply"))}</p>`; turn.review = !!KC.changes.t16; turn.grounded = true; return; }
+  turn.html = `<p>${md(t("changeReply"))}</p>` + steps(["gen_p1", "gen_p2", "gen_p3"], ["q", "q", "q"]) + `<p class="fn">${t("changeDemoNote")}</p>`;
+  turn.grounded = true; turn.applied = S.rules.filter(r => r.on && [38, 40, 42].includes(r.id)).map(r => r.id);
+  turn.skills = S.skills.filter(s => s.on && s.id === "kmp-expect-actual").map(s => s.id);
+}
+/* the transcript fades out under the header only once it has scrolled, so the first line is never faded */
+document.addEventListener("scroll", e => { const tx = e.target; if (tx && tx.id === "tx") tx.classList.toggle("scrolled", tx.scrollTop > 4); }, true);
+function scrollEnd() { const tx = $("#tx"); if (tx) tx.scrollTo({top: tx.scrollHeight, behavior: "instant"}); }
+
+/* ---------- Run on both platforms (one control) ---------- */
+function startRun(only) {
+  if (S.live) return;
+  let th = thread(S.cur);
+  if (!th) { newChat(); th = thread(S.cur); th.title = t("runChatTitle"); }
+  const tgt = only || (S.target !== "both" ? S.target : null);
+  const plats = tgt ? [tgt] : P.onePlatform ? [P.platform === "ios" ? "ios" : "android"] : ["android", "ios"];
+  const kept = !Object.values(S.chg.t16 || {}).length || Object.values(S.chg.t16).some(v => v !== "reverted");
+  const run = {android: plats.includes("android") ? "ok" : "none", ios: plats.includes("ios") ? "ok" : "none", room: kept, at: now()};
+  const live = {}; plats.forEach(p => (live[p] = {i: 0, p: 0, done: false}));
+  const turn = {a: plats.length === 2 ? "runStarted" : "runStartedOne", run: "live", runData: run, liveState: live, time: now()};
+  th.turns.push(turn); th.st = "running"; S.live = {th: th.id, turn, plats, t0: performance.now()}; setMood("working");
+  renderAll(); scrollEnd();
+  const speed = 4; /* replay at 4x; the card says so */
+  const tick = () => {
+    if (!S.live || S.live.turn !== turn) return;
+    const el = (performance.now() - S.live.t0) / 1000 * speed;
+    let all = true;
+    plats.forEach(p => {
+      const d = RUNSPEC[p].d.map(x => x == null ? 0.5 : x); let acc = 0, i = 0;
+      while (i < d.length && el >= acc + d[i]) acc += d[i++];
+      const L = live[p]; L.i = Math.min(i, 5); L.p = i < 5 ? (el - acc) / d[i] : 1; L.done = i >= 5; all = all && L.done;
+    });
+    const card = $(`[data-run="live"]`);
+    if (card && !all) { card.outerHTML = runCard("live", {run, live}); }
+    renderStatus();
+    if (all || reduced()) { finishRun(th, turn, run); return; }
+    S.timer = setTimeout(tick, 250);
+  };
+  if (reduced()) finishRun(th, turn, run); else S.timer = setTimeout(tick, 250);
+}
+function finishRun(th, turn, run) {
+  delete turn.liveState; turn.reveal = true; turn.a = "runDone"; turn.checks = ["runC1", "runC2"]; turn.grounded = false;
+  turn.foot = {s: 46, files: 0, tok: [4100, 36000, 800]};
+  S.live = null; th.st = "done"; setMood("done");
+  renderAll(); scrollEnd();
+  if (S.queue.length) { const q = S.queue.shift(); setTimeout(() => send(q), 400); }
+}
+function stopRun() {
+  if (!S.live) return;
+  clearTimeout(S.timer);
+  const th = thread(S.live.th), turn = S.live.turn;
+  Object.keys(turn.liveState).forEach(p => { const L = turn.liveState[p]; if (!L.done) { turn.runData[p] = "skip"; } });
+  delete turn.liveState; turn.a = "runStoppedByYou"; S.live = null; th.st = "stopped"; setMood("idle");
+  renderAll();
+}
+function retryRun() { const th = thread(S.cur); if (th) { th.turns.push({text: t("retryMsg"), time: now()}); } startRun("android"); }
+function newChat() {
+  const id = "n" + Date.now();
+  S.threads.unshift({id, title: "", st: "new", model: P.model, when: now(), rounds: [0, 80], turns: []});
+  S.cur = id; S.view = "chat"; S.page = null; S.emptyList = false; S.q = "";
+}

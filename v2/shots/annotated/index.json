@@ -1,0 +1,62 @@
+[
+ {
+  "file": "shots/annotated/fig-1-kiro-credits.jpg",
+  "source": "shots/raw/kiro-1.png",
+  "finding": "Money is invisible: 0 of 51 screenshots show currency per turn",
+  "caption": "Only spend-per-turn in the sample: credits, not currency."
+ },
+ {
+  "file": "shots/annotated/fig-2-codex-preview.jpg",
+  "source": "shots/raw/codex-2.webp",
+  "finding": "Preview-next-to-thread with comment-on-preview (web only)",
+  "caption": "Preview sits next to the thread; comments attach to the rendered page."
+ },
+ {
+  "file": "shots/annotated/fig-3-conductor-run.jpg",
+  "source": "shots/raw/conductor-1.webp",
+  "finding": "Run surfaces are terminals, not devices",
+  "caption": "Run pane is an empty terminal; merge readiness is explicit."
+ },
+ {
+  "file": "shots/annotated/fig-4-coucou-approval.jpg",
+  "source": "shots/raw/coucou-4.png",
+  "finding": "Approvals: best-in-class command display, unscoped always-allow",
+  "caption": "Exact command and key hints shown; always-allow has no scope."
+ },
+ {
+  "file": "shots/annotated/fig-5-air-sessions.jpg",
+  "source": "shots/raw/jetbrains-ai-junie-7.png",
+  "finding": "Session supervision and review card are table stakes",
+  "caption": "Per-session status, usage ring and changed-files card supervise parallel agents."
+ },
+ {
+  "file": "shots/annotated/fig-6-gemini-accept.jpg",
+  "source": "shots/raw/gemini-android-studio-1.png",
+  "finding": "Review pattern converged; approval scope invisible",
+  "caption": "Per-change Accept/Reject plus Auto-Approve; auto-approve scope is not shown."
+ },
+ {
+  "file": "shots/annotated/fig-7-gemini-context.jpg",
+  "source": "shots/raw/gemini-android-studio-6.webp",
+  "finding": "Token counter without currency; all-or-nothing revert",
+  "caption": "Context counter and Keep All/Revert All; no money cost anywhere."
+ },
+ {
+  "file": "shots/annotated/fig-8-xcode-canvas.jpg",
+  "source": "shots/raw/xcode-intelligence-2.jpg",
+  "finding": "Per-platform preview next to chat; nobody shows both",
+  "caption": "Chat beside SwiftUI canvas: iOS only, no Android view."
+ },
+ {
+  "file": "shots/annotated/fig-9-zed-acp.jpg",
+  "source": "shots/raw/zed-1.webp",
+  "finding": "Agent hosting is table stakes in all IDE families",
+  "caption": "ACP registry: hosting third-party agents is table stakes; no trust info."
+ },
+ {
+  "file": "shots/annotated/fig-10-cursor-summary.jpg",
+  "source": "shots/raw/cursor-3.png",
+  "finding": "Result = evidence + one action",
+  "caption": "Result as evidence: demo screenshot plus testing checklist, one action."
+ }
+]

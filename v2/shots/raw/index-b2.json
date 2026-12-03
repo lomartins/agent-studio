@@ -1,0 +1,469 @@
+[
+ {
+  "file": "shots/raw/claude-desktop-1.webp",
+  "product": "Claude Code",
+  "page_url": "https://claude.com/product/claude-code",
+  "image_url": "https://assets.claude.com/454390de9d9ccefb6082b7c2440c7547c1ec3964.webp",
+  "accessed": "2026-12-02",
+  "shows": "Claude Code session view with prompt, Read/Write tool timeline, green code diff preview, \"Ask before editing\" mode chip and stop button (marketing crop of the web/desktop client).",
+  "ui_areas": [
+   "chat thread",
+   "tool-call timeline",
+   "inline diff preview",
+   "permission-mode chip",
+   "composer"
+  ],
+  "width": 920,
+  "height": 920
+ },
+ {
+  "file": "shots/raw/claude-desktop-2.webp",
+  "product": "Claude Code",
+  "page_url": "https://claude.com/product/claude-code",
+  "image_url": "https://assets.claude.com/60bc422c7916679b221ea6d55ba27adc584ac66e.webp",
+  "accessed": "2026-12-02",
+  "shows": "Claude Code new-session screen: prompt box, GitHub repo selector and open branch-search dropdown over a sessions list (cropped marketing image).",
+  "ui_areas": [
+   "prompt box",
+   "repo selector",
+   "branch dropdown",
+   "sessions list"
+  ],
+  "width": 920,
+  "height": 920
+ },
+ {
+  "file": "shots/raw/codex-1.webp",
+  "product": "Codex app",
+  "page_url": "https://developers.openai.com/codex/changelog",
+  "image_url": "https://developers.openai.com/images/codex/app/codex-app-basic-dark.webp",
+  "accessed": "2026-12-02",
+  "shows": "Codex desktop app start screen: left sidebar (pinned, projects, chats), Commit/diff-stats toolbar, composer with permissions, model, reasoning and branch selectors.",
+  "ui_areas": [
+   "sidebar",
+   "toolbar",
+   "composer",
+   "project/branch selectors",
+   "suggestions"
+  ],
+  "width": 3600,
+  "height": 2026
+ },
+ {
+  "file": "shots/raw/codex-2.webp",
+  "product": "Codex app",
+  "page_url": "https://developers.openai.com/codex/changelog",
+  "image_url": "https://developers.openai.com/images/codex/app/in-app-browser-dark.webp",
+  "accessed": "2026-12-02",
+  "shows": "Codex app with thread pane (diff summary, composer, model picker) beside an in-app browser previewing the built page.",
+  "ui_areas": [
+   "thread pane",
+   "diff summary",
+   "composer",
+   "in-app browser"
+  ],
+  "width": 3984,
+  "height": 2696
+ },
+ {
+  "file": "shots/raw/codex-3.webp",
+  "product": "Codex IDE extension",
+  "page_url": "https://developers.openai.com/codex/ide",
+  "image_url": "https://developers.openai.com/images/codex/ide-review.webp",
+  "accessed": "2026-12-02",
+  "shows": "Codex in a VS Code-like IDE: activity bar, Codex Diff editor, right chat/task panel with Edited-files summary, Undo/Review and follow-up box.",
+  "ui_areas": [
+   "activity bar",
+   "diff editor",
+   "agent panel",
+   "edited-files summary",
+   "status bar"
+  ],
+  "width": 1600,
+  "height": 900
+ },
+ {
+  "file": "shots/raw/cursor-1.png",
+  "product": "Cursor",
+  "page_url": "https://cursor.com/changelog/3-1",
+  "image_url": "https://ptht05hbb1ssoooe.public.blob.vercel-storage.com/assets/changelog/filters-search-files.png",
+  "accessed": "2026-12-02",
+  "shows": "Cursor editor with project search/replace panel on the left and Markdown editor on the right.",
+  "ui_areas": [
+   "search panel",
+   "tab bar",
+   "editor"
+  ],
+  "width": 1872,
+  "height": 1081
+ },
+ {
+  "file": "shots/raw/cursor-2.png",
+  "product": "Cursor",
+  "page_url": "https://cursor.com/docs/agent/agents-window",
+  "image_url": "https://media.x.ai/v1/docs/agents-window-agent-open-agents-window-final-c2eab9b1.png",
+  "accessed": "2026-12-02",
+  "shows": "Cursor on macOS: agent chat panel (Agent/Composer 2 input) left, editor right, \">agents\" command palette overlay listing agent commands.",
+  "ui_areas": [
+   "agent chat",
+   "editor",
+   "command palette"
+  ],
+  "width": 2400,
+  "height": 1399
+ },
+ {
+  "file": "shots/raw/cursor-3.png",
+  "product": "Cursor",
+  "page_url": "https://cursor.com/docs/agent/agents-window",
+  "image_url": "https://media.x.ai/v1/docs/agents-window-agent-file-agents-window-final-e18c694f.png",
+  "accessed": "2026-12-02",
+  "shows": "Cursor Agents window: agent conversation/summary with follow-up input beside the source editor.",
+  "ui_areas": [
+   "agent thread",
+   "follow-up input",
+   "editor"
+  ],
+  "width": 2400,
+  "height": 1386
+ },
+ {
+  "file": "shots/raw/cursor-4.png",
+  "product": "Cursor",
+  "page_url": "https://cursor.com/docs/agent/agents-window",
+  "image_url": "https://media.x.ai/v1/docs/agents-window-agent-open-editor-window-final-6e04ebdf.png",
+  "accessed": "2026-12-02",
+  "shows": "Cursor Agents window with agent thread, PR/diff view and command palette offering Open Editor Window / New agent.",
+  "ui_areas": [
+   "agent thread",
+   "PR diff view",
+   "command palette"
+  ],
+  "width": 2400,
+  "height": 1399
+ },
+ {
+  "file": "shots/raw/conductor-1.webp",
+  "product": "Conductor",
+  "page_url": "https://www.conductor.build/",
+  "image_url": "https://www.conductor.build/conductor-app-hero-dark.webp",
+  "accessed": "2026-12-02",
+  "shows": "Conductor Mac app: workspace sidebar, agent chat with tabs, PR panel with Changes list and Run/Terminal area.",
+  "ui_areas": [
+   "workspace sidebar",
+   "agent chat",
+   "composer",
+   "PR panel",
+   "run/terminal"
+  ],
+  "width": 3022,
+  "height": 1954
+ },
+ {
+  "file": "shots/raw/conductor-2.webp",
+  "product": "Conductor",
+  "page_url": "https://www.conductor.build/",
+  "image_url": "https://www.conductor.build/conductor-app-hero-light.webp",
+  "accessed": "2026-12-02",
+  "shows": "Conductor light theme: pinned and per-workspace list, chat thread with tool-call collapses and changed-file chips, right PR panel (Ready to merge, Merge button, Changes 74, Checks, Review) and Run pane.",
+  "ui_areas": [
+   "workspace sidebar",
+   "chat thread",
+   "changed-file chips",
+   "PR/merge panel",
+   "run pane"
+  ],
+  "width": 3022,
+  "height": 1954
+ },
+ {
+  "file": "shots/raw/coucou-1.png",
+  "product": "Coucou",
+  "page_url": "https://github.com/Louis-CFM/coucou/blob/main/docs/media/hub-dictation.png (local clone: docs/media/hub-dictation.png)",
+  "image_url": "docs/media/hub-dictation.png",
+  "accessed": "2026-12-02",
+  "shows": "Coucou macOS window: Flow/Notch sidebar, hero banner, dictation history, stats and Notetaker cards.",
+  "ui_areas": [
+   "sidebar",
+   "hero banner",
+   "history list",
+   "stats card"
+  ],
+  "width": 1100,
+  "height": 720
+ },
+ {
+  "file": "shots/raw/coucou-2.png",
+  "product": "Coucou",
+  "page_url": "local clone docs/media/chat.png",
+  "image_url": "docs/media/chat.png",
+  "accessed": "2026-12-02",
+  "shows": "Coucou notch overlay chat: Claude conversation card with mascot and Continue input.",
+  "ui_areas": [
+   "notch toolbar",
+   "chat card",
+   "mascot",
+   "input"
+  ],
+  "width": 1080,
+  "height": 620
+ },
+ {
+  "file": "shots/raw/coucou-3.png",
+  "product": "Coucou",
+  "page_url": "local clone docs/media/claude-code.png",
+  "image_url": "docs/media/claude-code.png",
+  "accessed": "2026-12-02",
+  "shows": "Coucou notch overlay tracking a Claude Code session: agent status checklist (Read/Edit/Bash/Done) beside live diff of src/invoice.ts.",
+  "ui_areas": [
+   "notch toolbar",
+   "agent status steps",
+   "diff editor"
+  ],
+  "width": 1080,
+  "height": 620
+ },
+ {
+  "file": "shots/raw/coucou-4.png",
+  "product": "Coucou",
+  "page_url": "local clone design/captures/04_approval.png",
+  "image_url": "design/captures/04_approval.png",
+  "accessed": "2026-12-02",
+  "shows": "Coucou notch approval card: Claude Code wants to run a command, Refuser / Toujours autoriser / Autoriser with key hints and other session avatars.",
+  "ui_areas": [
+   "notch bar",
+   "approval card",
+   "session avatars"
+  ],
+  "width": 1440,
+  "height": 600
+ },
+ {
+  "file": "shots/raw/zed-1.webp",
+  "product": "Zed",
+  "page_url": "https://zed.dev/blog/acp-registry",
+  "image_url": "https://images.zed.dev/blog/acp-registry/in-zed.webp",
+  "accessed": "2026-12-02",
+  "shows": "Zed ACP Registry tab with agent cards and command palette query \"acp\".",
+  "ui_areas": [
+   "command palette",
+   "ACP registry tab",
+   "agent cards"
+  ],
+  "width": 2880,
+  "height": 1418
+ },
+ {
+  "file": "shots/raw/zed-2.webp",
+  "product": "Zed",
+  "page_url": "https://zed.dev/agentic",
+  "image_url": "https://zed.dev/img/agentic/run-locally.webp",
+  "accessed": "2026-12-02",
+  "shows": "Zed AI settings: Ollama provider configuration with API URL field.",
+  "ui_areas": [
+   "LLM provider settings"
+  ],
+  "width": 4800,
+  "height": 2700
+ },
+ {
+  "file": "shots/raw/zed-3.webp",
+  "product": "Zed",
+  "page_url": "https://zed.dev/agentic",
+  "image_url": "https://zed.dev/img/agentic/hosted.webp",
+  "accessed": "2026-12-02",
+  "shows": "Zed agent panel model-selector dropdown (search, Zed provider group, Configure) over blurred diff editor and recent threads.",
+  "ui_areas": [
+   "model picker",
+   "agent panel",
+   "editor"
+  ],
+  "width": 4800,
+  "height": 2700
+ },
+ {
+  "file": "shots/raw/kiro-1.png",
+  "product": "Kiro",
+  "page_url": "https://kiro.dev/autonomous-agent/",
+  "image_url": "https://kiro.dev/images/web/primary.png",
+  "accessed": "2026-12-02",
+  "shows": "Kiro session UI: sessions sidebar, conversation with PR table and tool rows, credits/elapsed footer, prompt box with repo chips and Auto selector.",
+  "ui_areas": [
+   "sessions sidebar",
+   "thread",
+   "credits footer",
+   "composer"
+  ],
+  "width": 2880,
+  "height": 1654
+ },
+ {
+  "file": "shots/raw/windsurf-1.png",
+  "product": "Windsurf / Devin Desktop",
+  "page_url": "https://windsurf.com (redirects to devin.ai)",
+  "image_url": "https://devin.ai/assets/images/desktop/og-desktop.png",
+  "accessed": "2026-12-02",
+  "shows": "Devin Desktop (Cognition, successor branding of Windsurf) window: Agent/Editor toggle, Spaces and sessions sidebar, Sessions Board with Running column (promo banner crop).",
+  "ui_areas": [
+   "window controls",
+   "spaces sidebar",
+   "sessions board"
+  ],
+  "width": 1200,
+  "height": 630
+ },
+ {
+  "file": "shots/raw/warp-1.png",
+  "product": "Warp",
+  "page_url": "https://github.com/warpdotdev/warp",
+  "image_url": "https://storage.googleapis.com/warpdotdev-content/Readme.png",
+  "accessed": "2026-12-02",
+  "shows": "Warp split panes: agent debugging output left, plan and green code diff with Cancel/Refine/Edit/Apply Changes right (README banner).",
+  "ui_areas": [
+   "tabs",
+   "agent pane",
+   "plan",
+   "diff with actions"
+  ],
+  "width": 1448,
+  "height": 828
+ },
+ {
+  "file": "shots/raw/continue-1.png",
+  "product": "Continue",
+  "page_url": "https://github.com/continuedev/continue",
+  "image_url": "https://raw.githubusercontent.com/continuedev/continue/main/docs/images/agent-permission.png",
+  "accessed": "2026-12-02",
+  "shows": "Continue panel in VS Code-style editor showing tool-permission prompt (Cancel / Continue).",
+  "ui_areas": [
+   "editor",
+   "chat panel",
+   "tool permission prompt"
+  ],
+  "width": 1432,
+  "height": 702
+ },
+ {
+  "file": "shots/raw/continue-2.png",
+  "product": "Continue",
+  "page_url": "https://github.com/continuedev/continue",
+  "image_url": "https://raw.githubusercontent.com/continuedev/continue/main/docs/images/agent-response.png",
+  "accessed": "2026-12-02",
+  "shows": "Continue chat panel with agent response, mode/model dropdowns and @ context button.",
+  "ui_areas": [
+   "chat panel",
+   "mode and model selectors",
+   "input"
+  ],
+  "width": 1454,
+  "height": 1038
+ },
+ {
+  "file": "shots/raw/cline-1.png",
+  "product": "Cline",
+  "page_url": "https://github.com/cline/cline",
+  "image_url": "https://raw.githubusercontent.com/cline/cline/main/docs/assets/desktop/desktop-ssh-remote-task.png",
+  "accessed": "2026-12-02",
+  "shows": "Cline desktop app: sessions sidebar, chat with collapsed tool calls and command output, composer with billing/model/effort and branch indicator.",
+  "ui_areas": [
+   "sessions sidebar",
+   "thread",
+   "composer",
+   "branch indicator"
+  ],
+  "width": 2560,
+  "height": 1600
+ },
+ {
+  "file": "shots/raw/cline-2.png",
+  "product": "Cline",
+  "page_url": "https://github.com/cline/cline",
+  "image_url": "https://raw.githubusercontent.com/cline/cline/main/docs/assets/desktop/desktop-marketplace.png",
+  "accessed": "2026-12-02",
+  "shows": "Cline desktop Marketplace: Skills/MCP/Plugins tabs, category chips and verified list.",
+  "ui_areas": [
+   "nav sidebar",
+   "marketplace list"
+  ],
+  "width": 3020,
+  "height": 1892
+ },
+ {
+  "file": "shots/raw/paperclip-1.png",
+  "product": "Paperclip",
+  "page_url": "https://github.com/paperclipai/paperclip",
+  "image_url": "https://raw.githubusercontent.com/paperclipai/paperclip/master/doc/assets/pap-3368/desktop-planning-detail.png",
+  "accessed": "2026-12-02",
+  "shows": "Paperclip issue detail with worktree banner, company rail, nav, planning-mode reply composer and Properties panel.",
+  "ui_areas": [
+   "company rail",
+   "sidebar",
+   "issue thread",
+   "properties panel"
+  ],
+  "width": 1280,
+  "height": 720
+ },
+ {
+  "file": "shots/raw/paperclip-2.png",
+  "product": "Paperclip",
+  "page_url": "https://github.com/paperclipai/paperclip",
+  "image_url": "https://raw.githubusercontent.com/paperclipai/paperclip/master/doc/screenshots/garden-mcp-split-stack/gateway-detail.png",
+  "accessed": "2026-12-02",
+  "shows": "Paperclip MCP gateway detail: summary cards for On/Apps/Tokens/Health and Who-can-use-it permissions card.",
+  "ui_areas": [
+   "sidebar",
+   "tabs",
+   "summary cards",
+   "permissions card"
+  ],
+  "width": 1280,
+  "height": 633
+ },
+ {
+  "file": "shots/raw/openbot-1.webp",
+  "product": "OpenBot",
+  "page_url": "https://openbot.run",
+  "image_url": "https://openbot.run/assets/a-channel-Cfnf--ZC.webp",
+  "accessed": "2026-12-02",
+  "shows": "OpenBot multi-agent chat: workspace rail, conversation list (Launch room, Chief, Research, Builder) and delegated thread with file attachment.",
+  "ui_areas": [
+   "workspace rail",
+   "conversation list",
+   "group thread"
+  ],
+  "width": 2400,
+  "height": 1090
+ },
+ {
+  "file": "shots/raw/librechat-1.png",
+  "product": "LibreChat",
+  "page_url": "https://www.librechat.ai/",
+  "image_url": "https://www.librechat.ai/_next/static/media/demo_dark.102d59a6.png",
+  "accessed": "2026-12-02",
+  "shows": "LibreChat v0.8.8 dark: icon rail, Projects/Pinned/Chats sidebar, endpoint selector, composer.",
+  "ui_areas": [
+   "icon rail",
+   "conversation sidebar",
+   "top bar",
+   "composer"
+  ],
+  "width": 2560,
+  "height": 1440
+ },
+ {
+  "file": "shots/raw/owui-1.png",
+  "product": "Open WebUI",
+  "page_url": "https://docs.openwebui.com/",
+  "image_url": "https://docs.openwebui.com/images/landing/hero.png",
+  "accessed": "2026-12-02",
+  "shows": "Open WebUI with sidebar (models, notes, channels, folders, chats) and a tabbed in-app web preview of a Revenue Dashboard.",
+  "ui_areas": [
+   "sidebar",
+   "tab/address bar",
+   "artifact preview"
+  ],
+  "width": 1440,
+  "height": 810
+ }
+]

@@ -27,7 +27,8 @@ a.skip:hover{color:var(--on-beryl)}
 .rail-top{position:sticky;top:0;z-index:10;background:var(--wall-2);border-bottom:1px solid var(--frame)}
 .rail-top .in{max-width:1400px;margin:0 auto;padding:0 clamp(14px,3vw,40px);height:60px;display:flex;align-items:center;gap:28px}
 .mark{display:flex;align-items:center;gap:10px;color:var(--chalk);text-decoration:none;font-weight:800;letter-spacing:-.01em;font-size:1.05rem;white-space:nowrap}
-.mark svg{width:22px;height:22px}
+.mark svg{width:22px;height:22px;--logo-tile:transparent}
+.lockup{display:block;height:44px;width:auto;margin:4px 0 16px}
 .rail-top nav{display:flex;gap:4px;margin-left:auto;overflow-x:auto;scrollbar-width:none}
 .rail-top nav a{color:var(--chalk-2);text-decoration:none;padding:8px 12px;font-size:.95rem;border-radius:3px;white-space:nowrap;display:flex;align-items:center;gap:6px}
 .rail-top nav a:hover{color:var(--chalk);background:var(--slate)}
@@ -55,7 +56,7 @@ h1,h2,h3,h4{line-height:1.15;letter-spacing:-.02em;text-wrap:balance}
 
 /* hero */
 .hero .bd{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:20px 56px;align-items:end}
-.hero h1{font-size:clamp(2.3rem,4vw,3.7rem);font-weight:800;letter-spacing:-.03em;line-height:1.02;margin:0}
+.hero h1{font-size:clamp(2.3rem,4vw,3.7rem);font-weight:800;letter-spacing:-.03em;line-height:1.06;margin:0}
 .hero h1 em{font-style:normal;color:var(--beryl)}
 .hero .offer{margin:0;color:var(--chalk-2);font-size:1.12rem;max-width:48ch}
 .hero figure{grid-column:1/-1;margin:10px 0 0}
@@ -172,7 +173,9 @@ details.mtoc{display:none}
 .prose h4{font-size:1.05rem;margin:1.6em 0 .4em;color:var(--chalk)}
 .prose h2+h3{margin-top:1em}
 .prose p,.prose li,.prose h2,.prose h3,.prose h4,.prose blockquote,.prose ul,.prose ol{max-width:38em}
-.prose td code,.prose th code{overflow-wrap:normal;white-space:nowrap}
+.prose td code,.prose th code{overflow-wrap:normal;white-space:normal}
+.tbl:has(th:nth-child(5)) table{font-size:.82rem}.tbl:has(th:nth-child(5)) :is(td,th){padding:7px 9px}
+.prose td .nw,.nw{white-space:nowrap}
 .prose strong{color:var(--chalk)}
 .prose ul,.prose ol{padding-left:1.4em}
 .prose li{margin:.25em 0}
@@ -183,7 +186,13 @@ details.mtoc{display:none}
 .prose pre code{background:none;padding:0;color:#D9E3DC;font-size:.82rem}
 .prose table{font-size:.86rem}
 .prose td code,.prose th code{font-size:.92em}
-.prose img{max-width:100%;height:auto}
+.prose img{display:block;max-width:100%;height:auto;margin:14px 0 6px;border:1px solid var(--hair-2);border-radius:2px}
+.prose a.fig{display:block;width:fit-content;max-width:100%}
+.prose a.url{overflow-wrap:anywhere}
+.prose a.fig{cursor:zoom-in}
+.prose a.fig:hover img{border-color:var(--beryl)}
+.prose .figcap{display:block;margin:0 0 16px;color:var(--chalk-2);font-size:.9rem}
+.dhead p.meta+p.meta{margin-top:8px}
 .pager{justify-content:space-between}
 .pager a{display:flex;flex-direction:column;gap:2px;text-decoration:none;color:var(--chalk);font-weight:700;padding:6px 2px}
 .pager a small{color:var(--chalk-3);font-weight:400;font-size:.85rem}
@@ -224,6 +233,12 @@ details.mtoc li{margin:.3em 0}
 body{font-size:16px}
 .rail-top .in{gap:10px}.mark span{display:none}
 .rail-top nav a{padding:8px 9px;font-size:.92rem}
+}
+@media (max-width:480px){
+.rail-top nav{gap:0}
+.rail-top nav a{padding:8px 6px;font-size:.875rem;gap:4px}
+}
+@media (max-width:640px){
 .wall{gap:32px;padding-top:24px}
 .board{box-shadow:0 0 0 4px var(--frame),0 16px 30px -18px rgba(0,0,0,.7);margin:4px}
 .arch{grid-template-columns:minmax(0,1fr)}
@@ -234,7 +249,7 @@ body{font-size:16px}
 .roster a{gap:4px 14px;padding:16px 4px}
 .prose pre code{font-size:.78rem}
 }
-</style></head><body><a class="skip" href="#main">Skip to content</a><header class="rail-top"><div class="in"><a class="mark" href="../index.html"><svg viewBox="0 0 64 64" aria-hidden="true"><g transform="translate(-4 1)"><polygon points="49.7,37.0 54.8,42.0 48.0,60.8 42.9,55.8" fill="#1F9AA8"/><polygon points="54.8,42.0 61.9,41.4 55.1,60.2 48.0,60.8" fill="#0B6F7C"/><polygon points="59.3,29.8 54.8,42.0 49.7,37.0" fill="#3FC1C0"/><polygon points="59.3,29.8 61.9,41.4 54.8,42.0" fill="#1F9AA8"/><polygon points="10.1,30.4 22.5,33.1 25.4,61.0 13.1,58.3" fill="#26A9AE"/><polygon points="22.5,33.1 34.0,27.9 36.9,55.7 25.4,61.0" fill="#0B6F7C"/><polygon points="20.2,11.3 22.5,33.1 10.1,30.4" fill="#B8F0E8"/><polygon points="20.2,11.3 34.0,27.9 22.5,33.1" fill="#4FCBC4"/><path d="M40 0.5Q42.38 6.62 48.5 9Q42.38 11.379999999999999 40 17.5Q37.62 11.379999999999999 31.5 9Q37.62 6.62 40 0.5z" fill="#F2C14E"/></g></svg><span>agent-studio</span></a><nav aria-label="Site"><a href="../report.html">Report</a><a href="../mockup.html">Prototype</a><a href="../index.html#tracks" aria-current="page">Tracks</a><a href="https://github.com/lomartins/agent-studio">GitHub<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3H3v10h10v-3M9 3h4v4M13 3 7.5 8.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></nav></div></header><div class="doc"><aside class="toc" aria-label="Contents"><h2>Tracks</h2><ol class="tk"><li><a href="track-chat-a.html" aria-current="page"><i style="--c:#F3D36B">W1</i>chat-a</a></li><li><a href="track-chat-b.html"><i style="--c:#F5A86E">W2</i>chat-b</a></li><li><a href="track-business.html"><i style="--c:#F4A0C0">W3</i>business</a></li><li><a href="track-ide.html"><i style="--c:#C3B0F5">W4</i>ide</a></li><li><a href="track-devices.html"><i style="--c:#8EC8F5">W5</i>devices</a></li><li><a href="track-cost.html"><i style="--c:#9EDC8E">W6</i>cost</a></li><li><a href="track-design.html"><i style="--c:#FF8E7F">W7</i>design</a></li><li><a href="../report.html"><i style="--c:#ECEAE2">W8</i>synthesis</a></li></ol><h2>On this page</h2><ol><li><a href="#0-methodology">0. Methodology</a></li><li><a href="#1-openbot">1. OpenBot</a></li><li><a href="#2-paperclip">2. Paperclip</a></li><li><a href="#3-round-limit-design-input-for-track-synthesis-and-adr-3">3. Round limit design (input for track synthesis and ADR 3)</a></li><li><a href="#4-genui-findings">4. GenUI findings</a></li><li><a href="#5-i18n-findings">5. i18n findings</a></li><li><a href="#6-source-conflict-and-validation-notes">6. Source-conflict and validation notes</a></li><li><a href="#7-hardening-addendum-evidence-pass-2026-12-02">7. Hardening addendum (evidence pass, 2026-12-02)</a></li></ol></aside><main id="main" class="board"><div class="bd"><div class="dhead"><p class="tag" style="--c:#F3D36B"><i>W1</i> Track chat-a: Paperclip and OpenBot</p><h1>REPORT track-chat-a: OpenBot and Paperclip</h1><p class="meta">Question: How do Paperclip and OpenBot build agent chat? Worker model: sonnet-5-5.</p></div><details class="mtoc"><summary>Contents</summary><ol><li><a href="#0-methodology">0. Methodology</a></li><li><a href="#1-openbot">1. OpenBot</a></li><li><a href="#2-paperclip">2. Paperclip</a></li><li><a href="#3-round-limit-design-input-for-track-synthesis-and-adr-3">3. Round limit design (input for track synthesis and ADR 3)</a></li><li><a href="#4-genui-findings">4. GenUI findings</a></li><li><a href="#5-i18n-findings">5. i18n findings</a></li><li><a href="#6-source-conflict-and-validation-notes">6. Source-conflict and validation notes</a></li><li><a href="#7-hardening-addendum-evidence-pass-2026-12-02">7. Hardening addendum (evidence pass, 2026-12-02)</a></li></ol></details><article class="prose">
+</style></head><body><a class="skip" href="#main">Skip to content</a><header class="rail-top"><div class="in"><a class="mark" href="../index.html"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M24.72,6L39.28,6C45.83,6 49.11,6 51.61,7.28A11.7,11.7 0 0 1 56.72,12.39C58,14.89 58,18.17 58,24.72L58,39.28C58,45.83 58,49.11 56.72,51.61A11.7,11.7 0 0 1 51.61,56.72C49.11,58 45.83,58 39.28,58L24.72,58C18.17,58 14.89,58 12.39,56.72A11.7,11.7 0 0 1 7.28,51.61C6,49.11 6,45.83 6,39.28L6,24.72C6,18.17 6,14.89 7.28,12.39A11.7,11.7 0 0 1 12.39,7.28C14.89,6 18.17,6 24.72,6Z" style="fill:var(--logo-tile,#101217)"/><g transform="translate(9.25,9.63) scale(0.46)"><path d="M50,40V27L38,15M50,27L62,15" fill="none" stroke="#F5F4EE" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="38" cy="15" r="6.5" fill="#C6F135"/><circle cx="62" cy="15" r="6.5" fill="#C6F135"/><path d="M33,40H67A18,18 0 0 1 85,58V74A18,18 0 0 1 67,92H33A18,18 0 0 1 15,74V58A18,18 0 0 1 33,40Z" fill="#F5F4EE"/><circle cx="35" cy="66" r="7.5" fill="#101217"/><circle cx="65" cy="66" r="7.5" fill="#101217"/></g></svg><span>agent-studio</span></a><nav aria-label="Site"><a href="../report-v2.html">Report</a><a href="../resumo.html"><span lang="pt-BR">Resumo</span></a><a href="../mockup.html">Prototype</a><a href="../index.html#tracks" aria-current="page">Tracks</a><a href="https://github.com/lomartins/agent-studio">GitHub<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3H3v10h10v-3M9 3h4v4M13 3 7.5 8.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></nav></div></header><div class="doc"><aside class="toc" aria-label="Contents"><h2>Tracks</h2><ol class="tk"><li><a href="track-chat-a.html" aria-current="page"><i style="--c:#F3D36B">W1</i>chat-a</a></li><li><a href="track-chat-b.html"><i style="--c:#F5A86E">W2</i>chat-b</a></li><li><a href="track-business.html"><i style="--c:#F4A0C0">W3</i>business</a></li><li><a href="track-ide.html"><i style="--c:#C3B0F5">W4</i>ide</a></li><li><a href="track-devices.html"><i style="--c:#8EC8F5">W5</i>devices</a></li><li><a href="track-cost.html"><i style="--c:#9EDC8E">W6</i>cost</a></li><li><a href="track-design.html"><i style="--c:#FF8E7F">W7</i>design</a></li><li><a href="../report.html"><i style="--c:#ECEAE2">W8</i>synthesis</a></li><li><a href="../report-v2.html"><i style="--c:#7FE3D3">v2</i>audit</a></li></ol><h2>On this page</h2><ol><li><a href="#0-methodology">0. Methodology</a></li><li><a href="#1-openbot">1. OpenBot</a></li><li><a href="#2-paperclip">2. Paperclip</a></li><li><a href="#3-round-limit-design-input-for-track-synthesis-and-adr-3">3. Round limit design (input for track synthesis and ADR 3)</a></li><li><a href="#4-genui-findings">4. GenUI findings</a></li><li><a href="#5-i18n-findings">5. i18n findings</a></li><li><a href="#6-source-conflict-and-validation-notes">6. Source-conflict and validation notes</a></li><li><a href="#7-hardening-addendum-evidence-pass-2026-12-02">7. Hardening addendum (evidence pass, 2026-12-02)</a></li></ol></aside><main id="main" class="board"><div class="bd"><div class="dhead"><p class="tag" style="--c:#F3D36B"><i>W1</i> Track chat-a: Paperclip and OpenBot</p><h1>REPORT track-chat-a: OpenBot and Paperclip</h1><p class="meta">Question: How do Paperclip and OpenBot build agent chat? Worker model: sonnet-5-5.</p></div><details class="mtoc"><summary>Contents</summary><ol><li><a href="#0-methodology">0. Methodology</a></li><li><a href="#1-openbot">1. OpenBot</a></li><li><a href="#2-paperclip">2. Paperclip</a></li><li><a href="#3-round-limit-design-input-for-track-synthesis-and-adr-3">3. Round limit design (input for track synthesis and ADR 3)</a></li><li><a href="#4-genui-findings">4. GenUI findings</a></li><li><a href="#5-i18n-findings">5. i18n findings</a></li><li><a href="#6-source-conflict-and-validation-notes">6. Source-conflict and validation notes</a></li><li><a href="#7-hardening-addendum-evidence-pass-2026-12-02">7. Hardening addendum (evidence pass, 2026-12-02)</a></li></ol></details><article class="prose">
 <h2 id="0-methodology">0. Methodology</h2>
 <div class="tbl"><table>
 <thead>
@@ -247,22 +262,22 @@ body{font-size:16px}
 <tbody>
 <tr>
 <td>Repo</td>
-<td>github.com/nightly-labs/openbot</td>
-<td>github.com/paperclipai/paperclip</td>
+<td>github.com/<wbr>nightly-labs/<wbr>openbot</td>
+<td>github.com/<wbr>paperclipai/<wbr>paperclip</td>
 </tr>
 <tr>
 <td>Commit analyzed</td>
-<td>d423a107d95c1c067b6501ab90f0e2b9d18bb513 (2026-12-02, shallow clone of default branch)</td>
-<td>debfa75a7a851efa92a3757572c1669008e73776 (2026-12-02, shallow clone)</td>
+<td>d423a107d95c1c067b6501ab90f0e2b9d18bb513 (<span class="nw">2026-12-02</span>, shallow clone of default branch)</td>
+<td>debfa75a7a851efa92a3757572c1669008e73776 (<span class="nw">2026-12-02</span>, shallow clone)</td>
 </tr>
 <tr>
 <td>Version</td>
 <td>0.81.3 (package.json)</td>
-<td>not read (see server/CHANGELOG.md)</td>
+<td>not read (see server/<wbr>CHANGELOG.md)</td>
 </tr>
 <tr>
 <td>Language/stack</td>
-<td>TypeScript, Electron, SolidJS, Bun, Effect (package.json keywords; <code>Schema</code>/<code>Effect</code> imports in src/backend)</td>
+<td>TypeScript, Electron, SolidJS, Bun, Effect (package.json keywords; <code class="nw">Schema</code>/<code class="nw">Effect</code> imports in src/backend)</td>
 <td>TypeScript, pnpm monorepo, Postgres via drizzle (packages/db), React + i18next UI (ui/src)</td>
 </tr>
 <tr>
@@ -365,15 +380,17 @@ Avoid: round default 1000 (effectively unlimited); 4.9k-line <code>heartbeat.ts<
 <hr />
 <h2 id="3-round-limit-design-input-for-track-synthesis-and-adr-3">3. Round limit design (input for track synthesis and ADR 3)</h2>
 <p>Facts: OpenBot has none; Paperclip forwards <code>--max-turns</code> (default 1000) and adds money budgets. Neither gives a per-session UI limit.
-Proposal for <code>packages/agent</code>:
-- Config precedence (low to high): built-in default 25 &lt; <code>config.json</code> <code>agent.maxRounds</code> &lt; project <code>.kmpstudio/config.json</code> &lt; workspace/user settings &lt; session override (<code>/rounds N</code>).
-- Counter: local variable <code>round</code> in the loop function (<code>packages/agent/src/loop.ts</code>), incremented once per model call. Check at top of each iteration: <code>if (round &gt;= limits.maxRounds) return stop("max_rounds")</code>.
-- Stop: <code>AbortController</code> passed to model stream and to tool executors; on abort, emit <code>run.stopped{reason}</code>, persist partial usage.
-- Also enforce: <code>maxTokens</code> budget, <code>timeoutSec</code>, <code>maxCostUsd</code>; first to trigger wins; reason logged in the usage record.
-- Pre-run estimate: <code>estimatedCost = rounds * (avgInputTokens*priceIn + avgOutputTokens*priceOut)</code> using the session's running average; show before sending when <code>/rounds</code> raises above default. [INFERENCE] needs calibration by track-cost.
-- UI: progress <code>round/maxRounds</code>, cost meter, Cancel button bound to the AbortController.
-- Junior path: change <code>DEFAULT_MAX_ROUNDS</code> in <code>packages/agent/src/limits.ts</code>; test <code>packages/agent/test/limits.test.ts</code>.
-- Provider-delegated mode: if a provider CLI is driven (Claude CLI), also pass <code>--max-turns</code> (Paperclip precedent), but count rounds ourselves from stream events.</p>
+Proposal for <code>packages/agent</code>:</p>
+<ul>
+<li>Config precedence (low to high): built-in default 25 &lt; <code>config.json</code> <code>agent.maxRounds</code> &lt; project <code>.kmpstudio/config.json</code> &lt; workspace/user settings &lt; session override (<code>/rounds N</code>).</li>
+<li>Counter: local variable <code>round</code> in the loop function (<code>packages/agent/src/loop.ts</code>), incremented once per model call. Check at top of each iteration: <code>if (round &gt;= limits.maxRounds) return stop("max_rounds")</code>.</li>
+<li>Stop: <code>AbortController</code> passed to model stream and to tool executors; on abort, emit <code>run.stopped{reason}</code>, persist partial usage.</li>
+<li>Also enforce: <code>maxTokens</code> budget, <code>timeoutSec</code>, <code>maxCostUsd</code>; first to trigger wins; reason logged in the usage record.</li>
+<li>Pre-run estimate: <code>estimatedCost = rounds * (avgInputTokens*priceIn + avgOutputTokens*priceOut)</code> using the session's running average; show before sending when <code>/rounds</code> raises above default. [INFERENCE] needs calibration by track-cost.</li>
+<li>UI: progress <code>round/maxRounds</code>, cost meter, Cancel button bound to the AbortController.</li>
+<li>Junior path: change <code>DEFAULT_MAX_ROUNDS</code> in <code>packages/agent/src/limits.ts</code>; test <code>packages/agent/test/limits.test.ts</code>.</li>
+<li>Provider-delegated mode: if a provider CLI is driven (Claude CLI), also pass <code>--max-turns</code> (Paperclip precedent), but count rounds ourselves from stream events.</li>
+</ul>
 <h2 id="4-genui-findings">4. GenUI findings</h2>
 <p>OpenBot typed blocks (<code>ui-blocks.ts</code>): types <code>confirm | quick_replies | choice | form</code>; form field kinds <code>text|textarea|select|segmented|date</code>; ids must match a pattern and not start with <code>_</code>; size limits in <code>UI_BLOCK_LIMITS</code>; status lifecycle <code>pending|answered|expired|closed</code>; secret fields flagged. Paperclip is not GenUI; only HTML sandbox.
 OpenBot HTML visual: <code>CHAT_VISUAL_FRAME_SANDBOX = "allow-scripts allow-forms"</code>, <code>CHAT_VISUAL_HTML_LIMIT = 512000</code>, height clamp 80..2000, host theme passed in URL fragment <code>openbot-theme=</code>, bridge methods named <code>ui/message</code>, <code>ui/update-model-context</code>, <code>ui/open-link</code>, <code>ui/notifications/size-changed</code> (chat-visual.ts:12-24). [INFERENCE] naming follows the MCP Apps convention; validate against the MCP Apps spec (track-chat-b or synthesis).
@@ -404,12 +421,14 @@ src/backend/agent-data/agent-database-host.ts:113 const database = new DatabaseS
 </code></pre>
 <p>Behavior: per-agent SQLite files opened through Node's built-in sqlite (no native addon), extensions off, schema trust off, page cap, authorizer required (<code>setAuthorizer</code> check at :124), <code>PRAGMA user_version</code> gate (:139-147). Main store <code>src/backend/openbot-database.ts:2</code> also imports <code>DatabaseSync</code> type from <code>node:sqlite</code>. Relevance: copy the idea (embedded SQLite, versioned schema, event-sourced projections) for <code>packages/agent</code> store; on macOS use GRDB/SQLite.swift or SQLDelight (KMP-friendly). Avoid: irreversible migrations without backup.</p>
 <h3 id="72-paperclip-board-chat-chatcomposer-to-server-traced">7.2 Paperclip board chat: ChatComposer to server, traced</h3>
-<p>Flow (each step has the line that proves it):
-1. <code>ui/src/components/ChatComposer.tsx:48,146,174</code> props <code>onSubmit</code>; <code>canSend = !disabled &amp;&amp; !submitting &amp;&amp; value.trim().length &gt; 0</code>; default <code>submitKey = "mod-enter"</code> (:119). No stop prop: composer only has submit.
-2. <code>ui/src/pages/BoardChat.tsx:548-560</code>: <code>new AbortController()</code>, <code>setTimeout(() =&gt; controller.abort(), 130000)</code>, <code>fetch("/api/board/chat/stream", {method:"POST", body:{companyId, message, taskId}, signal})</code>.
-3. Server <code>server/src/routes/board-chat.ts:99</code> <code>router.post("/board/chat/stream")</code>. Guards: experimental flag <code>enableConferenceRoomChat</code> else 403 FEATURE_DISABLED; <code>deploymentMode !== "local_trusted"</code> -&gt; 403 DEPLOYMENT_MODE_UNSUPPORTED; <code>assertCompanyAccess</code>; <code>MAX_CONCURRENT_BOARD_CHATS = 3</code> (:65) -&gt; 429 BOARD_CHAT_BUSY.
-4. Persist: find or create standing issue "Board Operations", <code>issueSvc.addComment(...)</code> stores the human message, <code>enqueueFastResponse(...)</code> (heartbeat side effect), history = last 20 comments (<code>comments.slice(-20)</code>).
-5. Spawn (:255): <code>spawn("claude", args, {cwd:"/tmp", env:{PAPERCLIP_API_URL, PAPERCLIP_COMPANY_ID}})</code> with args (:228-245):</p>
+<p>Flow (each step has the line that proves it):</p>
+<ol>
+<li><code>ui/src/components/ChatComposer.tsx:48,146,174</code> props <code>onSubmit</code>; <code>canSend = !disabled &amp;&amp; !submitting &amp;&amp; value.trim().length &gt; 0</code>; default <code>submitKey = "mod-enter"</code> (:119). No stop prop: composer only has submit.</li>
+<li><code>ui/src/pages/BoardChat.tsx:548-560</code>: <code>new AbortController()</code>, <code>setTimeout(() =&gt; controller.abort(), 130000)</code>, <code>fetch("/api/board/chat/stream", {method:"POST", body:{companyId, message, taskId}, signal})</code>.</li>
+<li>Server <code>server/src/routes/board-chat.ts:99</code> <code>router.post("/board/chat/stream")</code>. Guards: experimental flag <code>enableConferenceRoomChat</code> else 403 FEATURE_DISABLED; <code>deploymentMode !== "local_trusted"</code> -&gt; 403 DEPLOYMENT_MODE_UNSUPPORTED; <code>assertCompanyAccess</code>; <code>MAX_CONCURRENT_BOARD_CHATS = 3</code> (:65) -&gt; 429 BOARD_CHAT_BUSY.</li>
+<li>Persist: find or create standing issue "Board Operations", <code>issueSvc.addComment(...)</code> stores the human message, <code>enqueueFastResponse(...)</code> (heartbeat side effect), history = last 20 comments (<code>comments.slice(-20)</code>).</li>
+<li>Spawn (:255): <code>spawn("claude", args, {cwd:"/tmp", env:{PAPERCLIP_API_URL, PAPERCLIP_COMPANY_ID}})</code> with args (:228-245):</li>
+</ol>
 <pre><code>&quot;-p&quot;,&quot;-&quot;,&quot;--output-format&quot;,&quot;stream-json&quot;,&quot;--include-partial-messages&quot;,&quot;--verbose&quot;,
 &quot;--append-system-prompt&quot;, systemPrompt, &quot;--model&quot;,&quot;sonnet&quot;,&quot;--dangerously-skip-permissions&quot;
 </code></pre>
@@ -488,85 +507,85 @@ Findings: (a) interactive OpenBot visuals carry no CSP of their own (<code>pream
 </thead>
 <tbody>
 <tr>
-<td>openbot src/backend/app-server-client.ts</td>
+<td>openbot src/<wbr>backend/<wbr>app-server-client.ts</td>
 <td>JSON-RPC client to Codex app-server</td>
-<td>98 <code>turn/start</code>, 432 steer, 459 interrupt</td>
-<td>Copy: turn/steer/interrupt seam</td>
+<td>98 <code>turn/<wbr>start</code>, 432 steer, 459 interrupt</td>
+<td>Copy: turn/<wbr>steer/<wbr>interrupt seam</td>
 </tr>
 <tr>
-<td>openbot src/backend/agent/context-compaction.ts</td>
+<td>openbot src/<wbr>backend/<wbr>agent/<wbr>context-compaction.ts</td>
 <td>Auto compaction</td>
 <td>39 threshold 0.8, 378 pressure check</td>
 <td>Adapt: our compaction trigger</td>
 </tr>
 <tr>
-<td>openbot src/backend/agent/drain-scheduler.ts</td>
+<td>openbot src/<wbr>backend/<wbr>agent/<wbr>drain-scheduler.ts</td>
 <td>Lane queues per agent</td>
 <td>lane key per agent</td>
 <td>Adapt: serial queue per session</td>
 </tr>
 <tr>
-<td>openbot packages/contracts/src/ui-blocks.ts</td>
+<td>openbot packages/<wbr>contracts/<wbr>src/<wbr>ui-blocks.ts</td>
 <td>Typed GenUI blocks and validators</td>
-<td>confirm/quick_replies/choice/form</td>
+<td>confirm/<wbr>quick_replies/<wbr>choice/<wbr>form</td>
 <td>Copy idea: typed catalog</td>
 </tr>
 <tr>
-<td>openbot packages/contracts/src/chat-visual.ts</td>
+<td>openbot packages/<wbr>contracts/<wbr>src/<wbr>chat-visual.ts</td>
 <td>Sandboxed HTML visual and bridge</td>
 <td>38, 40, 561, 577, 598</td>
 <td>Adapt: escape hatch</td>
 </tr>
 <tr>
-<td>openbot packages/ui/.../ChatVisual.tsx</td>
+<td>openbot packages/<wbr>ui/<wbr>.../<wbr>ChatVisual.tsx</td>
 <td>Iframe host and message handler</td>
 <td>138-141, 185-204</td>
 <td>Copy: source check, userActed gate</td>
 </tr>
 <tr>
-<td>openbot src/backend/agent-data/agent-database-host.ts</td>
+<td>openbot src/<wbr>backend/<wbr>agent-data/<wbr>agent-database-host.ts</td>
 <td>Sandboxed SQLite host</td>
 <td>4, 113-124</td>
 <td>Adapt: store hardening</td>
 </tr>
 <tr>
-<td>paperclip server/src/routes/board-chat.ts</td>
+<td>paperclip server/<wbr>src/<wbr>routes/<wbr>board-chat.ts</td>
 <td>SSE chat relay over claude CLI</td>
 <td>65, 99, 215, 255, 273, 280</td>
 <td>Copy: SSE vocabulary, cap; avoid skip-permissions</td>
 </tr>
 <tr>
-<td>paperclip ui/src/pages/BoardChat.tsx</td>
+<td>paperclip ui/<wbr>src/<wbr>pages/<wbr>BoardChat.tsx</td>
 <td>SSE client</td>
 <td>548-600</td>
 <td>Copy: line parser; add Stop</td>
 </tr>
 <tr>
-<td>paperclip server/src/services/budgets.ts</td>
+<td>paperclip server/<wbr>src/<wbr>services/<wbr>budgets.ts</td>
 <td>Budget policy evaluation</td>
 <td>warn 80 percent, hard stop</td>
 <td>Copy: budget scopes</td>
 </tr>
 <tr>
-<td>paperclip packages/adapters/claude-local/src/server/execute.ts</td>
+<td>paperclip packages/<wbr>adapters/<wbr>claude-local/<wbr>src/<wbr>server/<wbr>execute.ts</td>
 <td>Claude CLI adapter</td>
-<td>448, 897 <code>--max-turns</code></td>
+<td>448, 897 <code class="nw">--max-turns</code></td>
 <td>Adapt: second guard</td>
 </tr>
 <tr>
-<td>paperclip server/src/agent-run-cancellation.ts</td>
+<td>paperclip server/<wbr>src/<wbr>agent-run-cancellation.ts</td>
 <td>Stop revokes write authority</td>
 <td>whole file</td>
 <td>Copy: stop semantics</td>
 </tr>
 <tr>
-<td>paperclip ui/src/components/HtmlArtifactPreview.tsx</td>
+<td>paperclip ui/<wbr>src/<wbr>components/<wbr>HtmlArtifactPreview.tsx</td>
 <td>HTML artifact iframe</td>
 <td>5-12</td>
 <td>Copy: sandbox rule</td>
 </tr>
 <tr>
-<td>paperclip ui/src/i18n/locales.ts</td>
+<td>paperclip ui/<wbr>src/<wbr>i18n/<wbr>locales.ts</td>
 <td>Locale auto-discovery</td>
 <td>import.meta.glob</td>
 <td>Copy: add-a-locale = one file</td>
@@ -579,7 +598,7 @@ Findings: (a) interactive OpenBot visuals carry no CSP of their own (<code>pream
 </tr>
 </tbody>
 </table></div>
-<p>Note: OpenBot does enforce a step cap for agent-authored browser scripts (200 steps, <code>step_limit</code> result). Pattern to copy for our own tool-level caps (per tool call, separate from the round limit).</p></article></div><nav class="ledge pager" aria-label="Tracks"><a class="next" href="track-chat-b.html"><small>Next track</small>W2 chat-b</a></nav></main></div><footer class="foot"><span class="sig">Worked out on 2026-12-02. Swap <code>research-brief.md</code> and the same harness studies another topic.</span><a href="../report.html">Final report</a><a href="../mockup.html">Prototype</a><a href="https://github.com/lomartins/agent-studio">Repository</a></footer><script>
+<p>Note: OpenBot does enforce a step cap for agent-authored browser scripts (200 steps, <code>step_limit</code> result). Pattern to copy for our own tool-level caps (per tool call, separate from the round limit).</p></article></div><nav class="ledge pager" aria-label="Tracks"><a class="next" href="track-chat-b.html"><small>Next track</small>W2 chat-b</a></nav></main></div><footer class="foot"><span class="sig">Worked out on 2026-12-02 and audited the same day. Swap <code>research-brief.md</code> and the same harness studies another topic.</span><a href="../report-v2.html">Report</a><a href="../resumo.html" hreflang="pt-BR"><span lang="pt-BR">Resumo</span></a><a href="../mockup.html">Prototype</a><a href="https://github.com/lomartins/agent-studio">Repository</a></footer><script>
 (()=>{const links=[...document.querySelectorAll('.toc a[href^="#"]')];if(!links.length||!('IntersectionObserver' in window))return;
 const map=new Map(links.map(a=>[decodeURIComponent(a.hash.slice(1)),a]));let cur=null;
 const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){const a=map.get(e.target.id);if(a&&a!==cur){cur&&cur.classList.remove('on');a.classList.add('on');cur=a}}})},{rootMargin:'-80px 0px -70% 0px'});

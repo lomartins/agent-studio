@@ -27,7 +27,8 @@ a.skip:hover{color:var(--on-beryl)}
 .rail-top{position:sticky;top:0;z-index:10;background:var(--wall-2);border-bottom:1px solid var(--frame)}
 .rail-top .in{max-width:1400px;margin:0 auto;padding:0 clamp(14px,3vw,40px);height:60px;display:flex;align-items:center;gap:28px}
 .mark{display:flex;align-items:center;gap:10px;color:var(--chalk);text-decoration:none;font-weight:800;letter-spacing:-.01em;font-size:1.05rem;white-space:nowrap}
-.mark svg{width:22px;height:22px}
+.mark svg{width:22px;height:22px;--logo-tile:transparent}
+.lockup{display:block;height:44px;width:auto;margin:4px 0 16px}
 .rail-top nav{display:flex;gap:4px;margin-left:auto;overflow-x:auto;scrollbar-width:none}
 .rail-top nav a{color:var(--chalk-2);text-decoration:none;padding:8px 12px;font-size:.95rem;border-radius:3px;white-space:nowrap;display:flex;align-items:center;gap:6px}
 .rail-top nav a:hover{color:var(--chalk);background:var(--slate)}
@@ -55,7 +56,7 @@ h1,h2,h3,h4{line-height:1.15;letter-spacing:-.02em;text-wrap:balance}
 
 /* hero */
 .hero .bd{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:20px 56px;align-items:end}
-.hero h1{font-size:clamp(2.3rem,4vw,3.7rem);font-weight:800;letter-spacing:-.03em;line-height:1.02;margin:0}
+.hero h1{font-size:clamp(2.3rem,4vw,3.7rem);font-weight:800;letter-spacing:-.03em;line-height:1.06;margin:0}
 .hero h1 em{font-style:normal;color:var(--beryl)}
 .hero .offer{margin:0;color:var(--chalk-2);font-size:1.12rem;max-width:48ch}
 .hero figure{grid-column:1/-1;margin:10px 0 0}
@@ -172,7 +173,9 @@ details.mtoc{display:none}
 .prose h4{font-size:1.05rem;margin:1.6em 0 .4em;color:var(--chalk)}
 .prose h2+h3{margin-top:1em}
 .prose p,.prose li,.prose h2,.prose h3,.prose h4,.prose blockquote,.prose ul,.prose ol{max-width:38em}
-.prose td code,.prose th code{overflow-wrap:normal;white-space:nowrap}
+.prose td code,.prose th code{overflow-wrap:normal;white-space:normal}
+.tbl:has(th:nth-child(5)) table{font-size:.82rem}.tbl:has(th:nth-child(5)) :is(td,th){padding:7px 9px}
+.prose td .nw,.nw{white-space:nowrap}
 .prose strong{color:var(--chalk)}
 .prose ul,.prose ol{padding-left:1.4em}
 .prose li{margin:.25em 0}
@@ -183,7 +186,13 @@ details.mtoc{display:none}
 .prose pre code{background:none;padding:0;color:#D9E3DC;font-size:.82rem}
 .prose table{font-size:.86rem}
 .prose td code,.prose th code{font-size:.92em}
-.prose img{max-width:100%;height:auto}
+.prose img{display:block;max-width:100%;height:auto;margin:14px 0 6px;border:1px solid var(--hair-2);border-radius:2px}
+.prose a.fig{display:block;width:fit-content;max-width:100%}
+.prose a.url{overflow-wrap:anywhere}
+.prose a.fig{cursor:zoom-in}
+.prose a.fig:hover img{border-color:var(--beryl)}
+.prose .figcap{display:block;margin:0 0 16px;color:var(--chalk-2);font-size:.9rem}
+.dhead p.meta+p.meta{margin-top:8px}
 .pager{justify-content:space-between}
 .pager a{display:flex;flex-direction:column;gap:2px;text-decoration:none;color:var(--chalk);font-weight:700;padding:6px 2px}
 .pager a small{color:var(--chalk-3);font-weight:400;font-size:.85rem}
@@ -224,6 +233,12 @@ details.mtoc li{margin:.3em 0}
 body{font-size:16px}
 .rail-top .in{gap:10px}.mark span{display:none}
 .rail-top nav a{padding:8px 9px;font-size:.92rem}
+}
+@media (max-width:480px){
+.rail-top nav{gap:0}
+.rail-top nav a{padding:8px 6px;font-size:.875rem;gap:4px}
+}
+@media (max-width:640px){
 .wall{gap:32px;padding-top:24px}
 .board{box-shadow:0 0 0 4px var(--frame),0 16px 30px -18px rgba(0,0,0,.7);margin:4px}
 .arch{grid-template-columns:minmax(0,1fr)}
@@ -234,17 +249,19 @@ body{font-size:16px}
 .roster a{gap:4px 14px;padding:16px 4px}
 .prose pre code{font-size:.78rem}
 }
-</style></head><body><a class="skip" href="#main">Skip to content</a><header class="rail-top"><div class="in"><a class="mark" href="../index.html"><svg viewBox="0 0 64 64" aria-hidden="true"><g transform="translate(-4 1)"><polygon points="49.7,37.0 54.8,42.0 48.0,60.8 42.9,55.8" fill="#1F9AA8"/><polygon points="54.8,42.0 61.9,41.4 55.1,60.2 48.0,60.8" fill="#0B6F7C"/><polygon points="59.3,29.8 54.8,42.0 49.7,37.0" fill="#3FC1C0"/><polygon points="59.3,29.8 61.9,41.4 54.8,42.0" fill="#1F9AA8"/><polygon points="10.1,30.4 22.5,33.1 25.4,61.0 13.1,58.3" fill="#26A9AE"/><polygon points="22.5,33.1 34.0,27.9 36.9,55.7 25.4,61.0" fill="#0B6F7C"/><polygon points="20.2,11.3 22.5,33.1 10.1,30.4" fill="#B8F0E8"/><polygon points="20.2,11.3 34.0,27.9 22.5,33.1" fill="#4FCBC4"/><path d="M40 0.5Q42.38 6.62 48.5 9Q42.38 11.379999999999999 40 17.5Q37.62 11.379999999999999 31.5 9Q37.62 6.62 40 0.5z" fill="#F2C14E"/></g></svg><span>agent-studio</span></a><nav aria-label="Site"><a href="../report.html">Report</a><a href="../mockup.html">Prototype</a><a href="../index.html#tracks" aria-current="page">Tracks</a><a href="https://github.com/lomartins/agent-studio">GitHub<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3H3v10h10v-3M9 3h4v4M13 3 7.5 8.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></nav></div></header><div class="doc"><aside class="toc" aria-label="Contents"><h2>Tracks</h2><ol class="tk"><li><a href="track-chat-a.html"><i style="--c:#F3D36B">W1</i>chat-a</a></li><li><a href="track-chat-b.html"><i style="--c:#F5A86E">W2</i>chat-b</a></li><li><a href="track-business.html"><i style="--c:#F4A0C0">W3</i>business</a></li><li><a href="track-ide.html" aria-current="page"><i style="--c:#C3B0F5">W4</i>ide</a></li><li><a href="track-devices.html"><i style="--c:#8EC8F5">W5</i>devices</a></li><li><a href="track-cost.html"><i style="--c:#9EDC8E">W6</i>cost</a></li><li><a href="track-design.html"><i style="--c:#FF8E7F">W7</i>design</a></li><li><a href="../report.html"><i style="--c:#ECEAE2">W8</i>synthesis</a></li></ol><h2>On this page</h2><ol><li><a href="#0-recovered-state-pins-method">0. Recovered state, pins, method</a></li><li><a href="#1-executive-summary-for-w8">1. Executive summary (for W8)</a></li><li><a href="#2-architecture-map-microsoftvscode-045ab5fb">2. Architecture map: microsoft/vscode @045ab5fb</a></li><li><a href="#3-annotated-key-files-purpose-io-side-effects-lines-relevance">3. Annotated key files (purpose; I/O; side effects; lines; relevance)</a></li><li><a href="#4-vs-code-subsystems-with-evidence">4. VS Code subsystems with evidence</a></li><li><a href="#5-vs-code-as-an-ai-chat-host-the-part-closest-to-our-product">5. VS Code as an AI-chat host (the part closest to our product)</a></li><li><a href="#6-kotlin-kmp-in-vs-code">6. Kotlin / KMP in VS Code</a></li><li><a href="#7-android-studio-and-xcode-with-the-kmp-lens-helper-sheets-urls-in-notes">7. Android Studio and Xcode with the KMP lens (helper sheets, URLs in notes/)</a></li><li><a href="#8-what-a-kmp-dev-does-90-of-the-time-inference-and-the-minimal-ux">8. What a KMP dev does 90% of the time [INFERENCE] and the minimal UX</a></li><li><a href="#9-runtime-gaps-and-validation-commands">9. Runtime gaps and validation commands</a></li><li><a href="#10-copy-adapt-avoid-for-w8">10. Copy / adapt / avoid (for W8)</a></li><li><a href="#11-conflicts-and-open-questions">11. Conflicts and open questions</a></li></ol></aside><main id="main" class="board"><div class="bd"><div class="dhead"><p class="tag" style="--c:#C3B0F5"><i>W4</i> Track ide: VS Code, Kotlin LSP, Android Studio, Xcode</p><h1>track-ide REPORT (W4): VS Code in depth, Kotlin LSP/KMP, Android Studio and Xcode with a KMP lens</h1><p class="meta">Question: VS Code, Kotlin LSP, Android Studio, Xcode: what to copy? Worker model: sonnet-5-5.</p></div><details class="mtoc"><summary>Contents</summary><ol><li><a href="#0-recovered-state-pins-method">0. Recovered state, pins, method</a></li><li><a href="#1-executive-summary-for-w8">1. Executive summary (for W8)</a></li><li><a href="#2-architecture-map-microsoftvscode-045ab5fb">2. Architecture map: microsoft/vscode @045ab5fb</a></li><li><a href="#3-annotated-key-files-purpose-io-side-effects-lines-relevance">3. Annotated key files (purpose; I/O; side effects; lines; relevance)</a></li><li><a href="#4-vs-code-subsystems-with-evidence">4. VS Code subsystems with evidence</a></li><li><a href="#5-vs-code-as-an-ai-chat-host-the-part-closest-to-our-product">5. VS Code as an AI-chat host (the part closest to our product)</a></li><li><a href="#6-kotlin-kmp-in-vs-code">6. Kotlin / KMP in VS Code</a></li><li><a href="#7-android-studio-and-xcode-with-the-kmp-lens-helper-sheets-urls-in-notes">7. Android Studio and Xcode with the KMP lens (helper sheets, URLs in notes/)</a></li><li><a href="#8-what-a-kmp-dev-does-90-of-the-time-inference-and-the-minimal-ux">8. What a KMP dev does 90% of the time [INFERENCE] and the minimal UX</a></li><li><a href="#9-runtime-gaps-and-validation-commands">9. Runtime gaps and validation commands</a></li><li><a href="#10-copy-adapt-avoid-for-w8">10. Copy / adapt / avoid (for W8)</a></li><li><a href="#11-conflicts-and-open-questions">11. Conflicts and open questions</a></li></ol></details><article class="prose">
+</style></head><body><a class="skip" href="#main">Skip to content</a><header class="rail-top"><div class="in"><a class="mark" href="../index.html"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M24.72,6L39.28,6C45.83,6 49.11,6 51.61,7.28A11.7,11.7 0 0 1 56.72,12.39C58,14.89 58,18.17 58,24.72L58,39.28C58,45.83 58,49.11 56.72,51.61A11.7,11.7 0 0 1 51.61,56.72C49.11,58 45.83,58 39.28,58L24.72,58C18.17,58 14.89,58 12.39,56.72A11.7,11.7 0 0 1 7.28,51.61C6,49.11 6,45.83 6,39.28L6,24.72C6,18.17 6,14.89 7.28,12.39A11.7,11.7 0 0 1 12.39,7.28C14.89,6 18.17,6 24.72,6Z" style="fill:var(--logo-tile,#101217)"/><g transform="translate(9.25,9.63) scale(0.46)"><path d="M50,40V27L38,15M50,27L62,15" fill="none" stroke="#F5F4EE" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="38" cy="15" r="6.5" fill="#C6F135"/><circle cx="62" cy="15" r="6.5" fill="#C6F135"/><path d="M33,40H67A18,18 0 0 1 85,58V74A18,18 0 0 1 67,92H33A18,18 0 0 1 15,74V58A18,18 0 0 1 33,40Z" fill="#F5F4EE"/><circle cx="35" cy="66" r="7.5" fill="#101217"/><circle cx="65" cy="66" r="7.5" fill="#101217"/></g></svg><span>agent-studio</span></a><nav aria-label="Site"><a href="../report-v2.html">Report</a><a href="../resumo.html"><span lang="pt-BR">Resumo</span></a><a href="../mockup.html">Prototype</a><a href="../index.html#tracks" aria-current="page">Tracks</a><a href="https://github.com/lomartins/agent-studio">GitHub<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3H3v10h10v-3M9 3h4v4M13 3 7.5 8.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></nav></div></header><div class="doc"><aside class="toc" aria-label="Contents"><h2>Tracks</h2><ol class="tk"><li><a href="track-chat-a.html"><i style="--c:#F3D36B">W1</i>chat-a</a></li><li><a href="track-chat-b.html"><i style="--c:#F5A86E">W2</i>chat-b</a></li><li><a href="track-business.html"><i style="--c:#F4A0C0">W3</i>business</a></li><li><a href="track-ide.html" aria-current="page"><i style="--c:#C3B0F5">W4</i>ide</a></li><li><a href="track-devices.html"><i style="--c:#8EC8F5">W5</i>devices</a></li><li><a href="track-cost.html"><i style="--c:#9EDC8E">W6</i>cost</a></li><li><a href="track-design.html"><i style="--c:#FF8E7F">W7</i>design</a></li><li><a href="../report.html"><i style="--c:#ECEAE2">W8</i>synthesis</a></li><li><a href="../report-v2.html"><i style="--c:#7FE3D3">v2</i>audit</a></li></ol><h2>On this page</h2><ol><li><a href="#0-recovered-state-pins-method">0. Recovered state, pins, method</a></li><li><a href="#1-executive-summary-for-w8">1. Executive summary (for W8)</a></li><li><a href="#2-architecture-map-microsoftvscode-045ab5fb">2. Architecture map: microsoft/vscode @045ab5fb</a></li><li><a href="#3-annotated-key-files-purpose-io-side-effects-lines-relevance">3. Annotated key files (purpose; I/O; side effects; lines; relevance)</a></li><li><a href="#4-vs-code-subsystems-with-evidence">4. VS Code subsystems with evidence</a></li><li><a href="#5-vs-code-as-an-ai-chat-host-the-part-closest-to-our-product">5. VS Code as an AI-chat host (the part closest to our product)</a></li><li><a href="#6-kotlin-kmp-in-vs-code">6. Kotlin / KMP in VS Code</a></li><li><a href="#7-android-studio-and-xcode-with-the-kmp-lens-helper-sheets-urls-in-notes">7. Android Studio and Xcode with the KMP lens (helper sheets, URLs in notes/)</a></li><li><a href="#8-what-a-kmp-dev-does-90-of-the-time-inference-and-the-minimal-ux">8. What a KMP dev does 90% of the time [INFERENCE] and the minimal UX</a></li><li><a href="#9-runtime-gaps-and-validation-commands">9. Runtime gaps and validation commands</a></li><li><a href="#10-copy-adapt-avoid-for-w8">10. Copy / adapt / avoid (for W8)</a></li><li><a href="#11-conflicts-and-open-questions">11. Conflicts and open questions</a></li></ol></aside><main id="main" class="board"><div class="bd"><div class="dhead"><p class="tag" style="--c:#C3B0F5"><i>W4</i> Track ide: VS Code, Kotlin LSP, Android Studio, Xcode</p><h1>track-ide REPORT (W4): VS Code in depth, Kotlin LSP/KMP, Android Studio and Xcode with a KMP lens</h1><p class="meta">Question: VS Code, Kotlin LSP, Android Studio, Xcode: what to copy? Worker model: sonnet-5-5.</p></div><details class="mtoc"><summary>Contents</summary><ol><li><a href="#0-recovered-state-pins-method">0. Recovered state, pins, method</a></li><li><a href="#1-executive-summary-for-w8">1. Executive summary (for W8)</a></li><li><a href="#2-architecture-map-microsoftvscode-045ab5fb">2. Architecture map: microsoft/vscode @045ab5fb</a></li><li><a href="#3-annotated-key-files-purpose-io-side-effects-lines-relevance">3. Annotated key files (purpose; I/O; side effects; lines; relevance)</a></li><li><a href="#4-vs-code-subsystems-with-evidence">4. VS Code subsystems with evidence</a></li><li><a href="#5-vs-code-as-an-ai-chat-host-the-part-closest-to-our-product">5. VS Code as an AI-chat host (the part closest to our product)</a></li><li><a href="#6-kotlin-kmp-in-vs-code">6. Kotlin / KMP in VS Code</a></li><li><a href="#7-android-studio-and-xcode-with-the-kmp-lens-helper-sheets-urls-in-notes">7. Android Studio and Xcode with the KMP lens (helper sheets, URLs in notes/)</a></li><li><a href="#8-what-a-kmp-dev-does-90-of-the-time-inference-and-the-minimal-ux">8. What a KMP dev does 90% of the time [INFERENCE] and the minimal UX</a></li><li><a href="#9-runtime-gaps-and-validation-commands">9. Runtime gaps and validation commands</a></li><li><a href="#10-copy-adapt-avoid-for-w8">10. Copy / adapt / avoid (for W8)</a></li><li><a href="#11-conflicts-and-open-questions">11. Conflicts and open questions</a></li></ol></details><article class="prose">
 <p>Date: 2026-12-02. Worker: claude-sonnet-5-5 (high). Language: technical English.
 Evidence format: <code>path:line</code> @ pinned commit for code; URL + access date 2026-12-02 for web. Tags: [INFERENCE] with validation command, [UNVERIFIED] when not checked.</p>
 <h2 id="0-recovered-state-pins-method">0. Recovered state, pins, method</h2>
-<p>Pins (clones in ~/.hermes/cache/scratch/ide-src, pruned after 24 h):
-- microsoft/vscode 045ab5fb232207890aef9104ebbb8a0efd271da1 (2026-12-02), package <code>code-oss-dev</code> 1.150.0, MIT. Bundled Copilot Chat extension in extensions/copilot (MIT).
-- Kotlin/kotlin-lsp 012a02c980e041122f422a1cbb54b7b828fc89c9 (2026-12-01), repo Apache-2.0, server "partially closed-source" (README.md, Project Status), status Alpha.
-- microsoft/vscode-extension-samples ea85cf9; microsoft/vscode-js-debug d7d12d3 (reference DAP adapter).
-- Host: Linux, code 1.147.0, adb 37.0.0, java 17.0.21.1, Android SDK + AVD <code>owo_dev</code> (emulator-5554 listed "offline"). No Gradle, no Xcode, no macOS: every iOS/Xcode runtime claim is [INFERENCE].
-- Android Studio and Xcode sections rest on a helper-subagent fact sheet (notes/*.md). Helper opened the pages; track-ide re-fetched only the JetBrains Swift-discontinuation post and the kotlin-server Marketplace page.
-- Rounds/tokens/cost: the worker harness does not expose token counters to the worker. [UNVERIFIED] Check logs/track-ide.log for run totals.</p>
+<p>Pins (clones in ~/.hermes/cache/scratch/ide-src, pruned after 24 h):</p>
+<ul>
+<li>microsoft/vscode 045ab5fb232207890aef9104ebbb8a0efd271da1 (2026-12-02), package <code>code-oss-dev</code> 1.150.0, MIT. Bundled Copilot Chat extension in extensions/copilot (MIT).</li>
+<li>Kotlin/kotlin-lsp 012a02c980e041122f422a1cbb54b7b828fc89c9 (2026-12-01), repo Apache-2.0, server "partially closed-source" (README.md, Project Status), status Alpha.</li>
+<li>microsoft/vscode-extension-samples ea85cf9; microsoft/vscode-js-debug d7d12d3 (reference DAP adapter).</li>
+<li>Host: Linux, code 1.147.0, adb 37.0.0, java 17.0.21.1, Android SDK + AVD <code>owo_dev</code> (emulator-5554 listed "offline"). No Gradle, no Xcode, no macOS: every iOS/Xcode runtime claim is [INFERENCE].</li>
+<li>Android Studio and Xcode sections rest on a helper-subagent fact sheet (notes/*.md). Helper opened the pages; track-ide re-fetched only the JetBrains Swift-discontinuation post and the kotlin-server Marketplace page.</li>
+<li>Rounds/tokens/cost: the worker harness does not expose token counters to the worker. [UNVERIFIED] Check logs/track-ide.log for run totals.</li>
+</ul>
 <h2 id="1-executive-summary-for-w8">1. Executive summary (for W8)</h2>
 <ol>
 <li>VS Code is a layered TypeScript monolith: base &lt; platform &lt; editor &lt; workbench(services, api, browser) &lt; contrib. 8369 non-test .ts files under src/vs. contrib imports base 14698 times and platform 13520 times (section 2).</li>
@@ -339,9 +356,11 @@ Top cross-layer import edges (script: regex over <code>import/export ... from '.
 </code></pre>
 <p>Relevance: mirror the layering rule (platform services have no UI imports; contrib depends on services, never on each other). In kmp-ai-studio: packages/agent (platform), packages/devices (platform), packages/genui (contrib-like), apps/macos (workbench). Adapt: DI by protocol/constructor injection in Swift; avoid: 106 contrib folders, copy only chat, debug, terminal, webview-equivalent concepts.</p>
 <h2 id="3-annotated-key-files-purpose-io-side-effects-lines-relevance">3. Annotated key files (purpose; I/O; side effects; lines; relevance)</h2>
-<p>All paths in microsoft/vscode @045ab5fb unless noted.
-1. src/vs/workbench/services/layout/browser/layoutService.ts: purpose: contract of layout. Parts enum below. Side effects: none (interface). Relevance: copy part ids concept for our shell.
-<code>src/vs/workbench/services/layout/browser/layoutService.ts:21-32</code></p>
+<p>All paths in microsoft/vscode @045ab5fb unless noted.</p>
+<ol>
+<li>src/vs/workbench/services/layout/browser/layoutService.ts: purpose: contract of layout. Parts enum below. Side effects: none (interface). Relevance: copy part ids concept for our shell.
+<code>src/vs/workbench/services/layout/browser/layoutService.ts:21-32</code></li>
+</ol>
 <pre><code>21| export const enum Parts {
 22|   TITLEBAR_PART = 'workbench.parts.titlebar',
 23|   BANNER_PART = 'workbench.parts.banner',
@@ -425,7 +444,7 @@ Also: Kotlin/kotlin-lsp kotlin-vscode/package.json (section 6), RELEASES.md:124,
 4.9 Source control API: <code>createSourceControl(id,label,rootUri)</code> (vscode.d.ts:16954); built-in <code>extensions/git</code>. For MVP we shell out to <code>git status --porcelain=v2</code>.
 4.10 Remote: extension host kinds (extensionHostKind.ts), server in src/vs/server (33 files), Rust CLI <code>code tunnel</code> (cli/src/commands/args.rs:167-168 "Create a tunnel that's accessible on vscode.dev"). Not needed for a macOS-local MVP; macOS app reaches Linux/Mac builders by SSH.
 4.11 Settings sync: ALL_SYNC_RESOURCES (userDataSync.ts:181). 
-4.12 VSIX and Marketplace. Install-from-VSIX documented at https://code.visualstudio.com/docs/editor/extension-marketplace (2026-12-02). Code-OSS builds have no gallery (product.json has no <code>extensionsGallery</code>, F06); Marketplace terms limit use to Visual Studio family products (F23, snippet only). Alternative gallery: Open VSX [UNVERIFIED terms]. Measured packaging probe (real run):</p>
+4.12 VSIX and Marketplace. Install-from-VSIX documented at <a class="url" href="https://code.visualstudio.com/docs/editor/extension-marketplace">https://code.visualstudio.com/docs/editor/extension-marketplace</a> (2026-12-02). Code-OSS builds have no gallery (product.json has no <code>extensionsGallery</code>, F06); Marketplace terms limit use to Visual Studio family products (F23, snippet only). Alternative gallery: Open VSX [UNVERIFIED terms]. Measured packaging probe (real run):</p>
 <pre><code>$ npx -y @vscode/vsce package --allow-missing-repository --skip-license   # helloworld-sample, @vscode/vsce 4.1.1
  ERROR  It's not allowed to use the 'vscode-samples' publisher.   # first run, publisher must be real
  DONE  Packaged: helloworld-sample-0.0.1.vsix (13 files, 659.6 KB)   # after publisher=kmpstudio-probe; real 2.78 s
@@ -523,39 +542,45 @@ $ ./bin/intellij-server --show-eula    -&gt; Bundle is malformed: EULA.txt is mi
         --license-key=&lt;text&gt;  License key text ... also INTELLIJ_SERVER_LICENSE
         --stdio | --socket=&lt;value&gt; (default 127.0.0.1:9999) | --unix-socket=&lt;path&gt;
 </code></pre>
-<p>I did not accept the EULA on the user's behalf, so the LSP trace stops here. Validation to finish: accept the EULA yourself, then <code>./bin/intellij-server --stdio --eula=&lt;hash&gt;</code> on a project generated at https://kmp.jetbrains.com, send <code>initialize</code> then <code>textDocument/hover</code> on a file under <code>iosMain</code> and record the response.
-6.5 Gap table (VS Code + kotlin-lsp vs Android Studio/IntelliJ + KMP plugin):
-- Kotlin completion/diagnostics on commonMain: both (LSP shares IntelliJ engine). Evidence: README.md.
-- JVM/Android debugging: VS Code via intellij_jvm; Android Studio native. Kotlin/Native iOS debugging: none in VS Code (F08); KMP plugin provides it in IntelliJ/AS (kotlinlang quickstart/build-and-run pages, helper sheet).
-- Run configurations per target: VS Code none (manual tasks/Gradle); KMP plugin auto-generates androidApp/iosApp configs with simulator list (helper sheet, build-and-run-kmp.html).
-- Logcat/Device Manager/Layout Inspector: absent in VS Code; present in AS (helper sheet).
-- Compose Preview: absent in VS Code [UNVERIFIED]; AS supports <code>@Preview</code> in commonMain from CMP 1.10.0 (helper sheet, compose-previews.html); Hot Reload only desktop JVM.
-- Swift editing: absent in VS Code; also discontinued in KMP plugin (F18).
-- Maturity: kotlin-lsp Alpha, "read-only mirror", partly closed source.</p>
+<p>I did not accept the EULA on the user's behalf, so the LSP trace stops here. Validation to finish: accept the EULA yourself, then <code>./bin/intellij-server --stdio --eula=&lt;hash&gt;</code> on a project generated at <a class="url" href="https://kmp.jetbrains.com">https://kmp.jetbrains.com</a>, send <code>initialize</code> then <code>textDocument/hover</code> on a file under <code>iosMain</code> and record the response.
+6.5 Gap table (VS Code + kotlin-lsp vs Android Studio/IntelliJ + KMP plugin):</p>
+<ul>
+<li>Kotlin completion/diagnostics on commonMain: both (LSP shares IntelliJ engine). Evidence: README.md.</li>
+<li>JVM/Android debugging: VS Code via intellij_jvm; Android Studio native. Kotlin/Native iOS debugging: none in VS Code (F08); KMP plugin provides it in IntelliJ/AS (kotlinlang quickstart/build-and-run pages, helper sheet).</li>
+<li>Run configurations per target: VS Code none (manual tasks/Gradle); KMP plugin auto-generates androidApp/iosApp configs with simulator list (helper sheet, build-and-run-kmp.html).</li>
+<li>Logcat/Device Manager/Layout Inspector: absent in VS Code; present in AS (helper sheet).</li>
+<li>Compose Preview: absent in VS Code [UNVERIFIED]; AS supports <code>@Preview</code> in commonMain from CMP 1.10.0 (helper sheet, compose-previews.html); Hot Reload only desktop JVM.</li>
+<li>Swift editing: absent in VS Code; also discontinued in KMP plugin (F18).</li>
+<li>Maturity: kotlin-lsp Alpha, "read-only mirror", partly closed source.</li>
+</ul>
 <h2 id="7-android-studio-and-xcode-with-the-kmp-lens-helper-sheets-urls-in-notes">7. Android Studio and Xcode with the KMP lens (helper sheets, URLs in notes/)</h2>
-<p>Android Studio (stable "Rabbit 2 | 2026.2.2", patch 3, AGP 9.5.3; KMP plugin build 262.10968.206-AS, 2026-11-30):
-- New Project: KMP option comes from the JetBrains plugin ("Kotlin Multiplatform" in Phone and Tablet category; modules androidApp, desktopApp, iosApp, shared, webApp). Google's "Kotlin Multiplatform Shared Module" template adds KMP to existing projects (AGP 8.8.0+).
-- Run/Debug: KMP plugin auto-generates configurations that "only trigger builds for the corresponding targets"; iOS simulator via Device Hub; physical iOS device needs Team ID.
-- Device Manager: AVD create/launch, Wi-Fi pairing (Android 11+), Running Devices mirroring, Firebase device streaming.
-- Logcat query keys: tag, package, process, message, level, age, is:crash, is:stacktrace; <code>package:mine</code>; regex <code>tag~:</code>. 
-- Debugger: line/method/field/exception/conditional/logging breakpoints; Attach to process (Java, Native LLDB, Dual).
-- Gradle sync: JDK from <code>gradleJvm</code> in .idea/gradle.xml; no documented sync-time numbers [UNVERIFIED].
-Xcode (27.2 latest non-beta by inference; requires macOS Tahoe 26.6):
-- Scheme + run destination; simulators managed in Device Hub (Xcode 27) not "Devices and Simulators"; <code>xcrun simctl help</code>, <code>devicectl</code> for physical devices.
-- KMP build integration: Run Script phase <code>./gradlew :&lt;module&gt;:embedAndSignAppleFrameworkForXcode</code>; set "Based on dependency analysis" off, phase before Compile Sources, User Script Sandboxing off; IDE sets OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED=YES to avoid double build. Swift Export Beta (Kotlin 2.5.0+), SPM import Alpha.
-- Signing: automatic signing with a team; paid program $99/yr (developer.apple.com/programs). Simulator signing not documented [UNVERIFIED].
-- Legal: Xcode SLA (EA2002) "AUTHORIZED ONLY FOR EXECUTION ON AN APPLE-BRANDED PRODUCT RUNNING MACOS"; section 2.7 forbids use on non-Apple-branded computers. Consequence: iOS build/run needs a real Mac; Linux/Windows hosts cannot do it. macOS-in-VM wording [UNVERIFIED].
-- simctl flags (<code>io screenshot</code>, <code>io recordVideo --codec h264</code>, <code>openurl</code>, <code>spawn booted log stream --predicate</code>) are not Apple-primary documented in the helper's pages; track-devices lists them with its own evidence. Validate on a Mac: <code>xcrun simctl help io</code>.</p>
+<p>Android Studio (stable "Rabbit 2 | 2026.2.2", patch 3, AGP 9.5.3; KMP plugin build 262.10968.206-AS, 2026-11-30):</p>
+<ul>
+<li>New Project: KMP option comes from the JetBrains plugin ("Kotlin Multiplatform" in Phone and Tablet category; modules androidApp, desktopApp, iosApp, shared, webApp). Google's "Kotlin Multiplatform Shared Module" template adds KMP to existing projects (AGP 8.8.0+).</li>
+<li>Run/Debug: KMP plugin auto-generates configurations that "only trigger builds for the corresponding targets"; iOS simulator via Device Hub; physical iOS device needs Team ID.</li>
+<li>Device Manager: AVD create/launch, Wi-Fi pairing (Android 11+), Running Devices mirroring, Firebase device streaming.</li>
+<li>Logcat query keys: tag, package, process, message, level, age, is:crash, is:stacktrace; <code>package:mine</code>; regex <code>tag~:</code>. </li>
+<li>Debugger: line/method/field/exception/conditional/logging breakpoints; Attach to process (Java, Native LLDB, Dual).</li>
+<li>Gradle sync: JDK from <code>gradleJvm</code> in .idea/gradle.xml; no documented sync-time numbers [UNVERIFIED].
+Xcode (27.2 latest non-beta by inference; requires macOS Tahoe 26.6):</li>
+<li>Scheme + run destination; simulators managed in Device Hub (Xcode 27) not "Devices and Simulators"; <code>xcrun simctl help</code>, <code>devicectl</code> for physical devices.</li>
+<li>KMP build integration: Run Script phase <code>./gradlew :&lt;module&gt;:embedAndSignAppleFrameworkForXcode</code>; set "Based on dependency analysis" off, phase before Compile Sources, User Script Sandboxing off; IDE sets OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED=YES to avoid double build. Swift Export Beta (Kotlin 2.5.0+), SPM import Alpha.</li>
+<li>Signing: automatic signing with a team; paid program $99/yr (developer.apple.com/programs). Simulator signing not documented [UNVERIFIED].</li>
+<li>Legal: Xcode SLA (EA2002) "AUTHORIZED ONLY FOR EXECUTION ON AN APPLE-BRANDED PRODUCT RUNNING MACOS"; section 2.7 forbids use on non-Apple-branded computers. Consequence: iOS build/run needs a real Mac; Linux/Windows hosts cannot do it. macOS-in-VM wording [UNVERIFIED].</li>
+<li>simctl flags (<code>io screenshot</code>, <code>io recordVideo --codec h264</code>, <code>openurl</code>, <code>spawn booted log stream --predicate</code>) are not Apple-primary documented in the helper's pages; track-devices lists them with its own evidence. Validate on a Mac: <code>xcrun simctl help io</code>.</li>
+</ul>
 <h2 id="8-what-a-kmp-dev-does-90-of-the-time-inference-and-the-minimal-ux">8. What a KMP dev does 90% of the time [INFERENCE] and the minimal UX</h2>
 <p>[INFERENCE] (no telemetry source found; validate by interviewing 5 KMP devs or reading JetBrains Developer Ecosystem survey): edit commonMain Kotlin; run Androids app; run iOS app; read logs; set a JVM/Android breakpoint; look at a Compose UI; fix Gradle/Xcode build errors. Everything else is rare.
-Minimal UX (maps to M4, M5, M6):
-1. Create: wizard that downloads a project from the KMP template (https://kmp.jetbrains.com, project generator) into a chosen folder; preflight checks java, adb, Xcode, gradle (the same four as KMP plugin 0.9 preflight, helper sheet).
-2. Run targets: one dropdown of Targets = {Android emulator/device from <code>adb devices -l</code>, iOS simulator from <code>xcrun simctl list devices available -j</code>}; Run = Gradle <code>:composeApp:installDebug</code> + <code>adb shell am start</code> or <code>xcodebuild</code> + <code>simctl install/launch</code> (exact flags: validate on Mac).
-3. Logs: single panel; Android <code>adb logcat -v threadtime</code> with filter; iOS <code>xcrun simctl spawn booted log stream --predicate 'process == "iosApp"'</code> [UNVERIFIED flags]; query syntax copy from Android Logcat (tag, level, package, age).
-4. Breakpoints: JVM/Android only through DAP (kotlin-lsp intellij_jvm) or open in Android Studio; iOS Kotlin debugging = "Open in Xcode/AS" button for MVP.
-5. Shared preview: Compose Hot Reload desktop window (JVM, Kotlin 2.1.20+), or screenshot of the Android emulator via track-devices pipeline.
-6. Chat-first: agent edits code, runs the Gradle task as a tool call, GenUI card shows build result with Run/Stop buttons (events bridged back to the agent).
-Do not build: editor, Swift support, Instruments, Layout Inspector, remote dev, settings sync, marketplace.</p>
+Minimal UX (maps to M4, M5, M6):</p>
+<ol>
+<li>Create: wizard that downloads a project from the KMP template (<a class="url" href="https://kmp.jetbrains.com">https://kmp.jetbrains.com</a>, project generator) into a chosen folder; preflight checks java, adb, Xcode, gradle (the same four as KMP plugin 0.9 preflight, helper sheet).</li>
+<li>Run targets: one dropdown of Targets = {Android emulator/device from <code>adb devices -l</code>, iOS simulator from <code>xcrun simctl list devices available -j</code>}; Run = Gradle <code>:composeApp:installDebug</code> + <code>adb shell am start</code> or <code>xcodebuild</code> + <code>simctl install/launch</code> (exact flags: validate on Mac).</li>
+<li>Logs: single panel; Android <code>adb logcat -v threadtime</code> with filter; iOS <code>xcrun simctl spawn booted log stream --predicate 'process == "iosApp"'</code> [UNVERIFIED flags]; query syntax copy from Android Logcat (tag, level, package, age).</li>
+<li>Breakpoints: JVM/Android only through DAP (kotlin-lsp intellij_jvm) or open in Android Studio; iOS Kotlin debugging = "Open in Xcode/AS" button for MVP.</li>
+<li>Shared preview: Compose Hot Reload desktop window (JVM, Kotlin 2.1.20+), or screenshot of the Android emulator via track-devices pipeline.</li>
+<li>Chat-first: agent edits code, runs the Gradle task as a tool call, GenUI card shows build result with Run/Stop buttons (events bridged back to the agent).
+Do not build: editor, Swift support, Instruments, Layout Inspector, remote dev, settings sync, marketplace.</li>
+</ol>
 <h2 id="9-runtime-gaps-and-validation-commands">9. Runtime gaps and validation commands</h2>
 <ul>
 <li>kotlin-lsp KMP import: section 6.4 command. - Gradle: <code>./gradlew :composeApp:assembleDebug --console=plain</code> (gradle missing on this host). - iOS: <code>xcrun simctl list devices available -j; xcrun simctl boot &lt;udid&gt;; xcrun simctl io booted screenshot screen.png</code>. - Android emulator: <code>emulator -avd owo_dev -no-window -no-audio -grpc 8554</code> then <code>adb wait-for-device</code> (emulator-5554 was "offline" at probe time). - VS Code agent round limit: <code>code --list-extensions</code> then set <code>chat.agent.maxRequests</code> and count requests. - Copilot terms for third-party use: read the GitHub Copilot product terms page; not done.</li>
@@ -570,7 +595,7 @@ Avoid: embedding kotlin-lsp (EULA, 1.2 GB, Alpha); building a Swift editor (JetB
 <li>Helper-sourced AS/Xcode facts carry confidence "medium" in findings.json.</li>
 <li>Open questions: findings.json open_questions (5 items).</li>
 <li>Cross-track: devices note says Claude Desktop uses <code>simctl io recordVideo</code>; this track found no Apple-primary doc for it. Business: Copilot CAPI use by third parties remains [UNVERIFIED].</li>
-</ul></article></div><nav class="ledge pager" aria-label="Tracks"><a href="track-business.html"><small>Previous track</small>W3 business</a><a class="next" href="track-devices.html"><small>Next track</small>W5 devices</a></nav></main></div><footer class="foot"><span class="sig">Worked out on 2026-12-02. Swap <code>research-brief.md</code> and the same harness studies another topic.</span><a href="../report.html">Final report</a><a href="../mockup.html">Prototype</a><a href="https://github.com/lomartins/agent-studio">Repository</a></footer><script>
+</ul></article></div><nav class="ledge pager" aria-label="Tracks"><a href="track-business.html"><small>Previous track</small>W3 business</a><a class="next" href="track-devices.html"><small>Next track</small>W5 devices</a></nav></main></div><footer class="foot"><span class="sig">Worked out on 2026-12-02 and audited the same day. Swap <code>research-brief.md</code> and the same harness studies another topic.</span><a href="../report-v2.html">Report</a><a href="../resumo.html" hreflang="pt-BR"><span lang="pt-BR">Resumo</span></a><a href="../mockup.html">Prototype</a><a href="https://github.com/lomartins/agent-studio">Repository</a></footer><script>
 (()=>{const links=[...document.querySelectorAll('.toc a[href^="#"]')];if(!links.length||!('IntersectionObserver' in window))return;
 const map=new Map(links.map(a=>[decodeURIComponent(a.hash.slice(1)),a]));let cur=null;
 const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){const a=map.get(e.target.id);if(a&&a!==cur){cur&&cur.classList.remove('on');a.classList.add('on');cur=a}}})},{rootMargin:'-80px 0px -70% 0px'});

@@ -1,0 +1,15 @@
+date: 2026-12-02 15:01:22 -0300  commit: 146e891  host: 16 cores
+mode: clean build with --no-build-cache, warm dependency cache; gradle -Xmx4g, kotlin daemon -Xmx3g
+cold_build_s: 68.2 rc=0
+apk: app/androidApp/build/outputs/apk/debug/androidApp-debug.apk size_mb: 51.1
+install_s: 0.4
+launcher: com.jetbrains.kotlinconf/org.jetbrains.kotlinconf.android.MainActivity
+TotalTime: 1157 WaitTime: 1166 
+incremental_change_file: app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/LocalNotificationService.kt
+incremental_build_s (comment in commonMain): 10.7 rc=0
+install_s (incremental): 0.5
+TotalTime: 988 WaitTime: 991 
+no_change_build_s: 1.5
+gradle_tasks_cold: 129  up_to_date_noop: 105
+done
+service_memory_peak_gb: 6.1 (systemd MemoryPeak of the build unit, includes page cache)

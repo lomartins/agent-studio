@@ -27,7 +27,8 @@ a.skip:hover{color:var(--on-beryl)}
 .rail-top{position:sticky;top:0;z-index:10;background:var(--wall-2);border-bottom:1px solid var(--frame)}
 .rail-top .in{max-width:1400px;margin:0 auto;padding:0 clamp(14px,3vw,40px);height:60px;display:flex;align-items:center;gap:28px}
 .mark{display:flex;align-items:center;gap:10px;color:var(--chalk);text-decoration:none;font-weight:800;letter-spacing:-.01em;font-size:1.05rem;white-space:nowrap}
-.mark svg{width:22px;height:22px}
+.mark svg{width:22px;height:22px;--logo-tile:transparent}
+.lockup{display:block;height:44px;width:auto;margin:4px 0 16px}
 .rail-top nav{display:flex;gap:4px;margin-left:auto;overflow-x:auto;scrollbar-width:none}
 .rail-top nav a{color:var(--chalk-2);text-decoration:none;padding:8px 12px;font-size:.95rem;border-radius:3px;white-space:nowrap;display:flex;align-items:center;gap:6px}
 .rail-top nav a:hover{color:var(--chalk);background:var(--slate)}
@@ -55,7 +56,7 @@ h1,h2,h3,h4{line-height:1.15;letter-spacing:-.02em;text-wrap:balance}
 
 /* hero */
 .hero .bd{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:20px 56px;align-items:end}
-.hero h1{font-size:clamp(2.3rem,4vw,3.7rem);font-weight:800;letter-spacing:-.03em;line-height:1.02;margin:0}
+.hero h1{font-size:clamp(2.3rem,4vw,3.7rem);font-weight:800;letter-spacing:-.03em;line-height:1.06;margin:0}
 .hero h1 em{font-style:normal;color:var(--beryl)}
 .hero .offer{margin:0;color:var(--chalk-2);font-size:1.12rem;max-width:48ch}
 .hero figure{grid-column:1/-1;margin:10px 0 0}
@@ -172,7 +173,9 @@ details.mtoc{display:none}
 .prose h4{font-size:1.05rem;margin:1.6em 0 .4em;color:var(--chalk)}
 .prose h2+h3{margin-top:1em}
 .prose p,.prose li,.prose h2,.prose h3,.prose h4,.prose blockquote,.prose ul,.prose ol{max-width:38em}
-.prose td code,.prose th code{overflow-wrap:normal;white-space:nowrap}
+.prose td code,.prose th code{overflow-wrap:normal;white-space:normal}
+.tbl:has(th:nth-child(5)) table{font-size:.82rem}.tbl:has(th:nth-child(5)) :is(td,th){padding:7px 9px}
+.prose td .nw,.nw{white-space:nowrap}
 .prose strong{color:var(--chalk)}
 .prose ul,.prose ol{padding-left:1.4em}
 .prose li{margin:.25em 0}
@@ -183,7 +186,13 @@ details.mtoc{display:none}
 .prose pre code{background:none;padding:0;color:#D9E3DC;font-size:.82rem}
 .prose table{font-size:.86rem}
 .prose td code,.prose th code{font-size:.92em}
-.prose img{max-width:100%;height:auto}
+.prose img{display:block;max-width:100%;height:auto;margin:14px 0 6px;border:1px solid var(--hair-2);border-radius:2px}
+.prose a.fig{display:block;width:fit-content;max-width:100%}
+.prose a.url{overflow-wrap:anywhere}
+.prose a.fig{cursor:zoom-in}
+.prose a.fig:hover img{border-color:var(--beryl)}
+.prose .figcap{display:block;margin:0 0 16px;color:var(--chalk-2);font-size:.9rem}
+.dhead p.meta+p.meta{margin-top:8px}
 .pager{justify-content:space-between}
 .pager a{display:flex;flex-direction:column;gap:2px;text-decoration:none;color:var(--chalk);font-weight:700;padding:6px 2px}
 .pager a small{color:var(--chalk-3);font-weight:400;font-size:.85rem}
@@ -224,6 +233,12 @@ details.mtoc li{margin:.3em 0}
 body{font-size:16px}
 .rail-top .in{gap:10px}.mark span{display:none}
 .rail-top nav a{padding:8px 9px;font-size:.92rem}
+}
+@media (max-width:480px){
+.rail-top nav{gap:0}
+.rail-top nav a{padding:8px 6px;font-size:.875rem;gap:4px}
+}
+@media (max-width:640px){
 .wall{gap:32px;padding-top:24px}
 .board{box-shadow:0 0 0 4px var(--frame),0 16px 30px -18px rgba(0,0,0,.7);margin:4px}
 .arch{grid-template-columns:minmax(0,1fr)}
@@ -234,7 +249,7 @@ body{font-size:16px}
 .roster a{gap:4px 14px;padding:16px 4px}
 .prose pre code{font-size:.78rem}
 }
-</style></head><body><a class="skip" href="#main">Skip to content</a><header class="rail-top"><div class="in"><a class="mark" href="../index.html"><svg viewBox="0 0 64 64" aria-hidden="true"><g transform="translate(-4 1)"><polygon points="49.7,37.0 54.8,42.0 48.0,60.8 42.9,55.8" fill="#1F9AA8"/><polygon points="54.8,42.0 61.9,41.4 55.1,60.2 48.0,60.8" fill="#0B6F7C"/><polygon points="59.3,29.8 54.8,42.0 49.7,37.0" fill="#3FC1C0"/><polygon points="59.3,29.8 61.9,41.4 54.8,42.0" fill="#1F9AA8"/><polygon points="10.1,30.4 22.5,33.1 25.4,61.0 13.1,58.3" fill="#26A9AE"/><polygon points="22.5,33.1 34.0,27.9 36.9,55.7 25.4,61.0" fill="#0B6F7C"/><polygon points="20.2,11.3 22.5,33.1 10.1,30.4" fill="#B8F0E8"/><polygon points="20.2,11.3 34.0,27.9 22.5,33.1" fill="#4FCBC4"/><path d="M40 0.5Q42.38 6.62 48.5 9Q42.38 11.379999999999999 40 17.5Q37.62 11.379999999999999 31.5 9Q37.62 6.62 40 0.5z" fill="#F2C14E"/></g></svg><span>agent-studio</span></a><nav aria-label="Site"><a href="../report.html">Report</a><a href="../mockup.html">Prototype</a><a href="../index.html#tracks" aria-current="page">Tracks</a><a href="https://github.com/lomartins/agent-studio">GitHub<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3H3v10h10v-3M9 3h4v4M13 3 7.5 8.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></nav></div></header><div class="doc"><aside class="toc" aria-label="Contents"><h2>Tracks</h2><ol class="tk"><li><a href="track-chat-a.html"><i style="--c:#F3D36B">W1</i>chat-a</a></li><li><a href="track-chat-b.html"><i style="--c:#F5A86E">W2</i>chat-b</a></li><li><a href="track-business.html" aria-current="page"><i style="--c:#F4A0C0">W3</i>business</a></li><li><a href="track-ide.html"><i style="--c:#C3B0F5">W4</i>ide</a></li><li><a href="track-devices.html"><i style="--c:#8EC8F5">W5</i>devices</a></li><li><a href="track-cost.html"><i style="--c:#9EDC8E">W6</i>cost</a></li><li><a href="track-design.html"><i style="--c:#FF8E7F">W7</i>design</a></li><li><a href="../report.html"><i style="--c:#ECEAE2">W8</i>synthesis</a></li></ol><h2>On this page</h2><ol><li><a href="#1-executive-summary">1. Executive summary</a></li><li><a href="#2-current-plan-map-list-prices-2026-12-02">2. Current plan map (list prices, 2026-12-02)</a></li><li><a href="#3-pricing-models-compared">3. Pricing models compared</a></li><li><a href="#4-proposed-business-plans-for-the-platform">4. Proposed Business plans for the platform</a></li><li><a href="#5-cost-based-routing-and-fallback">5. Cost-based routing and fallback</a></li><li><a href="#6-billing-metering-reports-and-audit">6. Billing, metering, reports and audit</a></li><li><a href="#7-risks-and-terms">7. Risks and terms</a></li><li><a href="#8-open-questions-and-contradictions">8. Open questions and contradictions</a></li><li><a href="#9-validation-checklist">9. Validation checklist</a></li><li><a href="#9a-live-re-verification-log-2026-12-02-orchestrator-standard">9a. Live re-verification log (2026-12-02, orchestrator standard)</a></li></ol></aside><main id="main" class="board"><div class="bd"><div class="dhead"><p class="tag" style="--c:#F4A0C0"><i>W3</i> Track business: Plans, BYOK, provider terms</p><h1>track-business: Claude, OpenAI and GitHub Copilot plans, and a 3-tier Business model</h1><p class="meta">Question: What plans can we sell on top of Claude, OpenAI and Copilot? Worker model: haiku-5-5.</p></div><details class="mtoc"><summary>Contents</summary><ol><li><a href="#1-executive-summary">1. Executive summary</a></li><li><a href="#2-current-plan-map-list-prices-2026-12-02">2. Current plan map (list prices, 2026-12-02)</a></li><li><a href="#3-pricing-models-compared">3. Pricing models compared</a></li><li><a href="#4-proposed-business-plans-for-the-platform">4. Proposed Business plans for the platform</a></li><li><a href="#5-cost-based-routing-and-fallback">5. Cost-based routing and fallback</a></li><li><a href="#6-billing-metering-reports-and-audit">6. Billing, metering, reports and audit</a></li><li><a href="#7-risks-and-terms">7. Risks and terms</a></li><li><a href="#8-open-questions-and-contradictions">8. Open questions and contradictions</a></li><li><a href="#9-validation-checklist">9. Validation checklist</a></li><li><a href="#9a-live-re-verification-log-2026-12-02-orchestrator-standard">9a. Live re-verification log (2026-12-02, orchestrator standard)</a></li></ol></details><article class="prose">
+</style></head><body><a class="skip" href="#main">Skip to content</a><header class="rail-top"><div class="in"><a class="mark" href="../index.html"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M24.72,6L39.28,6C45.83,6 49.11,6 51.61,7.28A11.7,11.7 0 0 1 56.72,12.39C58,14.89 58,18.17 58,24.72L58,39.28C58,45.83 58,49.11 56.72,51.61A11.7,11.7 0 0 1 51.61,56.72C49.11,58 45.83,58 39.28,58L24.72,58C18.17,58 14.89,58 12.39,56.72A11.7,11.7 0 0 1 7.28,51.61C6,49.11 6,45.83 6,39.28L6,24.72C6,18.17 6,14.89 7.28,12.39A11.7,11.7 0 0 1 12.39,7.28C14.89,6 18.17,6 24.72,6Z" style="fill:var(--logo-tile,#101217)"/><g transform="translate(9.25,9.63) scale(0.46)"><path d="M50,40V27L38,15M50,27L62,15" fill="none" stroke="#F5F4EE" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="38" cy="15" r="6.5" fill="#C6F135"/><circle cx="62" cy="15" r="6.5" fill="#C6F135"/><path d="M33,40H67A18,18 0 0 1 85,58V74A18,18 0 0 1 67,92H33A18,18 0 0 1 15,74V58A18,18 0 0 1 33,40Z" fill="#F5F4EE"/><circle cx="35" cy="66" r="7.5" fill="#101217"/><circle cx="65" cy="66" r="7.5" fill="#101217"/></g></svg><span>agent-studio</span></a><nav aria-label="Site"><a href="../report-v2.html">Report</a><a href="../resumo.html"><span lang="pt-BR">Resumo</span></a><a href="../mockup.html">Prototype</a><a href="../index.html#tracks" aria-current="page">Tracks</a><a href="https://github.com/lomartins/agent-studio">GitHub<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3H3v10h10v-3M9 3h4v4M13 3 7.5 8.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></nav></div></header><div class="doc"><aside class="toc" aria-label="Contents"><h2>Tracks</h2><ol class="tk"><li><a href="track-chat-a.html"><i style="--c:#F3D36B">W1</i>chat-a</a></li><li><a href="track-chat-b.html"><i style="--c:#F5A86E">W2</i>chat-b</a></li><li><a href="track-business.html" aria-current="page"><i style="--c:#F4A0C0">W3</i>business</a></li><li><a href="track-ide.html"><i style="--c:#C3B0F5">W4</i>ide</a></li><li><a href="track-devices.html"><i style="--c:#8EC8F5">W5</i>devices</a></li><li><a href="track-cost.html"><i style="--c:#9EDC8E">W6</i>cost</a></li><li><a href="track-design.html"><i style="--c:#FF8E7F">W7</i>design</a></li><li><a href="../report.html"><i style="--c:#ECEAE2">W8</i>synthesis</a></li><li><a href="../report-v2.html"><i style="--c:#7FE3D3">v2</i>audit</a></li></ol><h2>On this page</h2><ol><li><a href="#1-executive-summary">1. Executive summary</a></li><li><a href="#2-current-plan-map-list-prices-2026-12-02">2. Current plan map (list prices, 2026-12-02)</a></li><li><a href="#3-pricing-models-compared">3. Pricing models compared</a></li><li><a href="#4-proposed-business-plans-for-the-platform">4. Proposed Business plans for the platform</a></li><li><a href="#5-cost-based-routing-and-fallback">5. Cost-based routing and fallback</a></li><li><a href="#6-billing-metering-reports-and-audit">6. Billing, metering, reports and audit</a></li><li><a href="#7-risks-and-terms">7. Risks and terms</a></li><li><a href="#8-open-questions-and-contradictions">8. Open questions and contradictions</a></li><li><a href="#9-validation-checklist">9. Validation checklist</a></li><li><a href="#9a-live-re-verification-log-2026-12-02-orchestrator-standard">9a. Live re-verification log (2026-12-02, orchestrator standard)</a></li></ol></aside><main id="main" class="board"><div class="bd"><div class="dhead"><p class="tag" style="--c:#F4A0C0"><i>W3</i> Track business: Plans, BYOK, provider terms</p><h1>track-business: Claude, OpenAI and GitHub Copilot plans, and a 3-tier Business model</h1><p class="meta">Question: What plans can we sell on top of Claude, OpenAI and Copilot? Worker model: haiku-5-5.</p></div><details class="mtoc"><summary>Contents</summary><ol><li><a href="#1-executive-summary">1. Executive summary</a></li><li><a href="#2-current-plan-map-list-prices-2026-12-02">2. Current plan map (list prices, 2026-12-02)</a></li><li><a href="#3-pricing-models-compared">3. Pricing models compared</a></li><li><a href="#4-proposed-business-plans-for-the-platform">4. Proposed Business plans for the platform</a></li><li><a href="#5-cost-based-routing-and-fallback">5. Cost-based routing and fallback</a></li><li><a href="#6-billing-metering-reports-and-audit">6. Billing, metering, reports and audit</a></li><li><a href="#7-risks-and-terms">7. Risks and terms</a></li><li><a href="#8-open-questions-and-contradictions">8. Open questions and contradictions</a></li><li><a href="#9-validation-checklist">9. Validation checklist</a></li><li><a href="#9a-live-re-verification-log-2026-12-02-orchestrator-standard">9a. Live re-verification log (2026-12-02, orchestrator standard)</a></li></ol></details><article class="prose">
 <p>Track: W3 business. Author: track-business worker. Language: English. Date of data: 2026-12-02. All prices are USD list, excluding tax, as published on that date. Sources are in sources.md (S1 to S16). Status markers: [INFERENCE] means derived; [UNVERIFIED] means not confirmed from a primary source.</p>
 <h2 id="1-executive-summary">1. Executive summary</h2>
 <ul>
@@ -295,7 +310,7 @@ body{font-size:16px}
 <td>Team standard</td>
 <td>$20 annual / $25 monthly</td>
 <td>per seat, 2 to 150 seats</td>
-<td>more usage than Pro, Claude Code, central billing, SSO (listed on Team page, 2026-12-02), no training by default, up to $500/mo pooled API credits</td>
+<td>more usage than Pro, Claude Code, central billing, SSO (listed on Team page, <span class="nw">2026-12-02</span>), no training by default, up to $500/mo pooled API credits</td>
 <td>S2</td>
 </tr>
 <tr>
@@ -391,7 +406,7 @@ body{font-size:16px}
 <td>Copilot Free</td>
 <td>$0</td>
 <td>individual</td>
-<td>2,000 completions/mo, limited agent mode</td>
+<td>2,000 completions/<wbr>mo, limited agent mode</td>
 <td>S13</td>
 </tr>
 <tr>
@@ -487,24 +502,30 @@ body{font-size:16px}
 <li>Compliance package: DPA, sub-processor list, security questionnaire. SOC 2 status [UNVERIFIED]; do not claim it until audited.</li>
 </ul>
 <h2 id="5-cost-based-routing-and-fallback">5. Cost-based routing and fallback</h2>
-<p>Routing (default config, editable per workspace):
-1. Classify the task (type and complexity) with a cheap model. Fall back to a rule set if the classifier fails.
-2. Default tier: Haiku 5.5 for short edits and lookup; Sonnet 5.5 for most coding.
-3. Escalate to Opus 5.5 when the classifier's confidence is below 0.7 or the task touches more than 3 files [INFERENCE: tune with benchmarks in track-cost].
-4. Fable 5 only on explicit user request. This mirrors the user's own rule in memory and avoids silent premium spend.</p>
+<p>Routing (default config, editable per workspace):</p>
+<ol>
+<li>Classify the task (type and complexity) with a cheap model. Fall back to a rule set if the classifier fails.</li>
+<li>Default tier: Haiku 5.5 for short edits and lookup; Sonnet 5.5 for most coding.</li>
+<li>Escalate to Opus 5.5 when the classifier's confidence is below 0.7 or the task touches more than 3 files [INFERENCE: tune with benchmarks in track-cost].</li>
+<li>Fable 5 only on explicit user request. This mirrors the user's own rule in memory and avoids silent premium spend.</li>
+</ol>
 <p>Fallback: on 429 or 5xx, retry the same model once with backoff, then the next provider in the workspace order. Log both attempts as one usage record with a fallback flag.</p>
 <p>Overage: at 90% of the pool, switch the workspace to economy mode (cheapest tier) and show a banner. At 100%, pause premium tiers and ask the admin to raise the cap.</p>
-<p>Worked example (list prices from S4; 2.0M input tokens per seat per month, 70% cache hit, 0.4M output; [INFERENCE] arithmetic):
-- Haiku 5.5 ($0.10 in / $0.50 out, cache read $0.01): $0.27
-- Sonnet 5.5 ($2 in / $10 out, cache read $0.10): 0.6M x $2 = $1.20; 1.4M x $0.10 = $0.14; 0.4M x $10 = $4.00; total $5.34
-- Opus 5.5 ($4 in / $20 out, cache read $0.20): $2.40 + $0.28 + $8.00 = $10.68
-- Fable 5.2 ($8 in / $40 out, cache read $0.20): $4.80 + $0.28 + $16.00 = $21.08 (use only on explicit request)
-Cache read multiplier is 0.05x for 5.5 models (Sonnet 5.5 $2 to $0.10; Opus 5.5 $4 to $0.20; verified live). The earlier 0.1x ratio applied to Sonnet 5 only. Earlier cost example (Sonnet 5, $5.48) is superseded [SUPERSEDED] by the 5.5 figures above.</p>
+<p>Worked example (list prices from S4; 2.0M input tokens per seat per month, 70% cache hit, 0.4M output; [INFERENCE] arithmetic):</p>
+<ul>
+<li>Haiku 5.5 ($0.10 in / $0.50 out, cache read $0.01): $0.27</li>
+<li>Sonnet 5.5 ($2 in / $10 out, cache read $0.10): 0.6M x $2 = $1.20; 1.4M x $0.10 = $0.14; 0.4M x $10 = $4.00; total $5.34</li>
+<li>Opus 5.5 ($4 in / $20 out, cache read $0.20): $2.40 + $0.28 + $8.00 = $10.68</li>
+<li>Fable 5.2 ($8 in / $40 out, cache read $0.20): $4.80 + $0.28 + $16.00 = $21.08 (use only on explicit request)
+Cache read multiplier is 0.05x for 5.5 models (Sonnet 5.5 $2 to $0.10; Opus 5.5 $4 to $0.20; verified live). The earlier 0.1x ratio applied to Sonnet 5 only. Earlier cost example (Sonnet 5, $5.48) is superseded [SUPERSEDED] by the 5.5 figures above.</li>
+</ul>
 <h2 id="6-billing-metering-reports-and-audit">6. Billing, metering, reports and audit</h2>
-<p>Usage event (one per model call; append-only):
-- event_id, ts_utc, org_id, workspace_id, user_id, session_id, tool_call_id (nullable), provider, model, price_version, input_tokens, cached_input_tokens, output_tokens, cost_micro_usd (integer), fallback_of (nullable).
-- Store cost as integer micro-USD. Do not use floats for money.
-- price_version points to a versioned price table, so reports stay reproducible when vendors change prices.</p>
+<p>Usage event (one per model call; append-only):</p>
+<ul>
+<li>event_id, ts_utc, org_id, workspace_id, user_id, session_id, tool_call_id (nullable), provider, model, price_version, input_tokens, cached_input_tokens, output_tokens, cost_micro_usd (integer), fallback_of (nullable).</li>
+<li>Store cost as integer micro-USD. Do not use floats for money.</li>
+<li>price_version points to a versioned price table, so reports stay reproducible when vendors change prices.</li>
+</ul>
 <p>Billing: monthly. Invoice = seats x price + pool overage + managed usage at list plus margin (if the gate is open). Show a running estimate in the UI before each run (see the round-limit and cost ADR in the synthesis).</p>
 <p>Reports: per workspace per day, per model, per user; cost per message, per session and per tool call (metrics owned by track-cost).</p>
 <p>Audit trail: admin actions (role change, key add or rotate, cap change, model allowlist change, export) written to an append-only log. Include actor, before and after values, IP and timestamp. Chained hashes per workspace make tampering visible [INFERENCE: design choice, not a vendor feature].</p>
@@ -546,7 +567,7 @@ Cache read multiplier is 0.05x for 5.5 models (Sonnet 5.5 $2 to $0.10; Opus 5.5 
 <li>V6 OpenAI API pricing (openai.com/business/pricing/#api): per-1M rows captured but model names not mapped in the extract. [UNVERIFIED] mapping of row to model name.</li>
 <li>V7 Copilot product terms: docs.github.com URL returns 404; github.com/customer-terms/github-copilot-product-specific-terms returns content. No resale or BYOK clause found in extract. [UNVERIFIED] for resale.</li>
 <li>Corrections to earlier draft: (a) 5.5 cache read is 0.05x base, not 0.1x; (b) cost example re-priced on 5.5; (c) Team SSO now listed on Team page; (d) Opus default price is $4/$20 for 5.5, not $5/$25.</li>
-</ul></article></div><nav class="ledge pager" aria-label="Tracks"><a href="track-chat-b.html"><small>Previous track</small>W2 chat-b</a><a class="next" href="track-ide.html"><small>Next track</small>W4 ide</a></nav></main></div><footer class="foot"><span class="sig">Worked out on 2026-12-02. Swap <code>research-brief.md</code> and the same harness studies another topic.</span><a href="../report.html">Final report</a><a href="../mockup.html">Prototype</a><a href="https://github.com/lomartins/agent-studio">Repository</a></footer><script>
+</ul></article></div><nav class="ledge pager" aria-label="Tracks"><a href="track-chat-b.html"><small>Previous track</small>W2 chat-b</a><a class="next" href="track-ide.html"><small>Next track</small>W4 ide</a></nav></main></div><footer class="foot"><span class="sig">Worked out on 2026-12-02 and audited the same day. Swap <code>research-brief.md</code> and the same harness studies another topic.</span><a href="../report-v2.html">Report</a><a href="../resumo.html" hreflang="pt-BR"><span lang="pt-BR">Resumo</span></a><a href="../mockup.html">Prototype</a><a href="https://github.com/lomartins/agent-studio">Repository</a></footer><script>
 (()=>{const links=[...document.querySelectorAll('.toc a[href^="#"]')];if(!links.length||!('IntersectionObserver' in window))return;
 const map=new Map(links.map(a=>[decodeURIComponent(a.hash.slice(1)),a]));let cur=null;
 const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){const a=map.get(e.target.id);if(a&&a!==cur){cur&&cur.classList.remove('on');a.classList.add('on');cur=a}}})},{rootMargin:'-80px 0px -70% 0px'});

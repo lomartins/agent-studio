@@ -1,0 +1,267 @@
+[
+  {
+    "file": "shots/raw/gemini-android-studio-1.png",
+    "product": "Gemini in Android Studio",
+    "page_url": "https://developer.android.com/studio/gemini/agent-mode",
+    "image_url": "(developer.android.com/studio/images/agent-accept-changes.png, URL from page)",
+    "accessed": "2026-12-02",
+    "shows": "Agent proposed KDoc change on MainActivityViewModel.kt with Accept/Reject/Auto-Approve and Stop.",
+    "ui_areas": [
+      "agent chat",
+      "diff/approval prompt",
+      "status line"
+    ]
+  },
+  {
+    "file": "shots/raw/gemini-android-studio-2.png",
+    "product": "Gemini in Android Studio",
+    "page_url": "https://developer.android.com/studio/gemini/agent-mode",
+    "image_url": "(parallel-conversations.png)",
+    "accessed": "2026-12-02",
+    "shows": "Agent Sessions panel with Recent Chats list and activity log.",
+    "ui_areas": [
+      "chat list",
+      "agent activity log"
+    ]
+  },
+  {
+    "file": "shots/raw/gemini-android-studio-3.png",
+    "product": "Gemini in Android Studio",
+    "page_url": "https://developer.android.com/studio/gemini/agent-mode",
+    "image_url": "(agent-build-help.png)",
+    "accessed": "2026-12-02",
+    "shows": "Agent fixing build errors; Gradle output log shows build finished.",
+    "ui_areas": [
+      "agent chat",
+      "build log"
+    ]
+  },
+  {
+    "file": "shots/raw/gemini-android-studio-5.png",
+    "product": "Gemini in Android Studio",
+    "page_url": "https://developer.android.com/studio/gemini/use-a-local-model",
+    "image_url": "(page image)",
+    "accessed": "2026-12-02",
+    "shows": "Model picker: Google AI Studio, Ollama, LM Studio models.",
+    "ui_areas": [
+      "model picker"
+    ]
+  },
+  {
+    "file": "shots/raw/gemini-android-studio-6.webp",
+    "product": "Gemini in Android Studio",
+    "page_url": "https://developer.android.com/blog/posts/ai-agents-android-studio-integration",
+    "image_url": "(blog image)",
+    "accessed": "2026-12-02",
+    "shows": "IDE with Changes list (Keep All/Revert All), model selector and token counter.",
+    "ui_areas": [
+      "agent chat",
+      "diff review",
+      "token counter",
+      "git log"
+    ]
+  },
+  {
+    "file": "shots/raw/gemini-android-studio-7.png",
+    "product": "Gemini in Android Studio",
+    "page_url": "https://developer.android.com/studio/preview/features",
+    "image_url": "(page image)",
+    "accessed": "2026-12-02",
+    "shows": "Settings > Tools > AI > Model Providers, Model Assignment (Fast vs Thinking).",
+    "ui_areas": [
+      "settings",
+      "model assignment",
+      "agent permissions tree"
+    ]
+  },
+  {
+    "file": "shots/raw/jetbrains-ai-junie-1.png",
+    "product": "JetBrains AI Assistant / Junie",
+    "page_url": "https://www.jetbrains.com/help/ai-assistant/junie-agent.html",
+    "image_url": "(page image)",
+    "accessed": "2026-12-02",
+    "shows": "Chat with a refactoring plan beside a side-by-side diff of OwnerController.java (spring-petclinic, 12 differences).",
+    "ui_areas": [
+      "chat panel",
+      "plan",
+      "diff view"
+    ]
+  },
+  {
+    "file": "shots/raw/jetbrains-ai-junie-2.png",
+    "product": "JetBrains AI Assistant / Junie",
+    "page_url": "https://www.jetbrains.com/help/ai-assistant/junie-agent.html",
+    "image_url": "(page image)",
+    "accessed": "2026-12-02",
+    "shows": "Agent picker: Chat, Junie, Claude Agent, Codex, GitHub Copilot, 'Install From ACP Registry...'.",
+    "ui_areas": [
+      "agent picker",
+      "ACP registry"
+    ]
+  },
+  {
+    "file": "shots/raw/jetbrains-ai-junie-3.png",
+    "product": "JetBrains AI Assistant / Junie",
+    "page_url": "https://www.jetbrains.com/help/ai-assistant/junie-agent.html",
+    "image_url": "(page image)",
+    "accessed": "2026-12-02",
+    "shows": "AI Assistant chat answering 'What is this project about?' for Spring PetClinic: the user attached 1 file; the assistant added 5 files as context (listed).",
+    "ui_areas": [
+      "chat panel",
+      "context attachments"
+    ]
+  },
+  {
+    "file": "shots/raw/jetbrains-ai-junie-4.png",
+    "product": "JetBrains AI Assistant / Junie",
+    "page_url": "https://www.jetbrains.com/help/ai-assistant/junie-agent.html",
+    "image_url": "https://resources.jetbrains.com/help/img/idea/2026.3/ai_chat_junie_mode_picker.png",
+    "accessed": "2026-12-02",
+    "shows": "Junie input with Mode menu (Default/Plan/Goal), model Gemini 3.7 Flash, effort.",
+    "ui_areas": [
+      "chat input",
+      "mode picker",
+      "model/effort"
+    ]
+  },
+  {
+    "file": "shots/raw/jetbrains-ai-junie-6.png",
+    "product": "JetBrains AI Assistant / Junie",
+    "page_url": "https://junie.jetbrains.com/docs/junie-cli.html",
+    "image_url": "https://junie.jetbrains.com/docs/img/junie/review_results.png",
+    "accessed": "2026-12-02",
+    "shows": "Junie CLI terminal Code Review with Accept all/selected.",
+    "ui_areas": [
+      "terminal TUI",
+      "review results",
+      "approval"
+    ]
+  },
+  {
+    "file": "shots/raw/jetbrains-ai-junie-7.png",
+    "product": "JetBrains AI Assistant / Junie (Air)",
+    "page_url": "https://www.jetbrains.com/air/ides/",
+    "image_url": "https://www.jetbrains.com/_assets/rr/air-ides-DXeldpJ2.png",
+    "accessed": "2026-12-02",
+    "shows": "JetBrains Air-style Agent sessions list + agent chat with changed-files card (possibly staged data; not a KMP project).",
+    "ui_areas": [
+      "session list",
+      "agent chat",
+      "changed files card",
+      "editor tabs"
+    ]
+  },
+  {
+    "file": "shots/raw/xcode-intelligence-2.jpg",
+    "product": "Apple Xcode intelligence",
+    "page_url": "https://www.apple.com/newsroom/2026/02/xcode-26-point-3-unlocks-the-power-of-agentic-coding/",
+    "image_url": "(newsroom image)",
+    "accessed": "2026-12-02",
+    "shows": "Xcode 26.3: Codex chat ('Message Codex') adding a weather feature to Landmarks, code editor, SwiftUI canvas on iPhone 17 Pro, Build Succeeded.",
+    "ui_areas": [
+      "agent chat",
+      "editor",
+      "preview"
+    ]
+  },
+  {
+    "file": "shots/raw/xcode-intelligence-3.jpg",
+    "product": "Apple Xcode intelligence",
+    "page_url": "https://www.apple.com/newsroom/2026/02/xcode-26-point-3-unlocks-the-power-of-agentic-coding/",
+    "image_url": "(newsroom image)",
+    "accessed": "2026-12-02",
+    "shows": "Xcode Codex chat adding a feature, preview shown, Build Succeeded.",
+    "ui_areas": [
+      "agent chat",
+      "editor",
+      "preview"
+    ]
+  },
+  {
+    "file": "shots/raw/xcode-intelligence-4.png",
+    "product": "Apple Xcode intelligence",
+    "page_url": "https://developer.apple.com/documentation/xcode/writing-code-with-intelligence-in-xcode",
+    "image_url": "developer.apple.com/tutorials/images/com.apple.Xcode/coding-assistant-anatomy@2x.png",
+    "accessed": "2026-12-02",
+    "shows": "Xcode 27 conversation window: conversation sidebar, transcript, artifacts pane with diff, model picker.",
+    "ui_areas": [
+      "conversation list",
+      "transcript",
+      "code artifacts",
+      "model picker"
+    ]
+  },
+  {
+    "file": "shots/raw/xcode-intelligence-5.png",
+    "product": "Apple Xcode intelligence",
+    "page_url": "https://developer.apple.com/documentation/xcode/setting-up-coding-intelligence",
+    "image_url": "developer.apple.com/tutorials/images/com.apple.Xcode/intelligence-settings@2x.png",
+    "accessed": "2026-12-02",
+    "shows": "Settings > Intelligence: Claude Agent, Codex, Antigravity, MCP external-agent toggle, chat providers.",
+    "ui_areas": [
+      "settings",
+      "agent list",
+      "MCP toggle"
+    ]
+  },
+  {
+    "file": "shots/raw/xcode-intelligence-6.png",
+    "product": "Apple Xcode intelligence",
+    "page_url": "https://developer.apple.com/documentation/xcode/setting-up-coding-intelligence",
+    "image_url": "developer.apple.com/tutorials/images/com.apple.Xcode/intelligence-settings-add-agent@2x.png",
+    "accessed": "2026-12-02",
+    "shows": "Add an ACP Agent dialog (name, executable, interpreter).",
+    "ui_areas": [
+      "settings dialog"
+    ]
+  },
+  {
+    "file": "shots/raw/github-copilot-1.png",
+    "product": "GitHub Copilot for Xcode",
+    "page_url": "https://github.com/github/CopilotForXcode",
+    "image_url": "raw.githubusercontent.com/github/CopilotForXcode/main/Docs/Images/chat_agent.gif (frame at 6s)",
+    "accessed": "2026-12-02",
+    "shows": "Frame of Copilot Agent mode chat in Xcode.",
+    "ui_areas": [
+      "agent chat",
+      "editor"
+    ]
+  },
+  {
+    "file": "shots/raw/alex-sidebar-1.png",
+    "product": "Alex Sidebar",
+    "page_url": "https://www.alexcodes.app/",
+    "image_url": "(alexcodes.app firebasestorage screenshot)",
+    "accessed": "2026-12-02",
+    "shows": "Alex settings: OpenRouter key, custom OpenAI-compatible models (Ollama), base models.",
+    "ui_areas": [
+      "settings",
+      "model config"
+    ]
+  },
+  {
+    "file": "shots/raw/alex-sidebar-2.png",
+    "product": "Alex Sidebar",
+    "page_url": "https://www.alexcodes.app/",
+    "image_url": "(alexcodes.app firebasestorage screenshot)",
+    "accessed": "2026-12-02",
+    "shows": "Alex chat: web search + SPM package add tool calls, Restore Checkpoint.",
+    "ui_areas": [
+      "agent chat",
+      "tool cards",
+      "checkpoints"
+    ]
+  },
+  {
+    "file": "shots/raw/kmp-tooling-1.png",
+    "product": "JetBrains Kotlin Toolchain (Amper) in IDE",
+    "page_url": "https://blog.jetbrains.com/kotlin/",
+    "image_url": "admin.blog.jetbrains.com/wp-content/uploads/2026/11/templates1.png",
+    "accessed": "2026-12-02",
+    "shows": "JetBrains IDE editing Amper module.yaml with template error popup; New Session button visible.",
+    "ui_areas": [
+      "editor",
+      "inspection popup"
+    ]
+  }
+]

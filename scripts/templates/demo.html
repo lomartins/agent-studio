@@ -1,217 +1,267 @@
-<!-- Landing demo: an auto-playing, non-interactive recreation of the prototype UI.
-     Injected by scripts/build-docs.py into docs/index.html. No input handling: the window is inert and aria-hidden;
-     the only control is the pause button outside it. Theme values mirror the mockup's tokens. -->
+<!-- Landing demo: an auto-playing, non-interactive recreation of the v3 prototype UI (pt-BR, the app's default language).
+     Injected by scripts/build-docs.py into docs/index.html; `.dm{/*THEMES*/}` is replaced with the mockup's own theme tokens
+     (apps/macos/mockup/src/themes.css), so the demo and the app share one palette. The window is inert and aria-hidden;
+     the only control is the pause button outside it. Story = chat #16 of the prototype: request with the estimate shown
+     first, grounded plan, a command allowed by a scoped rule, one Run on Android and iOS, the change grouped by source set,
+     and the turn footer with what it cost. Android timings are the measured incremental build; iOS timings are estimates.
+     Text never fades: elements appear at full opacity (transform-only motion), so every frame is legible.
+     Layout follows the current shell: title bar with search and Run, icon rail, chat list, chat, inspector tabs
+     (Changes, Files, Tasks, Browser, Device) and status bar; under 700 px one pane with the phone bottom bar. -->
 <style>
-.demo{--side:#163A6B;container-type:inline-size;margin:0}
+.demo{container-type:inline-size;margin:0}
 .dm{/*THEMES*/}
-.dm{position:relative;height:600px;display:grid;grid-template-columns:44px 214px minmax(0,1fr) 292px;grid-template-rows:40px minmax(0,1fr) 24px;
-background:var(--paper);color:var(--ink);font:13px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI","Adwaita Sans","Noto Sans",sans-serif;
-border-radius:10px;overflow:hidden;box-shadow:0 0 0 1px rgba(0,0,0,.5),0 26px 50px -22px rgba(0,0,0,.9);user-select:none;pointer-events:none;
-transition:background-color .35s,color .35s;font-variant-numeric:tabular-nums;text-align:left}
-.dm *{transition:background-color .35s,color .35s,border-color .35s}
-.dm svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex:none}
-.dm-top{grid-column:1/-1;display:flex;align-items:center;gap:12px;padding:0 12px;background:var(--sheet);border-bottom:1px solid var(--hair)}
-.dm-top .tl{display:flex;gap:7px;width:246px}.dm-top .tl i{width:11px;height:11px;border-radius:50%;background:#FF5F57}
-.dm-top .tl i+i{background:#FEBC2E}.dm-top .tl i+i+i{background:#28C840}
-.dm-seg{display:flex;gap:2px;padding:2px;border:1px solid var(--hair);border-radius:7px;background:var(--paper);margin:0 auto}
-.dm-seg span{padding:3px 12px;border-radius:5px;color:var(--ink-2);font-weight:500}
-.dm-seg span.on{background:var(--sheet);color:var(--ink);box-shadow:0 0 0 1px var(--hair)}
-.dm-top .r{display:flex;align-items:center;gap:8px;color:var(--ink-2)}
-.dm-top .pill{border:1px solid var(--hair);border-radius:999px;padding:2px 10px;font-size:12px}
-.dm-top .ib{width:26px;height:26px;display:grid;place-items:center;border-radius:6px}
-.dm-top .ib.hot{background:color-mix(in srgb,var(--accent) 22%,transparent);color:var(--ink)}
-.dm-rail{grid-row:2/3;grid-column:1;background:var(--side);border-right:1px solid var(--side-2);display:flex;flex-direction:column;align-items:center;gap:6px;padding-top:8px;color:var(--on-side-3)}
-.dm-rail span{width:30px;height:30px;display:grid;place-items:center;border-radius:7px}
-.dm-rail span.on{background:color-mix(in srgb,var(--on-side) 14%,transparent);color:var(--on-side)}
-.dm-list{grid-row:2/3;grid-column:2;background:var(--side);color:var(--on-side);padding:12px 8px;overflow:hidden;border-right:1px solid var(--side-2)}
-.dm-list h4{margin:0 8px 8px;font-size:11.5px;font-weight:600;color:var(--on-side-2);letter-spacing:.01em}
-.dm-list li{list-style:none;display:grid;grid-template-columns:16px minmax(0,1fr);gap:1px 8px;padding:7px 8px;border-radius:7px;font-size:12.5px;animation:none}
+.dm{position:relative;height:660px;display:grid;grid-template-columns:48px 228px minmax(0,1fr) 262px;grid-template-rows:40px minmax(0,1fr) 26px;
+grid-template-areas:"top top top top" "rail list main right" "stat stat stat stat";
+background:var(--bg);color:var(--ink);font:13px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI","Adwaita Sans","Noto Sans",Roboto,sans-serif;
+border-radius:10px;overflow:hidden;box-shadow:0 0 0 1px var(--line-2),var(--shadow-2);user-select:none;pointer-events:none;
+font-variant-numeric:tabular-nums;text-align:left;transition:background-color .3s cubic-bezier(.16,1,.3,1),color .3s cubic-bezier(.16,1,.3,1)}
+.dm *{box-sizing:border-box}
+.dm svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.dm svg.mk{fill:initial;stroke:initial}
+.dm code{font:12px/1.4 ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;background:var(--code-bg);color:var(--code-ink);padding:1px 5px;border-radius:4px}
+.dm-top{grid-area:top;display:flex;align-items:center;gap:10px;padding:0 12px;background:var(--chrome);border-bottom:1px solid var(--div);min-width:0;white-space:nowrap}
+.dm-top .tl{display:flex;gap:6px}.dm-top .tl i{width:11px;height:11px;border-radius:50%;background:var(--err)}
+.dm-top .tl i+i{background:var(--warn)}.dm-top .tl i+i+i{background:var(--ok)}
+.dm-brand{display:flex;align-items:center;gap:6px;font-weight:600}.dm-brand .mk{width:20px;height:20px}
+.dm-proj{display:flex;align-items:center;gap:5px;color:var(--ink-2)}
+.dm-chip{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--ink-2);background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:2px 9px}
+.dm-cmdk{display:flex;align-items:center;gap:8px;flex:0 1 260px;min-width:0;height:26px;margin-left:auto;padding:0 6px 0 10px;border:1px solid var(--ctl);border-radius:6px;background:var(--bg);color:var(--ink-3);font-size:12px}
+.dm-cmdk span{flex:1}.dm-cmdk kbd{font:12px/1 ui-monospace,"SF Mono",Menlo,monospace;color:var(--ink-2)}
+.dm-label{font-size:12px;color:var(--warn-ink);background:var(--warn-soft);border:1px solid var(--warn);border-radius:999px;padding:1px 9px;margin-left:auto}.dm-label .sh{display:none}
+.dm-runb{display:flex;align-items:center;gap:6px;background:var(--surface-2);color:var(--ink);border:1px solid var(--ctl);border-radius:6px;padding:2px 10px;font-weight:600}
+.dm-runb svg{fill:currentColor;stroke:none;width:12px;height:12px;color:var(--accent-ink)}
+.dm-tgt{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--ink-2)}
+.dm-ib{display:grid;place-items:center;width:28px;height:28px;border-radius:6px;color:var(--ink-2)}.dm-ib.on{background:var(--accent-soft);color:var(--accent-ink)}
+.dm-rail{grid-area:rail;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 0;background:var(--chrome);border-right:1px solid var(--div)}
+.dm-rail span{position:relative;display:grid;place-items:center;width:36px;height:36px;border-radius:8px;color:var(--ink-2)}.dm-rail svg{width:20px;height:20px}
+.dm-rail .on{background:var(--side);color:var(--on-side)}.dm-rail .on::after{content:"";position:absolute;inset:auto 7px 3px;height:2px;border-radius:2px;background:var(--accent)}.dm-rail .sp{flex:1}
+.dm-list{grid-area:list;background:var(--side);color:var(--on-side);border-right:1px solid var(--div);padding:10px 8px;overflow:hidden;display:flex;flex-direction:column;gap:2px}
+.dm-list h4{display:flex;align-items:center;justify-content:space-between;margin:0 0 6px;padding:0 6px;font-size:13px;font-weight:600}
+.dm-list h4 span{font-size:12px;font-weight:500;color:var(--on-side-2)}
+.dm-list li{list-style:none;display:grid;gap:2px;padding:7px 8px;border-radius:6px}
+.dm-list li.cur{background:var(--side-hi)}
+.dm-list b{font-weight:550;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.3}
+.dm-list small{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--on-side-2);white-space:nowrap;overflow:hidden}
+.dm-list small i{width:7px;height:7px;border-radius:50%;background:var(--on-side-2);flex:none}
+.dm-list small i.ok{background:var(--ok)}.dm-list small i.warn{background:var(--warn)}.dm-list small i.go{background:var(--accent)}.dm-list small i.err{background:var(--err)}
 .dm-list ul{margin:0;padding:0}
-.dm-list li b{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.dm-list li small{grid-column:2;color:var(--on-side-3);font-size:11px}
-.dm-list li svg{width:13px;height:13px;margin-top:3px;color:var(--on-side-3)}
-.dm-list li.cur{background:color-mix(in srgb,var(--on-side) 13%,transparent)}
-.dm-list li.new{animation:dmIn .45s cubic-bezier(.16,1,.3,1)}
-.dm-list li .spin{color:var(--accent);animation:dmSpin 1s linear infinite}
-.dm-main{grid-row:2/3;grid-column:3;display:flex;flex-direction:column;min-width:0;background:var(--paper)}
-.dm-head{display:flex;align-items:center;gap:10px;padding:10px 20px;border-bottom:1px solid var(--hair);background:var(--sheet);font-weight:600}
-.dm-head .n{font:500 12px ui-monospace,"SF Mono","JetBrains Mono",monospace;color:var(--ink-3)}
-.dm-head .st{margin-left:auto;font-size:11.5px;font-weight:600;border-radius:999px;padding:2px 9px;background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent-ink)}
-.dm-head .st.ok{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
-.dm-tx{flex:1;overflow:hidden;padding:16px 20px;display:flex;flex-direction:column;justify-content:flex-end;gap:12px}
-.dm-msg{display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;animation:dmIn .4s cubic-bezier(.16,1,.3,1)}
-.dm-av{width:26px;height:26px;border-radius:7px;display:grid;place-items:center;font-size:10.5px;font-weight:700;background:var(--primary);color:var(--on-primary)}
-.dm-av.a{background:color-mix(in srgb,var(--accent) 20%,var(--sheet));color:var(--accent-ink)}
-.dm-mb{min-width:0}.dm-mb b{font-size:12px}.dm-mb b small{font-weight:400;color:var(--ink-3);margin-left:6px}
-.dm-mb p{margin:2px 0 0;color:var(--ink)}
-.dm-mb code{font:12px ui-monospace,"SF Mono","JetBrains Mono",monospace;padding:0 4px;border-radius:4px;background:var(--sheet-2);border:1px solid var(--hair)}
-.dm-dots{display:flex;gap:4px;padding:8px 0}.dm-dots i{width:6px;height:6px;border-radius:50%;background:var(--ink-3);animation:dmDot 1s ease-in-out infinite}
-.dm-dots i:nth-child(2){animation-delay:.15s}.dm-dots i:nth-child(3){animation-delay:.3s}
-.dm-run{margin-top:8px;border:1px solid var(--hair);border-radius:8px;background:var(--sheet);overflow:hidden}
-.dm-run .h{display:flex;gap:8px;align-items:center;padding:6px 12px;border-bottom:1px solid var(--hair);font-size:12px;font-weight:600}
-.dm-run .h span{margin-left:auto;font:11.5px ui-monospace,monospace;color:var(--ink-3);font-weight:400}
-.dm-run ol{margin:0;padding:4px 0;list-style:none}
-.dm-run li{display:flex;align-items:center;gap:9px;padding:3px 12px;color:var(--ink-3);font-size:12.5px}
-.dm-run li svg{width:13px;height:13px}
-.dm-run li.go{color:var(--ink);background:color-mix(in srgb,var(--accent) 9%,transparent)}.dm-run li.go svg{color:var(--accent);animation:dmSpin 1s linear infinite}
-.dm-run li.ok{color:var(--ink-2)}.dm-run li.ok svg{color:var(--ok)}
-.dm-run li em{margin-left:auto;font:normal 11.5px ui-monospace,monospace;color:var(--ink-3)}
-.dm-run .meter{display:flex;align-items:center;gap:10px;padding:6px 12px 8px;font-size:11.5px;color:var(--ink-3);border-top:1px solid var(--hair)}
-.dm-run .meter i{flex:1;height:4px;border-radius:2px;background:var(--hair);position:relative;overflow:hidden}
-.dm-run .meter i::after{content:"";position:absolute;inset:0 auto 0 0;width:var(--w,0%);background:var(--accent);transition:width .5s}
-.dm-comp{margin:0 20px 14px;border:1px solid var(--hair);border-radius:10px;background:var(--sheet);padding:10px 12px;display:flex;align-items:center;gap:10px;min-height:56px}
-.dm-comp .t{flex:1;color:var(--ink);min-height:20px}
-.dm-comp .t.ph{color:var(--ink-3)}
-.dm-comp .t .caret{display:inline-block;width:1.5px;height:1.05em;background:var(--accent);vertical-align:-.15em;margin-left:1px;animation:dmBlink 1s steps(1) infinite}
-.dm-send{width:28px;height:28px;border-radius:7px;background:var(--primary);color:var(--on-primary);display:grid;place-items:center}
-.dm-send.press{transform:scale(.9)}
-.dm-dev{grid-row:2/3;grid-column:4;border-left:1px solid var(--hair);background:var(--sheet);display:flex;flex-direction:column;min-width:0}
-.dm-tabs{display:flex;gap:16px;padding:0 14px;border-bottom:1px solid var(--hair);font-size:12.5px;color:var(--ink-3)}
-.dm-tabs span{padding:10px 0 8px;border-bottom:2px solid transparent}.dm-tabs span.on{color:var(--ink);border-color:var(--accent)}
-.dm-job{margin:10px 12px 0;border:1px solid var(--hair);border-radius:8px;padding:8px 10px;font-size:12px;background:var(--paper);opacity:0;transform:translateY(-4px);transition:opacity .35s,transform .35s}
-.dm-job.on{opacity:1;transform:none}
-.dm-job .row{display:flex;justify-content:space-between;color:var(--ink-2)}
-.dm-job .row b{color:var(--ink);font-weight:600}
-.dm-job .bar{height:4px;border-radius:2px;background:var(--hair);margin:7px 0 2px;overflow:hidden}
-.dm-job .bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .45s}
-.dm-job code{font:11px ui-monospace,monospace;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
-.dm-stage{flex:1;display:grid;place-items:center;background:radial-gradient(circle at 1px 1px,var(--hair) 1px,transparent 0) 0 0/12px 12px,var(--paper)}
-.dm-phone{width:172px;height:358px;border-radius:30px;background:var(--bezel,#1B1F27);padding:7px;box-shadow:0 0 0 1.5px #5b6270,0 18px 30px -16px rgba(0,0,0,.6)}
-.dm-scr{position:relative;height:100%;border-radius:24px;overflow:hidden;background:var(--sheet);display:flex;flex-direction:column;font-size:10.5px}
-.dm-scr .sb{display:flex;justify-content:space-between;align-items:center;padding:7px 14px 3px;font-size:10px;font-weight:600;color:var(--ink)}
-.dm-scr .sb i{width:8px;height:8px;border-radius:50%;background:#000}
-.dm-scr .home,.dm-scr .splash,.dm-scr .app{position:absolute;inset:22px 0 0;transition:opacity .4s}
-.dm-scr .home{background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 55%,#0c1a2a),#0c1220);display:grid;grid-template-columns:repeat(4,1fr);align-content:start;gap:14px 2px;padding:20px 6px;color:#fff;font-size:8px;text-align:center}
-.dm-scr .home span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.dm-scr .home span i{display:block;width:28px;height:28px;border-radius:9px;margin:0 auto 4px;background:rgba(255,255,255,.22)}
-.dm-scr .home span.kc i{background:linear-gradient(135deg,#7F52FF,#E44857)}
-.dm-scr .home span.kc.inst i{filter:grayscale(1) brightness(.75);box-shadow:0 0 0 2px rgba(255,255,255,.3)}
-.dm-scr .splash{display:grid;place-items:center;background:#fff;color:#27282C;font-weight:700;font-size:13px}
-.dm-scr .splash i{display:block;width:40px;height:40px;border-radius:11px;margin:0 auto 8px;background:linear-gradient(135deg,#7F52FF,#E44857)}
-.dm-scr .app{padding:4px 10px 0;display:flex;flex-direction:column;gap:5px;color:var(--ink);background:var(--sheet)}
-.dm-scr .app h5{margin:2px 0 2px;font-size:16px;letter-spacing:-.01em;display:flex;justify-content:space-between;align-items:center}
-.dm-scr .app h5 i{width:22px;height:22px;border-radius:7px;background:var(--accent)}
-.dm-scr .app .d{font-weight:600;color:var(--ink-2);margin-top:3px}
-.dm-scr .app .c{border:1px solid var(--hair);border-radius:8px;padding:5px 7px;background:var(--sheet-2)}
-.dm-scr .app .c small{display:block;color:var(--ink-3);font-size:9px}
-.dm-scr .app .none{border:1px dashed var(--hair);border-radius:8px;padding:6px;text-align:center;color:var(--ink-3)}
-.dm-scr .hide{opacity:0}
-.dm-stat{grid-column:1/-1;display:flex;gap:16px;align-items:center;padding:0 12px;background:var(--sheet);border-top:1px solid var(--hair);font-size:11px;color:var(--ink-3)}
-.dm-stat .th{margin-left:auto;display:flex;align-items:center;gap:6px}.dm-stat .th i{width:9px;height:9px;border-radius:50%;background:var(--accent)}
-.dm-menu{position:absolute;top:36px;right:10px;width:200px;border:1px solid var(--hair);border-radius:9px;background:var(--sheet);box-shadow:0 18px 34px -14px rgba(0,0,0,.55);padding:6px;opacity:0;transform:translateY(-4px);transition:opacity .25s,transform .25s;z-index:4}
-.dm-menu.on{opacity:1;transform:none}
-.dm-menu b{display:block;font-size:11px;color:var(--ink-3);padding:4px 8px 6px;font-weight:600}
-.dm-menu span{display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:6px;font-size:12.5px}
-.dm-menu span i{width:12px;height:12px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}
-.dm-menu span.on{background:color-mix(in srgb,var(--accent) 18%,transparent)}
-.dm-menu span.hov{background:var(--sheet-2);box-shadow:inset 0 0 0 1px var(--hair)}
-.dm-cur{position:absolute;left:0;top:0;width:18px;height:18px;z-index:6;transition:transform .7s cubic-bezier(.45,0,.2,1);filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.5))}
-.dm-cur svg{width:18px;height:18px;fill:#fff;stroke:#111;stroke-width:1.2}
-.dm-cur.click::after{content:"";position:absolute;left:-7px;top:-7px;width:14px;height:14px;border-radius:50%;border:2px solid var(--accent);animation:dmRing .45s ease-out}
-.dm-fade{transition:opacity .45s}.dm-fade.out{opacity:0}
-@keyframes dmIn{from{opacity:0;transform:translateY(6px)}}
-@keyframes dmSpin{to{transform:rotate(1turn)}}
-@keyframes dmDot{50%{opacity:.25}}
-@keyframes dmBlink{50%{opacity:0}}
-@keyframes dmRing{from{transform:scale(.4);opacity:1}to{transform:scale(1.6);opacity:0}}
-.demo-cap{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-top:14px;color:var(--chalk-3);font-size:.92rem}
-.demo-cap .live{display:inline-flex;align-items:center;gap:8px;color:var(--chalk-2);font-weight:600}
-.demo-cap .live i{width:8px;height:8px;border-radius:50%;background:var(--beryl)}
-.demo-cap button{margin-left:auto;font:inherit;font-size:.88rem;color:var(--chalk);background:none;border:1.5px solid var(--chalk-3);border-radius:3px;padding:5px 12px;cursor:pointer}
-.demo-cap button:hover{border-color:var(--chalk)}
-@container (max-width:980px){.dm{grid-template-columns:44px 0 minmax(0,1fr) 250px}.dm-list{padding:0;border:0}.dm-top .tl{width:auto}.dm-phone{width:160px;height:334px}}
-@container (max-width:640px){.dm{grid-template-columns:0 0 minmax(0,1fr) 0;height:520px}.dm-rail,.dm-list,.dm-dev,.dm-seg{display:none}.dm-top .tl{margin-right:auto}
-.dm-tx{padding:12px 12px}.dm-comp{margin:0 12px 12px}.dm-head{padding:9px 12px}.dm-stat span:nth-child(2){display:none}}
-@media (prefers-reduced-motion:reduce){.dm *,.dm-cur{animation:none!important;transition:none!important}}
+.dm-main{grid-area:main;display:flex;flex-direction:column;min-width:0;min-height:0}
+.dm-head{display:flex;align-items:center;gap:8px;min-height:40px;padding:8px 16px;border-bottom:1px solid var(--line);background:var(--surface);white-space:nowrap;min-width:0}
+.dm-head b{font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis}.dm-head .n{color:var(--ink-3)}
+.dm-st{display:inline-flex;align-items:center;gap:5px;font-size:12px;border-radius:999px;padding:1px 8px;background:var(--surface-2);color:var(--ink-2)}
+.dm-st.go{background:var(--accent-soft);color:var(--accent-ink)}.dm-st.ok{background:var(--ok-soft);color:var(--ok-ink)}
+.dm-tx{flex:1;min-height:0;overflow:hidden;padding:14px 16px 18px;display:flex;flex-direction:column;gap:12px}
+.dm-in{animation:dmUp .32s cubic-bezier(.16,1,.3,1) both}
+@keyframes dmUp{from{transform:translateY(10px)}}
+.dm-msg{min-width:0}
+.dm-msg.u{display:flex;align-items:baseline;gap:8px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2)}
+.dm-msg .pm{flex:none;font-weight:600;font-family:var(--mono,ui-monospace,monospace);color:var(--accent-ink)}
+.dm-msg.u p{margin:0}
+.dm-msg p{margin:2px 0 0}
+.dm-plan{margin:6px 0 0;padding:0;list-style:none;display:grid;gap:3px}
+.dm-plan li{display:flex;gap:7px;align-items:baseline}.dm-plan li svg{color:var(--ok-ink);align-self:center}
+.dm-gr{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:6px;font-size:12px;color:var(--ink-2)}
+.dm-gr span{display:inline-flex;gap:5px;align-items:center}.dm-gr svg{width:14px;height:14px;color:var(--accent-ink)}
+.dm-card{border:1px solid var(--line);background:var(--surface);border-radius:8px;margin-top:8px;overflow:hidden}
+.dm-card .h{display:flex;align-items:center;gap:7px;padding:8px 12px;border-bottom:1px solid var(--line);font-weight:600;white-space:nowrap}
+.dm-card .h .s{margin-left:auto;font-weight:400;font-size:12px;color:var(--ink-2);overflow:hidden;text-overflow:ellipsis}
+.dm-card .b{padding:8px 12px;display:grid;gap:4px}
+.dm-ok{color:var(--ok-ink)}
+.dm-plat{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;padding:10px 12px;border-top:1px solid var(--line)}
+.dm-plat:first-of-type{border-top:0}
+.dm-plat .ph .dm-ph{width:64px}
+.dm-ph{aspect-ratio:9/19.5;border-radius:12px;background:var(--bezel);padding:3px;box-shadow:var(--shadow-1)}
+.dm-scr{width:100%;height:100%;border-radius:9px;background:#fff;overflow:hidden;position:relative}
+.dm-scr.wait{background:var(--surface-2)}
+.dm-scr.rv{animation:dmRv .6s cubic-bezier(.16,1,.3,1) both}
+@keyframes dmRv{from{clip-path:inset(0 0 100% 0)}}
+.dm-app{padding:9% 8%;font:600 5px/1.3 -apple-system,"Noto Sans",sans-serif;color:#19191C}
+.dm-dev .dm-app{font-size:8px}
+.dm-app .t{font-size:1.6em;margin:6% 0}.dm-app .d{color:#6B6B76;font-weight:500;margin-bottom:6%}
+.dm-app .c{border-radius:3px;background:#F2F2F5;padding:6% 7%;margin-bottom:6%}
+.dm-app .c u{display:block;color:#7F52FF;font-weight:500;margin-top:3%}
+.dm-pr{display:flex;align-items:center;gap:8px;white-space:nowrap}.dm-pr .m{font-size:12px;color:var(--ink-2);overflow:hidden;text-overflow:ellipsis}
+.dm-pr .dm-st{margin-left:auto}
+.dm-pb{display:flex;gap:2px;height:6px;margin:8px 0 5px;border-radius:3px;overflow:hidden}
+.dm-pb i{min-width:4px;background:var(--line)}.dm-pb i.ok{background:var(--ok)}
+.dm-pb i.go{background:linear-gradient(90deg,var(--accent) 0 var(--p,0%),var(--line) var(--p,0%))}
+.dm-phs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px 8px;margin:0;padding:0;list-style:none}
+.dm-phs li{display:flex;flex-direction:column;font-size:12px;color:var(--ink-2);min-width:0}
+.dm-phs li span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dm-phs li b{font-weight:600;color:var(--ink);white-space:nowrap}
+.dm-tot{font-size:12px;color:var(--ink-2);margin:5px 0 0}.dm-tot b{color:var(--ink)}
+.dm-set{display:grid;grid-template-columns:minmax(0,1fr) auto 34px auto;gap:10px;align-items:center;padding:5px 12px;border-top:1px solid var(--line);white-space:nowrap}
+.dm-set:first-child{border-top:0}.dm-set b{font-weight:600;overflow:hidden;text-overflow:ellipsis}.dm-set .f{font-size:12px;color:var(--ink-2)}
+.dm-set .p{color:var(--ok-ink);font-size:12px;text-align:right}
+.dm-kr{display:flex;gap:4px}
+.dm-btn{display:inline-flex;align-items:center;gap:4px;font-size:12px;padding:2px 9px;border-radius:5px;border:1px solid var(--line-2);color:var(--ink);background:var(--surface)}
+.dm-btn.gh{border-color:transparent;color:var(--ink-2)}
+.dm-btn.dg{color:var(--err-ink);border-color:var(--err)}.dm-btn.pr{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600}
+.dm-acts{display:flex;flex-wrap:wrap;gap:6px;padding:8px 12px;border-top:1px solid var(--line)}
+.dm-ea{display:flex;flex-wrap:wrap;gap:5px;padding:8px 12px;border-top:1px solid var(--line);font-size:12px;color:var(--ink-2)}
+.dm-ea b{width:100%;color:var(--ink);font-weight:600}
+.dm-ea span{border:1px solid var(--line);border-radius:5px;padding:1px 7px;background:var(--surface-2)}
+.dm-sw{padding:8px 12px;border-top:1px solid var(--line);display:grid;gap:4px;justify-items:start}.dm-sw b{font-weight:600}
+.dm-foot{display:flex;gap:12px;font-size:12px;color:var(--ink-2);margin-top:8px}
+.dm-comp{border-top:1px solid var(--line);background:var(--surface);padding:9px 16px 11px;display:grid;grid-template-columns:minmax(0,1fr);gap:7px}
+.dm-strip{display:flex;gap:6px;flex-wrap:wrap;font-size:12px}
+.dm-strip span{display:inline-flex;gap:4px;align-items:center;border:1px solid var(--line);border-radius:6px;padding:1px 8px;color:var(--ink)}
+.dm-strip span em{font-style:normal;color:var(--ink-2)}
+.dm-env{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--ink-2);align-items:center;min-height:18px}
+.dm-env b{color:var(--ink);font-weight:600}.dm-env .l{display:inline-flex;gap:5px;align-items:center;color:var(--ink)}
+.dm-in-box{display:flex;align-items:flex-end;gap:8px;border:1px solid var(--line-2);border-radius:8px;padding:7px 8px 7px 11px;background:var(--bg);min-height:38px}
+.dm-in-box .t{flex:1;min-width:0;align-self:center;line-height:1.45;overflow-wrap:anywhere}.dm-in-box .t.ph{color:var(--ink-3)}
+.dm-caret{display:inline-block;width:1px;height:15px;background:var(--accent);vertical-align:-2px;margin-left:1px;animation:dmBlink 1s steps(1) infinite}
+@keyframes dmBlink{50%{transform:scaleY(0)}}
+.dm-send{display:flex;align-items:center;gap:4px;background:var(--accent);color:var(--on-accent);border-radius:6px;padding:3px 10px;font-weight:600}
+.dm-right{grid-area:right;background:var(--side);color:var(--on-side);border-left:1px solid var(--div);padding:0 12px 12px;display:flex;flex-direction:column;gap:12px;overflow:hidden}
+.dm-tabs{display:flex;align-items:center;gap:2px;height:40px;margin:0 -12px;padding:0 8px;border-bottom:1px solid var(--line)}
+.dm-tabs span{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 7px;border-radius:6px;color:var(--ink-2)}.dm-tabs .on{background:var(--side-hi);color:var(--on-side);font-weight:600}
+.dm-devs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dm-dev{display:grid;gap:4px;justify-items:center;text-align:center;font-size:12px;color:var(--ink-2)}
+.dm-dev .dm-ph{width:100%}.dm-dev b{color:var(--ink);font-weight:600}
+.dm-stat{grid-area:stat;display:flex;align-items:center;gap:16px;padding:0 12px;background:var(--chrome);border-top:1px solid var(--div);font-size:12px;color:var(--ink-2);white-space:nowrap;overflow:hidden}
+.dm-stat b{color:var(--ink);font-weight:600}.dm-stat .end{margin-left:auto}.dm-stat .ag{display:inline-flex;align-items:center;gap:6px}
+.dm-stat .dot{width:7px;height:7px;border-radius:50%;background:var(--ink-2)}.dm-stat .dot.go{background:var(--accent)}
+.dm-mbar{grid-area:mbar;display:none;align-items:stretch;background:var(--chrome);border-top:1px solid var(--div)}
+.dm-mbar span{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;color:var(--ink-2)}
+.dm-mbar .on{color:var(--ink);font-weight:600;box-shadow:inset 0 2px 0 var(--accent)}.dm-mbar .on svg{color:var(--accent-ink)}.dm-mbar svg{width:18px;height:18px}
+.demo-cap{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin-top:10px}
+@container (max-width:1240px){.dm-chip .cmp{display:none}}
+@container (max-width:1060px){.dm{grid-template-columns:48px 210px minmax(0,1fr);grid-template-areas:"top top top" "rail list main" "stat stat stat"}.dm-right,.dm-cmdk,.dm-ib{display:none}}
+@container (max-width:700px){.dm{grid-template-columns:minmax(0,1fr);grid-template-rows:40px minmax(0,1fr) 52px;grid-template-areas:"top" "main" "mbar";height:620px}
+ .dm-rail,.dm-list,.dm-stat,.dm-proj,.dm-top .dm-chip,.dm-top .tl,.dm-tgt,.dm-set .f,.dm-card .h .s{display:none}.dm-mbar{display:flex}
+ .dm-set{grid-template-columns:minmax(0,1fr) 34px auto}}
+@container (max-width:480px){.dm-label .lg,.dm-kr{display:none}.dm-label .sh{display:inline}.dm-tx{padding:12px}
+ .dm-head{white-space:normal;padding:8px 12px}.dm-head .n{display:none}.dm-head b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.3}
+ .dm-card .h{flex-wrap:wrap;white-space:normal}.dm-plat{grid-template-columns:48px minmax(0,1fr);gap:10px}.dm-plat .ph .dm-ph{width:48px}
+ .dm-pr{flex-wrap:wrap;row-gap:2px}.dm-pr .m{order:3;flex-basis:100%;white-space:normal}.dm-phs{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .dm-set{grid-template-columns:minmax(0,1fr) auto}}
+@media (prefers-reduced-motion:reduce){.dm,.dm *{animation:none!important;transition:none!important}}
 </style>
-<figure class="demo" aria-labelledby="demo-cap">
-<div class="dm" data-theme="studio-light" aria-hidden="true" inert>
+<figure class="demo">
+<div class="dm" data-theme="studio-dark" aria-hidden="true" inert>
  <div class="dm-top"><span class="tl"><i></i><i></i><i></i></span>
-  <span class="dm-seg"><span class="on">Chat</span><span>Agent</span><span>Rules</span></span>
-  <span class="r"><span class="pill" data-model>Sonnet 5.5</span><span class="ib" data-phone><svg viewBox="0 0 16 16"><rect x="4.3" y="1.8" width="7.4" height="12.4" rx="1.7"/><path d="M7 11.9h2"/></svg></span>
-  <span class="ib" data-gear><svg viewBox="0 0 16 16"><path d="M2.5 4.5h6M11.5 4.5h2M2.5 11.5h2M7.5 11.5h6"/><circle cx="10" cy="4.5" r="1.5"/><circle cx="6" cy="11.5" r="1.5"/></svg></span></span></div>
- <div class="dm-rail"><span class="on"><svg viewBox="0 0 16 16"><path d="M2.5 3.5h11v7h-6l-3 2.5v-2.5h-2z"/></svg></span><span><svg viewBox="0 0 16 16"><path d="M5.5 1.8h4.6l2.6 2.6v7.8H5.5z"/><path d="M10 1.8v2.7h2.7"/><path d="M3.3 4.4v9.8h7"/></svg></span></div>
- <div class="dm-list"><h4>Conversations</h4><ul data-list></ul></div>
- <div class="dm-main"><div class="dm-head"><span class="n" data-seq>#16</span><span data-title>New conversation</span><span class="st" data-state>New</span></div>
-  <div class="dm-tx dm-fade" data-tx></div>
-  <div class="dm-comp"><div class="t ph" data-comp>Ask for a change. The agent uses the pinned files and the rules.</div><span class="dm-send" data-send><svg viewBox="0 0 16 16"><path d="M8 13V3M3.8 7.2 8 3l4.2 4.2"/></svg></span></div></div>
- <div class="dm-dev"><div class="dm-tabs"><span>Context</span><span class="on">Device</span></div>
-  <div class="dm-job" data-job><div class="row"><b data-jobstep>Building</b><span>Pixel 8 · API 35</span></div><div class="bar"><i data-jobbar></i></div><code data-jobcmd>./gradlew :app:androidApp:assembleDebug</code></div>
-  <div class="dm-stage"><div class="dm-phone"><div class="dm-scr"><div class="sb"><span>9:41</span><i></i><span>5G</span></div>
-   <div class="home hide" data-home><span><i></i>Phone</span><span><i></i>Messages</span><span><i></i>Camera</span><span><i></i>Photos</span><span><i></i>Clock</span><span><i></i>Files</span><span><i></i>Maps</span><span class="kc inst" data-kc><i></i>Installing…</span></div>
-   <div class="splash hide" data-splash><div><i></i>KotlinConf</div></div>
-   <div class="app" data-app><h5>Schedule<i></i></h5><div class="d">Wednesday, May 21</div><div class="c">Opening keynote<small>09:00 · Hall A</small></div><div class="c">Compose Multiplatform on iOS<small>10:15 · Room 1</small></div>
-    <div class="d">Thursday, May 22</div><div class="none" data-none>No favorites this day</div><div class="d">Friday, May 23</div><div class="c">KMP for Android teams<small>10:15 · Room 3</small></div></div></div></div></div></div>
- <div class="dm-stat"><span>context 19.3k tokens · cache 91%</span><span data-rounds>rounds 0/80</span><span class="th"><i></i><span data-themename>Studio Light</span></span></div>
- <div class="dm-menu" data-menu><b>Theme</b></div>
- <div class="dm-cur" data-cur><svg viewBox="0 0 18 18"><path d="M3 2v13l3.6-3.3 2.4 5 2.2-1-2.4-4.9H14z"/></svg></div>
+  <span class="dm-brand"><svg class="mk" viewBox="0 0 64 64" aria-hidden="true"><!--LOGO--></svg>Tombolo</span>
+  <span class="dm-proj"><svg viewBox="0 0 16 16"><path d="M2 4.5h4l1.5 1.5H14v6.5H2z"/></svg>kotlinconf-app<svg viewBox="0 0 16 16"><circle cx="5" cy="4" r="1.5"/><circle cx="5" cy="12" r="1.5"/><circle cx="11" cy="6" r="1.5"/><path d="M5 5.5v5M11 7.5c0 2-3 2-6 3"/></svg>main</span>
+  <span class="dm-chip">Kotlin 2.5.0-RC<span class="cmp"> · CMP 1.13.0-beta02</span></span>
+  <span class="dm-cmdk"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><span>Buscar ou rodar um comando</span><kbd>⌘K</kbd></span>
+  <span class="dm-label"><span class="lg">Dados de demonstração</span><span class="sh">Demo</span></span>
+  <span class="dm-runb"><svg viewBox="0 0 16 16"><path d="M5 3.5v9l7-4.5z"/></svg>Rodar</span>
+  <span class="dm-tgt"><svg viewBox="0 0 24 24"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>Android e iOS</span><span class="dm-ib on"><svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M14.5 4.5v15"/></svg></span>
+ </div>
+ <div class="dm-rail"><span class="on"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg></span><span><svg viewBox="0 0 24 24"><path d="M5 4.5h10a3 3 0 0 1 3 3v12H8a3 3 0 0 1-3-3z"/><path d="M5 16.5a3 3 0 0 1 3-3h10"/></svg></span><span><svg viewBox="0 0 24 24"><rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 8V5M9.5 13v1.5M14.5 13v1.5"/><circle cx="12" cy="4" r="1"/></svg></span><i class="sp"></i><span><svg viewBox="0 0 24 24"><path d="M4.5 19.5L15 9M13 5.5V3M18.5 11h2.5M16.5 7.5l2-2M9.5 5.5l-1-1"/></svg></span><span><svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg></span><span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6a7 7 0 0 0 0 2.4l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z"/></svg></span></div>
+ <div class="dm-list"><h4>Conversas<span>Nova conversa</span></h4><ul data-list></ul></div>
+ <div class="dm-main">
+  <div class="dm-head"><b data-title>Nova conversa</b><span class="n">#16</span><span class="dm-st" data-state>Nova</span></div>
+  <div class="dm-tx" data-tx></div>
+  <div class="dm-comp">
+   <div class="dm-strip"><span><em>Comandos</em>perguntar sempre</span><span><em>Modelo</em>Sonnet 5.5</span><span><em>Orçamento</em>US$ 2,00</span></div>
+   <div class="dm-env" data-env></div>
+   <div class="dm-in-box"><span class="t ph" data-comp></span><span class="dm-send">Enviar</span></div>
+  </div>
+ </div>
+ <div class="dm-right">
+  <div class="dm-tabs"><span><svg viewBox="0 0 24 24"><path d="M7 7.5h12l-3.5-3.5M17 16.5H5l3.5 3.5"/></svg></span><span><svg viewBox="0 0 24 24"><path d="M4 4h6l2 2h8v13H4z"/></svg></span><span><svg viewBox="0 0 24 24"><path d="M9 6.5h11M9 12h11M9 17.5h11M4.5 6.5v.01M4.5 12v.01M4.5 17.5v.01"/></svg></span><span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.5 3.5 5.5 3.5 8.5s-1 6-3.5 8.5c-2.5-2.5-3.5-5.5-3.5-8.5s1-6 3.5-8.5z"/></svg></span><span class="on"><svg viewBox="0 0 24 24"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>Dispositivo</span></div>
+  <div class="dm-devs" data-devs></div>
+ </div>
+ <div class="dm-stat"><span>Contexto <b>18k</b></span><span data-rounds>Rodadas <b>0 de 80</b></span><span data-spent>Gasto hoje <b>US$ 2,22</b></span>
+  <span class="end ag" data-agent></span><span>4 bots ativos</span><span>146e891</span></div>
+ <div class="dm-mbar"><span><svg viewBox="0 0 24 24"><path d="M9 6.5h11M9 12h11M9 17.5h11M4.5 6.5v.01M4.5 12v.01M4.5 17.5v.01"/></svg>Lista</span><span class="on"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>Conversa</span><span><svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M14.5 4.5v15"/></svg>Inspetor</span><span><svg viewBox="0 0 24 24"><path d="M5 4.5h10a3 3 0 0 1 3 3v12H8a3 3 0 0 1-3-3z"/><path d="M5 16.5a3 3 0 0 1 3-3h10"/></svg>Agente</span><span><svg viewBox="0 0 24 24"><rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 8V5M9.5 13v1.5M14.5 13v1.5"/><circle cx="12" cy="4" r="1"/></svg>Bots</span></div>
 </div>
-<figcaption class="demo-cap" id="demo-cap"><span class="live"><i></i>Auto-playing demo</span><span>Not interactive: a request is typed and sent, the agent runs, the app installs on the Pixel 8 emulator, and the theme changes. It loops.</span>
+<figcaption class="demo-cap" id="demo-cap"><span>Auto-playing recreation of chat #16 from the prototype's demo data, in the app's current
+layout (icon rail, chat list, chat, inspector on its Device tab) and default language, Portuguese. The window is not interactive;
+run phases play at 4× speed and the theme changes on each loop (now <span data-themename>Studio Dark</span>).</span>
 <button type="button" data-demo-pause aria-pressed="false">Pause demo</button></figcaption>
 </figure>
 <script>
-// innerHTML/outerHTML below only receive constants from this script (ASK is escaped); no user or network input.
+// innerHTML and insertAdjacentHTML below only receive string constants defined in this script; no user or network input.
 (()=>{const root=document.querySelector('.demo .dm');if(!root)return;
 const q=s=>root.querySelector(s),sleep=ms=>new Promise(r=>setTimeout(r,ms));
-const THEMES=[["studio-light","Studio Light"],["dracula","Dracula"],["nord","Nord"],["tokyo-night","Tokyo Night"],["github-light","GitHub Light"]];
-const SW={"studio-light":"#163A6B","dracula":"#BD93F9","nord":"#88C0D0","tokyo-night":"#7AA2F7","github-light":"#0969DA"};
-const CHAT='<svg viewBox="0 0 16 16"><path d="M2.5 3.5h11v7h-6l-3 2.5v-2.5h-2z"/></svg>',OK='<svg viewBox="0 0 16 16"><path d="M3.5 8.5 6.5 11.5 12.5 4.5"/></svg>',
-SPIN='<svg viewBox="0 0 16 16" class="spin"><path d="M8 2.5a5.5 5.5 0 1 0 5.5 5.5"/></svg>',DOT='<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="1.6"/></svg>';
-const OLD=[["Review the #14 diff before the PR","#15 review",OK],["Schedule: one notice per day","#14 change",OK],["KDoc: what does visibleTalks return?","#13 question",CHAT],["Run on Pixel 8 and iPhone 15 Pro","#12 device",OK],["Help: theme, language, mascot","#11 help",CHAT]];
-const ASK="Show one \u201cNo favorites\u201d notice per day, then run it on the Pixel 8.";
-const STEPS=[["Read pinned context","1"],["Plan the change","2"],["Edit: one notice per day","5"],["Run :app:shared:jvmTest","2"]];
-const JOB=[["Building","./gradlew :app:androidApp:assembleDebug",34],["Installing","adb -s emulator-5554 install -r app-debug.apk",72],["Launching","adb shell am start -n org.jetbrains.kotlinconf.android/.MainActivity",100]];
+const THEMES=[["studio-dark","Studio Dark"],["studio-light","Studio Light"],["dracula","Dracula"],["nord","Nord"],["tokyo-night","Tokyo Night"],["github-dark","GitHub Dark"],["github-light","GitHub Light"],["one-dark","One Dark"],["solarized-dark","Solarized Dark"],["catppuccin-mocha","Catppuccin Mocha"]];
+const OK='<svg viewBox="0 0 16 16"><path d="M3.5 8.5 6.5 11.5 12.5 4.5"/></svg>',
+DB='<svg viewBox="0 0 16 16"><ellipse cx="8" cy="4" rx="5" ry="2"/><path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/></svg>',
+BOOK='<svg viewBox="0 0 16 16"><path d="M3.5 3h6.5a2 2 0 0 1 2 2v8.5H5.5a2 2 0 0 1-2-2z"/><path d="M3.5 11.5a2 2 0 0 1 2-2H12"/></svg>',
+SHIELD='<svg viewBox="0 0 16 16"><path d="M8 1.8 13 3.8v4c0 3-2.2 5.2-5 6.4-2.8-1.2-5-3.4-5-6.4v-4z"/><path d="M5.8 8 7.4 9.6 10.4 6.4"/></svg>',
+PLAY='<svg viewBox="0 0 16 16"><path d="M5 3.5v9l7-4.5z"/></svg>',
+FILES='<svg viewBox="0 0 16 16"><path d="M4 1.5h5l3 3v10H4zM9 1.5v3h3"/></svg>',
+COIN='<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M8 5v6M6.3 6.5c0-.8.8-1.3 1.7-1.3s1.7.5 1.7 1.3S9 7.8 8 8s-1.7.7-1.7 1.5.8 1.3 1.7 1.3 1.7-.5 1.7-1.3"/></svg>';
+const LIST=[["t17","Rodar os testes instrumentados no emulador","Codex","warn","Aguardando aprovação"],["t16","Tocar numa sala para abri‑la no mapa do local","Sonnet 5.5"],["t15","Revisar a conversa 14 antes do PR","Sonnet 5.5","warn","Precisa de você"],["t14","Programação: um aviso por dia em Favoritos","Sonnet 5.5","ok","Concluído"],["t13","KDoc: o que visibleTalks retorna?","Haiku 5.5","ok","Respondido"],["t12","Rodar no Pixel 8 e no iPhone 15 Pro","Sonnet 5.5","ok","Concluído"],["t11","Ajuda: tema, idioma e mascote","Haiku 5.5","ok","Respondido"],["t10","Atualizar o Compose Multiplatform","Opus 5.5","err","Parado"]];
+const ASK="Na programação, tocar no nome da sala de uma sessão deve abrir o mapa do local naquela sala, em todas as plataformas.";
+const PH0="Peça uma mudança, uma execução ou uma explicação",TITLE="Tocar numa sala para abri‑la no mapa do local";
+const PLAN=["Adicionar <code>openRoom(room)</code> ao <code>MapHandler</code> e um helper <code>venueQuery(room)</code> em commonMain","Implementar <code>openRoom</code> nos quatro actuals","Tornar a sala em <code>TalkCard</code> tocável e ligá-la no <code>ScheduleScreen</code>","Adicionar <code>VenueQueryTest</code> em commonTest (instrução 40)","Rodar no Android e no iOS"];
+const PH=["Resolver","Compilar","Instalar","Abrir","Captura"];
+// Android: measured incremental build of the real kotlinconf-app (draft/09). iOS: estimates, not measured on a Mac.
+const RUN=[["a","Android","Pixel 8 · emulator-5554",[.4,10.7,.5,1.0,.3],"","cerca de 12-13 s"," · medido: compilar 10,7 + instalar 0,5 + abrir 1,0 s"],
+ ["i","iOS","iPhone 15 Pro",[.6,27.4,2.1,1.6,.4],"*","cerca de 32 s*"," · * estimativa, ainda não medido num Mac"]];
+const SETS=[["commonMain","3 arquivos",20],["androidMain","1 arquivo",7],["iosMain","1 arquivo",2],["jvmMain","1 arquivo",2],["webMain","1 arquivo",2],["commonTest","1 arquivo",18],["Arquivos de build","1 arquivo",1]];
+const SPEED=4;
 let paused=false,visible=true,ti=0;
-const gate=async()=>{while(paused||!visible||document.hidden)await sleep(250)};
-const wait=async ms=>{const end=Date.now()+ms;while(Date.now()<end){await gate();await sleep(Math.min(120,end-Date.now()))}};
-const list=(fresh,st)=>{q('[data-list]').innerHTML=(fresh?`<li class="cur new">${st==='go'?SPIN:OK}<b>${fresh}</b><small>#16 change</small></li>`:'')+OLD.map(([t,s,i])=>`<li>${i}<b>${t}</b><small>${s}</small></li>`).join('')};
-const msg=(who,html,me)=>{const d=document.createElement('div');d.className='dm-msg';d.innerHTML=`<span class="dm-av${me?'':' a'}">${me?'LM':'B'}</span><div class="dm-mb"><b>${who}<small>14:${me?'40':'41'}</small></b>${html}</div>`;q('[data-tx]').append(d);return d};
-const head=(title,st,cls)=>{q('[data-title]').textContent=title;const s=q('[data-state]');s.textContent=st;s.className='st'+(cls?' '+cls:'')};
-const screen=w=>['home','splash','app'].forEach(k=>q('[data-'+k+']').classList.toggle('hide',k!==w));
-const setTheme=i=>{const[id,name]=THEMES[i];root.dataset.theme=id;q('[data-themename]').textContent=name};
-const menu=()=>{q('[data-menu]').innerHTML='<b>Theme</b>'+THEMES.map(([id,n],i)=>`<span data-ti="${i}" class="${i===ti?'on':''}"><i style="background:${SW[id]}"></i>${n}</span>`).join('')};
-const cur=q('[data-cur]');
-const moveTo=async(el,dx=.5,dy=.6)=>{const a=root.getBoundingClientRect(),b=el.getBoundingClientRect();cur.style.transform=`translate(${b.left-a.left+b.width*dx}px,${b.top-a.top+b.height*dy}px)`;await wait(750)};
-const click=async()=>{cur.classList.remove('click');void cur.offsetWidth;cur.classList.add('click');await wait(260)};
-const reset=()=>{q('[data-tx]').innerHTML='';q('[data-tx]').classList.remove('out');list(null);head('New conversation','New');
- const c=q('[data-comp]');c.className='t ph';c.textContent='Ask for a change. The agent uses the pinned files and the rules.';
- q('[data-job]').classList.remove('on');q('[data-jobbar]').style.width='0';screen('app');q('[data-rounds]').textContent='rounds 0/80';
- const r=root.getBoundingClientRect();cur.style.transition='none';cur.style.transform=`translate(${r.width*.62}px,${r.height*.72}px)`;void cur.offsetWidth;cur.style.transition=''};
-async function loop(){
- for(;;){
-  reset();await wait(900);
-  const c=q('[data-comp]');c.className='t';
-  for(let i=1;i<=ASK.length;i++){c.innerHTML=ASK.slice(0,i).replace(/&/g,'&amp;').replace(/</g,'&lt;')+'<span class="caret"></span>';await wait(ASK[i-1]===' '?55:32)}
-  await wait(350);await moveTo(q('[data-send]'));await click();q('[data-send]').classList.add('press');await wait(120);q('[data-send]').classList.remove('press');
-  c.className='t ph';c.textContent='Ask for a change. The agent uses the pinned files and the rules.';
-  msg('You',`<p>${ASK}</p>`,true);list('Show one notice per day, then run…','go');head('Show one notice per day, then run on Pixel 8','Running');
-  const t=msg('Berilo','<div class="dm-dots"><i></i><i></i><i></i></div>');await wait(1100);
-  t.querySelector('.dm-mb').innerHTML=`<b>Berilo<small>14:41</small></b><p>Working from <code>ScheduleViewModel.kt</code> and 7 active rules. No code in the chat.</p>
-   <div class="dm-run"><div class="h">Run #16<span>Sonnet 5.5</span></div><ol>${STEPS.map(([s,r])=>`<li>${DOT}${s}<em>–</em></li>`).join('')}</ol><div class="meter">rounds<i></i><span data-m>0 of 80</span></div></div>`;
-  const lis=[...t.querySelectorAll('li')];let used=0;
-  for(let i=0;i<lis.length;i++){lis[i].className='go';lis[i].firstElementChild.outerHTML=SPIN;await wait(650);
-   lis[i].className='ok';lis[i].firstElementChild.outerHTML=OK;used+=+STEPS[i][1];lis[i].querySelector('em').textContent=STEPS[i][1];
-   t.querySelector('.meter i').style.setProperty('--w',used/80*100+'%');t.querySelector('[data-m]').textContent=used+' of 80';q('[data-rounds]').textContent=`rounds ${used}/80`}
-  await wait(400);
-  msg('Berilo','<p>Done: one notice per day, <code>jvmTest</code> passed. Installing on the Pixel 8 emulator.</p>');
-  await moveTo(q('[data-phone]'));await click();
-  head('Show one notice per day, then run on Pixel 8','Installing');const job=q('[data-job]');job.classList.add('on');screen('home');q('[data-kc]').classList.add('inst');q('[data-kc]').lastChild.textContent='Installing…';
-  for(const[step,cmd,pct]of JOB){q('[data-jobstep]').textContent=step;q('[data-jobcmd]').textContent=cmd;q('[data-jobbar]').style.width=pct+'%';
-   if(step==='Launching'){q('[data-kc]').classList.remove('inst');q('[data-kc]').lastChild.textContent='KotlinConf';await wait(500);screen('splash')}
-   await wait(1100)}
-  screen('app');q('[data-jobstep]').textContent='Running';list('Show one notice per day, then run…','ok');head('Show one notice per day, then run on Pixel 8','Done','ok');
-  await wait(1500);
-  const nx=(ti+1)%THEMES.length;menu();await moveTo(q('[data-gear]'));await click();q('[data-menu]').classList.add('on');await wait(500);
-  const opt=q(`[data-menu] [data-ti="${nx}"]`);await moveTo(opt,.3,.55);opt.classList.add('hov');await click();
-  ti=nx;setTheme(ti);menu();await wait(380);q('[data-menu]').classList.remove('on');await wait(3200);
-  q('[data-tx]').classList.add('out');await wait(500)}
-}
-const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const gate=async()=>{while(paused||!visible||document.hidden)await sleep(200)};
+const wait=async ms=>{let left=ms;while(left>0){await gate();const s=Math.min(80,left);await sleep(s);left-=s}};
+const sec=s=>s.toFixed(1).replace('.',',')+' s';
+const tx=q('[data-tx]');
+const list=st=>{q('[data-list]').innerHTML=LIST.map(([id,t,m,c,s])=>{if(id==='t16'){c=st==='ok'?'ok':st==='go'?'go':'';s=st==='ok'?'Concluído':st==='go'?'Rodando':'Nova'}
+ return `<li class="${id==='t16'?'cur':''}"><b>${t}</b><small><i class="${c||''}"></i>${s} · ${m}</small></li>`}).join('')};
+const head=(st,cls,title)=>{q('[data-title]').textContent=title;const s=q('[data-state]');s.textContent=st;s.className='dm-st'+(cls?' '+cls:'')};
+const rounds=n=>{q('[data-rounds]').innerHTML=`Rodadas <b>${n} de 80</b>`};
+/* innerHTML below takes fixed markup only; the demo has no user input */
+const agent=on=>{q('[data-agent]').innerHTML=on?'<i class="dot go"></i>Agente <b>trabalhando</b>':'<i class="dot"></i>Agente <b>ocioso</b>'};
+const env=on=>{q('[data-env]').innerHTML=`<span class="l">${COIN}Estimativa antes de enviar</span>`+(on?'<span>mín <b>US$ 0,04</b></span><span>provável <b>US$ 0,09</b></span><span>máx <b>US$ 0,95</b></span><span>para em <b>US$ 2,00</b></span>':'<span>escreva um pedido para ver o custo</span>')};
+const screen=(done,rv)=>done?`<div class="dm-scr${rv?' rv':''}"><div class="dm-app"><div>9:41</div><div class="t">Schedule</div><div class="d">Wednesday</div><div class="c">Opening keynote<u>Auditorium</u></div><div class="c">Compose for iOS<u>Room 2</u></div><div class="c">Ktor at scale<u>Room 4</u></div></div></div>`:'<div class="dm-scr wait"></div>';
+const devs=done=>{q('[data-devs]').innerHTML=RUN.map(([k,n])=>`<div class="dm-dev" data-dv="${k}"><div class="dm-ph">${screen(done)}</div><b>${n}</b><span>${k==='a'?'Ao vivo (gRPC)':'Ao vivo (idb)'}</span></div>`).join('')};
+const pin=()=>tx.scrollTo({top:tx.scrollHeight,behavior:'smooth'});/* keep the newest line in view, as the app does */
+const add=html=>{const d=document.createElement('div');d.className='dm-in';d.innerHTML=html;tx.appendChild(d);pin();return d};
+const msg=(body,me)=>me?`<div class="dm-msg u"><span class="pm">›</span><div>${body}</div></div>`:`<div class="dm-msg a">${body}</div>`;
+const planHtml=()=>`<p><code>MapHandler</code> é uma interface em commonMain com <code>rememberMapHandler()</code> como expect e quatro actuals: Android, iOS, JVM e web. Plano:</p>
+ <ol class="dm-plan">${PLAN.map(s=>`<li>${OK}<span>${s}</span></li>`).join('')}</ol>
+ <div class="dm-gr"><span>${DB}Com base em Kotlin 2.5.0-RC, CMP 1.13.0-beta02, commit 146e891</span><span>${BOOK}instruções #38, #40, #42 · skills kmp-expect-actual</span></div>`;
+const allowHtml=()=>`<p>Os testes da JVM estão na sua lista permitida, então rodaram sem perguntar.</p>
+ <div class="dm-card"><div class="h">${SHIELD}Permitido pela sua regra <code>./gradlew :app:shared:*</code></div>
+ <div class="b"><span><code>./gradlew :app:shared:jvmTest</code></span><span class="dm-ok">2 testes · Passou</span></div></div>`;
+const totHtml=r=>`Total <b>${r[5]}</b>${r[6]}`;
+const platHtml=(r,done)=>{const [k,n,d,ds,est]=r;return `<div class="dm-plat" data-pl="${k}"><div class="ph"><div class="dm-ph" data-shot>${screen(done)}</div></div><div>
+ <div class="dm-pr"><b>${n}</b><span class="m">${d}</span><span class="dm-st${done?' ok':''}" data-chip>${done?'Aberto':'Na fila'}</span></div>
+ <div class="dm-pb">${ds.map(v=>`<i class="${done?'ok':''}" style="flex:${Math.max(.4,v)} 1 0"></i>`).join('')}</div>
+ <ul class="dm-phs">${PH.map((p,i)=>`<li><span>${p}</span><b data-t>${done?sec(ds[i])+est:'-'}</b></li>`).join('')}</ul>
+ <p class="dm-tot" data-tot>${done?totHtml(r):''}</p></div></div>`};
+const runHtml=done=>`<div class="dm-card"><div class="h">${PLAY}Rodar no Android e no iOS<span class="s">reprodução, velocidade 4×</span></div>${RUN.map(r=>platHtml(r,done)).join('')}</div>`;
+const chgHtml=()=>`<p>As duas plataformas abriram com a sala como link. As mudanças estão agrupadas por source set abaixo.</p>
+ <div class="dm-card"><div class="h">${FILES}9 arquivos alterados<span class="s">+52</span></div>
+ <div>${SETS.map(([s,f,a])=>`<div class="dm-set"><b>${s}</b><span class="f">${f}</span><span class="p">+${a}</span><span class="dm-kr"><span class="dm-btn">Manter</span><span class="dm-btn gh">Reverter</span></span></div>`).join('')}</div>
+ <div class="dm-ea"><b><code>rememberMapHandler</code>: expect e actual, lado a lado</b><span>expect · commonMain</span><span>actual · androidMain</span><span>actual · iosMain</span><span>actual · jvmMain</span><span>actual · webMain</span></div>
+ <div class="dm-sw"><b>API visível do Swift</b><code>func openRoom(room: String)</code></div>
+ <div class="dm-acts"><span class="dm-btn dg">Reverter tudo</span><span class="dm-btn">Manter arquivos de código</span><span class="dm-btn pr">Revisar</span></div></div>
+ <div class="dm-foot"><span>1 min 36 s</span><span>9 arquivos</span><span>US$ 0,31</span></div>`;
+async function runPlat(r){const [k,,,ds,est]=r,el=q(`[data-pl="${k}"]`),segs=el.querySelectorAll('.dm-pb i'),ts=el.querySelectorAll('[data-t]'),c=el.querySelector('[data-chip]');
+ c.className='dm-st go';c.textContent='Rodando';
+ for(let i=0;i<ds.length;i++){const ms=ds[i]*1000/SPEED;let acc=0;segs[i].className='go';
+  while(acc<ms){await gate();await sleep(60);acc+=60;segs[i].style.setProperty('--p',Math.min(100,acc/ms*100)+'%')}
+  segs[i].className='ok';ts[i].textContent=sec(ds[i])+est}
+ el.querySelector('[data-shot]').innerHTML=screen(true,true);q(`[data-dv="${k}"] .dm-ph`).innerHTML=screen(true,true);
+ c.className='dm-st ok';c.textContent='Aberto';el.querySelector('[data-tot]').innerHTML=totHtml(r);pin()}
+const theme=i=>{const [id,name]=THEMES[i%THEMES.length];root.dataset.theme=id;const n=document.querySelector('#demo-cap [data-themename]');if(n)n.textContent=name};
+const spent=v=>{q('[data-spent]').innerHTML=`Gasto hoje <b>US$ ${v}</b>`};
+const reset=()=>{tx.innerHTML='';list('');head('Nova','','Nova conversa');rounds(0);agent(false);env(false);devs(false);spent('2,22');
+ const c=q('[data-comp]');c.className='t ph';c.textContent=PH0};
+async function loop(){for(;;){reset();await wait(400);
+ const c=q('[data-comp]');c.className='t';
+ for(let i=1;i<=ASK.length;i+=3){await gate();c.innerHTML=ASK.slice(0,i)+'<span class="dm-caret"></span>';c.scrollLeft=c.scrollWidth;if(i>12)env(true);await sleep(24)}
+ c.innerHTML=ASK+'<span class="dm-caret"></span>';c.scrollLeft=c.scrollWidth;env(true);await wait(500);
+ c.className='t ph';c.textContent=PH0;add(msg(`<p>${ASK}</p>`,true));head('Rodando','go',TITLE);list('go');agent(true);await wait(800);
+ add(msg(planHtml()));rounds(4);await wait(1600);
+ add(msg(allowHtml()));rounds(7);await wait(1100);
+ add(msg(runHtml(false)));rounds(9);await wait(300);
+ await Promise.all(RUN.map(runPlat));rounds(12);await wait(700);
+ add(msg(chgHtml()));rounds(14);await wait(1200);
+ head('Concluído','ok',TITLE);list('ok');agent(false);spent('2,53');
+ await wait(5200);ti++;theme(ti)}}
+function still(){reset();env(true);devs(true);
+ tx.innerHTML=[msg(`<p>${ASK}</p>`,true),msg(planHtml()),msg(allowHtml()),msg(runHtml(true)),msg(chgHtml())].join('');tx.scrollTop=0;
+ head('Concluído','ok',TITLE);list('ok');rounds(14);spent('2,53')}
 const btn=document.querySelector('[data-demo-pause]');
-if(reduce){reset();list('Show one notice per day, then run…','ok');head('Show one notice per day, then run on Pixel 8','Done','ok');
- msg('You',`<p>${ASK}</p>`,true);msg('Berilo','<p>Done: one notice per day, <code>jvmTest</code> passed. Installed and launched on the Pixel 8 emulator.</p>');
- cur.hidden=true;if(btn)btn.hidden=true;return}
+if(matchMedia('(prefers-reduced-motion: reduce)').matches){still();if(btn)btn.hidden=true;return}
 if(btn)btn.addEventListener('click',()=>{paused=!paused;btn.setAttribute('aria-pressed',paused);btn.textContent=paused?'Play demo':'Pause demo'});
 if('IntersectionObserver'in window)new IntersectionObserver(es=>{visible=es[0].isIntersecting},{threshold:.15}).observe(root);
-setTheme(0);loop()})();
+theme(0);loop();
+})();
 </script>

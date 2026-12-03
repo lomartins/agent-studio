@@ -1,0 +1,61 @@
+{
+  "date": "2026-12-02 14:48:18 -0300",
+  "emulator_cpu_idle_pct_10s": 8.4,
+  "emulator_rss_mb_idle": 3809,
+  "grpc_getScreenshot_rgb888_540x1200": {
+    "n": 20,
+    "p50_ms": 6.5,
+    "p95_ms": 9.7,
+    "min_ms": 5.4,
+    "max_ms": 9.8,
+    "bytes_p50": 1944000,
+    "dims": [
+      540,
+      1200
+    ]
+  },
+  "grpc_getScreenshot_png_540x1200": {
+    "n": 20,
+    "p50_ms": 18.8,
+    "p95_ms": 21.1,
+    "min_ms": 17.2,
+    "max_ms": 25.5,
+    "bytes_p50": 124844,
+    "dims": [
+      540,
+      1200
+    ]
+  },
+  "emulator_cpu_streaming_with_churn_pct_8s": 823.8,
+  "grpc_stream_540x1200": {
+    "frames": 363,
+    "gap_p50_ms": 19.5,
+    "gap_p95_ms": 31.5,
+    "frame_bytes": 1944000
+  },
+  "grpc_touch_to_next_frame": {
+    "n": 15,
+    "p50_ms": 31.1,
+    "p95_ms": 42.5,
+    "min_ms": 1.2,
+    "max_ms": 45.2
+  },
+  "emulator_rss_mb_after": 3808,
+  "scrcpy_record": {
+    "wall_s": 9.03,
+    "rc": 0,
+    "bytes": 1882593,
+    "stderr": [
+      "No video mirroring, SDK mouse disabled",
+      "WARN: Could not initialize SDL video: No available video device",
+      "/usr/share/scrcpy/scrcpy-server: 1 file pushed, 0 skipped. 590.3 MB/s (733930 bytes in 0.001s)"
+    ],
+    "ffprobe": {
+      "codec_name": "h264",
+      "width": 540,
+      "height": 1200,
+      "avg_frame_rate": "11430000/265151",
+      "nb_read_frames": "254"
+    }
+  }
+}

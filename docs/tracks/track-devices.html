@@ -27,7 +27,8 @@ a.skip:hover{color:var(--on-beryl)}
 .rail-top{position:sticky;top:0;z-index:10;background:var(--wall-2);border-bottom:1px solid var(--frame)}
 .rail-top .in{max-width:1400px;margin:0 auto;padding:0 clamp(14px,3vw,40px);height:60px;display:flex;align-items:center;gap:28px}
 .mark{display:flex;align-items:center;gap:10px;color:var(--chalk);text-decoration:none;font-weight:800;letter-spacing:-.01em;font-size:1.05rem;white-space:nowrap}
-.mark svg{width:22px;height:22px}
+.mark svg{width:22px;height:22px;--logo-tile:transparent}
+.lockup{display:block;height:44px;width:auto;margin:4px 0 16px}
 .rail-top nav{display:flex;gap:4px;margin-left:auto;overflow-x:auto;scrollbar-width:none}
 .rail-top nav a{color:var(--chalk-2);text-decoration:none;padding:8px 12px;font-size:.95rem;border-radius:3px;white-space:nowrap;display:flex;align-items:center;gap:6px}
 .rail-top nav a:hover{color:var(--chalk);background:var(--slate)}
@@ -55,7 +56,7 @@ h1,h2,h3,h4{line-height:1.15;letter-spacing:-.02em;text-wrap:balance}
 
 /* hero */
 .hero .bd{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:20px 56px;align-items:end}
-.hero h1{font-size:clamp(2.3rem,4vw,3.7rem);font-weight:800;letter-spacing:-.03em;line-height:1.02;margin:0}
+.hero h1{font-size:clamp(2.3rem,4vw,3.7rem);font-weight:800;letter-spacing:-.03em;line-height:1.06;margin:0}
 .hero h1 em{font-style:normal;color:var(--beryl)}
 .hero .offer{margin:0;color:var(--chalk-2);font-size:1.12rem;max-width:48ch}
 .hero figure{grid-column:1/-1;margin:10px 0 0}
@@ -172,7 +173,9 @@ details.mtoc{display:none}
 .prose h4{font-size:1.05rem;margin:1.6em 0 .4em;color:var(--chalk)}
 .prose h2+h3{margin-top:1em}
 .prose p,.prose li,.prose h2,.prose h3,.prose h4,.prose blockquote,.prose ul,.prose ol{max-width:38em}
-.prose td code,.prose th code{overflow-wrap:normal;white-space:nowrap}
+.prose td code,.prose th code{overflow-wrap:normal;white-space:normal}
+.tbl:has(th:nth-child(5)) table{font-size:.82rem}.tbl:has(th:nth-child(5)) :is(td,th){padding:7px 9px}
+.prose td .nw,.nw{white-space:nowrap}
 .prose strong{color:var(--chalk)}
 .prose ul,.prose ol{padding-left:1.4em}
 .prose li{margin:.25em 0}
@@ -183,7 +186,13 @@ details.mtoc{display:none}
 .prose pre code{background:none;padding:0;color:#D9E3DC;font-size:.82rem}
 .prose table{font-size:.86rem}
 .prose td code,.prose th code{font-size:.92em}
-.prose img{max-width:100%;height:auto}
+.prose img{display:block;max-width:100%;height:auto;margin:14px 0 6px;border:1px solid var(--hair-2);border-radius:2px}
+.prose a.fig{display:block;width:fit-content;max-width:100%}
+.prose a.url{overflow-wrap:anywhere}
+.prose a.fig{cursor:zoom-in}
+.prose a.fig:hover img{border-color:var(--beryl)}
+.prose .figcap{display:block;margin:0 0 16px;color:var(--chalk-2);font-size:.9rem}
+.dhead p.meta+p.meta{margin-top:8px}
 .pager{justify-content:space-between}
 .pager a{display:flex;flex-direction:column;gap:2px;text-decoration:none;color:var(--chalk);font-weight:700;padding:6px 2px}
 .pager a small{color:var(--chalk-3);font-weight:400;font-size:.85rem}
@@ -224,6 +233,12 @@ details.mtoc li{margin:.3em 0}
 body{font-size:16px}
 .rail-top .in{gap:10px}.mark span{display:none}
 .rail-top nav a{padding:8px 9px;font-size:.92rem}
+}
+@media (max-width:480px){
+.rail-top nav{gap:0}
+.rail-top nav a{padding:8px 6px;font-size:.875rem;gap:4px}
+}
+@media (max-width:640px){
 .wall{gap:32px;padding-top:24px}
 .board{box-shadow:0 0 0 4px var(--frame),0 16px 30px -18px rgba(0,0,0,.7);margin:4px}
 .arch{grid-template-columns:minmax(0,1fr)}
@@ -234,7 +249,7 @@ body{font-size:16px}
 .roster a{gap:4px 14px;padding:16px 4px}
 .prose pre code{font-size:.78rem}
 }
-</style></head><body><a class="skip" href="#main">Skip to content</a><header class="rail-top"><div class="in"><a class="mark" href="../index.html"><svg viewBox="0 0 64 64" aria-hidden="true"><g transform="translate(-4 1)"><polygon points="49.7,37.0 54.8,42.0 48.0,60.8 42.9,55.8" fill="#1F9AA8"/><polygon points="54.8,42.0 61.9,41.4 55.1,60.2 48.0,60.8" fill="#0B6F7C"/><polygon points="59.3,29.8 54.8,42.0 49.7,37.0" fill="#3FC1C0"/><polygon points="59.3,29.8 61.9,41.4 54.8,42.0" fill="#1F9AA8"/><polygon points="10.1,30.4 22.5,33.1 25.4,61.0 13.1,58.3" fill="#26A9AE"/><polygon points="22.5,33.1 34.0,27.9 36.9,55.7 25.4,61.0" fill="#0B6F7C"/><polygon points="20.2,11.3 22.5,33.1 10.1,30.4" fill="#B8F0E8"/><polygon points="20.2,11.3 34.0,27.9 22.5,33.1" fill="#4FCBC4"/><path d="M40 0.5Q42.38 6.62 48.5 9Q42.38 11.379999999999999 40 17.5Q37.62 11.379999999999999 31.5 9Q37.62 6.62 40 0.5z" fill="#F2C14E"/></g></svg><span>agent-studio</span></a><nav aria-label="Site"><a href="../report.html">Report</a><a href="../mockup.html">Prototype</a><a href="../index.html#tracks" aria-current="page">Tracks</a><a href="https://github.com/lomartins/agent-studio">GitHub<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3H3v10h10v-3M9 3h4v4M13 3 7.5 8.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></nav></div></header><div class="doc"><aside class="toc" aria-label="Contents"><h2>Tracks</h2><ol class="tk"><li><a href="track-chat-a.html"><i style="--c:#F3D36B">W1</i>chat-a</a></li><li><a href="track-chat-b.html"><i style="--c:#F5A86E">W2</i>chat-b</a></li><li><a href="track-business.html"><i style="--c:#F4A0C0">W3</i>business</a></li><li><a href="track-ide.html"><i style="--c:#C3B0F5">W4</i>ide</a></li><li><a href="track-devices.html" aria-current="page"><i style="--c:#8EC8F5">W5</i>devices</a></li><li><a href="track-cost.html"><i style="--c:#9EDC8E">W6</i>cost</a></li><li><a href="track-design.html"><i style="--c:#FF8E7F">W7</i>design</a></li><li><a href="../report.html"><i style="--c:#ECEAE2">W8</i>synthesis</a></li></ol><h2>On this page</h2><ol><li><a href="#1-method-and-versions">1. Method and versions</a></li><li><a href="#2-architecture-maps">2. Architecture maps</a></li><li><a href="#3-android-deep-dive">3. Android deep dive</a></li><li><a href="#4-ios-deep-dive">4. iOS deep dive</a></li><li><a href="#5-alternatives-without-native-embedding">5. Alternatives without native embedding</a></li><li><a href="#6-cross-cutting-requirements-per-approach">6. Cross-cutting requirements (per approach)</a></li><li><a href="#7-difficulty-matrix">7. Difficulty matrix</a></li><li><a href="#8-final-recommendation-mvp-a-junior-can-ship-in-1-week">8. Final recommendation — MVP a junior can ship in 1 week</a></li><li><a href="#9-copy-adapt-avoid">9. Copy / adapt / avoid</a></li></ol></aside><main id="main" class="board"><div class="bd"><div class="dhead"><p class="tag" style="--c:#8EC8F5"><i>W5</i> Track devices: Android and iOS device embedding</p><h1>W5 — Embedding Android and iOS devices in a macOS-native KMP IDE</h1><p class="meta">Question: How do we embed Android and iOS devices in a native Mac app? Worker model: deepseek-v4-pro.</p></div><details class="mtoc"><summary>Contents</summary><ol><li><a href="#1-method-and-versions">1. Method and versions</a></li><li><a href="#2-architecture-maps">2. Architecture maps</a></li><li><a href="#3-android-deep-dive">3. Android deep dive</a></li><li><a href="#4-ios-deep-dive">4. iOS deep dive</a></li><li><a href="#5-alternatives-without-native-embedding">5. Alternatives without native embedding</a></li><li><a href="#6-cross-cutting-requirements-per-approach">6. Cross-cutting requirements (per approach)</a></li><li><a href="#7-difficulty-matrix">7. Difficulty matrix</a></li><li><a href="#8-final-recommendation-mvp-a-junior-can-ship-in-1-week">8. Final recommendation — MVP a junior can ship in 1 week</a></li><li><a href="#9-copy-adapt-avoid">9. Copy / adapt / avoid</a></li></ol></details><article class="prose">
+</style></head><body><a class="skip" href="#main">Skip to content</a><header class="rail-top"><div class="in"><a class="mark" href="../index.html"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M24.72,6L39.28,6C45.83,6 49.11,6 51.61,7.28A11.7,11.7 0 0 1 56.72,12.39C58,14.89 58,18.17 58,24.72L58,39.28C58,45.83 58,49.11 56.72,51.61A11.7,11.7 0 0 1 51.61,56.72C49.11,58 45.83,58 39.28,58L24.72,58C18.17,58 14.89,58 12.39,56.72A11.7,11.7 0 0 1 7.28,51.61C6,49.11 6,45.83 6,39.28L6,24.72C6,18.17 6,14.89 7.28,12.39A11.7,11.7 0 0 1 12.39,7.28C14.89,6 18.17,6 24.72,6Z" style="fill:var(--logo-tile,#101217)"/><g transform="translate(9.25,9.63) scale(0.46)"><path d="M50,40V27L38,15M50,27L62,15" fill="none" stroke="#F5F4EE" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="38" cy="15" r="6.5" fill="#C6F135"/><circle cx="62" cy="15" r="6.5" fill="#C6F135"/><path d="M33,40H67A18,18 0 0 1 85,58V74A18,18 0 0 1 67,92H33A18,18 0 0 1 15,74V58A18,18 0 0 1 33,40Z" fill="#F5F4EE"/><circle cx="35" cy="66" r="7.5" fill="#101217"/><circle cx="65" cy="66" r="7.5" fill="#101217"/></g></svg><span>agent-studio</span></a><nav aria-label="Site"><a href="../report-v2.html">Report</a><a href="../resumo.html"><span lang="pt-BR">Resumo</span></a><a href="../mockup.html">Prototype</a><a href="../index.html#tracks" aria-current="page">Tracks</a><a href="https://github.com/lomartins/agent-studio">GitHub<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3H3v10h10v-3M9 3h4v4M13 3 7.5 8.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></nav></div></header><div class="doc"><aside class="toc" aria-label="Contents"><h2>Tracks</h2><ol class="tk"><li><a href="track-chat-a.html"><i style="--c:#F3D36B">W1</i>chat-a</a></li><li><a href="track-chat-b.html"><i style="--c:#F5A86E">W2</i>chat-b</a></li><li><a href="track-business.html"><i style="--c:#F4A0C0">W3</i>business</a></li><li><a href="track-ide.html"><i style="--c:#C3B0F5">W4</i>ide</a></li><li><a href="track-devices.html" aria-current="page"><i style="--c:#8EC8F5">W5</i>devices</a></li><li><a href="track-cost.html"><i style="--c:#9EDC8E">W6</i>cost</a></li><li><a href="track-design.html"><i style="--c:#FF8E7F">W7</i>design</a></li><li><a href="../report.html"><i style="--c:#ECEAE2">W8</i>synthesis</a></li><li><a href="../report-v2.html"><i style="--c:#7FE3D3">v2</i>audit</a></li></ol><h2>On this page</h2><ol><li><a href="#1-method-and-versions">1. Method and versions</a></li><li><a href="#2-architecture-maps">2. Architecture maps</a></li><li><a href="#3-android-deep-dive">3. Android deep dive</a></li><li><a href="#4-ios-deep-dive">4. iOS deep dive</a></li><li><a href="#5-alternatives-without-native-embedding">5. Alternatives without native embedding</a></li><li><a href="#6-cross-cutting-requirements-per-approach">6. Cross-cutting requirements (per approach)</a></li><li><a href="#7-difficulty-matrix">7. Difficulty matrix</a></li><li><a href="#8-final-recommendation-mvp-a-junior-can-ship-in-1-week">8. Final recommendation — MVP a junior can ship in 1 week</a></li><li><a href="#9-copy-adapt-avoid">9. Copy / adapt / avoid</a></li></ol></aside><main id="main" class="board"><div class="bd"><div class="dhead"><p class="tag" style="--c:#8EC8F5"><i>W5</i> Track devices: Android and iOS device embedding</p><h1>W5 — Embedding Android and iOS devices in a macOS-native KMP IDE</h1><p class="meta">Question: How do we embed Android and iOS devices in a native Mac app? Worker model: deepseek-v4-pro.</p></div><details class="mtoc"><summary>Contents</summary><ol><li><a href="#1-method-and-versions">1. Method and versions</a></li><li><a href="#2-architecture-maps">2. Architecture maps</a></li><li><a href="#3-android-deep-dive">3. Android deep dive</a></li><li><a href="#4-ios-deep-dive">4. iOS deep dive</a></li><li><a href="#5-alternatives-without-native-embedding">5. Alternatives without native embedding</a></li><li><a href="#6-cross-cutting-requirements-per-approach">6. Cross-cutting requirements (per approach)</a></li><li><a href="#7-difficulty-matrix">7. Difficulty matrix</a></li><li><a href="#8-final-recommendation-mvp-a-junior-can-ship-in-1-week">8. Final recommendation — MVP a junior can ship in 1 week</a></li><li><a href="#9-copy-adapt-avoid">9. Copy / adapt / avoid</a></li></ol></details><article class="prose">
 <p>Track: <code>track-devices</code> · Author: W5 · Date: 2026-12-02
 Scope: reverse-engineer the practical paths to mirror and control Android (emulator + physical) and iOS (Simulator) inside a native macOS app, and produce a junior-executable MVP plan.</p>
 <p>Evidence standard: every claim carries <code>path:line</code> (cloned code / local CLI output) or a source id <code>S-n</code> (see <code>sources.md</code>). Inference is tagged <code>[INFERENCE]</code> with a validation command.</p>
@@ -270,9 +285,11 @@ java       OpenJDK 17.0.21.1
   release/        packaging scripts (verify-release.sh, etc.)
   config/         checkstyle
 </code></pre>
-<p>Entry points:
-- App: <code>app/src/main.c</code> (SDL event loop + composition in <code>scrcpy.c</code>).
-- Server: <code>server/src/main/java/com/genymobile/scrcpy/Server.java</code> (run as <code>app_process</code>).</p>
+<p>Entry points:</p>
+<ul>
+<li>App: <code>app/src/main.c</code> (SDL event loop + composition in <code>scrcpy.c</code>).</li>
+<li>Server: <code>server/src/main/java/com/genymobile/scrcpy/Server.java</code> (run as <code>app_process</code>).</li>
+</ul>
 <p>Top cross-module imports (verbatim, from the cloned tree):</p>
 <pre><code>server/.../Server.java, Controller.java, SurfaceEncoder.java (most-imported, sorted):
   3 com.genymobile.scrcpy.util.Ln
@@ -356,9 +373,11 @@ adb shell getprop sys.boot_completed          # poll until &quot;1&quot;
 <li>Input (reverse direction): client sends control messages -&gt; <code>Controller</code> injects via the Android <code>InputManager</code> wrapper as <code>MotionEvent</code>/<code>KeyEvent</code> (<code>Controller.java:512 injectTouch</code>, <code>:443 injectKeycode</code>, <code>:470 injectText</code>) — server-side injection, NOT <code>adb shell input</code>.</li>
 </ol>
 <p>Latency: <strong>35-70 ms</strong> advertised (<code>README.md:28</code>, PR #646). Audio default codec opus, optional (<code>--help</code>). Recording: <code>--record=file.mkv</code> (mkv/mp4/m4a/mka/opus/aac/flac/wav). Wireless: <code>scrcpy --tcpip</code> auto-enables adb-over-TCP/IP (<code>doc/connection.md:56-119</code>).</p>
-<p>What to copy: the <strong>host-controller + injected-server split</strong>, the surface-based zero-copy encode, and the adb tunnel (single socket carrying everything). What to avoid for our product: scrcpy requires its own window (SDL); for an embedded panel we want the raw stream, not a window. Two clean ways to get that:
-- Launch scrcpy in a hidden window and capture its window (wasteful).
-- Skip scrcpy and use the emulator gRPC <code>streamScreenshot</code> / <code>streamAudio</code>, or <code>adb exec-out screenrecord</code> for physical devices.</p>
+<p>What to copy: the <strong>host-controller + injected-server split</strong>, the surface-based zero-copy encode, and the adb tunnel (single socket carrying everything). What to avoid for our product: scrcpy requires its own window (SDL); for an embedded panel we want the raw stream, not a window. Two clean ways to get that:</p>
+<ul>
+<li>Launch scrcpy in a hidden window and capture its window (wasteful).</li>
+<li>Skip scrcpy and use the emulator gRPC <code>streamScreenshot</code> / <code>streamAudio</code>, or <code>adb exec-out screenrecord</code> for physical devices.</li>
+</ul>
 <h3 id="33-emulator-grpc-webrtc-the-recommended-embedded-path">3.3 Emulator gRPC / WebRTC — the recommended embedded path</h3>
 <p>The emulator's <code>EmulatorController</code> gRPC service is a single, authenticated control plane for headless use. <code>streamScreenshot</code> returns a server-streaming <code>Image</code> (H.264/PNG/other via <code>ImageFormat</code>); <code>streamAudio</code> streams <code>AudioPacket</code>; <code>streamLogcat</code> streams <code>LogMessage</code>; <code>streamNotification</code> delivers boot state; <code>sendTouch/sendKey/sendMouse/sendFingerprint</code> inject input (<code>emulator_controller.proto:323,332,374,479,172,180,188,159</code>).</p>
 <p>For a live H.264 frame stream to a web surface, the emulator also has a native WebRTC path: <code>-turncfg</code> supplies TURN config for the WebRTC connection and <code>-dump-audio</code> dumps audio for it (S-L4). This is what Android Studio "Device Streaming" and the <code>android-emulator-webrtc</code> repo (S-23) use.</p>
@@ -457,27 +476,27 @@ Binary frame: [1 byte key flag][8 bytes pts µs BE][Annex-B]
 <tbody>
 <tr>
 <td>Prerequisites</td>
-<td>SDK, AVD, <code>-grpc</code></td>
+<td>SDK, AVD, <code class="nw">-grpc</code></td>
 <td>SDK + adb, device</td>
 <td>Xcode + a runtime</td>
-<td>Xcode + <code>brew install idb-companion</code> + <code>pip3 install fb-idb</code></td>
+<td>Xcode + <code>brew install idb-companion</code> + <code class="nw">pip3 install fb-idb</code></td>
 <td>macOS 12.3+, Xcode, Screen Recording + Accessibility</td>
 </tr>
 <tr>
 <td>Capture command</td>
-<td><code>streamScreenshot</code></td>
+<td><code class="nw">streamScreenshot</code></td>
 <td><code>adb exec-out screenrecord --output-format=h264 --bit-rate=4M</code> / scrcpy</td>
 <td><code>simctl io booted screenshot</code></td>
-<td><code>idb screenshot -</code> / <code>idb video-stream</code></td>
-<td><code>SCStream</code> -&gt; <code>VTCompressionSession</code></td>
+<td><code class="nw">idb screenshot -</code> / <code class="nw">idb video-stream</code></td>
+<td><code class="nw">SCStream</code> -&gt; <code class="nw">VTCompressionSession</code></td>
 </tr>
 <tr>
 <td>Input command</td>
-<td><code>sendTouch/sendKey</code></td>
-<td><code>adb input tap/swipe</code> / scrcpy ControlChannel</td>
+<td><code>sendTouch/<wbr>sendKey</code></td>
+<td><code>adb input tap/<wbr>swipe</code> / scrcpy ControlChannel</td>
 <td>none (simctl has no touch)</td>
-<td><code>idb ui tap/swipe/text/key</code></td>
-<td>capture only; forward to <code>idb_companion</code></td>
+<td><code>idb ui tap/<wbr>swipe/<wbr>text/<wbr>key</code></td>
+<td>capture only; forward to <code class="nw">idb_companion</code></td>
 </tr>
 <tr>
 <td>Latency</td>
@@ -505,7 +524,7 @@ Binary frame: [1 byte key flag][8 bytes pts µs BE][Annex-B]
 </tr>
 <tr>
 <td>Audio</td>
-<td><code>streamAudio</code></td>
+<td><code class="nw">streamAudio</code></td>
 <td>scrcpy opus/aac</td>
 <td>recordVideo only</td>
 <td>recordVideo</td>
@@ -520,7 +539,7 @@ Binary frame: [1 byte key flag][8 bytes pts µs BE][Annex-B]
 <td>same</td>
 </tr>
 <tr>
-<td>Notarization/sandbox</td>
+<td>Notarization/<wbr>sandbox</td>
 <td>unaffected</td>
 <td>unaffected</td>
 <td>unaffected</td>
@@ -542,19 +561,19 @@ Binary frame: [1 byte key flag][8 bytes pts µs BE][Annex-B]
 </thead>
 <tbody>
 <tr>
-<td>Android headless emulator boot + <code>adb logcat</code> + install APK + <code>am start</code></td>
+<td>Android headless emulator boot + <code class="nw">adb logcat</code> + install APK + <code class="nw">am start</code></td>
 <td>Easy</td>
 <td>pure subprocess, no permissions</td>
 </tr>
 <tr>
-<td>Android emulator gRPC screenshot/logcat/input</td>
+<td>Android emulator gRPC screenshot/<wbr>logcat/<wbr>input</td>
 <td>Easy-Medium</td>
 <td>one gRPC client; JWT/token auth</td>
 </tr>
 <tr>
 <td>Android live video (H.264) into a web/native view</td>
 <td>Medium</td>
-<td>gRPC <code>streamScreenshot</code> or WebRTC; decode + render</td>
+<td>gRPC <code class="nw">streamScreenshot</code> or WebRTC; decode + render</td>
 </tr>
 <tr>
 <td>Android physical device via scrcpy window</td>
@@ -562,24 +581,24 @@ Binary frame: [1 byte key flag][8 bytes pts µs BE][Annex-B]
 <td>scrcpy is a separate window; embedding needs the raw stream</td>
 </tr>
 <tr>
-<td>iOS boot/erase/install/launch/openurl/privacy via simctl</td>
+<td>iOS boot/<wbr>erase/<wbr>install/<wbr>launch/<wbr>openurl/<wbr>privacy via simctl</td>
 <td>Easy</td>
 <td>pure subprocess</td>
 </tr>
 <tr>
 <td>iOS screenshot polling into a panel</td>
 <td>Easy</td>
-<td><code>simctl io screenshot</code> loop</td>
+<td><code class="nw">simctl io screenshot</code> loop</td>
 </tr>
 <tr>
 <td>iOS structured UI automation + input</td>
 <td>Medium</td>
-<td><code>idb ui *</code> (needs companion)</td>
+<td><code class="nw">idb ui *</code> (needs companion)</td>
 </tr>
 <tr>
 <td>iOS live H.264 streaming</td>
 <td>Medium</td>
-<td><code>idb video-stream</code> or ScreenCaptureKit</td>
+<td><code class="nw">idb video-stream</code> or ScreenCaptureKit</td>
 </tr>
 <tr>
 <td>iOS smooth in-app preview (window capture + touch mapping)</td>
@@ -620,23 +639,27 @@ DeviceController {
 }
 </code></pre>
 <h3 id="week-1-plan-numbered-junior-executable">Week-1 plan (numbered, junior-executable)</h3>
-<p>Android (days 1-2):
-1. <code>sdkmanager "system-images;android-34;google_apis;arm64-v8a"</code> then <code>avdmanager create avd -n dev -k ...</code>.
-2. Boot headless: <code>emulator -avd dev -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -grpc 8554</code>.
-3. Wait: <code>adb wait-for-device &amp;&amp; adb shell getprop sys.boot_completed</code> until <code>1</code>.
-4. Screenshot: <code>adb exec-out screencap -p &gt; shot.png</code> (day-1 path; gRPC is day-2 polish).
-5. Logs: <code>adb logcat</code> piped into the panel.
-6. Install/launch: <code>adb install app.apk</code> + <code>adb shell am start -n pkg/.MainActivity</code>.
-7. Input: <code>adb shell input tap X Y</code> and <code>input swipe</code> (day-1) or gRPC <code>sendTouch</code> (day-2).</p>
+<p>Android (days 1-2):</p>
+<ol>
+<li><code>sdkmanager "system-images;android-34;google_apis;arm64-v8a"</code> then <code>avdmanager create avd -n dev -k ...</code>.</li>
+<li>Boot headless: <code>emulator -avd dev -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -grpc 8554</code>.</li>
+<li>Wait: <code>adb wait-for-device &amp;&amp; adb shell getprop sys.boot_completed</code> until <code>1</code>.</li>
+<li>Screenshot: <code>adb exec-out screencap -p &gt; shot.png</code> (day-1 path; gRPC is day-2 polish).</li>
+<li>Logs: <code>adb logcat</code> piped into the panel.</li>
+<li>Install/launch: <code>adb install app.apk</code> + <code>adb shell am start -n pkg/.MainActivity</code>.</li>
+<li>Input: <code>adb shell input tap X Y</code> and <code>input swipe</code> (day-1) or gRPC <code>sendTouch</code> (day-2).</li>
+</ol>
 <p>Expected result: the Android tab boots an emulator, shows logs, a polled screenshot updates, taps and deep links work. DoD: <code>boot</code>, <code>screenshot</code>, <code>install</code>, <code>launch</code>, <code>openUrl</code>, <code>startLogStream</code> pass on one AVD; a <code>curl</code>/gRPC smoke test against <code>:8554</code> returns a screenshot.</p>
-<p>iOS (days 3-5):
-1. Prereq: Xcode + a runtime (<code>xcodebuild -downloadPlatform iOS</code> if needed); <code>brew tap facebook/fb &amp;&amp; brew install idb-companion &amp;&amp; pip3 install fb-idb</code>.
-2. List: <code>xcrun simctl list --json</code>; pick a device UDID.
-3. Boot: <code>xcrun simctl boot &lt;UDID&gt;</code> then <code>xcrun simctl bootstatus &lt;UDID&gt; -b</code>.
-4. Screenshot poll: <code>xcrun simctl io booted screenshot shot.png</code> into the panel (1-2 fps timer).
-5. Input: <code>idb ui tap X Y</code> / <code>idb ui text "..."</code> (companion auto-spawns).
-6. Deep link: <code>xcrun simctl openurl booted "myapp://x"</code>.
-7. Logs: <code>xcrun simctl spawn booted log stream --predicate 'processImagePath CONTAINS "myapp"'</code>.</p>
+<p>iOS (days 3-5):</p>
+<ol>
+<li>Prereq: Xcode + a runtime (<code>xcodebuild -downloadPlatform iOS</code> if needed); <code>brew tap facebook/fb &amp;&amp; brew install idb-companion &amp;&amp; pip3 install fb-idb</code>.</li>
+<li>List: <code>xcrun simctl list --json</code>; pick a device UDID.</li>
+<li>Boot: <code>xcrun simctl boot &lt;UDID&gt;</code> then <code>xcrun simctl bootstatus &lt;UDID&gt; -b</code>.</li>
+<li>Screenshot poll: <code>xcrun simctl io booted screenshot shot.png</code> into the panel (1-2 fps timer).</li>
+<li>Input: <code>idb ui tap X Y</code> / <code>idb ui text "..."</code> (companion auto-spawns).</li>
+<li>Deep link: <code>xcrun simctl openurl booted "myapp://x"</code>.</li>
+<li>Logs: <code>xcrun simctl spawn booted log stream --predicate 'processImagePath CONTAINS "myapp"'</code>.</li>
+</ol>
 <p>Expected result: the iOS tab boots a simulator, shows a polled screenshot, taps and deep links work. DoD: <code>boot</code>, <code>screenshot</code>, <code>inject</code>, <code>openUrl</code>, <code>startLogStream</code> pass on one simulator. Live streaming (ScreenCaptureKit or <code>idb video-stream</code>) is explicitly out of week-1 scope and lands in M5.</p>
 <h3 id="troubleshooting">Troubleshooting</h3>
 <ul>
@@ -654,7 +677,7 @@ DeviceController {
 <li>Copy from IDB: companion-as-daemon architecture and the structured <code>ui</code> automation vocabulary; <code>idb dap</code> as the iOS debugger seam.</li>
 <li>Adapt: ScreenCaptureKit + VideoToolbox for iOS live frames (native AVSampleBufferDisplayLayer, drop the WebSocket); polled screenshots as the degraded mode.</li>
 <li>Avoid: depending on scrcpy's SDL window (need the raw stream); assuming a public iOS view-embedding API (none exists); shipping simulator runtimes (license); using <code>adb shell input</code> for anything latency-sensitive (prefer server-side <code>InputManager</code> injection or gRPC <code>sendTouch</code>).</li>
-</ul></article></div><nav class="ledge pager" aria-label="Tracks"><a href="track-ide.html"><small>Previous track</small>W4 ide</a><a class="next" href="track-cost.html"><small>Next track</small>W6 cost</a></nav></main></div><footer class="foot"><span class="sig">Worked out on 2026-12-02. Swap <code>research-brief.md</code> and the same harness studies another topic.</span><a href="../report.html">Final report</a><a href="../mockup.html">Prototype</a><a href="https://github.com/lomartins/agent-studio">Repository</a></footer><script>
+</ul></article></div><nav class="ledge pager" aria-label="Tracks"><a href="track-ide.html"><small>Previous track</small>W4 ide</a><a class="next" href="track-cost.html"><small>Next track</small>W6 cost</a></nav></main></div><footer class="foot"><span class="sig">Worked out on 2026-12-02 and audited the same day. Swap <code>research-brief.md</code> and the same harness studies another topic.</span><a href="../report-v2.html">Report</a><a href="../resumo.html" hreflang="pt-BR"><span lang="pt-BR">Resumo</span></a><a href="../mockup.html">Prototype</a><a href="https://github.com/lomartins/agent-studio">Repository</a></footer><script>
 (()=>{const links=[...document.querySelectorAll('.toc a[href^="#"]')];if(!links.length||!('IntersectionObserver' in window))return;
 const map=new Map(links.map(a=>[decodeURIComponent(a.hash.slice(1)),a]));let cur=null;
 const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){const a=map.get(e.target.id);if(a&&a!==cur){cur&&cur.classList.remove('on');a.classList.add('on');cur=a}}})},{rootMargin:'-80px 0px -70% 0px'});

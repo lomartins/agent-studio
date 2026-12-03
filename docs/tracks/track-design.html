@@ -27,7 +27,8 @@ a.skip:hover{color:var(--on-beryl)}
 .rail-top{position:sticky;top:0;z-index:10;background:var(--wall-2);border-bottom:1px solid var(--frame)}
 .rail-top .in{max-width:1400px;margin:0 auto;padding:0 clamp(14px,3vw,40px);height:60px;display:flex;align-items:center;gap:28px}
 .mark{display:flex;align-items:center;gap:10px;color:var(--chalk);text-decoration:none;font-weight:800;letter-spacing:-.01em;font-size:1.05rem;white-space:nowrap}
-.mark svg{width:22px;height:22px}
+.mark svg{width:22px;height:22px;--logo-tile:transparent}
+.lockup{display:block;height:44px;width:auto;margin:4px 0 16px}
 .rail-top nav{display:flex;gap:4px;margin-left:auto;overflow-x:auto;scrollbar-width:none}
 .rail-top nav a{color:var(--chalk-2);text-decoration:none;padding:8px 12px;font-size:.95rem;border-radius:3px;white-space:nowrap;display:flex;align-items:center;gap:6px}
 .rail-top nav a:hover{color:var(--chalk);background:var(--slate)}
@@ -55,7 +56,7 @@ h1,h2,h3,h4{line-height:1.15;letter-spacing:-.02em;text-wrap:balance}
 
 /* hero */
 .hero .bd{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:20px 56px;align-items:end}
-.hero h1{font-size:clamp(2.3rem,4vw,3.7rem);font-weight:800;letter-spacing:-.03em;line-height:1.02;margin:0}
+.hero h1{font-size:clamp(2.3rem,4vw,3.7rem);font-weight:800;letter-spacing:-.03em;line-height:1.06;margin:0}
 .hero h1 em{font-style:normal;color:var(--beryl)}
 .hero .offer{margin:0;color:var(--chalk-2);font-size:1.12rem;max-width:48ch}
 .hero figure{grid-column:1/-1;margin:10px 0 0}
@@ -172,7 +173,9 @@ details.mtoc{display:none}
 .prose h4{font-size:1.05rem;margin:1.6em 0 .4em;color:var(--chalk)}
 .prose h2+h3{margin-top:1em}
 .prose p,.prose li,.prose h2,.prose h3,.prose h4,.prose blockquote,.prose ul,.prose ol{max-width:38em}
-.prose td code,.prose th code{overflow-wrap:normal;white-space:nowrap}
+.prose td code,.prose th code{overflow-wrap:normal;white-space:normal}
+.tbl:has(th:nth-child(5)) table{font-size:.82rem}.tbl:has(th:nth-child(5)) :is(td,th){padding:7px 9px}
+.prose td .nw,.nw{white-space:nowrap}
 .prose strong{color:var(--chalk)}
 .prose ul,.prose ol{padding-left:1.4em}
 .prose li{margin:.25em 0}
@@ -183,7 +186,13 @@ details.mtoc{display:none}
 .prose pre code{background:none;padding:0;color:#D9E3DC;font-size:.82rem}
 .prose table{font-size:.86rem}
 .prose td code,.prose th code{font-size:.92em}
-.prose img{max-width:100%;height:auto}
+.prose img{display:block;max-width:100%;height:auto;margin:14px 0 6px;border:1px solid var(--hair-2);border-radius:2px}
+.prose a.fig{display:block;width:fit-content;max-width:100%}
+.prose a.url{overflow-wrap:anywhere}
+.prose a.fig{cursor:zoom-in}
+.prose a.fig:hover img{border-color:var(--beryl)}
+.prose .figcap{display:block;margin:0 0 16px;color:var(--chalk-2);font-size:.9rem}
+.dhead p.meta+p.meta{margin-top:8px}
 .pager{justify-content:space-between}
 .pager a{display:flex;flex-direction:column;gap:2px;text-decoration:none;color:var(--chalk);font-weight:700;padding:6px 2px}
 .pager a small{color:var(--chalk-3);font-weight:400;font-size:.85rem}
@@ -224,6 +233,12 @@ details.mtoc li{margin:.3em 0}
 body{font-size:16px}
 .rail-top .in{gap:10px}.mark span{display:none}
 .rail-top nav a{padding:8px 9px;font-size:.92rem}
+}
+@media (max-width:480px){
+.rail-top nav{gap:0}
+.rail-top nav a{padding:8px 6px;font-size:.875rem;gap:4px}
+}
+@media (max-width:640px){
 .wall{gap:32px;padding-top:24px}
 .board{box-shadow:0 0 0 4px var(--frame),0 16px 30px -18px rgba(0,0,0,.7);margin:4px}
 .arch{grid-template-columns:minmax(0,1fr)}
@@ -234,7 +249,7 @@ body{font-size:16px}
 .roster a{gap:4px 14px;padding:16px 4px}
 .prose pre code{font-size:.78rem}
 }
-</style></head><body><a class="skip" href="#main">Skip to content</a><header class="rail-top"><div class="in"><a class="mark" href="../index.html"><svg viewBox="0 0 64 64" aria-hidden="true"><g transform="translate(-4 1)"><polygon points="49.7,37.0 54.8,42.0 48.0,60.8 42.9,55.8" fill="#1F9AA8"/><polygon points="54.8,42.0 61.9,41.4 55.1,60.2 48.0,60.8" fill="#0B6F7C"/><polygon points="59.3,29.8 54.8,42.0 49.7,37.0" fill="#3FC1C0"/><polygon points="59.3,29.8 61.9,41.4 54.8,42.0" fill="#1F9AA8"/><polygon points="10.1,30.4 22.5,33.1 25.4,61.0 13.1,58.3" fill="#26A9AE"/><polygon points="22.5,33.1 34.0,27.9 36.9,55.7 25.4,61.0" fill="#0B6F7C"/><polygon points="20.2,11.3 22.5,33.1 10.1,30.4" fill="#B8F0E8"/><polygon points="20.2,11.3 34.0,27.9 22.5,33.1" fill="#4FCBC4"/><path d="M40 0.5Q42.38 6.62 48.5 9Q42.38 11.379999999999999 40 17.5Q37.62 11.379999999999999 31.5 9Q37.62 6.62 40 0.5z" fill="#F2C14E"/></g></svg><span>agent-studio</span></a><nav aria-label="Site"><a href="../report.html">Report</a><a href="../mockup.html">Prototype</a><a href="../index.html#tracks" aria-current="page">Tracks</a><a href="https://github.com/lomartins/agent-studio">GitHub<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3H3v10h10v-3M9 3h4v4M13 3 7.5 8.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></nav></div></header><div class="doc"><aside class="toc" aria-label="Contents"><h2>Tracks</h2><ol class="tk"><li><a href="track-chat-a.html"><i style="--c:#F3D36B">W1</i>chat-a</a></li><li><a href="track-chat-b.html"><i style="--c:#F5A86E">W2</i>chat-b</a></li><li><a href="track-business.html"><i style="--c:#F4A0C0">W3</i>business</a></li><li><a href="track-ide.html"><i style="--c:#C3B0F5">W4</i>ide</a></li><li><a href="track-devices.html"><i style="--c:#8EC8F5">W5</i>devices</a></li><li><a href="track-cost.html"><i style="--c:#9EDC8E">W6</i>cost</a></li><li><a href="track-design.html" aria-current="page"><i style="--c:#FF8E7F">W7</i>design</a></li><li><a href="../report.html"><i style="--c:#ECEAE2">W8</i>synthesis</a></li></ol><h2>On this page</h2><ol><li><a href="#0-deliverables-and-status">0. Deliverables and status</a></li><li><a href="#1-recovered-state">1. Recovered state</a></li><li><a href="#2-reference-design-systems-measured-from-code">2. Reference design systems (measured from code)</a></li><li><a href="#3-what-makes-the-chat-feel-modern-each-rule-tied-to-evidence-or-a-measured-value">3. What makes the chat feel modern (each rule tied to evidence or a measured value)</a></li><li><a href="#4-palette-tokens-as-code-and-measured-contrast">4. Palette (tokens as code) and measured contrast</a></li><li><a href="#5-layout-1440x900-reference">5. Layout (1440x900 reference)</a></li><li><a href="#6-mockup-architecture-map-verbatim">6. Mockup architecture map (verbatim)</a></li><li><a href="#7-round-control-and-cost-meter-in-the-mockup-junior-guide">7. Round control and cost meter in the mockup (junior guide)</a></li><li><a href="#8-genui-renderer-mockup-spec-verified">8. GenUI renderer (mockup spec, verified)</a></li><li><a href="#9-devices-panel-placeholder-contract-answers-track-devices">9. Devices panel placeholder contract (answers track-devices)</a></li><li><a href="#10-mascot-berilo-beryl">10. Mascot: Berilo / Beryl</a></li><li><a href="#11-ui-i18n-spec-part-g-implemented-in-the-mockup">11. UI i18n spec (PART G, implemented in the mockup)</a></li><li><a href="#12-per-tool-design-dimensions-design-lens">12. Per-tool design dimensions (design lens)</a></li><li><a href="#13-open-items-and-validation-commands">13. Open items and validation commands</a></li><li><a href="#14-sources">14. Sources</a></li></ol></aside><main id="main" class="board"><div class="bd"><div class="dhead"><p class="tag" style="--c:#FF8E7F"><i>W7</i> Track design: Tokens, layout, mockup, mascot, i18n</p><h1>track-design REPORT (W7): tokens, layout, mockup, mascot, UI i18n</h1><p class="meta">Question: Design system, layout, mockup, mascot, UI i18n. Worker model: sonnet-5-5.</p></div><details class="mtoc"><summary>Contents</summary><ol><li><a href="#0-deliverables-and-status">0. Deliverables and status</a></li><li><a href="#1-recovered-state">1. Recovered state</a></li><li><a href="#2-reference-design-systems-measured-from-code">2. Reference design systems (measured from code)</a></li><li><a href="#3-what-makes-the-chat-feel-modern-each-rule-tied-to-evidence-or-a-measured-value">3. What makes the chat feel modern (each rule tied to evidence or a measured value)</a></li><li><a href="#4-palette-tokens-as-code-and-measured-contrast">4. Palette (tokens as code) and measured contrast</a></li><li><a href="#5-layout-1440x900-reference">5. Layout (1440x900 reference)</a></li><li><a href="#6-mockup-architecture-map-verbatim">6. Mockup architecture map (verbatim)</a></li><li><a href="#7-round-control-and-cost-meter-in-the-mockup-junior-guide">7. Round control and cost meter in the mockup (junior guide)</a></li><li><a href="#8-genui-renderer-mockup-spec-verified">8. GenUI renderer (mockup spec, verified)</a></li><li><a href="#9-devices-panel-placeholder-contract-answers-track-devices">9. Devices panel placeholder contract (answers track-devices)</a></li><li><a href="#10-mascot-berilo-beryl">10. Mascot: Berilo / Beryl</a></li><li><a href="#11-ui-i18n-spec-part-g-implemented-in-the-mockup">11. UI i18n spec (PART G, implemented in the mockup)</a></li><li><a href="#12-per-tool-design-dimensions-design-lens">12. Per-tool design dimensions (design lens)</a></li><li><a href="#13-open-items-and-validation-commands">13. Open items and validation commands</a></li><li><a href="#14-sources">14. Sources</a></li></ol></details><article class="prose">
+</style></head><body><a class="skip" href="#main">Skip to content</a><header class="rail-top"><div class="in"><a class="mark" href="../index.html"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M24.72,6L39.28,6C45.83,6 49.11,6 51.61,7.28A11.7,11.7 0 0 1 56.72,12.39C58,14.89 58,18.17 58,24.72L58,39.28C58,45.83 58,49.11 56.72,51.61A11.7,11.7 0 0 1 51.61,56.72C49.11,58 45.83,58 39.28,58L24.72,58C18.17,58 14.89,58 12.39,56.72A11.7,11.7 0 0 1 7.28,51.61C6,49.11 6,45.83 6,39.28L6,24.72C6,18.17 6,14.89 7.28,12.39A11.7,11.7 0 0 1 12.39,7.28C14.89,6 18.17,6 24.72,6Z" style="fill:var(--logo-tile,#101217)"/><g transform="translate(9.25,9.63) scale(0.46)"><path d="M50,40V27L38,15M50,27L62,15" fill="none" stroke="#F5F4EE" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="38" cy="15" r="6.5" fill="#C6F135"/><circle cx="62" cy="15" r="6.5" fill="#C6F135"/><path d="M33,40H67A18,18 0 0 1 85,58V74A18,18 0 0 1 67,92H33A18,18 0 0 1 15,74V58A18,18 0 0 1 33,40Z" fill="#F5F4EE"/><circle cx="35" cy="66" r="7.5" fill="#101217"/><circle cx="65" cy="66" r="7.5" fill="#101217"/></g></svg><span>agent-studio</span></a><nav aria-label="Site"><a href="../report-v2.html">Report</a><a href="../resumo.html"><span lang="pt-BR">Resumo</span></a><a href="../mockup.html">Prototype</a><a href="../index.html#tracks" aria-current="page">Tracks</a><a href="https://github.com/lomartins/agent-studio">GitHub<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3H3v10h10v-3M9 3h4v4M13 3 7.5 8.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></nav></div></header><div class="doc"><aside class="toc" aria-label="Contents"><h2>Tracks</h2><ol class="tk"><li><a href="track-chat-a.html"><i style="--c:#F3D36B">W1</i>chat-a</a></li><li><a href="track-chat-b.html"><i style="--c:#F5A86E">W2</i>chat-b</a></li><li><a href="track-business.html"><i style="--c:#F4A0C0">W3</i>business</a></li><li><a href="track-ide.html"><i style="--c:#C3B0F5">W4</i>ide</a></li><li><a href="track-devices.html"><i style="--c:#8EC8F5">W5</i>devices</a></li><li><a href="track-cost.html"><i style="--c:#9EDC8E">W6</i>cost</a></li><li><a href="track-design.html" aria-current="page"><i style="--c:#FF8E7F">W7</i>design</a></li><li><a href="../report.html"><i style="--c:#ECEAE2">W8</i>synthesis</a></li><li><a href="../report-v2.html"><i style="--c:#7FE3D3">v2</i>audit</a></li></ol><h2>On this page</h2><ol><li><a href="#0-deliverables-and-status">0. Deliverables and status</a></li><li><a href="#1-recovered-state">1. Recovered state</a></li><li><a href="#2-reference-design-systems-measured-from-code">2. Reference design systems (measured from code)</a></li><li><a href="#3-what-makes-the-chat-feel-modern-each-rule-tied-to-evidence-or-a-measured-value">3. What makes the chat feel modern (each rule tied to evidence or a measured value)</a></li><li><a href="#4-palette-tokens-as-code-and-measured-contrast">4. Palette (tokens as code) and measured contrast</a></li><li><a href="#5-layout-1440x900-reference">5. Layout (1440x900 reference)</a></li><li><a href="#6-mockup-architecture-map-verbatim">6. Mockup architecture map (verbatim)</a></li><li><a href="#7-round-control-and-cost-meter-in-the-mockup-junior-guide">7. Round control and cost meter in the mockup (junior guide)</a></li><li><a href="#8-genui-renderer-mockup-spec-verified">8. GenUI renderer (mockup spec, verified)</a></li><li><a href="#9-devices-panel-placeholder-contract-answers-track-devices">9. Devices panel placeholder contract (answers track-devices)</a></li><li><a href="#10-mascot-berilo-beryl">10. Mascot: Berilo / Beryl</a></li><li><a href="#11-ui-i18n-spec-part-g-implemented-in-the-mockup">11. UI i18n spec (PART G, implemented in the mockup)</a></li><li><a href="#12-per-tool-design-dimensions-design-lens">12. Per-tool design dimensions (design lens)</a></li><li><a href="#13-open-items-and-validation-commands">13. Open items and validation commands</a></li><li><a href="#14-sources">14. Sources</a></li></ol></aside><main id="main" class="board"><div class="bd"><div class="dhead"><p class="tag" style="--c:#FF8E7F"><i>W7</i> Track design: Tokens, layout, mockup, mascot, i18n</p><h1>track-design REPORT (W7): tokens, layout, mockup, mascot, UI i18n</h1><p class="meta">Question: Design system, layout, mockup, mascot, UI i18n. Worker model: sonnet-5-5.</p></div><details class="mtoc"><summary>Contents</summary><ol><li><a href="#0-deliverables-and-status">0. Deliverables and status</a></li><li><a href="#1-recovered-state">1. Recovered state</a></li><li><a href="#2-reference-design-systems-measured-from-code">2. Reference design systems (measured from code)</a></li><li><a href="#3-what-makes-the-chat-feel-modern-each-rule-tied-to-evidence-or-a-measured-value">3. What makes the chat feel modern (each rule tied to evidence or a measured value)</a></li><li><a href="#4-palette-tokens-as-code-and-measured-contrast">4. Palette (tokens as code) and measured contrast</a></li><li><a href="#5-layout-1440x900-reference">5. Layout (1440x900 reference)</a></li><li><a href="#6-mockup-architecture-map-verbatim">6. Mockup architecture map (verbatim)</a></li><li><a href="#7-round-control-and-cost-meter-in-the-mockup-junior-guide">7. Round control and cost meter in the mockup (junior guide)</a></li><li><a href="#8-genui-renderer-mockup-spec-verified">8. GenUI renderer (mockup spec, verified)</a></li><li><a href="#9-devices-panel-placeholder-contract-answers-track-devices">9. Devices panel placeholder contract (answers track-devices)</a></li><li><a href="#10-mascot-berilo-beryl">10. Mascot: Berilo / Beryl</a></li><li><a href="#11-ui-i18n-spec-part-g-implemented-in-the-mockup">11. UI i18n spec (PART G, implemented in the mockup)</a></li><li><a href="#12-per-tool-design-dimensions-design-lens">12. Per-tool design dimensions (design lens)</a></li><li><a href="#13-open-items-and-validation-commands">13. Open items and validation commands</a></li><li><a href="#14-sources">14. Sources</a></li></ol></details><article class="prose">
 <p>Date: 2026-12-02. Language: direct technical English. Inference is tagged [INFERENCE] with a validation command. Every claim carries a <code>path:line</code> or a measured number.</p>
 <h2 id="0-deliverables-and-status">0. Deliverables and status</h2>
 <div class="tbl"><table>
@@ -248,27 +263,27 @@ body{font-size:16px}
 <tbody>
 <tr>
 <td>Self-contained mockup</td>
-<td><code>apps/macos/mockup/index.html</code></td>
-<td>142,917 bytes, 0 external URLs (build guard), opens via <code>file://</code></td>
+<td><code>apps/<wbr>macos/<wbr>mockup/<wbr>index.html</code></td>
+<td>142,917 bytes, 0 external URLs (build guard), opens via <code>file:/<wbr>/<wbr></code></td>
 </tr>
 <tr>
 <td>Mockup sources</td>
-<td><code>track-design/mockup-src/</code> (template.html, styles.css, app.js 945 lines, locales/*.json, build.py, test_i18n.py)</td>
-<td><code>build.py</code> + <code>test_i18n.py</code> pass; 226 keys x 3 locales</td>
+<td><code>track-design/<wbr>mockup-src/<wbr></code> (template.html, styles.css, app.js 945 lines, locales/<wbr>*.json, build.py, test_i18n.py)</td>
+<td><code class="nw">build.py</code> + <code class="nw">test_i18n.py</code> pass; 226 keys x 3 locales</td>
 </tr>
 <tr>
 <td>Palette source of truth</td>
-<td><code>track-design/tools/contrast.py</code></td>
+<td><code>track-design/<wbr>tools/<wbr>contrast.py</code></td>
 <td>58 pair checks (29 light + 29 dark), 0 FAIL</td>
 </tr>
 <tr>
 <td>Contrast evidence</td>
-<td><code>track-design/contrast-report.json</code></td>
-<td>generated by <code>python3 tools/contrast.py --json</code></td>
+<td><code>track-design/<wbr>contrast-report.json</code></td>
+<td>generated by <code>python3 tools/<wbr>contrast.py --json</code></td>
 </tr>
 <tr>
 <td>Mascot</td>
-<td><code>track-design/mockup-src/mascot.svg.html</code></td>
+<td><code>track-design/<wbr>mockup-src/<wbr>mascot.svg.html</code></td>
 <td>3 moods, themeable via CSS vars</td>
 </tr>
 </tbody>
@@ -290,45 +305,45 @@ body{font-size:16px}
 <tbody>
 <tr>
 <td>Paperclip (MIT)</td>
-<td><code>ui/src/index.css:227-251</code></td>
+<td><code>ui/<wbr>src/<wbr>index.css:227-251</code></td>
 <td><code>--radius: 0.5rem; --background: oklch(1 0 0); --foreground: oklch(0.145 0 0); --primary: oklch(0.205 0 0); --border: oklch(0.922 0 0)</code></td>
 <td>Neutral-only palette, chroma 0. Copy structure (semantic names), not the grey look.</td>
 </tr>
 <tr>
 <td>Paperclip dark</td>
-<td><code>index.css:681-724</code></td>
-<td><code>--background: oklch(0.205 0 0); --border: oklch(1 0 0 / 10%)</code></td>
-<td>10% alpha border on dark fails WCAG 1.4.11 (3:1) [INFERENCE: validate with <code>contrast.py</code> after flattening alpha]. We use an opaque border.</td>
+<td><code class="nw">index.css:681-724</code></td>
+<td><code>--background: oklch(0.205 0 0); --border: oklch(1 0 0 /<wbr> 10%)</code></td>
+<td>10% alpha border on dark fails WCAG 1.4.11 (3:1) [INFERENCE: validate with <code class="nw">contrast.py</code> after flattening alpha]. We use an opaque border.</td>
 </tr>
 <tr>
 <td>Paperclip type/motion</td>
-<td><code>index.css:157</code>, <code>motion-tokens.css:4-8</code></td>
+<td><code class="nw">index.css:157</code>, <code class="nw">motion-tokens.css:4-8</code></td>
 <td><code>--font-sans: "InterVariable", ... system-ui, -apple-system</code>; <code>--motion-ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1); --motion-duration-instant: 80ms; --motion-duration-fast: 160ms</code></td>
 <td>Copy: motion numbers live in CSS tokens. 29 <code>prefers-reduced-motion</code> blocks in index.css.</td>
 </tr>
 <tr>
 <td>Paperclip composer</td>
-<td><code>index.css:513</code></td>
+<td><code class="nw">index.css:513</code></td>
 <td><code>--radius-task-composer: 16px</code></td>
-<td>Composer radius 16px; we use <code>--r-lg: 16px</code>.</td>
+<td>Composer radius 16px; we use <code class="nw">--r-lg: 16px</code>.</td>
 </tr>
 <tr>
 <td>OpenBot</td>
-<td><code>packages/brand/src/tokens.css:4-10,132</code></td>
+<td><code>packages/<wbr>brand/<wbr>src/<wbr>tokens.css:4-10,132</code></td>
 <td><code>--openbot-bg-native-canvas: #141414; --openbot-bg-grouped: #212121; --openbot-radius-grouped: 16px; --openbot-accent: #007cf7</code></td>
-<td>Dark canvas near #141414 + one blue accent. Native tokens split from web tokens (<code>tokens-native.css</code>). Copy the split idea only (license).</td>
+<td>Dark canvas near #141414 + one blue accent. Native tokens split from web tokens (<code class="nw">tokens-native.css</code>). Copy the split idea only (license).</td>
 </tr>
 <tr>
 <td>OpenBot to GenUI</td>
-<td><code>packages/contracts/src/chat-visual.ts:12,14-16</code></td>
-<td><code>CHAT_VISUAL_THEME_FRAGMENT = "openbot-theme="</code>; <code>ui/notifications/host-context-changed</code>; heights 80-2000</td>
+<td><code>packages/<wbr>contracts/<wbr>src/<wbr>chat-visual.ts:12,14-16</code></td>
+<td><code>CHAT_VISUAL_THEME_FRAGMENT = "openbot-theme="</code>; <code>ui/<wbr>notifications/<wbr>host-context-changed</code>; heights 80-2000</td>
 <td>Theme reaches the sandbox by URL fragment + host-context notification. Our host context object does the same (section 8).</td>
 </tr>
 <tr>
 <td>Coucou (MIT code, art reserved)</td>
-<td><code>NotchBuddy/Sources/App/BotCanvasView.swift:4,24,29</code></td>
-<td><code>TimelineView(.animation(minimumInterval:...))</code> driving a <code>Canvas</code> that calls <code>BotEngine.draw()</code></td>
-<td>Mascot is drawn in code, no bitmap assets. We do SVG now, SwiftUI Canvas later. Name/art must not be reused (<code>LICENSE-ASSETS.md</code>).</td>
+<td><code>NotchBuddy/<wbr>Sources/<wbr>App/<wbr>BotCanvasView.swift:4,24,29</code></td>
+<td><code>TimelineView(.animation(minimumInterval:...))</code> driving a <code class="nw">Canvas</code> that calls <code class="nw">BotEngine.draw()</code></td>
+<td>Mascot is drawn in code, no bitmap assets. We do SVG now, SwiftUI Canvas later. Name/art must not be reused (<code class="nw">LICENSE-ASSETS.md</code>).</td>
 </tr>
 <tr>
 <td>VS Code</td>
@@ -492,38 +507,38 @@ body{font-size:16px}
 <tr>
 <td>Titlebar</td>
 <td>40px</td>
-<td>traffic-light dots, workspace name, command palette button (<code>⌘⇧P</code>), theme toggle, language select, dock toggle</td>
-<td><code>titlebar</code></td>
+<td>traffic-light dots, workspace name, command palette button (<code class="nw">⌘⇧P</code>), theme toggle, language select, dock toggle</td>
+<td><code class="nw">titlebar</code></td>
 </tr>
 <tr>
 <td>Activity rail</td>
 <td>56px</td>
 <td>chat, files, devices, genui, settings (inline SVG, aria-labels from i18n)</td>
-<td><code>activitybar</code></td>
+<td><code class="nw">activitybar</code></td>
 </tr>
 <tr>
 <td>Sidebar</td>
 <td>264px</td>
-<td>workspace switcher, New chat (<code>⌘N</code>), sessions grouped Today/Yesterday</td>
-<td><code>sidebar</code></td>
+<td>workspace switcher, New chat (<code class="nw">⌘N</code>), sessions grouped Today/<wbr>Yesterday</td>
+<td><code class="nw">sidebar</code></td>
 </tr>
 <tr>
 <td>Chat</td>
 <td>flex, min 520</td>
 <td>transcript, round strip, composer, model switcher, economy toggle, cost lines</td>
-<td><code>chat</code> / <code>editor</code></td>
+<td><code class="nw">chat</code> / <code class="nw">editor</code></td>
 </tr>
 <tr>
 <td>Right dock</td>
-<td>440px default, drag-resizable (stored in prefs <code>dockW</code>)</td>
+<td>440px default, drag-resizable (stored in prefs <code class="nw">dockW</code>)</td>
 <td>tabs Devices (Android/iOS), Code, GenUI</td>
-<td><code>auxiliarybar</code></td>
+<td><code class="nw">auxiliarybar</code></td>
 </tr>
 <tr>
 <td>Status bar</td>
 <td>24px</td>
 <td>branch, target device, rounds, session cost, locale, economy badge</td>
-<td><code>statusbar</code></td>
+<td><code class="nw">statusbar</code></td>
 </tr>
 </tbody>
 </table></div>
@@ -616,21 +631,25 @@ body{font-size:16px}
 <pre><code class="language-json">{ &quot;meta.name&quot;: &quot;Português (Brasil)&quot;, &quot;chat.empty.title&quot;: &quot;O que vamos construir hoje?&quot;,
   &quot;chat.done&quot;: &quot;Terminou em {rounds, plural, one {# rodada} other {# rodadas}}. Custo da mensagem: {cost}.&quot; }
 </code></pre>
-<p>Rules:
-1. Syntax subset: <code>{name}</code> interpolation and <code>{n, plural, zero|one|two|few|many|other|=N {..}}</code> with <code>#</code> for the number. Plural category from <code>Intl.PluralRules(locale)</code>. 6 plural keys in the mockup. Measured: pt-BR <code>rounds=1</code> -&gt; "1 rodada", <code>rounds=2</code> -&gt; "2 rodadas".
-2. Numbers, currency, dates, relative time, units: <code>Intl.NumberFormat</code> (USD, <code>maximumFractionDigits: 4</code> so sub-cent costs show, <code>app.js:74</code>), <code>DateTimeFormat</code>, <code>RelativeTimeFormat</code>. Never concatenate formatted numbers in dictionaries.
-3. Fallback chain: active locale -&gt; <code>en</code> -&gt; key itself. One <code>console.warn</code> per missing key. Measured: deleting <code>chat.empty.title</code> from pt-BR renders the English text; unknown key <code>nope.key</code> renders <code>nope.key</code>. Policy for the product (pt-BR first): chain <code>pt-BR -&gt; en</code> as in the brief; <code>es -&gt; en</code>.
-4. Locale resolution order: workspace override (<code>inherit|code</code>) &gt; user setting (<code>system|code</code>) &gt; system locale match (exact tag, then language prefix) &gt; <code>pt-BR</code> default. Mockup boots in <code>pt-BR</code> when nothing is stored.
-5. Discovery: locales are discovered, not listed. <code>build.py</code> globs <code>locales/*.json</code>; <code>app.js</code> reads <code>script[type=application/json][id^=locale-]</code>; each locale names itself via <code>meta.name</code>. <code>test_i18n.py</code> tests every file in <code>locales/</code>.
-6. GenUI and locale: <code>buildHost()</code> passes <code>locale</code> in the host context; built-in labels (Cancel, Submit) come from the dictionary; agent-authored text stays as authored; renderer re-renders on locale change (verified by switching).
-7. Mascot copy: <code>mascot.*</code> key group is written natively per locale (section 10), not a translation of English.
-8. No hardcoded UI strings: template has <code>data-i18n</code> / <code>data-i18n-attr</code> only. Audit run: grep of <code>textContent = '&lt;letters&gt;'</code>, <code>innerHTML</code>, literal <code>placeholder</code>/<code>aria-label</code> in <code>app.js</code> returned 0 user-facing hits; the only literals are test fixtures in the invalid GenUI preset and file names/code samples.</p>
-<p>Add a language in under 30 minutes (proved with a throwaway <code>fr.json</code>, then removed):
-1. <code>cp track-design/mockup-src/locales/en.json track-design/mockup-src/locales/fr.json</code>
-2. Translate values; set <code>"meta.name": "Français"</code>; keep placeholders and the plural <code>other</code> branch.
-3. <code>cd track-design/mockup-src &amp;&amp; python3 test_i18n.py</code> (fails on missing/extra keys or placeholder mismatch).
-4. <code>python3 build.py</code>; reload; the language select lists <code>fr=Français</code>. Measured with the test copy: build wrote 151,178 bytes, test OK, option present, zero code changes. File removed afterwards (current build 142,917 bytes).
-For the real app (SwiftUI): same JSON files bundled as resources; the test is the same parity check (<code>packages/i18n</code> test, M9).</p>
+<p>Rules:</p>
+<ol>
+<li>Syntax subset: <code>{name}</code> interpolation and <code>{n, plural, zero|one|two|few|many|other|=N {..}}</code> with <code>#</code> for the number. Plural category from <code>Intl.PluralRules(locale)</code>. 6 plural keys in the mockup. Measured: pt-BR <code>rounds=1</code> -&gt; "1 rodada", <code>rounds=2</code> -&gt; "2 rodadas".</li>
+<li>Numbers, currency, dates, relative time, units: <code>Intl.NumberFormat</code> (USD, <code>maximumFractionDigits: 4</code> so sub-cent costs show, <code>app.js:74</code>), <code>DateTimeFormat</code>, <code>RelativeTimeFormat</code>. Never concatenate formatted numbers in dictionaries.</li>
+<li>Fallback chain: active locale -&gt; <code>en</code> -&gt; key itself. One <code>console.warn</code> per missing key. Measured: deleting <code>chat.empty.title</code> from pt-BR renders the English text; unknown key <code>nope.key</code> renders <code>nope.key</code>. Policy for the product (pt-BR first): chain <code>pt-BR -&gt; en</code> as in the brief; <code>es -&gt; en</code>.</li>
+<li>Locale resolution order: workspace override (<code>inherit|code</code>) &gt; user setting (<code>system|code</code>) &gt; system locale match (exact tag, then language prefix) &gt; <code>pt-BR</code> default. Mockup boots in <code>pt-BR</code> when nothing is stored.</li>
+<li>Discovery: locales are discovered, not listed. <code>build.py</code> globs <code>locales/*.json</code>; <code>app.js</code> reads <code>script[type=application/json][id^=locale-]</code>; each locale names itself via <code>meta.name</code>. <code>test_i18n.py</code> tests every file in <code>locales/</code>.</li>
+<li>GenUI and locale: <code>buildHost()</code> passes <code>locale</code> in the host context; built-in labels (Cancel, Submit) come from the dictionary; agent-authored text stays as authored; renderer re-renders on locale change (verified by switching).</li>
+<li>Mascot copy: <code>mascot.*</code> key group is written natively per locale (section 10), not a translation of English.</li>
+<li>No hardcoded UI strings: template has <code>data-i18n</code> / <code>data-i18n-attr</code> only. Audit run: grep of <code>textContent = '&lt;letters&gt;'</code>, <code>innerHTML</code>, literal <code>placeholder</code>/<code>aria-label</code> in <code>app.js</code> returned 0 user-facing hits; the only literals are test fixtures in the invalid GenUI preset and file names/code samples.</li>
+</ol>
+<p>Add a language in under 30 minutes (proved with a throwaway <code>fr.json</code>, then removed):</p>
+<ol>
+<li><code>cp track-design/mockup-src/locales/en.json track-design/mockup-src/locales/fr.json</code></li>
+<li>Translate values; set <code>"meta.name": "Français"</code>; keep placeholders and the plural <code>other</code> branch.</li>
+<li><code>cd track-design/mockup-src &amp;&amp; python3 test_i18n.py</code> (fails on missing/extra keys or placeholder mismatch).</li>
+<li><code>python3 build.py</code>; reload; the language select lists <code>fr=Français</code>. Measured with the test copy: build wrote 151,178 bytes, test OK, option present, zero code changes. File removed afterwards (current build 142,917 bytes).
+For the real app (SwiftUI): same JSON files bundled as resources; the test is the same parity check (<code>packages/i18n</code> test, M9).</li>
+</ol>
 <h2 id="12-per-tool-design-dimensions-design-lens">12. Per-tool design dimensions (design lens)</h2>
 <div class="tbl"><table>
 <thead>
@@ -655,7 +674,7 @@ For the real app (SwiftUI): same JSON files bundled as resources; the test is th
 <tr>
 <td>OpenBot</td>
 <td>Native-feeling canvas, grouped cards (16px)</td>
-<td><code>packages/brand</code> tokens split web/native</td>
+<td><code>packages/<wbr>brand</code> tokens split web/native</td>
 <td>typed UI blocks + visual replies</td>
 <td>block -&gt; validator -&gt; iframe (allow-scripts allow-forms)</td>
 <td>Copy host-context theme delivery. Avoid license-bound code reuse (PolyForm-NC).</td>
@@ -666,12 +685,12 @@ For the real app (SwiftUI): same JSON files bundled as resources; the test is th
 <td>mascot drawn in code</td>
 <td>per-agent pill status</td>
 <td>hook -&gt; pill state change</td>
-<td>Copy "character as status indicator" idea. Do not reuse Mochi/name/sounds.</td>
+<td>Copy "character as status indicator" idea. Do not reuse Mochi/<wbr>name/<wbr>sounds.</td>
 </tr>
 <tr>
 <td>VS Code</td>
-<td>Parts + palette + <code>when</code> contexts</td>
-<td><code>--vscode-*</code> variables mapped to <code>--color-*</code> for MCP Apps</td>
+<td>Parts + palette + <code class="nw">when</code> contexts</td>
+<td><code class="nw">--vscode-*</code> variables mapped to <code class="nw">--color-*</code> for MCP Apps</td>
 <td>agent host protocol</td>
 <td>tool call UI inline</td>
 <td>Copy part vocabulary, palette, shortcut hints. Avoid its density for beginners.</td>
@@ -697,7 +716,7 @@ For the real app (SwiftUI): same JSON files bundled as resources; the test is th
 <li>Known remaining review items (accepted): Pensando and Neutro differ mainly by eyes/extras; the Stop and Cancel controls coexist (Stop = abort stream, Cancel = abort whole run); rounds/cost appear in three places by design.</li>
 </ol>
 <h2 id="14-sources">14. Sources</h2>
-<p>See <code>sources.md</code> (S1-S12). Evidence index in <code>findings.json</code>.</p></article></div><nav class="ledge pager" aria-label="Tracks"><a href="track-cost.html"><small>Previous track</small>W6 cost</a><a class="next" href="../report.html"><small>Next</small>W8 final report</a></nav></main></div><footer class="foot"><span class="sig">Worked out on 2026-12-02. Swap <code>research-brief.md</code> and the same harness studies another topic.</span><a href="../report.html">Final report</a><a href="../mockup.html">Prototype</a><a href="https://github.com/lomartins/agent-studio">Repository</a></footer><script>
+<p>See <code>sources.md</code> (S1-S12). Evidence index in <code>findings.json</code>.</p></article></div><nav class="ledge pager" aria-label="Tracks"><a href="track-cost.html"><small>Previous track</small>W6 cost</a><a class="next" href="../report.html"><small>Next</small>W8 final report</a></nav></main></div><footer class="foot"><span class="sig">Worked out on 2026-12-02 and audited the same day. Swap <code>research-brief.md</code> and the same harness studies another topic.</span><a href="../report-v2.html">Report</a><a href="../resumo.html" hreflang="pt-BR"><span lang="pt-BR">Resumo</span></a><a href="../mockup.html">Prototype</a><a href="https://github.com/lomartins/agent-studio">Repository</a></footer><script>
 (()=>{const links=[...document.querySelectorAll('.toc a[href^="#"]')];if(!links.length||!('IntersectionObserver' in window))return;
 const map=new Map(links.map(a=>[decodeURIComponent(a.hash.slice(1)),a]));let cur=null;
 const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){const a=map.get(e.target.id);if(a&&a!==cur){cur&&cur.classList.remove('on');a.classList.add('on');cur=a}}})},{rootMargin:'-80px 0px -70% 0px'});

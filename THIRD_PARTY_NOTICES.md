@@ -2,15 +2,21 @@
 
 agent-studio is released under the [MIT License](LICENSE). The material listed below is not covered by it.
 
-## Logo and mascot
+## Tombolo brand and mascots
 
-The project's logo and mascot artwork are original work kept by the author. They are not licensed under MIT, wherever they appear in this repository. You may use them to refer to this project; any other use needs permission.
+The Tombolo name, the Tombolo logo and the i Esquadro mascot (source files in `apps/macos/mockup/src/brand/`), as well as the earlier mascot drafts from the first study, are original work kept by the author. They are not licensed under MIT, wherever they appear in this repository. You may use them to refer to this project; any other use needs permission.
 
 ## KotlinConf app (Apache License 2.0)
 
-The demo project inside the prototype contains the file tree and a selection of source files from [JetBrains/kotlinconf-app](https://github.com/JetBrains/kotlinconf-app) at commit `146e891`. Those files are licensed under the Apache License 2.0, reproduced in full at the end of this file; upstream ships no NOTICE file. They are inlined into `apps/macos/mockup/index.html` and `docs/mockup.html`.
+The demo project inside the prototype contains the file tree and a selection of source files from [JetBrains/kotlinconf-app](https://github.com/JetBrains/kotlinconf-app) at commit `146e891`. Those files are licensed under the Apache License 2.0, reproduced in full at the end of this file; upstream ships no NOTICE file. They are stored in `apps/macos/mockup/src/kc-data.json` and inlined into `apps/macos/mockup/index.html` and `docs/mockup.html`.
 
-The agent change sets shown in the demo modify some of those files. The changes were written for this study to illustrate agent output and are not part of the upstream project.
+The two agent change sets shown in the demo modify some of those files. The changes were written for this study to illustrate agent output and are not part of the upstream project.
+
+`v2/shots/runtime/kotlinconf-android-emulator.png` shows the KotlinConf app, built from that commit, running on an Android emulator.
+
+## Screenshots of third-party products
+
+`v2/shots/web/` holds 51 screenshots of third-party products taken during the research. `v2/shots/annotated/`, copied to `docs/assets/v2/`, holds the 10 annotated figures of the v2 report, which show products such as Cursor, Xcode, Kiro, Codex and Zed. They illustrate research findings. The products, their interfaces and their trademarks belong to their owners and are not covered by the MIT license.
 
 ## Quotations
 

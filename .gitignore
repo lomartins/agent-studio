@@ -6,3 +6,6 @@ __pycache__/
 *.pyc
 .DS_Store
 .impeccable/review/
+v2/runtime/grpcgen/
+v2/runtime/kotlinconf-app/
+v2/runtime/kmp-ai-studio-copy/

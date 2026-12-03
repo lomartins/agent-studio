@@ -1,0 +1,87 @@
+{
+  "date": "2026-12-02 14:46:00 -0300",
+  "serial": "emulator-5580",
+  "boot_cold_s": 61.6,
+  "android": "15",
+  "api": "35",
+  "screen": "Physical size: 1080x2400",
+  "emulator_idle": {
+    "cpu_pct": 339.0,
+    "rss_mb": 3133
+  },
+  "adb_screencap_png": {
+    "n": 20,
+    "p50_ms": 756.2,
+    "p95_ms": 1175.8,
+    "min_ms": 655.9,
+    "max_ms": 1259.3,
+    "bytes_p50": 1374496
+  },
+  "adb_screencap_raw": {
+    "n": 20,
+    "p50_ms": 342.9,
+    "p95_ms": 641.6,
+    "min_ms": 281.9,
+    "max_ms": 658.1,
+    "bytes_p50": 10368016
+  },
+  "adb_input_tap": {
+    "n": 15,
+    "p50_ms": 24.3,
+    "p95_ms": 27.3,
+    "min_ms": 22.9,
+    "max_ms": 84.3
+  },
+  "am_start_settings_totaltime_ms": [
+    1330,
+    706,
+    844
+  ],
+  "logcat_lines_5s_with_swipes": 643,
+  "adb_screenrecord_h264": {
+    "ttfb_ms": 818.3,
+    "bytes_5s": 2165180,
+    "kbit_s": 3464
+  },
+  "scrcpy_record_5s": {
+    "wall_s": 2.46,
+    "rc": 1,
+    "bytes": 0,
+    "stderr_tail": [
+      "WARN: Recording stopped before headers were processed",
+      "ERROR: Recording failed to runtime/scrcpy-5s.mp4",
+      "WARN: Killing the server..."
+    ],
+    "ffprobe_error": "'streams'"
+  },
+  "grpc_status_booted": true,
+  "grpc_getScreenshot_png_full": {
+    "n": 20,
+    "p50_ms": 67.9,
+    "p95_ms": 138.6,
+    "min_ms": 61.9,
+    "max_ms": 217.8,
+    "bytes_p50": 274650
+  },
+  "grpc_getScreenshot_rgb888_w540": {
+    "n": 20,
+    "p50_ms": 18.6,
+    "p95_ms": 21.3,
+    "min_ms": 17.2,
+    "max_ms": 27.0,
+    "bytes_p50": 7776000
+  },
+  "grpc_streamScreenshot_rgb888_w540_6s": {
+    "frames": 184,
+    "fps_avg": 30.7,
+    "gap_p50_ms": 32.1,
+    "gap_p95_ms": 40.3
+  },
+  "grpc_input_to_next_frame": {
+    "n": 0
+  },
+  "emulator_after_streaming": {
+    "cpu_pct": 362.0,
+    "rss_mb": 3809
+  }
+}

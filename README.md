@@ -1,12 +1,53 @@
-# agent-studio: seven AI researchers, one blackboard, one verdict
+<p align="center"><b>English</b> | <a href="README.pt-BR.md">Português (Brasil)</a></p>
 
-> A resumable multi-agent deep-research harness, and the study it produced: how to build a native macOS AI coding studio for Kotlin Multiplatform developers.
+<p align="center">
+  <a href="https://lomartins.github.io/agent-studio/mockup.html"><img src="apps/macos/mockup/src/brand/logo.svg" alt="Tombolo logo: a white robot with black eyes on a dark tile" width="128"></a>
+</p>
 
-English | [Português (BR)](README.pt-BR.md)
+<h1 align="center">agent-studio</h1>
+
+<p align="center">
+  <b>Seven AI researchers. One blackboard. One verdict.</b><br>
+  The open study behind <b>Tombolo</b>, a native macOS AI coding studio for Kotlin Multiplatform,<br>
+  and the multi-agent harness that wrote it.
+</p>
+
+<p align="center">
+  <a href="https://lomartins.github.io/agent-studio/mockup.html"><img src="https://img.shields.io/badge/prototype-live-C6F135?labelColor=101217" alt="Live prototype"></a>
+  <a href="https://lomartins.github.io/agent-studio/report-v2.html"><img src="https://img.shields.io/badge/report-v2%2C%20audited-F5F4EE?labelColor=101217" alt="Report v2, audited"></a>
+  <a href="https://lomartins.github.io/agent-studio/"><img src="https://img.shields.io/github/actions/workflow/status/lomartins/agent-studio/pages.yml?branch=main&label=site&labelColor=101217" alt="Site deploy status"></a>
+  <img src="https://img.shields.io/github/last-commit/lomartins/agent-studio?label=updated&labelColor=101217&color=F5F4EE" alt="Last commit">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-F5F4EE?labelColor=101217" alt="License: MIT"></a>
+  <a href="https://github.com/lomartins/thought42"><img src="https://img.shields.io/badge/deep%20research-thought42-E3AE3F?labelColor=101217" alt="Deep research skill: thought42"></a>
+  <a href="https://github.com/lomartins/agent-studio/stargazers"><img src="https://img.shields.io/github/stars/lomartins/agent-studio?style=flat&logo=github&label=stars&labelColor=101217&color=C6F135" alt="GitHub stars"></a>
+</p>
+
+<p align="center">
+  <a href="https://lomartins.github.io/agent-studio/mockup.html"><b>Try the prototype</b></a> ·
+  <a href="https://lomartins.github.io/agent-studio/report-v2.html"><b>Read the report</b></a> ·
+  <a href="#method"><b>How it works</b></a> ·
+  <a href="#sister-project-thought42"><b>thought42</b></a>
+</p>
 
 ![Mockup, dark theme, pt-BR](docs/assets/mockup-dark-pt.png)
 
-*The prototype: one self-contained HTML file, Studio Dark theme, pt-BR. Open [`apps/macos/mockup/index.html`](apps/macos/mockup/index.html) in any browser, or [try it online](https://lomartins.github.io/agent-studio/mockup.html). Conversations and the project explorer are separate panes; a device panel previews the app on iPhone and Android frames with a build, install and launch flow; Settings switch model, nine themes (Dracula, Nord, One Dark, GitHub, Solarized, Tokyo Night and more), language (pt-BR, en, es) and the mascot.*
+<p align="center"><i>Tombolo, the app the study describes (mascot: i Esquadro). One self-contained HTML file: <a href="https://lomartins.github.io/agent-studio/mockup.html">try it online</a> or open <code>apps/macos/mockup/index.html</code>.</i></p>
+
+<p align="center">
+  <b>7</b> AI researchers &nbsp;·&nbsp; <b>234 KB</b> report &nbsp;·&nbsp; <b>12</b> ADRs &nbsp;·&nbsp; <b>4</b> audits &nbsp;·&nbsp; <b>27</b> products read live
+</p>
+
+<p align="center"><b>The Tombolo promise:</b> one KMP change, grounded in your project's versions, run on Android and iOS, reviewed by source set and priced before it runs.</p>
+
+## What's new: v2, audited
+
+**v2, 2026-12-02: audited and revised.** [`v2/FINAL-REPORT.md`](v2/FINAL-REPORT.md) ([on the site](https://lomartins.github.io/agent-studio/report-v2.html)) supersedes the synthesis where they conflict. Four audits, 27 products read live, 51 official screenshots read (10 annotated as figures), and kotlinconf-app built and run on an emulator led to a new thesis (one KMP change, grounded in the project's versions, run on Android and iOS, reviewed by source set, priced before it runs), a reversed business model, 17 ADR verdicts and 26 errata. Summary in Portuguese: [`v2/RESUMO.md`](v2/RESUMO.md) ([on the site](https://lomartins.github.io/agent-studio/resumo.html)).
+
+<details><summary>What the prototype shows</summary>
+
+*The prototype of Tombolo, the app the study describes (mascot: i Esquadro): one self-contained HTML file, Studio Dark theme, pt-BR. Open [`apps/macos/mockup/index.html`](apps/macos/mockup/index.html) in any browser, or [try it online](https://lomartins.github.io/agent-studio/mockup.html). Conversations and the project explorer are separate panes; a device panel previews the app on iPhone and Android frames with a build, install and launch flow; Settings switch model, nine themes (Dracula, Nord, One Dark, GitHub, Solarized, Tokyo Night and more), language (pt-BR, en, es) and the mascot.*
+
+</details>
 
 ## What this is
 
@@ -29,10 +70,11 @@ The brief asked seven questions. Each got its own worker and its own folder.
 | [`track-ide`](track-ide/REPORT.md) | W4 | VS Code, Kotlin LSP, Android Studio, Xcode: what to copy? | kotlin-lsp is alpha and gated by an EULA. The MVP ships no embedded editor and uses "Open in Android Studio / Xcode" for debugging. |
 | [`track-devices`](track-devices/REPORT.md) | W5 | How do we embed Android and iOS devices in a native Mac app? | Android: headless AVD plus adb polling first. iOS: `simctl` polling plus idb for input. No public Apple API embeds the Simulator view. |
 | [`track-cost`](track-cost/REPORT.md) | W6 | How do we keep cost and latency under control? | Cache writes are billed (1.25x and 2x), cache reads are 0.05x to 0.1x. Money is int64 micro-USD. Haiku 5.5 is the default, escalation is rule-based. |
-| [`track-design`](track-design/REPORT.md) | W7 | Design system, layout, mockup, mascot, UI i18n | "Stone + jewel" tokens with 58 measured contrast pairs and 0 WCAG AA failures. Original mascot Berilo / Beryl. 226 i18n keys in each of 3 locales. |
+| [`track-design`](track-design/REPORT.md) | W7 | Design system, layout, mockup, mascot, UI i18n | "Stone + jewel" tokens with 58 measured contrast pairs and 0 WCAG AA failures. Original mascot Berilo / Beryl (retired; the app is now Tombolo, with the mascot i Esquadro). 226 i18n keys in each of 3 locales. |
 | [`synth/FINAL-REPORT.md`](synth/FINAL-REPORT.md) | W8 | Reconcile everything | 234 KB report, a conflict register, 12 ADRs, 10 milestone specs and a generated repo skeleton. |
+| [`v2/FINAL-REPORT.md`](v2/FINAL-REPORT.md) | v2 | Would a KMP developer switch, and from what? | Thesis: grounded, verified on Android and iOS, reviewed by source set, costed. Business model reversed; 17 ADR verdicts, 26 errata. |
 
-The synthesis recommends a native SwiftUI app (macOS 14+), its own agent loop that counts rounds (25 for read and chat, 80 for write, overridable per session with `/rounds N`), a closed catalog of 11 native GenUI components, and about 40 to 47 junior-days for milestones M0 to M9.
+The synthesis recommends a native SwiftUI app (macOS 14+), its own agent loop that counts rounds (25 for read and chat, 80 for write, overridable per session with `/rounds N`), a closed catalog of 11 native GenUI components, and about 40 to 47 junior-days for milestones M0 to M9. v2 revises the business model, the round-budget guard and both device paths; see section 10 of [`v2/FINAL-REPORT.md`](v2/FINAL-REPORT.md).
 
 ![Architecture overview](docs/assets/architecture-overview.svg)
 
@@ -96,6 +138,7 @@ serve.sh                 local preview of report + mockup (port 8771)
 track-*/                 one worker per folder (REPORT, sources, findings, progress)
 shared/                  blackboard: from-track-*.md, from-orchestrator.md, from-synth.md
 synth/                   FINAL-REPORT.md, decisions.md (conflict register), sections/
+v2/                      audit of the study: FINAL-REPORT.md, RESUMO.md, audits, market, screenshots, runtime
 kmp-ai-studio/           generated product skeleton: 12 ADRs, 10 specs, 4 Swift packages (78 tests)
 apps/macos/mockup/       self-contained HTML prototype (W7)
 logs/                    raw worker logs
@@ -127,19 +170,37 @@ The `docs/` folder is the site: home, final report, mockup and the 7 track repor
 
 Rebuild the pages after changing a report: `pip install markdown && python3 scripts/build-docs.py`.
 
+## Sister project: thought42
+
+<a href="https://github.com/lomartins/thought42"><img src="https://raw.githubusercontent.com/lomartins/thought42/main/assets/mark.svg" alt="thought42 mark: Deep Thought, a golden computer showing 42" width="112" align="left"></a>
+
+**Your agent answers too fast. [thought42](https://github.com/lomartins/thought42) makes it research first.** It is named after Deep Thought, whose answer "42" was useless because nobody knew the question. One Agent Skill for Claude Code, Codex, Cursor, OpenCode, Gemini CLI and Hermes: it finds the real question, reads primary sources, argues against itself, and answers with confidence levels and checked citations. The same rule as this study: evidence first, then the verdict.
+
+<br clear="left">
+
 ## Limits of the study
 
 - No Mac was available: `simctl`, idb, ScreenCaptureKit and the SwiftUI app build are untested. Every iOS runtime claim is tagged `[INFERENCE]`.
 - kotlin-lsp needs EULA acceptance; Copilot third-party terms and Claude Team audit logs are unverified.
 - Prices and plan terms are as of 2026-12-02. Re-check before relying on them.
+- v2 measured Android on a Linux host with a software-rendered emulator. iOS runtime numbers still need a Mac: `zsh v2/runtime/mac-validate.sh --with-idb`.
 
-Full list: Appendix A of [`synth/FINAL-REPORT.md`](synth/FINAL-REPORT.md).
+Full list: Appendix A of [`v2/FINAL-REPORT.md`](v2/FINAL-REPORT.md); the v1 list is Appendix A of [`synth/FINAL-REPORT.md`](synth/FINAL-REPORT.md).
 
 ## License
 
 Code, reports and diagrams: [MIT](LICENSE). The exceptions are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md):
 
-- **Logo and mascot.** Original work, reserved; MIT does not cover them.
+- **Tombolo brand.** The Tombolo name, the logo and the mascots (i Esquadro and the earlier drafts) are original work and stay reserved; MIT does not cover them.
 - **KotlinConf app.** The prototype's demo project embeds files from [JetBrains/kotlinconf-app](https://github.com/JetBrains/kotlinconf-app) at commit `146e891`, under Apache-2.0.
+- **Screenshots.** The screenshots and figures of third-party products in `v2/` illustrate the research; the products belong to their owners.
 
 Other projects are cited only as references (OpenBot is PolyForm-Noncommercial; Coucou's art is not licensed for reuse). The prototype reuses no code or art from them.
+
+---
+
+<p align="center">
+  <b>If this study saved you a week of research, give it a ⭐.</b><br>
+  Stars help other Kotlin Multiplatform developers find it.<br><br>
+  <a href="https://github.com/lomartins/agent-studio/stargazers"><img src="https://img.shields.io/github/stars/lomartins/agent-studio?style=social" alt="Star agent-studio on GitHub"></a>
+</p>

@@ -27,7 +27,8 @@ a.skip:hover{color:var(--on-beryl)}
 .rail-top{position:sticky;top:0;z-index:10;background:var(--wall-2);border-bottom:1px solid var(--frame)}
 .rail-top .in{max-width:1400px;margin:0 auto;padding:0 clamp(14px,3vw,40px);height:60px;display:flex;align-items:center;gap:28px}
 .mark{display:flex;align-items:center;gap:10px;color:var(--chalk);text-decoration:none;font-weight:800;letter-spacing:-.01em;font-size:1.05rem;white-space:nowrap}
-.mark svg{width:22px;height:22px}
+.mark svg{width:22px;height:22px;--logo-tile:transparent}
+.lockup{display:block;height:44px;width:auto;margin:4px 0 16px}
 .rail-top nav{display:flex;gap:4px;margin-left:auto;overflow-x:auto;scrollbar-width:none}
 .rail-top nav a{color:var(--chalk-2);text-decoration:none;padding:8px 12px;font-size:.95rem;border-radius:3px;white-space:nowrap;display:flex;align-items:center;gap:6px}
 .rail-top nav a:hover{color:var(--chalk);background:var(--slate)}
@@ -55,7 +56,7 @@ h1,h2,h3,h4{line-height:1.15;letter-spacing:-.02em;text-wrap:balance}
 
 /* hero */
 .hero .bd{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:20px 56px;align-items:end}
-.hero h1{font-size:clamp(2.3rem,4vw,3.7rem);font-weight:800;letter-spacing:-.03em;line-height:1.02;margin:0}
+.hero h1{font-size:clamp(2.3rem,4vw,3.7rem);font-weight:800;letter-spacing:-.03em;line-height:1.06;margin:0}
 .hero h1 em{font-style:normal;color:var(--beryl)}
 .hero .offer{margin:0;color:var(--chalk-2);font-size:1.12rem;max-width:48ch}
 .hero figure{grid-column:1/-1;margin:10px 0 0}
@@ -172,7 +173,9 @@ details.mtoc{display:none}
 .prose h4{font-size:1.05rem;margin:1.6em 0 .4em;color:var(--chalk)}
 .prose h2+h3{margin-top:1em}
 .prose p,.prose li,.prose h2,.prose h3,.prose h4,.prose blockquote,.prose ul,.prose ol{max-width:38em}
-.prose td code,.prose th code{overflow-wrap:normal;white-space:nowrap}
+.prose td code,.prose th code{overflow-wrap:normal;white-space:normal}
+.tbl:has(th:nth-child(5)) table{font-size:.82rem}.tbl:has(th:nth-child(5)) :is(td,th){padding:7px 9px}
+.prose td .nw,.nw{white-space:nowrap}
 .prose strong{color:var(--chalk)}
 .prose ul,.prose ol{padding-left:1.4em}
 .prose li{margin:.25em 0}
@@ -183,7 +186,13 @@ details.mtoc{display:none}
 .prose pre code{background:none;padding:0;color:#D9E3DC;font-size:.82rem}
 .prose table{font-size:.86rem}
 .prose td code,.prose th code{font-size:.92em}
-.prose img{max-width:100%;height:auto}
+.prose img{display:block;max-width:100%;height:auto;margin:14px 0 6px;border:1px solid var(--hair-2);border-radius:2px}
+.prose a.fig{display:block;width:fit-content;max-width:100%}
+.prose a.url{overflow-wrap:anywhere}
+.prose a.fig{cursor:zoom-in}
+.prose a.fig:hover img{border-color:var(--beryl)}
+.prose .figcap{display:block;margin:0 0 16px;color:var(--chalk-2);font-size:.9rem}
+.dhead p.meta+p.meta{margin-top:8px}
 .pager{justify-content:space-between}
 .pager a{display:flex;flex-direction:column;gap:2px;text-decoration:none;color:var(--chalk);font-weight:700;padding:6px 2px}
 .pager a small{color:var(--chalk-3);font-weight:400;font-size:.85rem}
@@ -224,6 +233,12 @@ details.mtoc li{margin:.3em 0}
 body{font-size:16px}
 .rail-top .in{gap:10px}.mark span{display:none}
 .rail-top nav a{padding:8px 9px;font-size:.92rem}
+}
+@media (max-width:480px){
+.rail-top nav{gap:0}
+.rail-top nav a{padding:8px 6px;font-size:.875rem;gap:4px}
+}
+@media (max-width:640px){
 .wall{gap:32px;padding-top:24px}
 .board{box-shadow:0 0 0 4px var(--frame),0 16px 30px -18px rgba(0,0,0,.7);margin:4px}
 .arch{grid-template-columns:minmax(0,1fr)}
@@ -234,7 +249,7 @@ body{font-size:16px}
 .roster a{gap:4px 14px;padding:16px 4px}
 .prose pre code{font-size:.78rem}
 }
-</style></head><body><a class="skip" href="#main">Skip to content</a><header class="rail-top"><div class="in"><a class="mark" href="../index.html"><svg viewBox="0 0 64 64" aria-hidden="true"><g transform="translate(-4 1)"><polygon points="49.7,37.0 54.8,42.0 48.0,60.8 42.9,55.8" fill="#1F9AA8"/><polygon points="54.8,42.0 61.9,41.4 55.1,60.2 48.0,60.8" fill="#0B6F7C"/><polygon points="59.3,29.8 54.8,42.0 49.7,37.0" fill="#3FC1C0"/><polygon points="59.3,29.8 61.9,41.4 54.8,42.0" fill="#1F9AA8"/><polygon points="10.1,30.4 22.5,33.1 25.4,61.0 13.1,58.3" fill="#26A9AE"/><polygon points="22.5,33.1 34.0,27.9 36.9,55.7 25.4,61.0" fill="#0B6F7C"/><polygon points="20.2,11.3 22.5,33.1 10.1,30.4" fill="#B8F0E8"/><polygon points="20.2,11.3 34.0,27.9 22.5,33.1" fill="#4FCBC4"/><path d="M40 0.5Q42.38 6.62 48.5 9Q42.38 11.379999999999999 40 17.5Q37.62 11.379999999999999 31.5 9Q37.62 6.62 40 0.5z" fill="#F2C14E"/></g></svg><span>agent-studio</span></a><nav aria-label="Site"><a href="../report.html">Report</a><a href="../mockup.html">Prototype</a><a href="../index.html#tracks" aria-current="page">Tracks</a><a href="https://github.com/lomartins/agent-studio">GitHub<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3H3v10h10v-3M9 3h4v4M13 3 7.5 8.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></nav></div></header><div class="doc"><aside class="toc" aria-label="Contents"><h2>Tracks</h2><ol class="tk"><li><a href="track-chat-a.html"><i style="--c:#F3D36B">W1</i>chat-a</a></li><li><a href="track-chat-b.html" aria-current="page"><i style="--c:#F5A86E">W2</i>chat-b</a></li><li><a href="track-business.html"><i style="--c:#F4A0C0">W3</i>business</a></li><li><a href="track-ide.html"><i style="--c:#C3B0F5">W4</i>ide</a></li><li><a href="track-devices.html"><i style="--c:#8EC8F5">W5</i>devices</a></li><li><a href="track-cost.html"><i style="--c:#9EDC8E">W6</i>cost</a></li><li><a href="track-design.html"><i style="--c:#FF8E7F">W7</i>design</a></li><li><a href="../report.html"><i style="--c:#ECEAE2">W8</i>synthesis</a></li></ol><h2>On this page</h2><ol><li><a href="#0-pinned-sources">0. Pinned sources</a></li><li><a href="#1-claude-desktop-anthropic">1. Claude Desktop (Anthropic)</a></li><li><a href="#2-codex-openai-cli-ide-extension-desktop-app">2. Codex (OpenAI): CLI, IDE extension, desktop app</a></li><li><a href="#3-coucou-louis-raille">3. Coucou (Louis Raillé)</a></li><li><a href="#4-configurable-round-limit-comparison-and-design-input">4. Configurable round limit: comparison and design input</a></li><li><a href="#5-genui-inputs-from-this-track">5. GenUI inputs from this track</a></li><li><a href="#6-kmp-blueprint-inputs">6. KMP blueprint inputs</a></li><li><a href="#7-answers-to-open-questions-from-other-tracks">7. Answers to open questions from other tracks</a></li><li><a href="#8-conflicts-and-confidence">8. Conflicts and confidence</a></li><li><a href="#8a-verbatim-excerpts-short">8a. Verbatim excerpts (short)</a></li><li><a href="#8b-live-probes-run-in-this-session">8b. Live probes run in this session</a></li><li><a href="#9-run-log">9. Run log</a></li><li><a href="#10-architecture-maps-added-in-revision-4-per-orchestrator-note-section-6">10. Architecture maps (added in revision 4 per orchestrator note section 6)</a></li></ol></aside><main id="main" class="board"><div class="bd"><div class="dhead"><p class="tag" style="--c:#F5A86E"><i>W2</i> Track chat-b: Claude Desktop, Codex, Coucou</p><h1>track-chat-b REPORT: Claude Desktop, Codex, Coucou</h1><p class="meta">Question: How do Claude Desktop, Codex and Coucou do it? Worker model: sonnet-5-5.</p></div><details class="mtoc"><summary>Contents</summary><ol><li><a href="#0-pinned-sources">0. Pinned sources</a></li><li><a href="#1-claude-desktop-anthropic">1. Claude Desktop (Anthropic)</a></li><li><a href="#2-codex-openai-cli-ide-extension-desktop-app">2. Codex (OpenAI): CLI, IDE extension, desktop app</a></li><li><a href="#3-coucou-louis-raille">3. Coucou (Louis Raillé)</a></li><li><a href="#4-configurable-round-limit-comparison-and-design-input">4. Configurable round limit: comparison and design input</a></li><li><a href="#5-genui-inputs-from-this-track">5. GenUI inputs from this track</a></li><li><a href="#6-kmp-blueprint-inputs">6. KMP blueprint inputs</a></li><li><a href="#7-answers-to-open-questions-from-other-tracks">7. Answers to open questions from other tracks</a></li><li><a href="#8-conflicts-and-confidence">8. Conflicts and confidence</a></li><li><a href="#8a-verbatim-excerpts-short">8a. Verbatim excerpts (short)</a></li><li><a href="#8b-live-probes-run-in-this-session">8b. Live probes run in this session</a></li><li><a href="#9-run-log">9. Run log</a></li><li><a href="#10-architecture-maps-added-in-revision-4-per-orchestrator-note-section-6">10. Architecture maps (added in revision 4 per orchestrator note section 6)</a></li></ol></details><article class="prose">
+</style></head><body><a class="skip" href="#main">Skip to content</a><header class="rail-top"><div class="in"><a class="mark" href="../index.html"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M24.72,6L39.28,6C45.83,6 49.11,6 51.61,7.28A11.7,11.7 0 0 1 56.72,12.39C58,14.89 58,18.17 58,24.72L58,39.28C58,45.83 58,49.11 56.72,51.61A11.7,11.7 0 0 1 51.61,56.72C49.11,58 45.83,58 39.28,58L24.72,58C18.17,58 14.89,58 12.39,56.72A11.7,11.7 0 0 1 7.28,51.61C6,49.11 6,45.83 6,39.28L6,24.72C6,18.17 6,14.89 7.28,12.39A11.7,11.7 0 0 1 12.39,7.28C14.89,6 18.17,6 24.72,6Z" style="fill:var(--logo-tile,#101217)"/><g transform="translate(9.25,9.63) scale(0.46)"><path d="M50,40V27L38,15M50,27L62,15" fill="none" stroke="#F5F4EE" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="38" cy="15" r="6.5" fill="#C6F135"/><circle cx="62" cy="15" r="6.5" fill="#C6F135"/><path d="M33,40H67A18,18 0 0 1 85,58V74A18,18 0 0 1 67,92H33A18,18 0 0 1 15,74V58A18,18 0 0 1 33,40Z" fill="#F5F4EE"/><circle cx="35" cy="66" r="7.5" fill="#101217"/><circle cx="65" cy="66" r="7.5" fill="#101217"/></g></svg><span>agent-studio</span></a><nav aria-label="Site"><a href="../report-v2.html">Report</a><a href="../resumo.html"><span lang="pt-BR">Resumo</span></a><a href="../mockup.html">Prototype</a><a href="../index.html#tracks" aria-current="page">Tracks</a><a href="https://github.com/lomartins/agent-studio">GitHub<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3H3v10h10v-3M9 3h4v4M13 3 7.5 8.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></nav></div></header><div class="doc"><aside class="toc" aria-label="Contents"><h2>Tracks</h2><ol class="tk"><li><a href="track-chat-a.html"><i style="--c:#F3D36B">W1</i>chat-a</a></li><li><a href="track-chat-b.html" aria-current="page"><i style="--c:#F5A86E">W2</i>chat-b</a></li><li><a href="track-business.html"><i style="--c:#F4A0C0">W3</i>business</a></li><li><a href="track-ide.html"><i style="--c:#C3B0F5">W4</i>ide</a></li><li><a href="track-devices.html"><i style="--c:#8EC8F5">W5</i>devices</a></li><li><a href="track-cost.html"><i style="--c:#9EDC8E">W6</i>cost</a></li><li><a href="track-design.html"><i style="--c:#FF8E7F">W7</i>design</a></li><li><a href="../report.html"><i style="--c:#ECEAE2">W8</i>synthesis</a></li><li><a href="../report-v2.html"><i style="--c:#7FE3D3">v2</i>audit</a></li></ol><h2>On this page</h2><ol><li><a href="#0-pinned-sources">0. Pinned sources</a></li><li><a href="#1-claude-desktop-anthropic">1. Claude Desktop (Anthropic)</a></li><li><a href="#2-codex-openai-cli-ide-extension-desktop-app">2. Codex (OpenAI): CLI, IDE extension, desktop app</a></li><li><a href="#3-coucou-louis-raille">3. Coucou (Louis Raillé)</a></li><li><a href="#4-configurable-round-limit-comparison-and-design-input">4. Configurable round limit: comparison and design input</a></li><li><a href="#5-genui-inputs-from-this-track">5. GenUI inputs from this track</a></li><li><a href="#6-kmp-blueprint-inputs">6. KMP blueprint inputs</a></li><li><a href="#7-answers-to-open-questions-from-other-tracks">7. Answers to open questions from other tracks</a></li><li><a href="#8-conflicts-and-confidence">8. Conflicts and confidence</a></li><li><a href="#8a-verbatim-excerpts-short">8a. Verbatim excerpts (short)</a></li><li><a href="#8b-live-probes-run-in-this-session">8b. Live probes run in this session</a></li><li><a href="#9-run-log">9. Run log</a></li><li><a href="#10-architecture-maps-added-in-revision-4-per-orchestrator-note-section-6">10. Architecture maps (added in revision 4 per orchestrator note section 6)</a></li></ol></aside><main id="main" class="board"><div class="bd"><div class="dhead"><p class="tag" style="--c:#F5A86E"><i>W2</i> Track chat-b: Claude Desktop, Codex, Coucou</p><h1>track-chat-b REPORT: Claude Desktop, Codex, Coucou</h1><p class="meta">Question: How do Claude Desktop, Codex and Coucou do it? Worker model: sonnet-5-5.</p></div><details class="mtoc"><summary>Contents</summary><ol><li><a href="#0-pinned-sources">0. Pinned sources</a></li><li><a href="#1-claude-desktop-anthropic">1. Claude Desktop (Anthropic)</a></li><li><a href="#2-codex-openai-cli-ide-extension-desktop-app">2. Codex (OpenAI): CLI, IDE extension, desktop app</a></li><li><a href="#3-coucou-louis-raille">3. Coucou (Louis Raillé)</a></li><li><a href="#4-configurable-round-limit-comparison-and-design-input">4. Configurable round limit: comparison and design input</a></li><li><a href="#5-genui-inputs-from-this-track">5. GenUI inputs from this track</a></li><li><a href="#6-kmp-blueprint-inputs">6. KMP blueprint inputs</a></li><li><a href="#7-answers-to-open-questions-from-other-tracks">7. Answers to open questions from other tracks</a></li><li><a href="#8-conflicts-and-confidence">8. Conflicts and confidence</a></li><li><a href="#8a-verbatim-excerpts-short">8a. Verbatim excerpts (short)</a></li><li><a href="#8b-live-probes-run-in-this-session">8b. Live probes run in this session</a></li><li><a href="#9-run-log">9. Run log</a></li><li><a href="#10-architecture-maps-added-in-revision-4-per-orchestrator-note-section-6">10. Architecture maps (added in revision 4 per orchestrator note section 6)</a></li></ol></details><article class="prose">
 <p>Date of analysis: 2026-12-02. Author: W2 (chat-b). Language: English. Marker [INFERENCE] = not proven by cited code or doc; validation step follows it.</p>
 <h2 id="0-pinned-sources">0. Pinned sources</h2>
 <div class="tbl"><table>
@@ -251,24 +266,24 @@ body{font-size:16px}
 <tbody>
 <tr>
 <td>Codex</td>
-<td>github.com/openai/codex, <code>codex-rs/</code> (shallow clone, depth 1)</td>
-<td><code>76d282a</code>, 2026-12-02 12:22 UTC; local CLI <code>codex-cli 0.128.0</code></td>
+<td>github.com/<wbr>openai/<wbr>codex, <code>codex-rs/<wbr></code> (shallow clone, depth 1)</td>
+<td><code class="nw">76d282a</code>, <span class="nw">2026-12-02</span> 12:22 UTC; local CLI <code class="nw">codex-cli 0.128.0</code></td>
 <td>Apache-2.0</td>
-<td>Rust (core), TS/Python SDKs in <code>sdk/</code></td>
+<td>Rust (core), TS/Python SDKs in <code>sdk/<wbr></code></td>
 <td>very active (daily commits)</td>
 </tr>
 <tr>
 <td>Coucou</td>
-<td>github.com/Louis-CFM/coucou (local clone <code>~/labs/coucou-src</code>, 1458 commits)</td>
-<td><code>f374e781</code>, 2026-12-02 (fork lomartins/coucou = upstream 0.9.1 + patches)</td>
-<td>code MIT; name, Mochi, sounds (c) Louis Raille (<code>LICENSE</code>, <code>LICENSE-ASSETS.md</code>)</td>
-<td>Swift 6 (~93k LOC in <code>NotchBuddy/Sources</code>), Tauri 2 for Win/Linux, TypeScript for <code>brain/</code>, <code>cloud/</code>, <code>relay/</code></td>
+<td>github.com/<wbr>Louis-CFM/<wbr>coucou (local clone <code>~/<wbr>labs/<wbr>coucou-src</code>, 1458 commits)</td>
+<td><code class="nw">f374e781</code>, <span class="nw">2026-12-02</span> (fork lomartins/<wbr>coucou = upstream 0.9.1 + patches)</td>
+<td>code MIT; name, Mochi, sounds (c) Louis Raille (<code class="nw">LICENSE</code>, <code class="nw">LICENSE-ASSETS.md</code>)</td>
+<td>Swift 6 (~93k LOC in <code>NotchBuddy/<wbr>Sources</code>), Tauri 2 for Win/Linux, TypeScript for <code>brain/<wbr></code>, <code>cloud/<wbr></code>, <code>relay/<wbr></code></td>
 <td>very active</td>
 </tr>
 <tr>
 <td>Claude Desktop</td>
-<td>closed source (Electron, [INFERENCE] see 1.2). Docs: code.claude.com/docs/en/desktop, <code>.../desktop-ios-simulator</code>, <code>.../hooks</code>, <code>.../cli-reference</code>, <code>.../agent-sdk/agent-loop</code>. Open parts: github.com/modelcontextprotocol/mcpb, github.com/modelcontextprotocol/ext-apps</td>
-<td>local <code>claude</code> CLI 2.1.333; mcpb main (2026-12-02 fetch); ext-apps <code>87bcdc8</code>, 2026-11-25</td>
+<td>closed source (Electron, [INFERENCE] see 1.2). Docs: code.claude.com/<wbr>docs/<wbr>en/<wbr>desktop, <code>.../<wbr>desktop-ios-simulator</code>, <code>.../<wbr>hooks</code>, <code>.../<wbr>cli-reference</code>, <code>.../<wbr>agent-sdk/<wbr>agent-loop</code>. Open parts: github.com/<wbr>modelcontextprotocol/<wbr>mcpb, github.com/<wbr>modelcontextprotocol/<wbr>ext-apps</td>
+<td>local <code class="nw">claude</code> CLI 2.1.333; mcpb main (<span class="nw">2026-12-02</span> fetch); ext-apps <code class="nw">87bcdc8</code>, <span class="nw">2026-11-25</span></td>
 <td>mcpb Apache-2.0 for new contributions, MIT for older code; ext-apps not verified</td>
 <td>n/a</td>
 <td>active</td>
@@ -314,19 +329,21 @@ body{font-size:16px}
 Source: docs/hooks lifecycle diagram and table. Timing and wire format between Desktop UI and engine are not public.</li>
 </ol>
 <h3 id="16-simulator-and-emulator-module-static-read-of-claude-desktop-1240129">1.6 Simulator and emulator module (static read of Claude Desktop 1.24012.9)</h3>
-<p>All from <code>.vite/build/index.chunk-BxTLqf6I.js</code> (100 kB, offsets are byte positions in the minified file) unless noted. Minified, so identifiers are not stable; strings and argv are.
-- Two device kinds, <code>ios</code> and <code>android</code>, behind one driver interface with: <code>listDevices</code>, <code>boot</code>, <code>describe</code>, <code>supportsTouchStreaming</code>, <code>openFrameStream</code>, <code>dispatchGesture</code>, <code>screenshot</code>, <code>installAndLaunch</code>, <code>detach</code>, <code>validateId</code>, <code>unavailableMessage</code> (@46234-46689 for the Android driver).
-- Android video: <code>adb -s &lt;serial&gt; exec-out screenrecord --output-format=h264 --time-limit=86400 --bit-rate=4M --size=&lt;WxH&gt; -</code> piped as an H.264 stream; size capped by a scale function (<code>Do</code>, @39068); respawns <code>screenrecord</code> when it exits 0 after &gt;= 2 s (limit 86400 s per process), refuses to respawn if it exits in &lt; 2 s (@39266-40240). No scrcpy anywhere in the bundle (grep: 0 matches).
-- Android screenshots: <code>adb -s &lt;serial&gt; exec-out screencap -p</code> (@46689). Wake: <code>input keyevent 224</code>.
-- Android input: <code>adb shell input tap x y</code>, <code>input swipe</code> for long press and drag, and <code>input motionevent DOWN|MOVE|UP x y</code> for streaming touch (feature-gated by <code>supportsTouchStreaming</code>, which checks an API-level threshold <code>&gt;= fo</code>; value not extracted), plus <code>touchPath</code> (&gt;= 2 points, capped by <code>MAX_TOUCH_PATH_POINTS</code> and <code>MAX_GESTURE_DURATION_SEC</code>) (@40764-41100).
-- Android boot: spawns <code>emulator -avd &lt;name&gt;</code> detached with stdout/stderr to a log fd; AVD name validated by regex before spawn (<code>invalid AVD name</code>); also locates <code>cmdline-tools/latest/bin/avdmanager</code> under the SDK root and honours <code>JAVA_HOME</code> (<code>index.chunk-_MlH9MzZ.js</code>@3147). Emulator-only: <code>isEmulatorSerial</code> check; physical devices are rejected with "Only Android emulators are supported" (@28624).
-- iOS: <code>xcrun simctl boot &lt;udid&gt;</code> (120 s timeout, polls state until <code>Booted</code>, @18000), recording via <code>xcrun simctl io &lt;udid&gt; recordVideo --codec h264 --force &lt;file&gt;</code> (@20606). Live frames for iOS are a separate feature flag <code>iosSimulatorH264</code> plus <code>framebufferPreview</code>; the iOS frame source was not found in the JS (likely in the native binding <code>@ant/claude-native</code>, 1.7 MB <code>.node</code>). [INFERENCE] frames come from a CoreSimulator/IOSurface path in native code; validate with <code>strings</code> on <code>claude-native-binding.node</code> (Linux build lacks the macOS half, so check the macOS app).
-- Tool surface to the model: built-in MCP servers named <code>Claude Code iOS Simulator</code> (tools <code>control</code>, <code>build</code>) and <code>Claude Code Android Emulator</code> (tool <code>control</code>), exposed as <code>mcp__Claude_Code_iOS_Simulator__control</code> etc. (@4643571-4644000 in <code>index.chunk-BOXWZA6T.js</code>). Key list for <code>control</code>: <code>HOME BACK RECENTS LOCK VOLUME_UP VOLUME_DOWN</code>.
-- Activation heuristics: when the agent runs <code>Bash</code> with <code>simctl launch|boot|install</code> the UI opens the iOS pane; <code>adb ... install|shell am start</code> or <code>gradlew installDebug</code> opens the Android pane; per-device consent stored in settings (<code>simulatorDeviceConsent</code>), global toggles <code>claudeIosSimulatorAccessEnabled</code> and <code>claudeAndroidEmulatorAccessEnabled</code> default <code>true</code>; feature flags <code>iosSimulator</code>, <code>androidEmulator</code>, <code>iosSimulatorH264</code>.
-- Engine: the bundle embeds the Claude Agent SDK, which builds the <code>claude</code> argv: <code>--max-turns</code>, <code>--max-budget-usd</code>, <code>--task-budget</code>, <code>--permission-mode</code>, <code>--permission-prompt-tool stdio</code>, <code>--include-partial-messages</code>, <code>--include-hook-events</code>, <code>--fallback-model</code>, <code>--setting-sources=</code>, <code>--strict-mcp-config</code>, <code>--resume=&lt;id&gt;</code>, <code>--continue</code>, <code>--add-dir</code> (<code>index.chunk-41sTXhtI.js</code>@879545-882074). So the Desktop passes <code>maxTurns</code>/<code>maxBudgetUsd</code> through when set, and approvals reach the UI as a stdio permission-prompt tool, not as hooks.
-- Config: <code>claude_desktop_config.json</code> is read by <code>Wk()</code> from the Electron userData dir (override <code>CLAUDE_USER_DATA_DIR</code>; <code>-3p</code> suffix <code>Claude-3p</code> for third-party mode) and invalid MCP entries are reported in a dialog (<code>index.chunk-BOXWZA6T.js</code>@1652445-1747363). Exact per-OS path not extracted.
-- Implication for our design: the proven pragmatic stack for a KMP studio is <code>adb exec-out screenrecord</code> H.264 and <code>adb input</code> for Android, <code>simctl</code> for iOS, with no scrcpy server. Weak points visible in the code: 3-minute <code>screenrecord</code> limit on older Android images is worked around by respawn; <code>input motionevent</code> needs a recent API level; emulators only.
-Validation: unpack the AppImage (<code>--appimage-extract</code>), extract <code>resources/app.asar</code> (header is Pickle: 4-byte size, 4-byte header size, 4-byte pickle size, 4-byte JSON length, then JSON; file offsets are relative to the end of the header), grep the strings above.</p>
+<p>All from <code>.vite/build/index.chunk-BxTLqf6I.js</code> (100 kB, offsets are byte positions in the minified file) unless noted. Minified, so identifiers are not stable; strings and argv are.</p>
+<ul>
+<li>Two device kinds, <code>ios</code> and <code>android</code>, behind one driver interface with: <code>listDevices</code>, <code>boot</code>, <code>describe</code>, <code>supportsTouchStreaming</code>, <code>openFrameStream</code>, <code>dispatchGesture</code>, <code>screenshot</code>, <code>installAndLaunch</code>, <code>detach</code>, <code>validateId</code>, <code>unavailableMessage</code> (@46234-46689 for the Android driver).</li>
+<li>Android video: <code>adb -s &lt;serial&gt; exec-out screenrecord --output-format=h264 --time-limit=86400 --bit-rate=4M --size=&lt;WxH&gt; -</code> piped as an H.264 stream; size capped by a scale function (<code>Do</code>, @39068); respawns <code>screenrecord</code> when it exits 0 after &gt;= 2 s (limit 86400 s per process), refuses to respawn if it exits in &lt; 2 s (@39266-40240). No scrcpy anywhere in the bundle (grep: 0 matches).</li>
+<li>Android screenshots: <code>adb -s &lt;serial&gt; exec-out screencap -p</code> (@46689). Wake: <code>input keyevent 224</code>.</li>
+<li>Android input: <code>adb shell input tap x y</code>, <code>input swipe</code> for long press and drag, and <code>input motionevent DOWN|MOVE|UP x y</code> for streaming touch (feature-gated by <code>supportsTouchStreaming</code>, which checks an API-level threshold <code>&gt;= fo</code>; value not extracted), plus <code>touchPath</code> (&gt;= 2 points, capped by <code>MAX_TOUCH_PATH_POINTS</code> and <code>MAX_GESTURE_DURATION_SEC</code>) (@40764-41100).</li>
+<li>Android boot: spawns <code>emulator -avd &lt;name&gt;</code> detached with stdout/stderr to a log fd; AVD name validated by regex before spawn (<code>invalid AVD name</code>); also locates <code>cmdline-tools/latest/bin/avdmanager</code> under the SDK root and honours <code>JAVA_HOME</code> (<code>index.chunk-_MlH9MzZ.js</code>@3147). Emulator-only: <code>isEmulatorSerial</code> check; physical devices are rejected with "Only Android emulators are supported" (@28624).</li>
+<li>iOS: <code>xcrun simctl boot &lt;udid&gt;</code> (120 s timeout, polls state until <code>Booted</code>, @18000), recording via <code>xcrun simctl io &lt;udid&gt; recordVideo --codec h264 --force &lt;file&gt;</code> (@20606). Live frames for iOS are a separate feature flag <code>iosSimulatorH264</code> plus <code>framebufferPreview</code>; the iOS frame source was not found in the JS (likely in the native binding <code>@ant/claude-native</code>, 1.7 MB <code>.node</code>). [INFERENCE] frames come from a CoreSimulator/IOSurface path in native code; validate with <code>strings</code> on <code>claude-native-binding.node</code> (Linux build lacks the macOS half, so check the macOS app).</li>
+<li>Tool surface to the model: built-in MCP servers named <code>Claude Code iOS Simulator</code> (tools <code>control</code>, <code>build</code>) and <code>Claude Code Android Emulator</code> (tool <code>control</code>), exposed as <code>mcp__Claude_Code_iOS_Simulator__control</code> etc. (@4643571-4644000 in <code>index.chunk-BOXWZA6T.js</code>). Key list for <code>control</code>: <code>HOME BACK RECENTS LOCK VOLUME_UP VOLUME_DOWN</code>.</li>
+<li>Activation heuristics: when the agent runs <code>Bash</code> with <code>simctl launch|boot|install</code> the UI opens the iOS pane; <code>adb ... install|shell am start</code> or <code>gradlew installDebug</code> opens the Android pane; per-device consent stored in settings (<code>simulatorDeviceConsent</code>), global toggles <code>claudeIosSimulatorAccessEnabled</code> and <code>claudeAndroidEmulatorAccessEnabled</code> default <code>true</code>; feature flags <code>iosSimulator</code>, <code>androidEmulator</code>, <code>iosSimulatorH264</code>.</li>
+<li>Engine: the bundle embeds the Claude Agent SDK, which builds the <code>claude</code> argv: <code>--max-turns</code>, <code>--max-budget-usd</code>, <code>--task-budget</code>, <code>--permission-mode</code>, <code>--permission-prompt-tool stdio</code>, <code>--include-partial-messages</code>, <code>--include-hook-events</code>, <code>--fallback-model</code>, <code>--setting-sources=</code>, <code>--strict-mcp-config</code>, <code>--resume=&lt;id&gt;</code>, <code>--continue</code>, <code>--add-dir</code> (<code>index.chunk-41sTXhtI.js</code>@879545-882074). So the Desktop passes <code>maxTurns</code>/<code>maxBudgetUsd</code> through when set, and approvals reach the UI as a stdio permission-prompt tool, not as hooks.</li>
+<li>Config: <code>claude_desktop_config.json</code> is read by <code>Wk()</code> from the Electron userData dir (override <code>CLAUDE_USER_DATA_DIR</code>; <code>-3p</code> suffix <code>Claude-3p</code> for third-party mode) and invalid MCP entries are reported in a dialog (<code>index.chunk-BOXWZA6T.js</code>@1652445-1747363). Exact per-OS path not extracted.</li>
+<li>Implication for our design: the proven pragmatic stack for a KMP studio is <code>adb exec-out screenrecord</code> H.264 and <code>adb input</code> for Android, <code>simctl</code> for iOS, with no scrcpy server. Weak points visible in the code: 3-minute <code>screenrecord</code> limit on older Android images is worked around by respawn; <code>input motionevent</code> needs a recent API level; emulators only.
+Validation: unpack the AppImage (<code>--appimage-extract</code>), extract <code>resources/app.asar</code> (header is Pickle: 4-byte size, 4-byte header size, 4-byte pickle size, 4-byte JSON length, then JSON; file offsets are relative to the end of the header), grep the strings above.</li>
+</ul>
 <h3 id="15-copy-avoid">1.5 Copy / avoid</h3>
 <p>Copy: the permission-mode ladder (5 modes, per-folder memory), per-session worktree toggle, side-by-side panes with an iOS Simulator pane, hooks as the extension seam, MCPB-style single-file extension install, <code>error_max_turns</code>/budget stop subtypes, <code>--permission-prompts none</code> for headless runs.
 Avoid: closed engine coupling (cannot embed Desktop); simulator panes only on local sessions, Android emulators only (no USB devices); Bypass mode semantics (equal to <code>--dangerously-skip-permissions</code>); depending on undocumented labels (Coucou's AX watcher is "best effort: the app may rename it").</p>
@@ -404,12 +421,14 @@ Avoid: no step counter (we need one); config surface is very large (hundreds of 
 <li>Timeouts: CLI relay 180 s (<code>ClaudeService.swift:282</code>); iPhone task 30 min (<code>InstructionRunner.swift:206</code>); working session silent 30 min is dropped (<code>PillSessionRegistry.swift:27</code>); approval wait 115 s, 110 s for Copilot/Muse (<code>HookServer.swift:1190</code>); hook server client receive timeout 5 s (L35).</li>
 </ul>
 <h3 id="34-one-message-and-one-tool-call">3.4 One message and one tool call</h3>
-<p>Case A, observed agent (Claude Code in a terminal):
-1. User prompt in terminal; Claude Code runs hook <code>UserPromptSubmit</code>; <code>nb-hook</code> relays JSON over <code>nb.sock</code>; pill goes to thinking.
-2. Model requests Bash; <code>PreToolUse</code> hook; pill ticker shows the step (<code>localizedStep</code> <code>HookServer.swift:1579</code>).
-3. If permission needed, <code>PermissionRequest</code> hook blocks. <code>processPermissionRequest</code> L1053 builds <code>QueuedApproval</code>, keeps the socket fd open, plays the sound, shows the card (L1100-1200). User click calls <code>sendApprovalDecision</code> L1311, relay prints <code>{hookSpecificOutput:{hookEventName:"PermissionRequest",decision:{behavior:"allow"}}}</code> (L4218) and Claude Code continues. If the agent answers first, the fd closes and the card is dropped (read-source monitor, L1170-1180). After 115 s the card drops and the agent re-asks in its terminal.
-4. <code>PostToolUse</code> removes any matching entry by <code>inputKey</code> (<code>ApprovalQueue.resolved</code>), <code>Stop</code> sets the pill to finished for 5 s.
-Case B, Coucou chat: query -&gt; <code>ClaudeService.chat</code> -&gt; API (BYOK key from Keychain) or <code>CLIRelay.ask</code> subprocess -&gt; response appended to <code>state.chatHistory</code>; streaming only for local/OpenAI-compatible (<code>LocalChat.streamChat</code>).</p>
+<p>Case A, observed agent (Claude Code in a terminal):</p>
+<ol>
+<li>User prompt in terminal; Claude Code runs hook <code>UserPromptSubmit</code>; <code>nb-hook</code> relays JSON over <code>nb.sock</code>; pill goes to thinking.</li>
+<li>Model requests Bash; <code>PreToolUse</code> hook; pill ticker shows the step (<code>localizedStep</code> <code>HookServer.swift:1579</code>).</li>
+<li>If permission needed, <code>PermissionRequest</code> hook blocks. <code>processPermissionRequest</code> L1053 builds <code>QueuedApproval</code>, keeps the socket fd open, plays the sound, shows the card (L1100-1200). User click calls <code>sendApprovalDecision</code> L1311, relay prints <code>{hookSpecificOutput:{hookEventName:"PermissionRequest",decision:{behavior:"allow"}}}</code> (L4218) and Claude Code continues. If the agent answers first, the fd closes and the card is dropped (read-source monitor, L1170-1180). After 115 s the card drops and the agent re-asks in its terminal.</li>
+<li><code>PostToolUse</code> removes any matching entry by <code>inputKey</code> (<code>ApprovalQueue.resolved</code>), <code>Stop</code> sets the pill to finished for 5 s.
+Case B, Coucou chat: query -&gt; <code>ClaudeService.chat</code> -&gt; API (BYOK key from Keychain) or <code>CLIRelay.ask</code> subprocess -&gt; response appended to <code>state.chatHistory</code>; streaming only for local/OpenAI-compatible (<code>LocalChat.streamChat</code>).</li>
+</ol>
 <h3 id="35-copy-avoid">3.5 Copy / avoid</h3>
 <p>Copy: hook-to-socket relay with fd-held approvals and fail-open timeouts; per-request queue entries keyed by session+tool+input; settings merge with preview, backup, changed-since-preview refusal; read-only, no-MCP, no-session flag set for headless runs; worktree-per-run for autonomous agents; <code>error_max_turns</code> then "ask for report" recovery; usage accounting that includes failed runs; plan gauge from <code>rate_limits</code> in statusline JSON (<code>ClaudePlanGauge.parse</code>); <code>whats-new</code> locale CI gate; character drawn in code.
 Avoid: 4-5k LOC single files; Google and OpenAI chat without streaming (<code>ClaudeService.swift</code> L558 "Non-streaming (Google, OpenAI)"; streaming only for local, DeepSeek, Qwen, Moonshot, <code>useStream</code> L~486; Anthropic direct path not checked); hardcoded English error strings inside services (<code>ClaudeService.swift</code> <code>showError("Ollama isn't running...")</code> at L~517); <code>max_tokens</code> fixed at 4096; reuse of name, Mochi and sounds (not licensed, <code>LICENSE-ASSETS.md</code>). Our mascot must be original (Part F).</p>
@@ -428,21 +447,21 @@ Avoid: 4-5k LOC single files; Google and OpenAI chat without streaming (<code>Cl
 <tbody>
 <tr>
 <td>Claude Code (CLI, Desktop engine)</td>
-<td><code>--max-turns</code> (print only), SDK <code>max_turns</code></td>
-<td>docs/cli-reference, agent-loop</td>
+<td><code class="nw">--max-turns</code> (print only), SDK <code class="nw">max_turns</code></td>
+<td>docs/<wbr>cli-reference, agent-loop</td>
 <td>none</td>
-<td><code>ResultMessage</code> <code>error_max_turns</code>, no final text</td>
+<td><code class="nw">ResultMessage</code> <code class="nw">error_max_turns</code>, no final text</td>
 </tr>
 <tr>
 <td>Claude Code</td>
-<td><code>--max-budget-usd</code>, SDK <code>max_budget_usd</code></td>
+<td><code class="nw">--max-budget-usd</code>, SDK <code class="nw">max_budget_usd</code></td>
 <td>same</td>
 <td>none</td>
 <td>budget error subtype; v2.1.217+ stops background subagents</td>
 </tr>
 <tr>
 <td>Claude Desktop</td>
-<td>none documented; embedded SDK forwards <code>maxTurns</code>/<code>maxBudgetUsd</code> if set</td>
+<td>none documented; embedded SDK forwards <code class="nw">maxTurns</code>/<code class="nw">maxBudgetUsd</code> if set</td>
 <td>docs/desktop; <code>index.chunk-41sTXhtI.js</code>@880528</td>
 <td>unset</td>
 <td>user Stop button</td>
@@ -450,14 +469,14 @@ Avoid: 4-5k LOC single files; Google and OpenAI chat without streaming (<code>Cl
 <tr>
 <td>Codex</td>
 <td>none; token budget, rollout budget, sub-agent caps</td>
-<td><code>core/src/config/mod.rs:1323,1432,1027,1039</code></td>
+<td><code>core/<wbr>src/<wbr>config/<wbr>mod.rs:1323,1432,1027,1039</code></td>
 <td>model/context bound</td>
 <td>auto-compact, then budget stop</td>
 </tr>
 <tr>
 <td>Coucou Mochi</td>
 <td>25 read / 80 write turns and 20/60 min</td>
-<td><code>brain/src/agents.ts:239-240</code></td>
+<td><code>brain/<wbr>src/<wbr>agents.ts:239-240</code></td>
 <td>as stated</td>
 <td>ask for report again (3 turns)</td>
 </tr>
@@ -466,7 +485,7 @@ Avoid: 4-5k LOC single files; Google and OpenAI chat without streaming (<code>Cl
 <td>180 s wall clock, no turn control</td>
 <td><code>ClaudeService.swift:282</code></td>
 <td>180 s</td>
-<td>"took too long to answer" (<code>CLIFailure.timedOut</code>)</td>
+<td>"took too long to answer" (<code class="nw">CLIFailure.timedOut</code>)</td>
 </tr>
 </tbody>
 </table></div>
@@ -558,12 +577,14 @@ codex-cli/             npm wrapper (`bin/codex.js`, package @openai/codex) that 
 <p>Reverse direction: 17 crates declare <code>codex-core</code> as a dependency, including <code>cli</code>, <code>exec</code>, <code>app-server</code>, <code>app-server-client</code>, <code>app-server-transport</code>, <code>chatgpt</code>, <code>core-api</code> (<code>grep -lE '^codex-core = ' */Cargo.toml</code>). Top importing line of <code>codex-rs/cli/src/main.rs:6-25</code>: <code>codex_app_server_daemon</code>, <code>codex_arg0</code>, <code>codex_cli</code>, <code>codex_exec</code>, <code>codex_execpolicy</code>, <code>codex_responses_api_proxy</code>, <code>codex_rollout_trace</code>. Reading: <code>protocol</code> is the leaf everyone depends on; <code>core</code> fans out to ~40 crates; clients never import <code>core</code> directly when they talk to <code>app-server</code> (JSON-RPC only).</p>
 <p>Entry points (<code>[[bin]]</code> entries verified): <code>codex</code> (<code>cli/src/main.rs</code>), <code>codex-exec</code> (<code>exec/src/main.rs</code>), <code>codex-tui</code> (<code>tui/src/main.rs</code>), <code>codex-app-server</code> (<code>app-server/src/main.rs</code>, 178 L). npm shim <code>codex-cli/package.json</code> bin <code>codex -&gt; bin/codex.js</code>.</p>
 <p>Build and packaging: <code>cargo</code> workspace <code>codex-rs/Cargo.toml</code> plus Bazel (<code>MODULE.bazel</code>, <code>.github/workflows/bazel.yml</code>); <code>justfile</code> recipes (<code>fmt</code>, <code>install</code>, <code>bazel-test</code>, <code>bazel-clippy</code>); release via <code>.github/workflows/rust-release.yml</code>, <code>rust-release-provisioned-macos.yml</code>, <code>rust-release-windows.yml</code>; SDK via <code>sdk.yml</code>, <code>python-sdk-release.yml</code>. [INFERENCE] macOS artifact signing details live in <code>rust-release-provisioned-macos.yml</code>; validate: <code>grep -n 'codesign\|notar' .github/workflows/rust-release-provisioned-macos.yml</code>.</p>
-<p>Mirror in <code>kmp-ai-studio</code> (file by file):
-- <code>core/src/session/turn.rs</code> loop shape (sampling request, tool dispatch, compaction, budget check) -&gt; <code>packages/agent/src/loop.ts</code> (adapt; our loop counts rounds, theirs counts token budget).
-- <code>app-server-protocol/src/protocol/common.rs</code> method catalog (<code>thread/start</code>, <code>turn/start</code>, <code>turn/interrupt</code>, <code>item/*/requestApproval</code>) -&gt; <code>packages/agent/src/protocol.ts</code> (copy the naming; JSON-RPC over stdio keeps the SwiftUI shell decoupled).
-- <code>protocol/src/protocol.rs</code> <code>AskForApproval</code> + <code>SandboxPolicy</code> -&gt; approval/sandbox enums in our config schema (copy).
-- <code>sdk/typescript/src/{exec,thread,events}.ts</code> -&gt; reference for a thin client over a child process (adapt).
-- <code>execpolicy/</code> rules -&gt; avoid for MVP (large); keep a 3-value prefix-rule list.</p>
+<p>Mirror in <code>kmp-ai-studio</code> (file by file):</p>
+<ul>
+<li><code>core/src/session/turn.rs</code> loop shape (sampling request, tool dispatch, compaction, budget check) -&gt; <code>packages/agent/src/loop.ts</code> (adapt; our loop counts rounds, theirs counts token budget).</li>
+<li><code>app-server-protocol/src/protocol/common.rs</code> method catalog (<code>thread/start</code>, <code>turn/start</code>, <code>turn/interrupt</code>, <code>item/*/requestApproval</code>) -&gt; <code>packages/agent/src/protocol.ts</code> (copy the naming; JSON-RPC over stdio keeps the SwiftUI shell decoupled).</li>
+<li><code>protocol/src/protocol.rs</code> <code>AskForApproval</code> + <code>SandboxPolicy</code> -&gt; approval/sandbox enums in our config schema (copy).</li>
+<li><code>sdk/typescript/src/{exec,thread,events}.ts</code> -&gt; reference for a thin client over a child process (adapt).</li>
+<li><code>execpolicy/</code> rules -&gt; avoid for MVP (large); keep a 3-value prefix-rule list.</li>
+</ul>
 <h3 id="102-coucou-louis-cfmcoucou-f374e781-local-labscoucou-src">10.2 Coucou (<code>Louis-CFM/coucou @f374e781</code>, local <code>~/labs/coucou-src</code>)</h3>
 <p>Pruned tree:</p>
 <pre><code>NotchBuddy/                    macOS app (Swift 6, SwiftUI+AppKit); project.yml -&gt; xcodegen -&gt; NotchBuddy.xcodeproj; deployment target macOS 15, xcodeVersion 27.0
@@ -586,13 +607,15 @@ scripts/    70 entries: release.sh (sign, notarize, staple), test-*.sh (hook, ap
 <p><code>brain/src</code> internal imports (<code>grep -hE "^import .* from '\./"</code>): <code>./utils.js</code> 23, <code>./config.js</code> 21, <code>./elements.js</code> 10, <code>./mask.js</code> 9, <code>./rawindex.js</code> 6, <code>./fts.js</code> 4, <code>./digest.js</code> 4. Runtime cross-process edges (each verified in section 3): Claude Code hooks -&gt; <code>nb-hook</code> relay -&gt; unix socket <code>nb.sock</code> -&gt; <code>HookServer.swift</code>; app -&gt; <code>claude</code>/<code>codex</code> child processes (<code>CLIRelay.swift</code>); app -&gt; <code>brain</code> CLI; app &lt;-&gt; <code>cloud</code>/<code>relay</code> Workers (phone link). Largest files (LOC): <code>IslandViewContent.swift</code> 5444, <code>HookServer.swift</code> 4747, <code>SettingsView.swift</code> 2779, <code>IslandWindowController.swift</code> 2268, <code>MochiOutfitDrawing.swift</code> 1987, <code>BotEngine.swift</code> 1945.</p>
 <p>Entry points: macOS app target <code>NotchBuddy</code> (SwiftUI app in <code>Sources/App</code>); <code>brain/src/cli.ts</code> (<code>npm run dev</code> = <code>tsx src/cli.ts</code>); <code>cloud/</code> and <code>relay/</code> via <code>wrangler</code>. Hook relay is a Python script embedded in <code>HookServer.swift</code> (~L4149-4248).</p>
 <p>Build and packaging: <code>NotchBuddy/project.yml</code> -&gt; <code>xcodegen generate</code> -&gt; Release build with <code>ENABLE_HARDENED_RUNTIME: YES</code>, <code>CODE_SIGN_STYLE: Manual</code>, <code>-strict-concurrency=complete</code>; <code>scripts/release.sh</code> finds the "Developer ID Application" identity (L66), runs xcodegen (L93), submits with <code>xcrun notarytool submit "$ZIP" --keychain-profile coucou-notary --wait</code> (L121), staples (L131). CI <code>build.yml</code> runs on <code>macos-latest</code>.</p>
-<p>Mirror in <code>kmp-ai-studio</code>:
-- <code>project.yml</code> + xcodegen (copy: keeps the <code>.xcodeproj</code> out of git and diff-clean).
-- <code>scripts/release.sh</code> sign/notarize/staple sequence (copy, replace identity and profile names).
-- <code>HookServer.swift</code> socket + pending-approval queue pattern (adapt, split into files under 500 L; avoid the 4747 L monolith).
-- <code>CLIRelay.swift</code> argument builder for subscription CLIs (adapt for BYOK-by-CLI, see ToS flag in business track).
-- <code>ClaudeDesktopChatWatcher.swift</code> AX polling (avoid: fragile, needs Accessibility permission).
-- <code>scripts/test-*.sh</code> shell tests with fake sockets (copy the idea for <code>packages/agent</code> integration tests).</p>
+<p>Mirror in <code>kmp-ai-studio</code>:</p>
+<ul>
+<li><code>project.yml</code> + xcodegen (copy: keeps the <code>.xcodeproj</code> out of git and diff-clean).</li>
+<li><code>scripts/release.sh</code> sign/notarize/staple sequence (copy, replace identity and profile names).</li>
+<li><code>HookServer.swift</code> socket + pending-approval queue pattern (adapt, split into files under 500 L; avoid the 4747 L monolith).</li>
+<li><code>CLIRelay.swift</code> argument builder for subscription CLIs (adapt for BYOK-by-CLI, see ToS flag in business track).</li>
+<li><code>ClaudeDesktopChatWatcher.swift</code> AX polling (avoid: fragile, needs Accessibility permission).</li>
+<li><code>scripts/test-*.sh</code> shell tests with fake sockets (copy the idea for <code>packages/agent</code> integration tests).</li>
+</ul>
 <h3 id="103-claude-desktop-1240129-closed-source-static-read-of-installed-asar">10.3 Claude Desktop 1.24012.9 (closed source; static read of installed asar)</h3>
 <p>Pruned tree reconstructed from <code>app.asar</code> (148 JS files; byte totals from <code>js.pkl</code> extraction, per-directory):</p>
 <pre><code>app.asar
@@ -608,11 +631,13 @@ scripts/    70 entries: release.sh (sign, notarize, staple), test-*.sh (hook, ap
 </code></pre>
 <p>Dependency graph: 82 of 87 <code>index.chunk-*.js</code> files <code>require("./index.chunk-BOXWZA6T.js")</code> (computed by byte search over the extracted bundle), i.e. BOXWZA6T is the shared kernel; <code>index.chunk-41sTXhtI.js</code> embeds the Claude Agent SDK (section 1.2). Entry: <code>index.pre.js</code> requires <code>./index.js</code> once. Because the code is minified, file-level import lists with real source names are not recoverable; function names are mangled. [INFERENCE] source layout is TypeScript with Vite code-splitting; validate by checking for sourcemaps (<code>find &lt;extract&gt; -name '*.map'</code>; none were found in the extraction).</p>
 <p>Build and packaging: Anthropic CI is not public. Evidence of shape only: Electron + Vite (<code>.vite/build</code>, <code>.vite/renderer</code>), packaged AppImage in this Linux repackage (<code>/opt/claude-desktop/claude-desktop.AppImage</code>, squashfs). macOS signing path unknown [UNVERIFIED].</p>
-<p>Mirror in <code>kmp-ai-studio</code>:
-- Separate processes per concern: pty-host, mcp-runtime, file-index, transcript-search as workers (copy the isolation idea; in SwiftUI use XPC services or child processes).
-- One renderer bundle per window (main, quick, find-in-page): adapt as separate SwiftUI scenes plus one <code>WKWebView</code> for GenUI.
-- Embedding the Agent SDK instead of writing a loop: adapt (we run the SDK or <code>codex app-server</code> as sidecar, section 4).
-- Avoid: 5 MB single shared chunk; no seam for third-party review.</p></article></div><nav class="ledge pager" aria-label="Tracks"><a href="track-chat-a.html"><small>Previous track</small>W1 chat-a</a><a class="next" href="track-business.html"><small>Next track</small>W3 business</a></nav></main></div><footer class="foot"><span class="sig">Worked out on 2026-12-02. Swap <code>research-brief.md</code> and the same harness studies another topic.</span><a href="../report.html">Final report</a><a href="../mockup.html">Prototype</a><a href="https://github.com/lomartins/agent-studio">Repository</a></footer><script>
+<p>Mirror in <code>kmp-ai-studio</code>:</p>
+<ul>
+<li>Separate processes per concern: pty-host, mcp-runtime, file-index, transcript-search as workers (copy the isolation idea; in SwiftUI use XPC services or child processes).</li>
+<li>One renderer bundle per window (main, quick, find-in-page): adapt as separate SwiftUI scenes plus one <code>WKWebView</code> for GenUI.</li>
+<li>Embedding the Agent SDK instead of writing a loop: adapt (we run the SDK or <code>codex app-server</code> as sidecar, section 4).</li>
+<li>Avoid: 5 MB single shared chunk; no seam for third-party review.</li>
+</ul></article></div><nav class="ledge pager" aria-label="Tracks"><a href="track-chat-a.html"><small>Previous track</small>W1 chat-a</a><a class="next" href="track-business.html"><small>Next track</small>W3 business</a></nav></main></div><footer class="foot"><span class="sig">Worked out on 2026-12-02 and audited the same day. Swap <code>research-brief.md</code> and the same harness studies another topic.</span><a href="../report-v2.html">Report</a><a href="../resumo.html" hreflang="pt-BR"><span lang="pt-BR">Resumo</span></a><a href="../mockup.html">Prototype</a><a href="https://github.com/lomartins/agent-studio">Repository</a></footer><script>
 (()=>{const links=[...document.querySelectorAll('.toc a[href^="#"]')];if(!links.length||!('IntersectionObserver' in window))return;
 const map=new Map(links.map(a=>[decodeURIComponent(a.hash.slice(1)),a]));let cur=null;
 const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){const a=map.get(e.target.id);if(a&&a!==cur){cur&&cur.classList.remove('on');a.classList.add('on');cur=a}}})},{rootMargin:'-80px 0px -70% 0px'});
