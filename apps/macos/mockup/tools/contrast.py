@@ -23,7 +23,9 @@ PANELS = ["side", "chrome"]
 SOFT = ["accent-soft", "ok-soft", "warn-soft", "err-soft"]
 ROWS = ["hover", "sel", "chrome-hi"]
 SYN = ("c-kw", "c-str", "c-num", "c-type", "c-fn", "c-ann")
-FILLS = (("chrome", "side"), ("chrome", "bg"), ("chrome", "surface"), ("side", "bg"), ("side", "surface"))
+# stage V (F17, F21): the window has no separate chrome band any more (chrome = side), so the panel
+# pairs are the fills that really sit side by side, at the F1 floor of 1.2:1 (was 1.3 for the band).
+FILLS = (("side", "bg"), ("side", "surface"))
 ON_SIDE = ("side", "side-hi", "chrome", "chrome-hi")
 PAIRS = (
     # primary text 7:1
@@ -48,12 +50,15 @@ PAIRS = (
     + [("accent-ink", s, 3, "non-text") for s in ("chrome", "chrome-hi")]
     + [(k, s, 3, "non-text") for k in ("ok", "warn", "err") for s in ["surface", "bg"] + PANELS]
     # panel separation: adjacent layout fills, then the panel edge, then inner hairlines
-    + [(a, b, 1.3, "panel") for a, b in FILLS]
+    + [(a, b, 1.2, "panel") for a, b in FILLS]
     # interactive states stay visible on the grounds they appear on
     + [("hover", s, 1.07, "state") for s in ("bg", "surface", "side")]
     + [("side-hi", "side", 1.15, "state"), ("chrome-hi", "chrome", 1.1, "state")]
     + [("div", s, 3, "divider") for s in ["bg", "surface"] + PANELS]
     + [("line", s, 1.2, "hairline") for s in ("bg", "surface", "side")]
+    # stage V (F24): the user bubble
+    + [("ink", "bubble", 7, "primary"), ("ink-2", "bubble", 5, "secondary"), ("ink-3", "bubble", 4.5, "tertiary"),
+       ("focus", "bubble", 3, "non-text"), ("line", "bubble", 1.2, "hairline")]
 )
 
 

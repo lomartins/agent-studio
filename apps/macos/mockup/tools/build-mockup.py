@@ -6,7 +6,7 @@ src/brand/{logo,mascot}.svg (the one logo and the one mascot: favicon and <symbo
 src/i18n/{pt-BR,en,es,zh-CN}.json, src/kc-data.json (written by tools/embed-kotlinconf.py).
 Prints key coverage per language; exits 1 if pt-BR, en or es miss a key that en defines.
 """
-import json, pathlib, re, sys, urllib.parse
+import base64, json, pathlib, re, sys, urllib.parse
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / "src"
@@ -32,6 +32,25 @@ def brand():
     return fav, '<svg class="sr" aria-hidden="true" focusable="false">' + "".join(syms) + "</svg>"
 
 
+FONTS = [  # (family, file, weight range); OFL 1.1, Fontsource latin subsets (see THIRD_PARTY_NOTICES.md)
+    ("Instrument Sans", "instrument-sans", "400 700"),
+    ("Literata", "literata", "200 900"),
+    ("JetBrains Mono", "jetbrains-mono", "100 800"),
+]
+LATIN = ("U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,"
+         "U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD")
+
+
+def fonts():
+    """Self-hosted faces (F14): one @font-face per family, the woff2 inlined as base64 so the file stays single."""
+    out = []
+    for fam, f, w in FONTS:
+        b64 = base64.b64encode((SRC / "fonts" / f"{f}.woff2").read_bytes()).decode()
+        out.append(f'@font-face{{font-family:"{fam}";font-style:normal;font-weight:{w};font-display:swap;'
+                   f'src:url(data:font/woff2;base64,{b64}) format("woff2");unicode-range:{LATIN}}}')
+    return "\n".join(out)
+
+
 def main():
     i18n = {}
     for lang in LANGS:
@@ -55,6 +74,7 @@ def main():
     for key, val in {
         "{{FAVICON}}": urllib.parse.quote(fav, safe=" =:/\"'#,.-"),
         "{{BRAND}}": symbols,
+        "{{FONTS}}": fonts(),
         "{{THEMES}}": (SRC / "themes.css").read_text(),
         "{{STYLES}}": (SRC / "styles.css").read_text(),
         "{{KC}}": inline_json(kc),

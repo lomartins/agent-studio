@@ -14,6 +14,10 @@ The two agent change sets shown in the demo modify some of those files. The chan
 
 `v2/shots/runtime/kotlinconf-android-emulator.png` shows the KotlinConf app, built from that commit, running on an Android emulator.
 
+## Fonts (SIL Open Font License 1.1)
+
+The prototype embeds three typefaces as woff2 (latin subsets from Fontsource 5.3.0, stored in `apps/macos/mockup/src/fonts/` and inlined into `apps/macos/mockup/index.html` and `docs/mockup.html`): Instrument Sans (Copyright 2022 The Instrument Sans Project Authors), Literata (Copyright 2017 The Literata Project Authors) and JetBrains Mono (Copyright 2020 The JetBrains Mono Project Authors). All three are licensed under the SIL Open Font License, Version 1.1 (https://openfontlicense.org), which allows embedding and redistribution with the software; the fonts are not sold on their own.
+
 ## Screenshots of third-party products
 
 `v2/shots/web/` holds 51 screenshots of third-party products taken during the research. `v2/shots/annotated/`, copied to `docs/assets/v2/`, holds the 10 annotated figures of the v2 report, which show products such as Cursor, Xcode, Kiro, Codex and Zed. They illustrate research findings. The products, their interfaces and their trademarks belong to their owners and are not covered by the MIT license.

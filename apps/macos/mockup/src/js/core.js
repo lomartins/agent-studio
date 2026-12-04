@@ -9,7 +9,7 @@ const LANGS = [["pt-BR", "Português", "Brasil"], ["en", "English", "US"], ["es"
 /* ---------- preferences: kmpstudio.prefs.v4, migrated once from v3 ---------- */
 const PREF_KEY = "kmpstudio.prefs.v4", PREF_V3 = "kmpstudio.prefs.v3";
 const THEMES = ["studio-dark", "studio-light", "github-dark", "github-light", "dracula", "nord", "one-dark", "solarized-dark", "tokyo-night", "catppuccin-mocha"];
-const DEF = {model: "Sonnet 5.5", theme: "auto", appearance: "system", frame: "system", material: "translucent", lang: "pt-BR", mascot: true, budgetOn: true, budget: 2, allow: ["./gradlew :app:shared:*"],
+const DEF = {model: "Sonnet 5.5", theme: "auto", appearance: "system", frame: "theme", material: "translucent", lang: "pt-BR", mascot: true, budgetOn: true, budget: 2, allow: ["./gradlew :app:shared:*"],
   reasoning: "hidden", sideW: 280, rightW: 360, sideOff: false, rightOff: false, onePlatform: false, platform: "both", iosMode: "live", roles: {fast: "Haiku 5.5", balanced: "Sonnet 5.5", hard: "Opus 5.5"}, codeInChat: false};
 function loadPrefs() {
   let p = null;
