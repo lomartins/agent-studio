@@ -209,7 +209,7 @@ function composer() {
         <button class="sbtn" data-act="settings" data-sec="budget" data-tip="${esc(t("budgetTip"))}">${icon("coin", "s")}<span class="lbl keep">${t("budgetLbl")}</span><b>${P.budgetOn ? usd(P.budget, 2) : t("off")}</b></button>
         <span class="grow"></span>${send}
       </div></div>
-    <p class="hint"><span><kbd class="kbd">Enter</kbd> ${t("kSend")}</span><span><kbd class="kbd">Shift+Enter</kbd> ${t("kLine")}</span><span><kbd class="kbd">⌘/Ctrl+K</kbd> ${t("kPalette")}</span>${e.block ? `<span class="err-t">${t("sendBlocked")}</span>` : ""}</p>
+    <p class="hint"><span><kbd class="kbd">Enter</kbd> ${t("kSend")}</span><span><kbd class="kbd">Shift+Enter</kbd> ${t("kLine")}</span><span><kbd class="kbd">⌘K</kbd> ${t("kPalette")}</span>${e.block ? `<span class="err-t">${t("sendBlocked")}</span>` : ""}</p>
   </div></div>`;
 }
 function bindComposer() {
@@ -237,7 +237,7 @@ MENUS.perm = () => ({label: t("permLbl"), groups: [{items: PERMS.map(p => ({labe
 MENUS.branch = () => ({label: t("branchLbl"), groups: [
   {head: t("branchLocal"), items: BRANCHES.map(b => ({label: b.n, mono: true, tag: b.demo ? t("demoTag") : "", sub: b.demo ? t(b.k) : t("branchMainSub", {sha: KC.sha}), checked: S.branch === b.n, run: () => { S.branch = b.n; renderAll(); toast(t("branchSet", {v: b.n})); }}))},
   {items: [{label: t("branchNew"), icon: "plus", sub: t("branchNewSub"), run: () => { const th = thread(S.cur), n = "agent/" + (th ? th.id : "new"); if (!BRANCHES.some(b => b.n === n)) BRANCHES.push({n, demo: true, k: "branchNewDemo"}); S.branch = n; renderAll(); toast(t("branchSet", {v: n})); }}]}]});
-function closePops() { closeMenu(false); $$(".pop,.qd").forEach(p => p.remove()); $$('#gchip[aria-expanded="true"]').forEach(b => b.setAttribute("aria-expanded", "false")); }
+function closePops() { closeMenu(false); $$(".pop,.qd").forEach(p => p.remove()); $$('.gchip[aria-expanded="true"]').forEach(b => b.setAttribute("aria-expanded", "false")); }
 
 /* ---------- replies ---------- */
 function kindOf(q) {

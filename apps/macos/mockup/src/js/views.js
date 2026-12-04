@@ -17,12 +17,12 @@ function renderTop() {
   const ib = (attrs, ic, lbl, cls = "", icls = "") => `<button class="ib${cls}" ${attrs} aria-label="${esc(lbl)}" data-tip="${esc(lbl)}">${icon(ic, icls)}</button>`;
   /* HIG round (R04, R05): title = area, subtitle = chat; centre = project, branch, Kotlin; trailing = Run, search, inspector */
   const area = t(S.view === "agent" ? "v_agent" : S.view === "bots" ? "v_bots" : "chats"), sub = !S.page && S.view === "chat" && th ? title(th) : "";
-  $("#top").innerHTML = `<div class="lights" aria-hidden="true"><i></i><i></i><i></i></div>
-    ${ib(`id="sideToggle" data-act="sidetoggle" aria-pressed="${sideOpen()}"`, "insp", t(sideOpen() ? "mi_hideSide" : "mi_showSide") + " (⌃⌘S)", " hide-m", "fx")}
+  $("#top").innerHTML = `<div class="lead"><div class="lights" aria-hidden="true"><i></i><i></i><i></i></div>
+    ${ib(`id="sideToggle" data-act="sidetoggle" aria-pressed="${sideOpen()}"`, "insp", t(sideOpen() ? "mi_hideSide" : "mi_showSide") + " (⌃⌘S)", " hide-m", "fx")}</div>
     <div class="ttl"><span class="ttl-a">${esc(area)}</span>${sub ? `<span class="ttl-s">${esc(sub)}</span>` : ""}</div>
     <div class="tgrp">${menuTrig("project", `${icon("folder", "s")}<b>kotlinconf-app</b>`, {cls: "proj", label: t("projMenu") + ": kotlinconf-app", tip: t("projHelp")})}
     ${menuTrig("branch", `${icon("branch", "s")}<span class="mono">${esc(S.branch)}</span>`, {cls: "brn", label: t("branchLbl") + ": " + S.branch, tip: t("branchLbl")})}
-    <button class="gchip" id="gchip" data-act="gpop" aria-haspopup="dialog" aria-expanded="false" data-tip="${esc("Kotlin " + v.kotlin + " · CMP " + v["compose-multiplatform"] + " · " + t("idxFrom", {sha: KC.sha}))}">${icon("layers", "s")}<span>Kotlin <b>${esc(v.kotlin)}</b><span class="cmp"> · CMP <b>${esc(v["compose-multiplatform"])}</b></span></span><span class="long"> · <b>${KC.index.libraries}</b> ${t("libraries")}</span></button></div>
+    <button class="gchip only-m" id="gchipM" data-act="gpop" aria-haspopup="dialog" aria-expanded="false" data-tip="${esc("Kotlin " + v.kotlin + " · CMP " + v["compose-multiplatform"] + " · " + t("idxFrom", {sha: KC.sha}))}">${icon("layers", "s")}<span>Kotlin <b>${esc(v.kotlin)}</b><span class="cmp"> · CMP <b>${esc(v["compose-multiplatform"])}</b></span></span><span class="long"> · <b>${KC.index.libraries}</b> ${t("libraries")}</span></button></div>
     <div class="end"><span class="demo only-m" data-tip="${esc(t("demoHelp"))}">${t("demoShort")}</span>
       <div class="runsplit"><button class="runb" id="runBtn" data-act="run" ${S.live ? "disabled" : ""} data-tip="${esc(t("runHelp"))} (⌘R)">${icon("play", "s")}<span>${t("run")}</span></button>${menuTrig("target", `<span>${esc(t("tgt_" + tk))}</span>`, {cls: "runt", label: t("tgtH") + ": " + t("tgt_" + tk)})}</div>
       ${ib(`data-ui="palette" aria-keyshortcuts="Meta+K Control+K"`, "search", t("cmdkPh") + " (⌘K)", " cmdk")}
@@ -31,7 +31,7 @@ function renderTop() {
 }
 /* status bar: context meter, rounds, spend, the run lanes while a run is live, the agent's state and the bots */
 function renderStatus() {
-  const th = thread(S.cur), spent = S.threads.reduce((a, x) => a + (threadSpend(x) || 0), 0);
+  const v = KC.index.versions, th = thread(S.cur), spent = S.threads.reduce((a, x) => a + (threadSpend(x) || 0), 0);
   const active = BOTS.filter(b => !b.paused && !["idle", "done"].includes(b.state)).length, mood = S.mood || "idle";
   const lane = p => {
     const L = S.live.turn.liveState && S.live.turn.liveState[p], i = L ? L.i : 0;
@@ -43,7 +43,7 @@ function renderStatus() {
       <span>${icon("coin", "s")}${t("sbCost")} ${src("<b>" + usd(spent) + "</b>", "srcSpent")}</span>
       ${S.live ? `<span class="slanes" role="status" aria-label="${esc(t("sbRun"))}">${S.live.plats.map(lane).join("")}</span>` : ""}<span class="sp"></span>
       <button class="sbot" data-act="view" data-v="bots" data-tip="${esc(t("sbBotsTip"))}">${P.mascot ? mascotSlot("xs", mood) : icon(BOT_ICON[mood], "s")}<span>${t("sbAgent")} <b>${t("bs_" + mood)}</b></span><span class="dim">· ${t(active === 1 ? "sbBots1" : "sbBotsN", {n: active})}</span></button>
-      <span class="demo" id="demoLabel" tabindex="0" data-tip="${esc(t("demoHelp"))}">${t("demoShort")}</span><span>${t("sbSha")} <b class="mono">${KC.sha}</b></span>`;
+      <span class="demo" id="demoLabel" tabindex="0" data-tip="${esc(t("demoHelp"))}">${t("demoShort")}</span><button class="gchip" id="gchip" data-act="gpop" aria-haspopup="dialog" aria-expanded="false" data-tip="${esc("Kotlin " + v.kotlin + " · CMP " + v["compose-multiplatform"] + " · " + t("idxFrom", {sha: KC.sha}))}">${icon("layers", "s")}<span>Kotlin <b>${esc(v.kotlin)}</b><span class="cmp"> · CMP <b>${esc(v["compose-multiplatform"])}</b></span></span><span class="long"> · <b>${KC.index.libraries}</b> ${t("libraries")}</span></button><span>${t("sbSha")} <b class="mono">${KC.sha}</b></span>`;
   });
 }
 /* the 390 layout: one pane at a time, switched from the bottom bar */
@@ -363,7 +363,7 @@ function onKey(e) {
   const inField = /INPUT|TEXTAREA|SELECT/.test(e.target.tagName);
   if ((e.metaKey || e.ctrlKey) && e.key === ",") { e.preventDefault(); openSettings(); return; }
   if (e.key === "Escape") {
-    if ($(".pop,.qd")) { const g = $("#gpop") && $("#gchip"); closePops(); if (g) g.focus(); return; }
+    if ($(".pop,.qd")) { const g = $("#gpop") && $$(".gchip").find(e => e.offsetParent); closePops(); if (g) g.focus(); return; }
     if (S.win) { closeWin(); return; }
     if (S.code.cur) { closeCode(); return; }
     if (S.page) { S.page = null; renderAll(); return; }
