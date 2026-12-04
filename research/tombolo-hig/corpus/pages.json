@@ -1,0 +1,1613 @@
+{
+ "human-interface-guidelines": {
+  "slug": "human-interface-guidelines",
+  "title": "Human Interface Guidelines",
+  "path": "/design/human-interface-guidelines",
+  "changed": "",
+  "chars": 2761,
+  "rules": 0,
+  "macos": false
+ },
+ "dev-adopting-liquid-glass": {
+  "slug": "dev-adopting-liquid-glass",
+  "title": "Adopting Liquid Glass",
+  "path": "/documentation/TechnologyOverviews/adopting-liquid-glass",
+  "changed": "",
+  "chars": 32879,
+  "rules": 41,
+  "macos": false
+ },
+ "dev-liquid-glass": {
+  "slug": "dev-liquid-glass",
+  "title": "Liquid Glass",
+  "path": "/documentation/TechnologyOverviews/liquid-glass",
+  "changed": "",
+  "chars": 5137,
+  "rules": 0,
+  "macos": false
+ },
+ "dev-applying-liquid-glass-to-custom-views": {
+  "slug": "dev-applying-liquid-glass-to-custom-views",
+  "title": "Applying Liquid Glass to custom views",
+  "path": "/documentation/swiftui/applying-liquid-glass-to-custom-views",
+  "changed": "",
+  "chars": 11405,
+  "rules": 0,
+  "macos": false
+ },
+ "dev-landmarks-building-an-app-with-liquid-glass": {
+  "slug": "dev-landmarks-building-an-app-with-liquid-glass",
+  "title": "Landmarks: Building an app with Liquid Glass",
+  "path": "/documentation/swiftui/landmarks-building-an-app-with-liquid-glass",
+  "changed": "",
+  "chars": 8222,
+  "rules": 0,
+  "macos": false
+ },
+ "dev-nsglasseffectview": {
+  "slug": "dev-nsglasseffectview",
+  "title": "NSGlassEffectView",
+  "path": "/documentation/appkit/nsglasseffectview",
+  "changed": "",
+  "chars": 692,
+  "rules": 0,
+  "macos": false
+ },
+ "dev-scrolledgeeffectstyle": {
+  "slug": "dev-scrolledgeeffectstyle",
+  "title": "ScrollEdgeEffectStyle",
+  "path": "/documentation/swiftui/scrolledgeeffectstyle",
+  "changed": "",
+  "chars": 2429,
+  "rules": 0,
+  "macos": false
+ },
+ "accessibility": {
+  "slug": "accessibility",
+  "title": "Accessibility",
+  "path": "/design/human-interface-guidelines/accessibility",
+  "changed": "June 9, 2025",
+  "chars": 26566,
+  "rules": 34,
+  "macos": false
+ },
+ "app-icons": {
+  "slug": "app-icons",
+  "title": "App icons",
+  "path": "/design/human-interface-guidelines/app-icons",
+  "changed": "October 28, 2026",
+  "chars": 20143,
+  "rules": 21,
+  "macos": false
+ },
+ "color": {
+  "slug": "color",
+  "title": "Color",
+  "path": "/design/human-interface-guidelines/color",
+  "changed": "December 16, 2025",
+  "chars": 40197,
+  "rules": 24,
+  "macos": true
+ },
+ "components": {
+  "slug": "components",
+  "title": "Components",
+  "path": "/design/human-interface-guidelines/components",
+  "changed": "",
+  "chars": 1843,
+  "rules": 0,
+  "macos": false
+ },
+ "design-principles": {
+  "slug": "design-principles",
+  "title": "Design principles",
+  "path": "/design/human-interface-guidelines/design-principles",
+  "changed": "June 8, 2026",
+  "chars": 11143,
+  "rules": 25,
+  "macos": false
+ },
+ "designing-for-iphone-duo": {
+  "slug": "designing-for-iphone-duo",
+  "title": "Designing for iPhone Duo",
+  "path": "/design/human-interface-guidelines/designing-for-iphone-duo",
+  "changed": "September 9, 2026",
+  "chars": 25041,
+  "rules": 24,
+  "macos": false
+ },
+ "designing-for-macos": {
+  "slug": "designing-for-macos",
+  "title": "Designing for macOS",
+  "path": "/design/human-interface-guidelines/designing-for-macos",
+  "changed": "October 28, 2026",
+  "chars": 4953,
+  "rules": 5,
+  "macos": true
+ },
+ "foundations": {
+  "slug": "foundations",
+  "title": "Foundations",
+  "path": "/design/human-interface-guidelines/foundations",
+  "changed": "",
+  "chars": 3378,
+  "rules": 0,
+  "macos": false
+ },
+ "gestures": {
+  "slug": "gestures",
+  "title": "Gestures",
+  "path": "/design/human-interface-guidelines/gestures",
+  "changed": "October 28, 2026",
+  "chars": 23501,
+  "rules": 26,
+  "macos": true
+ },
+ "getting-started": {
+  "slug": "getting-started",
+  "title": "Getting started",
+  "path": "/design/human-interface-guidelines/getting-started",
+  "changed": "",
+  "chars": 2170,
+  "rules": 0,
+  "macos": false
+ },
+ "inputs": {
+  "slug": "inputs",
+  "title": "Inputs",
+  "path": "/design/human-interface-guidelines/inputs",
+  "changed": "",
+  "chars": 2753,
+  "rules": 0,
+  "macos": false
+ },
+ "layout": {
+  "slug": "layout",
+  "title": "Layout",
+  "path": "/design/human-interface-guidelines/layout",
+  "changed": "September 9, 2026",
+  "chars": 26551,
+  "rules": 25,
+  "macos": true
+ },
+ "materials": {
+  "slug": "materials",
+  "title": "Materials",
+  "path": "/design/human-interface-guidelines/materials",
+  "changed": "September 9, 2025",
+  "chars": 21746,
+  "rules": 11,
+  "macos": true
+ },
+ "patterns": {
+  "slug": "patterns",
+  "title": "Patterns",
+  "path": "/design/human-interface-guidelines/patterns",
+  "changed": "",
+  "chars": 4980,
+  "rules": 0,
+  "macos": false
+ },
+ "pointing-devices": {
+  "slug": "pointing-devices",
+  "title": "Pointing devices",
+  "path": "/design/human-interface-guidelines/pointing-devices",
+  "changed": "October 28, 2026",
+  "chars": 39439,
+  "rules": 26,
+  "macos": true
+ },
+ "technologies": {
+  "slug": "technologies",
+  "title": "Technologies",
+  "path": "/design/human-interface-guidelines/technologies",
+  "changed": "",
+  "chars": 5517,
+  "rules": 0,
+  "macos": false
+ },
+ "typography": {
+  "slug": "typography",
+  "title": "Typography",
+  "path": "/design/human-interface-guidelines/typography",
+  "changed": "December 16, 2025",
+  "chars": 48530,
+  "rules": 24,
+  "macos": true
+ },
+ "widgets": {
+  "slug": "widgets",
+  "title": "Widgets",
+  "path": "/design/human-interface-guidelines/widgets",
+  "changed": "October 13, 2026",
+  "chars": 52311,
+  "rules": 50,
+  "macos": false
+ },
+ "dark-mode": {
+  "slug": "dark-mode",
+  "title": "Dark Mode",
+  "path": "/design/human-interface-guidelines/dark-mode",
+  "changed": "August 6, 2024",
+  "chars": 11979,
+  "rules": 14,
+  "macos": true
+ },
+ "inclusion": {
+  "slug": "inclusion",
+  "title": "Inclusion",
+  "path": "/design/human-interface-guidelines/inclusion",
+  "changed": "",
+  "chars": 17086,
+  "rules": 8,
+  "macos": false
+ },
+ "keyboards": {
+  "slug": "keyboards",
+  "title": "Keyboards",
+  "path": "/design/human-interface-guidelines/keyboards",
+  "changed": "June 9, 2025",
+  "chars": 20054,
+  "rules": 11,
+  "macos": false
+ },
+ "playing-haptics": {
+  "slug": "playing-haptics",
+  "title": "Playing haptics",
+  "path": "/design/human-interface-guidelines/playing-haptics",
+  "changed": "May 7, 2024",
+  "chars": 15554,
+  "rules": 7,
+  "macos": true
+ },
+ "siri": {
+  "slug": "siri",
+  "title": "Siri",
+  "path": "/design/human-interface-guidelines/siri",
+  "changed": "June 8, 2026",
+  "chars": 14772,
+  "rules": 17,
+  "macos": false
+ },
+ "voiceover": {
+  "slug": "voiceover",
+  "title": "VoiceOver",
+  "path": "/design/human-interface-guidelines/voiceover",
+  "changed": "March 7, 2025",
+  "chars": 8662,
+  "rules": 9,
+  "macos": false
+ },
+ "icons": {
+  "slug": "icons",
+  "title": "Icons",
+  "path": "/design/human-interface-guidelines/icons",
+  "changed": "June 9, 2025",
+  "chars": 24959,
+  "rules": 17,
+  "macos": true
+ },
+ "images": {
+  "slug": "images",
+  "title": "Images",
+  "path": "/design/human-interface-guidelines/images",
+  "changed": "December 16, 2025",
+  "chars": 15471,
+  "rules": 23,
+  "macos": false
+ },
+ "complications": {
+  "slug": "complications",
+  "title": "Complications",
+  "path": "/design/human-interface-guidelines/complications",
+  "changed": "October 24, 2023",
+  "chars": 34581,
+  "rules": 11,
+  "macos": false
+ },
+ "sidebars": {
+  "slug": "sidebars",
+  "title": "Sidebars",
+  "path": "/design/human-interface-guidelines/sidebars",
+  "changed": "June 8, 2026",
+  "chars": 9989,
+  "rules": 13,
+  "macos": true
+ },
+ "content": {
+  "slug": "content",
+  "title": "Content",
+  "path": "/design/human-interface-guidelines/content",
+  "changed": "",
+  "chars": 824,
+  "rules": 0,
+  "macos": false
+ },
+ "layout-and-organization": {
+  "slug": "layout-and-organization",
+  "title": "Layout and organization",
+  "path": "/design/human-interface-guidelines/layout-and-organization",
+  "changed": "",
+  "chars": 1982,
+  "rules": 0,
+  "macos": false
+ },
+ "menus-and-actions": {
+  "slug": "menus-and-actions",
+  "title": "Menus and actions",
+  "path": "/design/human-interface-guidelines/menus-and-actions",
+  "changed": "",
+  "chars": 2388,
+  "rules": 0,
+  "macos": false
+ },
+ "navigation-and-search": {
+  "slug": "navigation-and-search",
+  "title": "Navigation and search",
+  "path": "/design/human-interface-guidelines/navigation-and-search",
+  "changed": "",
+  "chars": 1063,
+  "rules": 0,
+  "macos": false
+ },
+ "presentation": {
+  "slug": "presentation",
+  "title": "Presentation",
+  "path": "/design/human-interface-guidelines/presentation",
+  "changed": "",
+  "chars": 1530,
+  "rules": 0,
+  "macos": false
+ },
+ "selection-and-input": {
+  "slug": "selection-and-input",
+  "title": "Selection and input",
+  "path": "/design/human-interface-guidelines/selection-and-input",
+  "changed": "",
+  "chars": 2177,
+  "rules": 0,
+  "macos": false
+ },
+ "status": {
+  "slug": "status",
+  "title": "Status",
+  "path": "/design/human-interface-guidelines/status",
+  "changed": "",
+  "chars": 902,
+  "rules": 0,
+  "macos": false
+ },
+ "system-experiences": {
+  "slug": "system-experiences",
+  "title": "System experiences",
+  "path": "/design/human-interface-guidelines/system-experiences",
+  "changed": "",
+  "chars": 1968,
+  "rules": 0,
+  "macos": false
+ },
+ "designing-for-games": {
+  "slug": "designing-for-games",
+  "title": "Designing for games",
+  "path": "/design/human-interface-guidelines/designing-for-games",
+  "changed": "June 9, 2025",
+  "chars": 16431,
+  "rules": 22,
+  "macos": false
+ },
+ "designing-for-ios": {
+  "slug": "designing-for-ios",
+  "title": "Designing for iOS",
+  "path": "/design/human-interface-guidelines/designing-for-ios",
+  "changed": "",
+  "chars": 4703,
+  "rules": 5,
+  "macos": false
+ },
+ "split-views": {
+  "slug": "split-views",
+  "title": "Split views",
+  "path": "/design/human-interface-guidelines/split-views",
+  "changed": "June 9, 2025",
+  "chars": 9209,
+  "rules": 14,
+  "macos": true
+ },
+ "toolbars": {
+  "slug": "toolbars",
+  "title": "Toolbars",
+  "path": "/design/human-interface-guidelines/toolbars",
+  "changed": "December 16, 2025",
+  "chars": 24150,
+  "rules": 33,
+  "macos": true
+ },
+ "dock-menus": {
+  "slug": "dock-menus",
+  "title": "Dock menus",
+  "path": "/design/human-interface-guidelines/dock-menus",
+  "changed": "",
+  "chars": 2446,
+  "rules": 2,
+  "macos": false
+ },
+ "file-management": {
+  "slug": "file-management",
+  "title": "File management",
+  "path": "/design/human-interface-guidelines/file-management",
+  "changed": "June 10, 2024",
+  "chars": 12345,
+  "rules": 18,
+  "macos": true
+ },
+ "game-controls": {
+  "slug": "game-controls",
+  "title": "Game controls",
+  "path": "/design/human-interface-guidelines/game-controls",
+  "changed": "June 9, 2025",
+  "chars": 14959,
+  "rules": 20,
+  "macos": false
+ },
+ "going-full-screen": {
+  "slug": "going-full-screen",
+  "title": "Going full screen",
+  "path": "/design/human-interface-guidelines/going-full-screen",
+  "changed": "June 9, 2025",
+  "chars": 7976,
+  "rules": 11,
+  "macos": true
+ },
+ "the-menu-bar": {
+  "slug": "the-menu-bar",
+  "title": "The menu bar",
+  "path": "/design/human-interface-guidelines/the-menu-bar",
+  "changed": "June 9, 2025",
+  "chars": 29850,
+  "rules": 26,
+  "macos": true
+ },
+ "branding": {
+  "slug": "branding",
+  "title": "Branding",
+  "path": "/design/human-interface-guidelines/branding",
+  "changed": "September 9, 2026",
+  "chars": 5884,
+  "rules": 9,
+  "macos": false
+ },
+ "immersive-experiences": {
+  "slug": "immersive-experiences",
+  "title": "Immersive experiences",
+  "path": "/design/human-interface-guidelines/immersive-experiences",
+  "changed": "June 9, 2025",
+  "chars": 19889,
+  "rules": 28,
+  "macos": false
+ },
+ "motion": {
+  "slug": "motion",
+  "title": "Motion",
+  "path": "/design/human-interface-guidelines/motion",
+  "changed": "September 9, 2025",
+  "chars": 9580,
+  "rules": 15,
+  "macos": false
+ },
+ "privacy": {
+  "slug": "privacy",
+  "title": "Privacy",
+  "path": "/design/human-interface-guidelines/privacy",
+  "changed": "June 21, 2023",
+  "chars": 24475,
+  "rules": 19,
+  "macos": true
+ },
+ "right-to-left": {
+  "slug": "right-to-left",
+  "title": "Right to left",
+  "path": "/design/human-interface-guidelines/right-to-left",
+  "changed": "",
+  "chars": 26140,
+  "rules": 17,
+  "macos": false
+ },
+ "sf-symbols": {
+  "slug": "sf-symbols",
+  "title": "SF Symbols",
+  "path": "/design/human-interface-guidelines/sf-symbols",
+  "changed": "July 28, 2025",
+  "chars": 32569,
+  "rules": 29,
+  "macos": false
+ },
+ "spatial-layout": {
+  "slug": "spatial-layout",
+  "title": "Spatial layout",
+  "path": "/design/human-interface-guidelines/spatial-layout",
+  "changed": "March 29, 2024",
+  "chars": 13042,
+  "rules": 13,
+  "macos": false
+ },
+ "writing": {
+  "slug": "writing",
+  "title": "Writing",
+  "path": "/design/human-interface-guidelines/writing",
+  "changed": "December 16, 2025",
+  "chars": 11576,
+  "rules": 16,
+  "macos": false
+ },
+ "apple-pencil-and-scribble": {
+  "slug": "apple-pencil-and-scribble",
+  "title": "Apple Pencil and Scribble",
+  "path": "/design/human-interface-guidelines/apple-pencil-and-scribble",
+  "changed": "May 7, 2024",
+  "chars": 18614,
+  "rules": 26,
+  "macos": false
+ },
+ "eyes": {
+  "slug": "eyes",
+  "title": "Eyes",
+  "path": "/design/human-interface-guidelines/eyes",
+  "changed": "June 10, 2024",
+  "chars": 12030,
+  "rules": 17,
+  "macos": false
+ },
+ "feedback": {
+  "slug": "feedback",
+  "title": "Feedback",
+  "path": "/design/human-interface-guidelines/feedback",
+  "changed": "",
+  "chars": 4852,
+  "rules": 7,
+  "macos": false
+ },
+ "notifications": {
+  "slug": "notifications",
+  "title": "Notifications",
+  "path": "/design/human-interface-guidelines/notifications",
+  "changed": "October 24, 2023",
+  "chars": 16756,
+  "rules": 27,
+  "macos": false
+ },
+ "remotes": {
+  "slug": "remotes",
+  "title": "Remotes",
+  "path": "/design/human-interface-guidelines/remotes",
+  "changed": "",
+  "chars": 6987,
+  "rules": 12,
+  "macos": false
+ },
+ "designing-for-ipados": {
+  "slug": "designing-for-ipados",
+  "title": "Designing for iPadOS",
+  "path": "/design/human-interface-guidelines/designing-for-ipados",
+  "changed": "",
+  "chars": 4272,
+  "rules": 5,
+  "macos": false
+ },
+ "designing-for-tvos": {
+  "slug": "designing-for-tvos",
+  "title": "Designing for tvOS",
+  "path": "/design/human-interface-guidelines/designing-for-tvos",
+  "changed": "September 14, 2022",
+  "chars": 3668,
+  "rules": 5,
+  "macos": false
+ },
+ "designing-for-visionos": {
+  "slug": "designing-for-visionos",
+  "title": "Designing for visionOS",
+  "path": "/design/human-interface-guidelines/designing-for-visionos",
+  "changed": "February 2, 2024",
+  "chars": 8721,
+  "rules": 12,
+  "macos": false
+ },
+ "designing-for-watchos": {
+  "slug": "designing-for-watchos",
+  "title": "Designing for watchOS",
+  "path": "/design/human-interface-guidelines/designing-for-watchos",
+  "changed": "June 5, 2023",
+  "chars": 5473,
+  "rules": 5,
+  "macos": false
+ },
+ "action-button": {
+  "slug": "action-button",
+  "title": "Action button",
+  "path": "/design/human-interface-guidelines/action-button",
+  "changed": "September 12, 2023",
+  "chars": 5616,
+  "rules": 7,
+  "macos": false
+ },
+ "camera-control": {
+  "slug": "camera-control",
+  "title": "Camera Control",
+  "path": "/design/human-interface-guidelines/camera-control",
+  "changed": "September 9, 2024",
+  "chars": 8406,
+  "rules": 9,
+  "macos": false
+ },
+ "digital-crown": {
+  "slug": "digital-crown",
+  "title": "Digital Crown",
+  "path": "/design/human-interface-guidelines/digital-crown",
+  "changed": "December 5, 2023",
+  "chars": 5947,
+  "rules": 5,
+  "macos": false
+ },
+ "focus-and-selection": {
+  "slug": "focus-and-selection",
+  "title": "Focus and selection",
+  "path": "/design/human-interface-guidelines/focus-and-selection",
+  "changed": "October 24, 2023",
+  "chars": 14478,
+  "rules": 11,
+  "macos": false
+ },
+ "gyro-and-accelerometer": {
+  "slug": "gyro-and-accelerometer",
+  "title": "Gyroscope and accelerometer",
+  "path": "/design/human-interface-guidelines/gyro-and-accelerometer",
+  "changed": "",
+  "chars": 2231,
+  "rules": 2,
+  "macos": false
+ },
+ "nearby-interactions": {
+  "slug": "nearby-interactions",
+  "title": "Nearby interactions",
+  "path": "/design/human-interface-guidelines/nearby-interactions",
+  "changed": "June 21, 2023",
+  "chars": 6614,
+  "rules": 9,
+  "macos": false
+ },
+ "multitasking": {
+  "slug": "multitasking",
+  "title": "Multitasking",
+  "path": "/design/human-interface-guidelines/multitasking",
+  "changed": "June 9, 2025",
+  "chars": 10186,
+  "rules": 7,
+  "macos": true
+ },
+ "ornaments": {
+  "slug": "ornaments",
+  "title": "Ornaments",
+  "path": "/design/human-interface-guidelines/ornaments",
+  "changed": "February 2, 2024",
+  "chars": 4392,
+  "rules": 6,
+  "macos": false
+ },
+ "scroll-views": {
+  "slug": "scroll-views",
+  "title": "Scroll views",
+  "path": "/design/human-interface-guidelines/scroll-views",
+  "changed": "June 8, 2026",
+  "chars": 14682,
+  "rules": 20,
+  "macos": true
+ },
+ "tab-bars": {
+  "slug": "tab-bars",
+  "title": "Tab bars",
+  "path": "/design/human-interface-guidelines/tab-bars",
+  "changed": "June 8, 2026",
+  "chars": 14196,
+  "rules": 15,
+  "macos": false
+ },
+ "windows": {
+  "slug": "windows",
+  "title": "Windows",
+  "path": "/design/human-interface-guidelines/windows",
+  "changed": "June 9, 2025",
+  "chars": 20357,
+  "rules": 26,
+  "macos": true
+ },
+ "sliders": {
+  "slug": "sliders",
+  "title": "Sliders",
+  "path": "/design/human-interface-guidelines/sliders",
+  "changed": "June 21, 2023",
+  "chars": 7766,
+  "rules": 11,
+  "macos": true
+ },
+ "toggles": {
+  "slug": "toggles",
+  "title": "Toggles",
+  "path": "/design/human-interface-guidelines/toggles",
+  "changed": "March 29, 2024",
+  "chars": 12091,
+  "rules": 19,
+  "macos": true
+ },
+ "charting-data": {
+  "slug": "charting-data",
+  "title": "Charting data",
+  "path": "/design/human-interface-guidelines/charting-data",
+  "changed": "September 23, 2022",
+  "chars": 8569,
+  "rules": 10,
+  "macos": false
+ },
+ "collaboration-and-sharing": {
+  "slug": "collaboration-and-sharing",
+  "title": "Collaboration and sharing",
+  "path": "/design/human-interface-guidelines/collaboration-and-sharing",
+  "changed": "December 5, 2023",
+  "chars": 9013,
+  "rules": 8,
+  "macos": false
+ },
+ "drag-and-drop": {
+  "slug": "drag-and-drop",
+  "title": "Drag and drop",
+  "path": "/design/human-interface-guidelines/drag-and-drop",
+  "changed": "October 24, 2023",
+  "chars": 15763,
+  "rules": 27,
+  "macos": true
+ },
+ "entering-data": {
+  "slug": "entering-data",
+  "title": "Entering data",
+  "path": "/design/human-interface-guidelines/entering-data",
+  "changed": "June 21, 2023",
+  "chars": 5386,
+  "rules": 9,
+  "macos": true
+ },
+ "launching": {
+  "slug": "launching",
+  "title": "Launching",
+  "path": "/design/human-interface-guidelines/launching",
+  "changed": "June 10, 2024",
+  "chars": 6246,
+  "rules": 11,
+  "macos": false
+ },
+ "live-viewing-apps": {
+  "slug": "live-viewing-apps",
+  "title": "Live-viewing apps",
+  "path": "/design/human-interface-guidelines/live-viewing-apps",
+  "changed": "",
+  "chars": 7023,
+  "rules": 17,
+  "macos": false
+ },
+ "loading": {
+  "slug": "loading",
+  "title": "Loading",
+  "path": "/design/human-interface-guidelines/loading",
+  "changed": "June 9, 2025",
+  "chars": 4323,
+  "rules": 7,
+  "macos": false
+ },
+ "managing-accounts": {
+  "slug": "managing-accounts",
+  "title": "Managing accounts",
+  "path": "/design/human-interface-guidelines/managing-accounts",
+  "changed": "",
+  "chars": 9994,
+  "rules": 17,
+  "macos": false
+ },
+ "managing-notifications": {
+  "slug": "managing-notifications",
+  "title": "Managing notifications",
+  "path": "/design/human-interface-guidelines/managing-notifications",
+  "changed": "",
+  "chars": 7917,
+  "rules": 5,
+  "macos": false
+ },
+ "modality": {
+  "slug": "modality",
+  "title": "Modality",
+  "path": "/design/human-interface-guidelines/modality",
+  "changed": "December 5, 2023",
+  "chars": 6610,
+  "rules": 8,
+  "macos": false
+ },
+ "offering-help": {
+  "slug": "offering-help",
+  "title": "Offering help",
+  "path": "/design/human-interface-guidelines/offering-help",
+  "changed": "December 5, 2023",
+  "chars": 10075,
+  "rules": 16,
+  "macos": true
+ },
+ "onboarding": {
+  "slug": "onboarding",
+  "title": "Onboarding",
+  "path": "/design/human-interface-guidelines/onboarding",
+  "changed": "June 10, 2024",
+  "chars": 5960,
+  "rules": 11,
+  "macos": false
+ },
+ "playing-audio": {
+  "slug": "playing-audio",
+  "title": "Playing audio",
+  "path": "/design/human-interface-guidelines/playing-audio",
+  "changed": "June 21, 2023",
+  "chars": 14713,
+  "rules": 22,
+  "macos": true
+ },
+ "playing-video": {
+  "slug": "playing-video",
+  "title": "Playing video",
+  "path": "/design/human-interface-guidelines/playing-video",
+  "changed": "September 12, 2023",
+  "chars": 18799,
+  "rules": 29,
+  "macos": false
+ },
+ "printing": {
+  "slug": "printing",
+  "title": "Printing",
+  "path": "/design/human-interface-guidelines/printing",
+  "changed": "",
+  "chars": 4003,
+  "rules": 9,
+  "macos": true
+ },
+ "ratings-and-reviews": {
+  "slug": "ratings-and-reviews",
+  "title": "Ratings and reviews",
+  "path": "/design/human-interface-guidelines/ratings-and-reviews",
+  "changed": "September 12, 2023",
+  "chars": 4030,
+  "rules": 5,
+  "macos": false
+ },
+ "searching": {
+  "slug": "searching",
+  "title": "Searching",
+  "path": "/design/human-interface-guidelines/searching",
+  "changed": "June 8, 2026",
+  "chars": 5971,
+  "rules": 10,
+  "macos": false
+ },
+ "settings": {
+  "slug": "settings",
+  "title": "Settings",
+  "path": "/design/human-interface-guidelines/settings",
+  "changed": "June 10, 2024",
+  "chars": 7542,
+  "rules": 13,
+  "macos": true
+ },
+ "undo-and-redo": {
+  "slug": "undo-and-redo",
+  "title": "Undo and redo",
+  "path": "/design/human-interface-guidelines/undo-and-redo",
+  "changed": "",
+  "chars": 4947,
+  "rules": 8,
+  "macos": true
+ },
+ "workouts": {
+  "slug": "workouts",
+  "title": "Workouts",
+  "path": "/design/human-interface-guidelines/workouts",
+  "changed": "",
+  "chars": 6403,
+  "rules": 9,
+  "macos": false
+ },
+ "context-menus": {
+  "slug": "context-menus",
+  "title": "Context menus",
+  "path": "/design/human-interface-guidelines/context-menus",
+  "changed": "December 5, 2023",
+  "chars": 9796,
+  "rules": 18,
+  "macos": true
+ },
+ "airplay": {
+  "slug": "airplay",
+  "title": "AirPlay",
+  "path": "/design/human-interface-guidelines/airplay",
+  "changed": "May 2, 2023",
+  "chars": 9815,
+  "rules": 18,
+  "macos": false
+ },
+ "always-on": {
+  "slug": "always-on",
+  "title": "Always On",
+  "path": "/design/human-interface-guidelines/always-on",
+  "changed": "September 12, 2023",
+  "chars": 4737,
+  "rules": 5,
+  "macos": false
+ },
+ "app-clips": {
+  "slug": "app-clips",
+  "title": "App Clips",
+  "path": "/design/human-interface-guidelines/app-clips",
+  "changed": "June 9, 2025",
+  "chars": 37327,
+  "rules": 48,
+  "macos": false
+ },
+ "apple-in-app-purchase": {
+  "slug": "apple-in-app-purchase",
+  "title": "Apple In-App Purchase",
+  "path": "/design/human-interface-guidelines/apple-in-app-purchase",
+  "changed": "September 17, 2026",
+  "chars": 30921,
+  "rules": 39,
+  "macos": false
+ },
+ "apple-pay": {
+  "slug": "apple-pay",
+  "title": "Apple Pay",
+  "path": "/design/human-interface-guidelines/apple-pay",
+  "changed": "June 8, 2026",
+  "chars": 42396,
+  "rules": 55,
+  "macos": false
+ },
+ "augmented-reality": {
+  "slug": "augmented-reality",
+  "title": "Augmented reality",
+  "path": "/design/human-interface-guidelines/augmented-reality",
+  "changed": "",
+  "chars": 30625,
+  "rules": 50,
+  "macos": false
+ },
+ "carekit": {
+  "slug": "carekit",
+  "title": "CareKit",
+  "path": "/design/human-interface-guidelines/carekit",
+  "changed": "May 2, 2023",
+  "chars": 22735,
+  "rules": 24,
+  "macos": false
+ },
+ "carplay": {
+  "slug": "carplay",
+  "title": "CarPlay",
+  "path": "/design/human-interface-guidelines/carplay",
+  "changed": "May 2, 2023",
+  "chars": 9123,
+  "rules": 20,
+  "macos": false
+ },
+ "game-center": {
+  "slug": "game-center",
+  "title": "Game Center",
+  "path": "/design/human-interface-guidelines/game-center",
+  "changed": "June 9, 2025",
+  "chars": 23658,
+  "rules": 23,
+  "macos": false
+ },
+ "generative-ai": {
+  "slug": "generative-ai",
+  "title": "Generative AI",
+  "path": "/design/human-interface-guidelines/generative-ai",
+  "changed": "June 8, 2026",
+  "chars": 19037,
+  "rules": 25,
+  "macos": false
+ },
+ "healthkit": {
+  "slug": "healthkit",
+  "title": "HealthKit",
+  "path": "/design/human-interface-guidelines/healthkit",
+  "changed": "",
+  "chars": 11743,
+  "rules": 24,
+  "macos": false
+ },
+ "homekit": {
+  "slug": "homekit",
+  "title": "HomeKit",
+  "path": "/design/human-interface-guidelines/homekit",
+  "changed": "May 2, 2023",
+  "chars": 29102,
+  "rules": 35,
+  "macos": false
+ },
+ "icloud": {
+  "slug": "icloud",
+  "title": "iCloud",
+  "path": "/design/human-interface-guidelines/icloud",
+  "changed": "June 9, 2025",
+  "chars": 5017,
+  "rules": 10,
+  "macos": false
+ },
+ "id-verifier": {
+  "slug": "id-verifier",
+  "title": "ID Verifier",
+  "path": "/design/human-interface-guidelines/id-verifier",
+  "changed": "September 12, 2023",
+  "chars": 5723,
+  "rules": 6,
+  "macos": false
+ },
+ "imessage-apps-and-stickers": {
+  "slug": "imessage-apps-and-stickers",
+  "title": "iMessage apps and stickers",
+  "path": "/design/human-interface-guidelines/imessage-apps-and-stickers",
+  "changed": "May 2, 2023",
+  "chars": 6391,
+  "rules": 6,
+  "macos": false
+ },
+ "live-photos": {
+  "slug": "live-photos",
+  "title": "Live Photos",
+  "path": "/design/human-interface-guidelines/live-photos",
+  "changed": "",
+  "chars": 3624,
+  "rules": 7,
+  "macos": false
+ },
+ "mac-catalyst": {
+  "slug": "mac-catalyst",
+  "title": "Mac Catalyst",
+  "path": "/design/human-interface-guidelines/mac-catalyst",
+  "changed": "May 2, 2023",
+  "chars": 14452,
+  "rules": 14,
+  "macos": false
+ },
+ "machine-learning": {
+  "slug": "machine-learning",
+  "title": "Machine learning",
+  "path": "/design/human-interface-guidelines/machine-learning",
+  "changed": "June 8, 2026",
+  "chars": 42023,
+  "rules": 59,
+  "macos": false
+ },
+ "maps": {
+  "slug": "maps",
+  "title": "Maps",
+  "path": "/design/human-interface-guidelines/maps",
+  "changed": "December 18, 2024",
+  "chars": 21999,
+  "rules": 24,
+  "macos": false
+ },
+ "nfc": {
+  "slug": "nfc",
+  "title": "NFC",
+  "path": "/design/human-interface-guidelines/nfc",
+  "changed": "",
+  "chars": 3836,
+  "rules": 4,
+  "macos": false
+ },
+ "photo-editing": {
+  "slug": "photo-editing",
+  "title": "Photo editing",
+  "path": "/design/human-interface-guidelines/photo-editing",
+  "changed": "",
+  "chars": 2393,
+  "rules": 4,
+  "macos": false
+ },
+ "researchkit": {
+  "slug": "researchkit",
+  "title": "ResearchKit",
+  "path": "/design/human-interface-guidelines/researchkit",
+  "changed": "September 12, 2023",
+  "chars": 11758,
+  "rules": 12,
+  "macos": false
+ },
+ "shareplay": {
+  "slug": "shareplay",
+  "title": "SharePlay",
+  "path": "/design/human-interface-guidelines/shareplay",
+  "changed": "September 9, 2026",
+  "chars": 18609,
+  "rules": 25,
+  "macos": false
+ },
+ "shazamkit": {
+  "slug": "shazamkit",
+  "title": "ShazamKit",
+  "path": "/design/human-interface-guidelines/shazamkit",
+  "changed": "",
+  "chars": 2665,
+  "rules": 2,
+  "macos": false
+ },
+ "sign-in-with-apple": {
+  "slug": "sign-in-with-apple",
+  "title": "Sign in with Apple",
+  "path": "/design/human-interface-guidelines/sign-in-with-apple",
+  "changed": "September 14, 2022",
+  "chars": 26075,
+  "rules": 26,
+  "macos": false
+ },
+ "tap-to-pay-on-iphone": {
+  "slug": "tap-to-pay-on-iphone",
+  "title": "Tap to Pay on iPhone",
+  "path": "/design/human-interface-guidelines/tap-to-pay-on-iphone",
+  "changed": "January 17, 2024",
+  "chars": 20316,
+  "rules": 21,
+  "macos": false
+ },
+ "wallet": {
+  "slug": "wallet",
+  "title": "Wallet",
+  "path": "/design/human-interface-guidelines/wallet",
+  "changed": "June 8, 2026",
+  "chars": 50546,
+  "rules": 44,
+  "macos": false
+ },
+ "live-activities": {
+  "slug": "live-activities",
+  "title": "Live Activities",
+  "path": "/design/human-interface-guidelines/live-activities",
+  "changed": "October 13, 2026",
+  "chars": 37689,
+  "rules": 52,
+  "macos": true
+ },
+ "virtual-keyboards": {
+  "slug": "virtual-keyboards",
+  "title": "Virtual keyboards",
+  "path": "/design/human-interface-guidelines/virtual-keyboards",
+  "changed": "June 9, 2025",
+  "chars": 15446,
+  "rules": 9,
+  "macos": false
+ },
+ "app-shortcuts": {
+  "slug": "app-shortcuts",
+  "title": "App Shortcuts",
+  "path": "/design/human-interface-guidelines/app-shortcuts",
+  "changed": "June 8, 2026",
+  "chars": 10992,
+  "rules": 11,
+  "macos": true
+ },
+ "snippets": {
+  "slug": "snippets",
+  "title": "Snippets",
+  "path": "/design/human-interface-guidelines/snippets",
+  "changed": "June 8, 2026",
+  "chars": 6613,
+  "rules": 7,
+  "macos": false
+ },
+ "charts": {
+  "slug": "charts",
+  "title": "Charts",
+  "path": "/design/human-interface-guidelines/charts",
+  "changed": "September 23, 2022",
+  "chars": 23626,
+  "rules": 27,
+  "macos": false
+ },
+ "buttons": {
+  "slug": "buttons",
+  "title": "Buttons",
+  "path": "/design/human-interface-guidelines/buttons",
+  "changed": "December 16, 2025",
+  "chars": 23617,
+  "rules": 43,
+  "macos": true
+ },
+ "menus": {
+  "slug": "menus",
+  "title": "Menus",
+  "path": "/design/human-interface-guidelines/menus",
+  "changed": "June 8, 2026",
+  "chars": 17925,
+  "rules": 29,
+  "macos": false
+ },
+ "top-shelf": {
+  "slug": "top-shelf",
+  "title": "Top Shelf",
+  "path": "/design/human-interface-guidelines/top-shelf",
+  "changed": "",
+  "chars": 10923,
+  "rules": 13,
+  "macos": false
+ },
+ "watch-faces": {
+  "slug": "watch-faces",
+  "title": "Watch faces",
+  "path": "/design/human-interface-guidelines/watch-faces",
+  "changed": "",
+  "chars": 4080,
+  "rules": 4,
+  "macos": false
+ },
+ "disclosure-controls": {
+  "slug": "disclosure-controls",
+  "title": "Disclosure controls",
+  "path": "/design/human-interface-guidelines/disclosure-controls",
+  "changed": "",
+  "chars": 5335,
+  "rules": 4,
+  "macos": false
+ },
+ "image-views": {
+  "slug": "image-views",
+  "title": "Image views",
+  "path": "/design/human-interface-guidelines/image-views",
+  "changed": "June 21, 2023",
+  "chars": 5300,
+  "rules": 7,
+  "macos": true
+ },
+ "text-views": {
+  "slug": "text-views",
+  "title": "Text views",
+  "path": "/design/human-interface-guidelines/text-views",
+  "changed": "June 5, 2023",
+  "chars": 3441,
+  "rules": 4,
+  "macos": false
+ },
+ "web-views": {
+  "slug": "web-views",
+  "title": "Web views",
+  "path": "/design/human-interface-guidelines/web-views",
+  "changed": "",
+  "chars": 1591,
+  "rules": 2,
+  "macos": false
+ },
+ "boxes": {
+  "slug": "boxes",
+  "title": "Boxes",
+  "path": "/design/human-interface-guidelines/boxes",
+  "changed": "",
+  "chars": 2309,
+  "rules": 4,
+  "macos": true
+ },
+ "collections": {
+  "slug": "collections",
+  "title": "Collections",
+  "path": "/design/human-interface-guidelines/collections",
+  "changed": "",
+  "chars": 2706,
+  "rules": 6,
+  "macos": false
+ },
+ "column-views": {
+  "slug": "column-views",
+  "title": "Column views",
+  "path": "/design/human-interface-guidelines/column-views",
+  "changed": "",
+  "chars": 2695,
+  "rules": 3,
+  "macos": false
+ },
+ "labels": {
+  "slug": "labels",
+  "title": "Labels",
+  "path": "/design/human-interface-guidelines/labels",
+  "changed": "June 5, 2023",
+  "chars": 6264,
+  "rules": 4,
+  "macos": true
+ },
+ "lists-and-tables": {
+  "slug": "lists-and-tables",
+  "title": "Lists and tables",
+  "path": "/design/human-interface-guidelines/lists-and-tables",
+  "changed": "June 21, 2023",
+  "chars": 9375,
+  "rules": 17,
+  "macos": true
+ },
+ "lockups": {
+  "slug": "lockups",
+  "title": "Lockups",
+  "path": "/design/human-interface-guidelines/lockups",
+  "changed": "",
+  "chars": 5093,
+  "rules": 3,
+  "macos": false
+ },
+ "outline-views": {
+  "slug": "outline-views",
+  "title": "Outline views",
+  "path": "/design/human-interface-guidelines/outline-views",
+  "changed": "",
+  "chars": 5319,
+  "rules": 11,
+  "macos": false
+ },
+ "tab-views": {
+  "slug": "tab-views",
+  "title": "Tab views",
+  "path": "/design/human-interface-guidelines/tab-views",
+  "changed": "June 5, 2023",
+  "chars": 4324,
+  "rules": 6,
+  "macos": false
+ },
+ "activity-views": {
+  "slug": "activity-views",
+  "title": "Activity views",
+  "path": "/design/human-interface-guidelines/activity-views",
+  "changed": "",
+  "chars": 8224,
+  "rules": 10,
+  "macos": false
+ },
+ "edit-menus": {
+  "slug": "edit-menus",
+  "title": "Edit menus",
+  "path": "/design/human-interface-guidelines/edit-menus",
+  "changed": "June 21, 2023",
+  "chars": 7048,
+  "rules": 11,
+  "macos": true
+ },
+ "home-screen-quick-actions": {
+  "slug": "home-screen-quick-actions",
+  "title": "Home Screen quick actions",
+  "path": "/design/human-interface-guidelines/home-screen-quick-actions",
+  "changed": "",
+  "chars": 3857,
+  "rules": 5,
+  "macos": false
+ },
+ "pop-up-buttons": {
+  "slug": "pop-up-buttons",
+  "title": "Pop-up buttons",
+  "path": "/design/human-interface-guidelines/pop-up-buttons",
+  "changed": "October 24, 2023",
+  "chars": 4082,
+  "rules": 6,
+  "macos": false
+ },
+ "pull-down-buttons": {
+  "slug": "pull-down-buttons",
+  "title": "Pull-down buttons",
+  "path": "/design/human-interface-guidelines/pull-down-buttons",
+  "changed": "September 14, 2022",
+  "chars": 5722,
+  "rules": 7,
+  "macos": false
+ },
+ "path-controls": {
+  "slug": "path-controls",
+  "title": "Path controls",
+  "path": "/design/human-interface-guidelines/path-controls",
+  "changed": "",
+  "chars": 2536,
+  "rules": 1,
+  "macos": false
+ },
+ "search-fields": {
+  "slug": "search-fields",
+  "title": "Search fields",
+  "path": "/design/human-interface-guidelines/search-fields",
+  "changed": "June 8, 2026",
+  "chars": 16751,
+  "rules": 23,
+  "macos": false
+ },
+ "token-fields": {
+  "slug": "token-fields",
+  "title": "Token fields",
+  "path": "/design/human-interface-guidelines/token-fields",
+  "changed": "",
+  "chars": 3206,
+  "rules": 3,
+  "macos": false
+ },
+ "action-sheets": {
+  "slug": "action-sheets",
+  "title": "Action sheets",
+  "path": "/design/human-interface-guidelines/action-sheets",
+  "changed": "",
+  "chars": 5830,
+  "rules": 9,
+  "macos": false
+ },
+ "alerts": {
+  "slug": "alerts",
+  "title": "Alerts",
+  "path": "/design/human-interface-guidelines/alerts",
+  "changed": "February 2, 2024",
+  "chars": 12378,
+  "rules": 18,
+  "macos": true
+ },
+ "page-controls": {
+  "slug": "page-controls",
+  "title": "Page controls",
+  "path": "/design/human-interface-guidelines/page-controls",
+  "changed": "June 21, 2023",
+  "chars": 10483,
+  "rules": 12,
+  "macos": false
+ },
+ "panels": {
+  "slug": "panels",
+  "title": "Panels",
+  "path": "/design/human-interface-guidelines/panels",
+  "changed": "",
+  "chars": 6625,
+  "rules": 12,
+  "macos": false
+ },
+ "popovers": {
+  "slug": "popovers",
+  "title": "Popovers",
+  "path": "/design/human-interface-guidelines/popovers",
+  "changed": "",
+  "chars": 5879,
+  "rules": 15,
+  "macos": true
+ },
+ "sheets": {
+  "slug": "sheets",
+  "title": "Sheets",
+  "path": "/design/human-interface-guidelines/sheets",
+  "changed": "March 24, 2026",
+  "chars": 17023,
+  "rules": 16,
+  "macos": true
+ },
+ "color-wells": {
+  "slug": "color-wells",
+  "title": "Color wells",
+  "path": "/design/human-interface-guidelines/color-wells",
+  "changed": "",
+  "chars": 2078,
+  "rules": 1,
+  "macos": true
+ },
+ "combo-boxes": {
+  "slug": "combo-boxes",
+  "title": "Combo boxes",
+  "path": "/design/human-interface-guidelines/combo-boxes",
+  "changed": "",
+  "chars": 2119,
+  "rules": 4,
+  "macos": false
+ },
+ "digit-entry-views": {
+  "slug": "digit-entry-views",
+  "title": "Digit entry views",
+  "path": "/design/human-interface-guidelines/digit-entry-views",
+  "changed": "",
+  "chars": 1286,
+  "rules": 2,
+  "macos": false
+ },
+ "image-wells": {
+  "slug": "image-wells",
+  "title": "Image wells",
+  "path": "/design/human-interface-guidelines/image-wells",
+  "changed": "",
+  "chars": 1536,
+  "rules": 2,
+  "macos": false
+ },
+ "pickers": {
+  "slug": "pickers",
+  "title": "Pickers",
+  "path": "/design/human-interface-guidelines/pickers",
+  "changed": "June 5, 2023",
+  "chars": 8512,
+  "rules": 6,
+  "macos": true
+ },
+ "segmented-controls": {
+  "slug": "segmented-controls",
+  "title": "Segmented controls",
+  "path": "/design/human-interface-guidelines/segmented-controls",
+  "changed": "June 21, 2023",
+  "chars": 8266,
+  "rules": 14,
+  "macos": true
+ },
+ "steppers": {
+  "slug": "steppers",
+  "title": "Steppers",
+  "path": "/design/human-interface-guidelines/steppers",
+  "changed": "",
+  "chars": 2006,
+  "rules": 3,
+  "macos": true
+ },
+ "text-fields": {
+  "slug": "text-fields",
+  "title": "Text fields",
+  "path": "/design/human-interface-guidelines/text-fields",
+  "changed": "June 5, 2023",
+  "chars": 7023,
+  "rules": 16,
+  "macos": true
+ },
+ "activity-rings": {
+  "slug": "activity-rings",
+  "title": "Activity rings",
+  "path": "/design/human-interface-guidelines/activity-rings",
+  "changed": "March 29, 2024",
+  "chars": 7658,
+  "rules": 10,
+  "macos": false
+ },
+ "gauges": {
+  "slug": "gauges",
+  "title": "Gauges",
+  "path": "/design/human-interface-guidelines/gauges",
+  "changed": "September 23, 2022",
+  "chars": 5042,
+  "rules": 4,
+  "macos": true
+ },
+ "progress-indicators": {
+  "slug": "progress-indicators",
+  "title": "Progress indicators",
+  "path": "/design/human-interface-guidelines/progress-indicators",
+  "changed": "September 12, 2023",
+  "chars": 9255,
+  "rules": 13,
+  "macos": true
+ },
+ "rating-indicators": {
+  "slug": "rating-indicators",
+  "title": "Rating indicators",
+  "path": "/design/human-interface-guidelines/rating-indicators",
+  "changed": "September 23, 2022",
+  "chars": 1670,
+  "rules": 2,
+  "macos": false
+ },
+ "controls": {
+  "slug": "controls",
+  "title": "Controls",
+  "path": "/design/human-interface-guidelines/controls",
+  "changed": "June 10, 2024",
+  "chars": 10008,
+  "rules": 12,
+  "macos": false
+ },
+ "status-bars": {
+  "slug": "status-bars",
+  "title": "Status bars",
+  "path": "/design/human-interface-guidelines/status-bars",
+  "changed": "",
+  "chars": 2882,
+  "rules": 3,
+  "macos": false
+ }
+}

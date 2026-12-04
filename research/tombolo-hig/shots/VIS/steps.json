@@ -1,0 +1,10 @@
+[{"viewport":[900,520]},
+{"goto":"file://~/research/tombolo-hig/shots/VIS/glass-recipe.html"},
+{"eval":"document.querySelector('.scroll').scrollTop=60;1"},
+{"wait":300},{"shot":"~/research/tombolo-hig/shots/VIS/recipe-light.png"},
+{"eval":"[matchMedia('(prefers-reduced-transparency:reduce)').matches, CSS.supports('backdrop-filter','blur(1px)'), CSS.supports('color','rgb(from red r g b / .5)')]","as":"support"},
+{"media":[["prefers-color-scheme","dark"]]},{"wait":300},{"shot":"~/research/tombolo-hig/shots/VIS/recipe-dark.png"},
+{"media":[["prefers-color-scheme","light"],["prefers-reduced-transparency","reduce"]]},{"wait":300},{"shot":"~/research/tombolo-hig/shots/VIS/recipe-reduced-transparency.png"},
+{"eval":"matchMedia('(prefers-reduced-transparency:reduce)').matches","as":"rt_matches"},
+{"media":[["prefers-reduced-transparency","no-preference"],["prefers-contrast","more"]]},{"wait":300},{"shot":"~/research/tombolo-hig/shots/VIS/recipe-contrast-more.png"},
+{"eval":"matchMedia('(prefers-contrast:more)').matches","as":"pc_matches"}]

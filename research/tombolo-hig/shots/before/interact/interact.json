@@ -1,0 +1,657 @@
+[
+ {
+  "check": "F3 menu triggers in the chat view",
+  "ok": true,
+  "detail": [
+   "project||Project: kotlinconf-app",
+   "branch||Branch: main",
+   "target||Run on: Android and iOS",
+   "theme||Theme",
+   "lang||Language",
+   "demo||Demo states",
+   "chat|t17|Actions for chat Run the instrumented te",
+   "msg||More actions",
+   "#modelBtn",
+   "perm||Commandsask every time",
+   "branch||Branchmain"
+  ]
+ },
+ {
+  "check": "F3 menu project||Project: kotlinconf-app via 'mouse'",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "F3 menu project||Project: kotlinconf-app via 'Enter'",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "F3 menu project||Project: kotlinconf-app via ' '",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "F3 menu project||Project: kotlinconf-app via 'ArrowDown'",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "F3 menu branch||Branch: main via 'mouse'",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "F3 menu branch||Branch: main via 'Enter'",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "F3 menu branch||Branch: main via ' '",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "F3 menu branch||Branch: main via 'ArrowDown'",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "F3 menu target||Run on: Android and iOS via 'mouse'",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "F3 menu target||Run on: Android and iOS via 'Enter'",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "F3 menu target||Run on: Android and iOS via ' '",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "F3 menu target||Run on: Android and iOS via 'ArrowDown'",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "F3 menu theme||Theme via 'mouse'",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "F3 menu theme||Theme via 'Enter'",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "F3 menu theme||Theme via ' '",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "F3 menu theme||Theme via 'ArrowDown'",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "F3 menu lang||Language via 'mouse'",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "F3 menu lang||Language via 'Enter'",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "F3 menu lang||Language via ' '",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "F3 menu lang||Language via 'ArrowDown'",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "F3 menu demo||Demo states via 'mouse'",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "F3 menu demo||Demo states via 'Enter'",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "F3 menu demo||Demo states via ' '",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "F3 menu demo||Demo states via 'ArrowDown'",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "F3 menu chat|t17|Actions for chat Run the instrumented te via 'mouse'",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "F3 menu chat|t17|Actions for chat Run the instrumented te via 'Enter'",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "F3 menu chat|t17|Actions for chat Run the instrumented te via ' '",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "F3 menu chat|t17|Actions for chat Run the instrumented te via 'ArrowDown'",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "F3 menu msg||More actions via 'mouse'",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "F3 menu msg||More actions via 'Enter'",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "F3 menu msg||More actions via ' '",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "F3 menu msg||More actions via 'ArrowDown'",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "F3 menu #modelBtn via 'mouse'",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "F3 menu #modelBtn via 'Enter'",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "F3 menu #modelBtn via ' '",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "F3 menu #modelBtn via 'ArrowDown'",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "F3 menu perm||Commandsask every time via 'mouse'",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "F3 menu perm||Commandsask every time via 'Enter'",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "F3 menu perm||Commandsask every time via ' '",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "F3 menu perm||Commandsask every time via 'ArrowDown'",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "F3 menu branch||Branchmain via 'mouse'",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "F3 menu branch||Branchmain via 'Enter'",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "F3 menu branch||Branchmain via ' '",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "F3 menu branch||Branchmain via 'ArrowDown'",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "F3 hovering a chat row reveals its menu",
+  "ok": true,
+  "detail": {
+   "before": "0",
+   "after": "1"
+  }
+ },
+ {
+  "check": "F3 hovering a message reveals copy, retry and edit",
+  "ok": true,
+  "detail": {
+   "before": "0",
+   "after": "1"
+  }
+ },
+ {
+  "check": "F3 tooltip waits about 400 ms on hover",
+  "ok": true,
+  "detail": {
+   "el": "newchat||New chat",
+   "at150ms": false,
+   "at650ms": "New chat"
+  }
+ },
+ {
+  "check": "F3 tooltip on keyboard focus",
+  "ok": true,
+  "detail": [
+   "thread|t17|Run the instrumented tests on the emulat",
+   true
+  ]
+ },
+ {
+  "check": "F3 focus-visible ring",
+  "ok": true,
+  "detail": [
+   "thread|t17|Run the instrumented tests on the emulat",
+   "solid",
+   "2px",
+   "none"
+  ]
+ },
+ {
+  "check": "F3 hover changes every interactive element (chat view, 71 checked)",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "F3 hover changes every interactive element (open menu, 75 checked)",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "F4 reasoning hidden by default",
+  "ok": true,
+  "detail": {
+   "thread": "t16",
+   "disclosures": 0
+  }
+ },
+ {
+  "check": "F4 setting in Settings (hidden, collapsed, expanded)",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "F4 collapsed persists after reload",
+  "ok": true,
+  "detail": [
+   "collapsed",
+   "collapsed",
+   2,
+   0
+  ]
+ },
+ {
+  "check": "F4 disclosure toggles open",
+  "ok": true,
+  "detail": [
+   true,
+   149.296875,
+   "Reasoning · 12 s · 1.8k tokens"
+  ]
+ },
+ {
+  "check": "F5 no avatar image or circle in the transcript",
+  "ok": true,
+  "detail": {
+   "img": 0,
+   "circles": [],
+   "botNames": [],
+   "userBlock": 1,
+   "prompt": 1,
+   "toolRows": 5
+  }
+ },
+ {
+  "check": "F5 tool rows expand",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "F6 drag widens both side columns",
+  "ok": true,
+  "detail": [
+   280,
+   360,
+   360,
+   440
+  ]
+ },
+ {
+  "check": "F6 widths survive reload",
+  "ok": true,
+  "detail": [
+   360,
+   440
+  ]
+ },
+ {
+  "check": "F6 double-click resets",
+  "ok": true,
+  "detail": [
+   280,
+   360
+  ]
+ },
+ {
+  "check": "F6 keyboard on a focused handle (arrow, Shift 32 px)",
+  "ok": true,
+  "detail": [
+   280,
+   288,
+   320
+  ]
+ },
+ {
+  "check": "F6 dragging past the minimum collapses the sidebar",
+  "ok": true,
+  "detail": [
+   0,
+   true,
+   false
+  ]
+ },
+ {
+  "check": "F6 no handles at 390 px",
+  "ok": true,
+  "detail": [
+   false,
+   false
+  ]
+ },
+ {
+  "check": "F7 inspector tabs",
+  "ok": true,
+  "detail": [
+   "changes",
+   "files",
+   "tasks",
+   "browser",
+   "device"
+  ]
+ },
+ {
+  "check": "F7 tab changes renders",
+  "ok": true,
+  "detail": [
+   "true",
+   566
+  ]
+ },
+ {
+  "check": "F7 changes list +/- and opens the diff",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "F7 tab files renders",
+  "ok": true,
+  "detail": [
+   "true",
+   672
+  ]
+ },
+ {
+  "check": "F7 files filter",
+  "ok": true,
+  "detail": [
+   29,
+   [
+    5,
+    true
+   ]
+  ]
+ },
+ {
+  "check": "F7 tab tasks renders",
+  "ok": true,
+  "detail": [
+   "true",
+   668
+  ]
+ },
+ {
+  "check": "F7 task runs with an output log",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "F7 tab browser renders",
+  "ok": true,
+  "detail": [
+   "true",
+   404
+  ]
+ },
+ {
+  "check": "F7 browser URL bar navigates offline",
+  "ok": true,
+  "detail": {
+   "navButtons": 4
+  }
+ },
+ {
+  "check": "F7 tab device renders",
+  "ok": true,
+  "detail": [
+   "true",
+   896
+  ]
+ },
+ {
+  "check": "F7 context meter in the status bar",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "F8 Agent tabs",
+  "ok": true,
+  "detail": [
+   "instructions",
+   "skills",
+   "plugins",
+   "mcp"
+  ]
+ },
+ {
+  "check": "F8 tab instructions says when it loads",
+  "ok": true,
+  "detail": [
+   true,
+   1115
+  ]
+ },
+ {
+  "check": "F8 tab skills says when it loads",
+  "ok": true,
+  "detail": [
+   true,
+   1101
+  ]
+ },
+ {
+  "check": "F8 tab plugins says when it loads",
+  "ok": true,
+  "detail": [
+   true,
+   795
+  ]
+ },
+ {
+  "check": "F8 tab mcp says when it loads",
+  "ok": true,
+  "detail": [
+   true,
+   868
+  ]
+ },
+ {
+  "check": "F3 hover changes every interactive element (agent view, 53 checked)",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "F9 bots roster",
+  "ok": true,
+  "detail": [
+   "bot|build-medic|build-medicLooks into builds that failed",
+   "bot|pr-reviewer|pr-reviewerReviews each new pull request",
+   "bot|deps-keeper|deps-keeperEvery Monday looks for new de",
+   "bot|device-check|device-checkAfter each merge, runs the a",
+   "bot|release-notes|release-notesWrites the release notes wh",
+   "bot|issue-triage|issue-triageSorts new issues and asks fo"
+  ]
+ },
+ {
+  "check": "F9 bot 0 detail",
+  "ok": true,
+  "detail": [
+   993,
+   true
+  ]
+ },
+ {
+  "check": "F9 bot 1 detail",
+  "ok": true,
+  "detail": [
+   975,
+   true
+  ]
+ },
+ {
+  "check": "F9 bot 2 detail",
+  "ok": true,
+  "detail": [
+   960,
+   true
+  ]
+ },
+ {
+  "check": "F9 bot 3 detail",
+  "ok": true,
+  "detail": [
+   942,
+   true
+  ]
+ },
+ {
+  "check": "F9 bot 4 detail",
+  "ok": true,
+  "detail": [
+   901,
+   true
+  ]
+ },
+ {
+  "check": "F9 bot 5 detail",
+  "ok": true,
+  "detail": [
+   920,
+   true
+  ]
+ },
+ {
+  "check": "F3 hover changes every interactive element (bots view, 57 checked)",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "F3 hover changes every interactive element (settings, 64 checked)",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "F10 sidebar search filters and highlights",
+  "ok": true,
+  "detail": [
+   8,
+   [
+    1,
+    1
+   ]
+  ]
+ },
+ {
+  "check": "F10 empty state",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "F10 Ctrl+K opens the palette",
+  "ok": true,
+  "detail": [
+   true,
+   "palq"
+  ]
+ },
+ {
+  "check": "F10 palette arrow keys",
+  "ok": true,
+  "detail": [
+   "po-0",
+   "po-1"
+  ]
+ },
+ {
+  "check": "F3 hover changes every interactive element (palette, 65 checked)",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "F10 palette runs a command",
+  "ok": true,
+  "detail": [
+   "bots",
+   false
+  ]
+ },
+ {
+  "check": "F10 Cmd+K opens the palette",
+  "ok": true,
+  "detail": [
+   true,
+   "palq"
+  ]
+ },
+ {
+  "check": "F10 Esc closes the palette",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "no console errors",
+  "ok": true,
+  "detail": []
+ }
+]

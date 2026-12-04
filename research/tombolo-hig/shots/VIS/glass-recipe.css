@@ -1,0 +1,69 @@
+/* Tombolo, Liquid Glass approximation for the frame (toolbar, sidebar, floating controls).
+   Frame only. Never on transcript, code, cards (HIG materials: "Don't use Liquid Glass in the content layer."). */
+:root{
+  /* system-appearance frame tokens (light) */
+  --glass-tint: 246 247 248;          /* rgb channels of the base tint */
+  --glass-a: .78;                     /* regular variant alpha */
+  --glass-a-clear: .22;               /* clear variant alpha, only over rich backdrops */
+  --glass-blur: 22px;
+  --glass-sat: 1.8;
+  --glass-edge: rgb(255 255 255 / .7);        /* specular rim, top-left lit */
+  --glass-edge-dim: rgb(255 255 255 / .12);
+  --glass-shadow: 0 8px 28px rgb(0 0 0 / .14), 0 1px 2px rgb(0 0 0 / .1);
+  --glass-solid: rgb(236 238 240);            /* fallback opaque */
+  --content-edge: rgb(255 255 255);           /* content-layer bg that the scroll edge fades into */
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --glass-tint: 38 40 44; --glass-a: .82; --glass-a-clear:.2;
+    --glass-edge: rgb(255 255 255 / .22); --glass-edge-dim: rgb(255 255 255 / .04);
+    --glass-shadow: 0 10px 30px rgb(0 0 0 / .45), 0 1px 2px rgb(0 0 0 / .5);
+    --glass-solid: rgb(44 46 50); --content-edge: rgb(30 31 34);
+  }
+}
+.glass{
+  position:relative;
+  background:rgb(var(--glass-tint) / var(--glass-a));
+  -webkit-backdrop-filter:blur(var(--glass-blur)) saturate(var(--glass-sat));
+  backdrop-filter:blur(var(--glass-blur)) saturate(var(--glass-sat));
+  /* specular rim: bright on the lit corner, faint on the opposite one */
+  box-shadow:
+    inset 1px 1px 0 var(--glass-edge),
+    inset -1px -1px 0 var(--glass-edge-dim),
+    inset 0 0 18px rgb(255 255 255 / .06),
+    var(--glass-shadow);
+}
+.glass.clear{background:rgb(var(--glass-tint) / var(--glass-a-clear)); --glass-blur:10px; --glass-sat:1.4}
+/* no backdrop-filter: opaque surface, same shape */
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .glass,.glass.clear{background:var(--glass-solid)}
+}
+/* Reduce Transparency (macOS Accessibility > Display). MDN: experimental, limited availability. */
+@media (prefers-reduced-transparency:reduce){
+  .glass,.glass.clear{background:var(--glass-solid);-webkit-backdrop-filter:none;backdrop-filter:none}
+}
+/* Increase Contrast: opaque plus a real 1px border (3:1 for control borders) */
+@media (prefers-contrast:more){
+  .glass,.glass.clear{background:var(--glass-solid);-webkit-backdrop-filter:none;backdrop-filter:none;
+    box-shadow:inset 0 0 0 1px CanvasText}
+}
+@media (forced-colors:active){
+  .glass,.glass.clear{background:Canvas;backdrop-filter:none;box-shadow:none;border:1px solid CanvasText}
+}
+/* Scroll edge effect under a floating toolbar: variable blur (soft) + fade into the content color. */
+.edge-top{position:sticky;top:0;height:104px;margin-bottom:-104px;z-index:2;pointer-events:none;
+  background:linear-gradient(var(--content-edge) 0%, rgb(from var(--content-edge) r g b / .85) 50%, transparent 100%);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  -webkit-mask-image:linear-gradient(#000 55%, transparent);mask-image:linear-gradient(#000 55%, transparent)}
+.edge-top.hard{background:linear-gradient(var(--content-edge) 0 70%, transparent);
+  -webkit-mask-image:none;mask-image:none;backdrop-filter:none;border-bottom:0}
+@supports not (color:rgb(from red r g b / .5)){
+  .edge-top{background:linear-gradient(var(--content-edge), transparent)}
+}
+@media (prefers-reduced-transparency:reduce),(prefers-contrast:more){
+  .edge-top{backdrop-filter:none;-webkit-backdrop-filter:none;-webkit-mask-image:none;mask-image:none;
+    background:var(--content-edge);height:1px;margin-bottom:-1px;box-shadow:0 1px 0 CanvasText}
+}
+/* concentric radii: inner = outer - padding */
+.glass.bar{--pad:6px;--R:22px;border-radius:var(--R);padding:var(--pad)}
+.glass.bar .ctl{border-radius:calc(var(--R) - var(--pad))}

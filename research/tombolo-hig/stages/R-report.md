@@ -1,0 +1,20 @@
+You are stage R (research and report) of the Tombolo x Apple HIG pipeline. Read ~/research/tombolo-hig/stages/COMMON.md first; its paths, decisions and rules apply. Write the report in Brazilian Portuguese with real accents.
+
+Method: load the thought42 skill (skill_view thought42) and follow it in Standard mode or deeper: question.md before searching; notes.md as you read; one `ledger.py add` per source at the moment you read it (scripts in ~/.hermes/skills/research/thought42/scripts/; run each with --help first); a contrarian pass; the sufficiency rule; and `citecheck.py <T>/report/RELATORIO-HIG.md --min-sources 20 --min-domains 10` must pass. Pages in <T>/corpus/md/ count as read Apple sources; cite the live URL (https://developer.apple.com/design/human-interface-guidelines/<slug>) with the corpus date.
+
+Read first: COMMON.md; <T>/BRIEF-audit.md; <T>/findings/*-top.md, then the full findings as needed; <T>/corpus/INDEX.md; the 11 pages Luisa named; <U>/FEEDBACK-1.md; <U>/DESIGN.md; <U>/review/REVIEW-3.md. Look at <T>/shots/before/ with vision_analyze (at least en-studio-light-1440, en-studio-dark-1440 and en-studio-light-390).
+
+Investigate more Apple links. Inside the corpus, follow the related pages of the 11 (for example sidebars, split views, windows, the menu bar, menus, context menus, keyboards, pointing devices, focus and selection, search fields, segmented controls, buttons, toggles, popovers, sheets, alerts, panels, color, dark mode, typography, SF Symbols, app icons, accessibility, motion, layout, loading, feedback, settings, undo and redo, drag and drop, generative AI, privacy, and tab bars for the narrow layout). Outside the corpus, read at least: the WWDC25 sessions on the new design system and Liquid Glass (developer.apple.com/videos, transcript pages); Apple's SwiftUI or AppKit docs for each native item you recommend; the web platform sources the mockup needs to emulate materials and preferences (MDN or W3C for backdrop-filter, prefers-reduced-transparency, prefers-contrast, forced-colors; WCAG 2.2 for contrast and target size); and the contrarian side (usability and accessibility critiques of Liquid Glass, for example NN/g, and developer reports). Weigh the dissent against Apple's guidance and say what Tombolo should do about it.
+
+RELATORIO-HIG.md answers first, then has these sections:
+1. Resumo: what changes and why, at most 12 lines.
+2. Princípios do macOS que pesam no Tombolo (display, ergonomics, inputs, long sessions, many apps at once, system features), each tied to a concrete element of the screen.
+3. Diagnóstico da tela atual, by area: window and toolbar; sidebar and navigation; menus and shortcuts; materials and Liquid Glass; colour, type and icons; controls and feedback; presentation (sheets, popovers, alerts, panels); files and documents; full screen; Dock menu; search; accessibility; AI features. Say what follows the HIG and what does not, with finding ids and before screenshots as evidence.
+4. Recomendações priorizadas: one table with id, what, why (the rule, cited), effort (P, M, G), mockup or native only, confidence (alta, média, baixa); P0, P1 and P2.
+5. Conflitos com o DESIGN.md e o FEEDBACK-1: the recommended choice and the decision Luisa has to make.
+6. Só no app nativo: menu bar, Dock menu, full screen, window restoration, app icon layers, SF Symbols; how to build each in SwiftUI or AppKit, with doc links.
+7. Páginas da Apple consultadas: the 11 plus every extra page, with the corpus change date.
+8. Como foi pesquisado, then Fontes (rendered by ledger.py).
+Cite per sentence. Mark [inferência] and [não verificado] where they apply.
+
+Render report/relatorio-hig.html as one self-contained page that reads well at 390 px; embed the screenshots it shows as downscaled data URIs (about 1200 px wide at most; keep the file under 4 MB). Check it in headless Chrome (0 console errors) and save its top as report/relatorio-hig-top.png. Do not edit product files. When done, add one line under "Feito" in <T>/STATUS.md.

@@ -1,0 +1,39 @@
+<!doctype html><meta charset="utf-8"><meta name="color-scheme" content="light dark">
+<title>Tombolo glass recipe draft</title>
+<link rel="stylesheet" href="glass-recipe.css">
+<style>
+html,body{margin:0;height:100%;font:13px/1.45 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;color:CanvasText;background:Canvas}
+.win{position:relative;width:900px;height:520px;overflow:hidden;background:var(--content-edge)}
+/* content layer: scrolls underneath, flat, no glass */
+.content{position:absolute;inset:0;overflow:hidden}
+.scroll{height:100%;overflow:hidden;padding:0 24px 24px 24px}
+.pad{height:70px}
+.blob{height:90px;border-radius:12px;margin:0 0 12px;padding:12px;color:#fff;font-weight:600}
+.b1{background:linear-gradient(135deg,#ff6a3d,#ffb23d)}.b2{background:linear-gradient(135deg,#1e90ff,#6a5cff)}
+.b3{background:linear-gradient(135deg,#17a673,#a6e22e)}.b4{background:linear-gradient(135deg,#e83e8c,#6f42c1)}
+.card{background:var(--content-edge);border:1px solid rgb(128 128 128/.3);border-radius:10px;padding:12px;margin:0 0 12px;
+  font-family:ui-monospace,"SF Mono",Menlo,monospace}
+/* glass: toolbar + sidebar are floating panels inset from the window edge */
+.tb{position:absolute;top:10px;left:10px;right:10px;height:44px;border-radius:22px;display:flex;align-items:center;gap:8px;padding:0 10px;z-index:5}
+.sb{position:absolute;top:64px;left:10px;bottom:10px;width:220px;border-radius:18px;padding:10px;z-index:4}
+.ctl{display:inline-flex;align-items:center;justify-content:center;min-width:32px;height:32px;padding:0 10px;border-radius:16px;
+  background:rgb(255 255 255/.28);font-weight:500}
+.prim{background:#0a6ea8;color:#fff}
+.fab{position:absolute;right:24px;bottom:20px;height:44px;padding:0 18px;border-radius:22px;display:flex;align-items:center;font-weight:500;z-index:5}
+.row{padding:6px 8px;border-radius:10px}.row.sel{background:rgb(255 255 255/.35)}
+.sp{flex:1}
+.lbl{position:absolute;left:250px;top:62px;z-index:6;font-size:12px;color:#fff;background:rgb(0 0 0/.55);padding:2px 6px;border-radius:6px}
+</style>
+<body><div class="win" id="w">
+  <div class="content"><div class="scroll">
+    <div class="edge-top" id="edge"></div>
+    <div class="pad"></div>
+    <div class="blob b1">Rich content scrolling beneath</div><div class="blob b2">Content layer, flat</div>
+    <div class="card">fun visibleTalks(): List&lt;Talk&gt; = talks.filter { it.visible }</div>
+    <div class="blob b3">More content</div><div class="blob b4">More content</div>
+    <div class="card">val state = MutableStateFlow(UiState())</div>
+  </div></div>
+  <div class="glass bar tb"><span class="ctl">&#9776;</span><b>Tombolo</b><span class="sp"></span><span class="ctl">Search</span><span class="ctl prim">Run</span></div>
+  <div class="glass sb"><div class="row sel">Tap a room to open it</div><div class="row">Review chat 14</div><div class="row">Update Compose</div></div>
+  <div class="glass clear fab">Send</div>
+</div>
