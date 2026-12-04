@@ -1096,6 +1096,9 @@ html[data-frame=system][data-appearance=dark] .swin{box-shadow:0 24px 64px rgba(
 html.inactive[data-frame=system] .ib:is([aria-pressed=true],[aria-expanded=true]){background:var(--sys-selq);color:var(--sys-ink-2)}
 html.inactive .tabs button[aria-selected=true]{border-bottom-color:var(--sys-ctl)}
 html.inactive .rhead .tabs button[aria-selected=true] svg.i{color:var(--sys-ink-2)}
+/* P1, C13 (R13): Run is the only prominent toolbar item; the sidebar and inspector toggles show their state
+   with the system's quiet selected fill, not the accent (F1: one accent for primary actions and selection) */
+html[data-frame=system] #top .ib[aria-pressed=true]{background:var(--sys-selq);color:var(--sys-ink)}
 </style>
 </head>
 <body>
