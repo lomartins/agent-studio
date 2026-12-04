@@ -1063,15 +1063,15 @@ html[data-frame=system] .swin{background:var(--sys-mat);box-shadow:var(--sys-sha
 .swin .page{padding:16px 24px 24px}
 .swin .page section>h2:first-child{margin-top:0}
 .swin .keys td:first-child{white-space:nowrap}
-@media (max-width:719px){:root{--mb-h:0px}.menubar,.top .tgrp{display:none}.top .ttl{flex:1}
+@media (max-width:719px){:root{--mb-h:0px}.menubar,.top .tgrp>:not(.gchip),.top .ttl-s{display:none}.top .tgrp{display:contents}.top .ttl{flex:1}
  .swin{inset:0;transform:none;width:auto;height:auto;max-height:none;border-radius:0}.swin .lights{display:none}.swin-done{display:inline-flex}.swin-t{left:16px;right:96px;text-align:left}}
 /* HIG round, vision pass 1: the title starts where the content column starts; the centre group sits in the free space;
    toolbar pop-up buttons are borderless; the Settings window sizes to its pane and casts a window shadow */
 .top .lead{display:flex;align-items:center;gap:12px;min-width:0}
 @media (min-width:720px){.top .lead{flex:0 1 auto;width:calc(var(--side-w,280px) - 4px);min-width:max-content}}
 .top .tgrp{margin-left:auto}
-.top .tgrp :is(.proj,.brn,.gchip){border-color:transparent;background:none;box-shadow:none;border-radius:6px;height:32px}
-.top .tgrp :is(.proj,.brn,.gchip):hover{background:var(--hover)}
+.top .tgrp :is(.proj,.brn){border-color:transparent;background:none;box-shadow:none;border-radius:6px;height:32px}
+.top .tgrp :is(.proj,.brn):hover{background:var(--hover)}
 html[data-frame=system] #rpane>p.fn:last-child{background:var(--sys-mat)}
 .swin{height:auto;max-height:min(680px,calc(100dvh - var(--mb-h) - 80px))}
 .swin h2[id^="sec-"],.areas+.side-h h2{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -1082,6 +1082,20 @@ html[data-frame=system][data-appearance=dark] .swin{box-shadow:0 24px 64px rgba(
 /* the Kotlin and CMP versions move from the toolbar to the status bar (WIN-03); the phone layout keeps its toolbar chip */
 .status .gchip{height:24px;padding:0 4px;border:0;border-radius:4px;background:none;color:var(--ink-2);font-size:12px}
 .status .gchip:hover{background:var(--hover)}.status .gchip :is(.cmp,.long){display:none}
+/* vision pass 2: Increase Contrast strengthens separators and tertiary text; forced colours keep selection and status
+   readable; the inactive window greys its accent-tinted chrome controls */
+@media (prefers-contrast:more){
+ html[data-theme]{--line:color-mix(in srgb,var(--ink) 42%,transparent);--line-2:color-mix(in srgb,var(--ink) 55%,transparent);--ink-3:var(--ink-2)}
+ html[data-frame=system]{--sys-ink-3:var(--sys-ink-2)}}
+@media (forced-colors:active){
+ #chatlist .chat[aria-current=true]{forced-color-adjust:none;background:Highlight;color:HighlightText}
+ #chatlist .chat[aria-current=true] *{color:HighlightText!important}
+ :is(.areas [aria-current=page],.tabs button[aria-selected=true],.ib[aria-pressed=true]){outline:2px solid Highlight;outline-offset:-2px}
+ :is([class*=dot],[class*=meter],.fst,.rdot){forced-color-adjust:none}
+ .fst{border:1px solid CanvasText}}
+html.inactive[data-frame=system] .ib:is([aria-pressed=true],[aria-expanded=true]){background:var(--sys-selq);color:var(--sys-ink-2)}
+html.inactive .tabs button[aria-selected=true]{border-bottom-color:var(--sys-ctl)}
+html.inactive .rhead .tabs button[aria-selected=true] svg.i{color:var(--sys-ink-2)}
 </style>
 </head>
 <body>
