@@ -39,6 +39,8 @@
 
 <p align="center"><b>The Tombolo promise:</b> one KMP change, grounded in your project's versions, run on Android and iOS, reviewed by source set and priced before it runs.</p>
 
+[Estudo em português: agendamento de bots e diagnóstico de falhas no Tombolo](docs/research/tombolo/README.md)
+
 ## What's new: v2, audited
 
 **v2, 2026-12-02: audited and revised.** [`v2/FINAL-REPORT.md`](v2/FINAL-REPORT.md) ([on the site](https://lomartins.github.io/agent-studio/report-v2.html)) supersedes the synthesis where they conflict. Four audits, 27 products read live, 51 official screenshots read (10 annotated as figures), and kotlinconf-app built and run on an emulator led to a new thesis (one KMP change, grounded in the project's versions, run on Android and iOS, reviewed by source set, priced before it runs), a reversed business model, 17 ADR verdicts and 26 errata. Summary in Portuguese: [`v2/RESUMO.md`](v2/RESUMO.md) ([on the site](https://lomartins.github.io/agent-studio/resumo.html)).
