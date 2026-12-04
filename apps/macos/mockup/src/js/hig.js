@@ -112,6 +112,7 @@ MENUS.mb_run = () => ({label: t("mb_run"), cls: "mbm", groups: [
   {items: [mitem("mi_run", "⌘R", () => startRun(), {disabled: !!S.live}), mitem("mi_runStop", "⌘.", stopRun, {disabled: !S.live})]},
   ...MENUS.target().groups]});
 MENUS.mb_demo = () => ({label: t("mb_demo"), cls: "mbm", groups: [
+  ...MENUS.lang().groups,  /* F3 quick language menu: the globe left the toolbar (C05) */
   {head: t("language"), items: LANGS.map(l => ({label: l[1], sub: l[2], checked: P.lang === l[0], run: () => setPref("lang", l[0])}))},
   ...MENUS.demo().groups.map(g => ({...g, items: g.items.map(i => ({...i, label: titleCase(i.label)}))})),
   {items: [{label: t("mi_inactive"), checked: !!S.inactive, run: () => { S.inactive = !S.inactive; applyInactive(); }}]}]});
