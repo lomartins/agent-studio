@@ -1,0 +1,70 @@
+{
+ "results": {
+  "en-studio-dark-1440": {
+   "vw": 1440,
+   "docW": 1440,
+   "hOverflow": false,
+   "over": [],
+   "small": [],
+   "smallN": 0,
+   "miss": [],
+   "lang": "en",
+   "theme": "studio-dark",
+   "spacing": {
+    "n": 0,
+    "list": []
+   },
+   "rows": [],
+   "lh": [],
+   "adj": [],
+   "pad": [],
+   "sec": []
+  },
+  "shots": [
+   "shots/v-preview/en-studio-dark-1440.png",
+   "shots/v-preview/en-studio-light-1440.png",
+   "shots/v-preview/pt-BR-studio-dark-1440.png"
+  ],
+  "en-studio-light-1440": {
+   "vw": 1440,
+   "docW": 1440,
+   "hOverflow": false,
+   "over": [],
+   "small": [],
+   "smallN": 0,
+   "miss": [],
+   "lang": "en",
+   "theme": "studio-light",
+   "spacing": {
+    "n": 0,
+    "list": []
+   },
+   "rows": [],
+   "lh": [],
+   "adj": [],
+   "pad": [],
+   "sec": []
+  },
+  "pt-BR-studio-dark-1440": {
+   "vw": 1440,
+   "docW": 1440,
+   "hOverflow": false,
+   "over": [],
+   "small": [],
+   "smallN": 0,
+   "miss": [],
+   "lang": "pt-BR",
+   "theme": "studio-dark",
+   "spacing": {
+    "n": 0,
+    "list": []
+   },
+   "rows": [],
+   "lh": [],
+   "adj": [],
+   "pad": [],
+   "sec": []
+  }
+ },
+ "console": []
+}

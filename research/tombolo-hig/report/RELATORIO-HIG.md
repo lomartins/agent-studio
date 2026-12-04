@@ -349,6 +349,31 @@ Documentação técnica e sessões da Apple fora da HIG: Liquid Glass em SwiftUI
 
 **Como foi pesquisado:** modo Standard do thought42, com question.md escrito antes da busca, notes.md preenchido durante a leitura e uma entrada no ledger por fonte no momento da leitura. Foram 132 fontes de 12 domínios (A: 121, B: 6, C: 5): 66 páginas da HIG e documentos de Liquid Glass do corpus de 2026-12-03, 36 páginas de documentação de SwiftUI e AppKit lidas pelo JSON oficial, 2 páginas de produto da Apple (Icon Composer e SF Symbols), 7 sessões da WWDC com transcrição, 7 páginas do MDN, 2 documentos do W3C, 1 página de suporte da Apple e 11 críticas e análises independentes. As capturas de antes foram lidas com um modelo de visão (en-studio-light-1440, en-studio-dark-1440 e en-studio-light-390), e os achados WIN, CMD, VIS e INT da auditoria (151 no total) foram cruzados com as regras. A passagem contrária buscou críticas de usabilidade e de acessibilidade ao Liquid Glass; ela mudou a dose recomendada do vidro, não a direção. A suficiência foi checada assim: todas as sub-perguntas têm resposta; cada afirmação central tem fonte A, e as críticas têm duas ou mais fontes independentes; as últimas cinco fontes (The Crit, Branding, Gauges, VoiceOver e Gestures) não mudaram a resposta; e as datas estão no ledger. Lacunas: não houve teste num Mac real com macOS 27; a correção de Reduzir Transparência no 26.3 vem de uma fonte só; as medidas de alvos de toque nas capturas são estimativas do modelo de visão. Verificação: citecheck com mínimo de 20 fontes e 10 domínios.
 
+## 9. O que foi aplicado
+
+Etapa B, em 4 de dezembro de 2026. Tudo está no branch `hig-macos` do repositório agent-studio, em 11 commits locais; nada foi publicado e o `main` não mudou. Detalhes e evidências: VERIFY-HIG.md; decisões pendentes: HANDOFF-HIG.md.
+
+![Depois, claro, desktop](../shots/after/en-studio-light-1440.png)
+
+![Depois, escuro do sistema, desktop](../shots/after/en-studio-dark-1440-dark.png)
+
+**Aplicado (todas as recomendações P0, R01 a R12, e as partes P0 de R14, R16, R18, R28, R32, R33 e R41):**
+
+- A moldura da janela (barra de menus, barra de ferramentas, barra lateral, inspetor, barra de status) usa o material do sistema, claro ou escuro, e acompanha o macOS ao vivo. Os 10 temas pintam só o conteúdo. O visual da v3.1 continua em Ajustes > Aparência > Moldura da janela > Cores do tema.
+- Reduzir Transparência, Aumentar Contraste e Material > Opaco deixam a moldura opaca; o contraste do vidro foi medido sobre fundo preto e branco (324 pares, 0 falhas).
+- Barra de menus emulada (Tombolo, Arquivo, Editar, Visualizar, Conversa, Rodar, Demo, Janela, Ajuda), navegável por teclado.
+- Atalhos da Apple: ⌘, Ajustes; ⌃⌘S barra lateral; ⌥⌘I inspetor; ⌘1, ⌘2 e ⌘3 áreas; ⌘Z desfazer; ⌘? janela de atalhos. O ⌘K da paleta ficou (F10) e o ⌘B foi liberado.
+- A faixa de ícones de 52 px saiu; a barra lateral ganhou o seletor de áreas (Conversas, Agente, Bots).
+- Barra de ferramentas com título da área e a conversa como subtítulo, em três grupos, com botões de símbolo sem borda. Tema e idioma saíram dela e foram para os menus Visualizar e Demo e para os Ajustes.
+- Ajustes em janela própria; a janela principal fica inativa enquanto ela está aberta e quando a página perde o foco.
+- Menus de contexto no clique direito (e Shift+F10) em conversas, mensagens e arquivos. Fixar, Arquivar, Renomear e Reverter têm Desfazer (⌘Z e aviso com botão Desfazer).
+- Os 7 itens menores da revisão 3 foram feitos; os prints do README foram refeitos com a conversa no topo e o card "Visão ao vivo do Android" inteiro (M3).
+- Da lista P1, a R13: Rodar é o único botão em destaque na barra de ferramentas.
+
+**Verificação:** build duas vezes sem diferença; contraste em 10 temas e 2 aparências sem falhas; lint limpo; 16 capturas e 9 capturas de acessibilidade (transparência reduzida, contraste alto, cores forçadas, movimento reduzido, janela inativa) sem falhas; 162 de 162 verificações de interação em inglês e 161 de 161 em português; docs gerados duas vezes sem diferença. Duas rodadas de comparação visual corrigiram o chip do Kotlin cortado, o alinhamento do título, o chip sumido no celular, o contraste alto sem efeito e a seleção ilegível em cores forçadas.
+
+**Em aberto:** as recomendações P1 (R14 a R34, fora as partes P0 já feitas) e P2 (R35 a R42) e os itens só nativos da seção 6. Ficaram para depois da renovação da cota semanal, em 6 de dezembro, ou para quando a Luisa decidir.
+
 ## Fontes
 
 [1] Designing for macOS, Apple, Human Interface Guidelines, 2026-10-28, https://developer.apple.com/design/human-interface-guidelines/designing-for-macos (accessed 2026-12-03)

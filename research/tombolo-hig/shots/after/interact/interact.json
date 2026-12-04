@@ -713,7 +713,7 @@
   "detail": ""
  },
  {
-  "check": "F3 hover changes every interactive element (settings, 78 checked)",
+  "check": "F3 hover changes every interactive element (settings, 79 checked)",
   "ok": true,
   "detail": ""
  },
@@ -804,6 +804,14 @@
   "detail": []
  },
  {
+  "check": "C13 Run is the only accent-filled toolbar control",
+  "ok": true,
+  "detail": [
+   "rgb(240, 240, 242)",
+   []
+  ]
+ },
+ {
   "check": "C06 menu bar: Tombolo, File, Edit, View, Chat, Run, Demo, Window, Help",
   "ok": true,
   "detail": 9
@@ -825,7 +833,17 @@
  {
   "check": "C33 Edit has Undo, Redo, Cut, Copy, Paste, Select All",
   "ok": true,
-  "detail": "Undo | Redo | Cut | Copy | Paste | Select All | Find in Chat | Search Chats | Rename Chat"
+  "detail": [
+   [
+    "Undo",
+    "Redo",
+    "Cut",
+    "Copy",
+    "Paste",
+    "Select All"
+   ],
+   "Undo | Redo | Cut | Copy | Paste | Select All | Find in Chat | Search Chats | Rename Chat"
+  ]
  },
  {
   "check": "C06 Esc closes the menu and focus returns to its title",
@@ -836,8 +854,8 @@
   ]
  },
  {
-  "check": "C05 C16 View has the inspector and the editor theme",
-  "ok": false,
+  "check": "C05 C16 View has the inspector and the editor themes",
+  "ok": true,
   "detail": [
    "Hide Sidebar",
    "Hide Inspector",
@@ -859,6 +877,20 @@
   ]
  },
  {
+  "check": "C05 F3 Demo has the quick language menu",
+  "ok": true,
+  "detail": [
+   "Português",
+   "English",
+   "Español",
+   "简体中文",
+   "Português",
+   "English",
+   "Español",
+   "简体中文"
+  ]
+ },
+ {
   "check": "C32 Help menu has Tombolo Help and Keyboard Shortcuts",
   "ok": true,
   "detail": [
@@ -868,16 +900,9 @@
   ]
  },
  {
-  "check": "C41 English menu items use Title Case (69 items)",
-  "ok": false,
-  "detail": [
-   "Approval times out (fail closed)",
-   "Gradle build failure",
-   "Model with no known price",
-   "No chats yet",
-   "Reset the demo",
-   "Tombolo · Tap a room to open it on the venue map"
-  ]
+  "check": "C41 English menu items use Title Case (73 items)",
+  "ok": true,
+  "detail": []
  },
  {
   "check": "C32 Cmd+? opens the Keyboard Shortcuts window",

@@ -1,0 +1,379 @@
+i18n pt-BR: 836 keys, missing 0, extra 0
+i18n en: 836 keys, missing 0, extra 0
+i18n es: 836 keys, missing 0, extra 0
+i18n zh-CN: 836 keys, missing 0, extra 0
+wrote apps/macos/mockup/index.html 656817 bytes
+PASS 1 build
+i18n pt-BR: 836 keys, missing 0, extra 0
+i18n en: 836 keys, missing 0, extra 0
+i18n es: 836 keys, missing 0, extra 0
+i18n zh-CN: 836 keys, missing 0, extra 0
+wrote apps/macos/mockup/index.html 656817 bytes
+PASS 1 build again
+PASS 1 build zero diff
+contrast: 10 themes, 1340 pairs; 2 system appearances, 324 pairs; 0 fails
+PASS 2 contrast
+PASS 3 lint (no output)
+en-studio-light-1440: hOverflow=False over=0 small=0 miss=0 offScale=0 rows<32=0 lh<1.4=0 adj<8=0 pad<16=0 sec<24=0
+en-studio-dark-1440: hOverflow=False over=0 small=0 miss=0 offScale=0 rows<32=0 lh<1.4=0 adj<8=0 pad<16=0 sec<24=0
+pt-BR-studio-light-1440: hOverflow=False over=0 small=0 miss=0 offScale=0 rows<32=0 lh<1.4=0 adj<8=0 pad<16=0 sec<24=0
+en-tokyo-night-1440: hOverflow=False over=0 small=0 miss=0 offScale=0 rows<32=0 lh<1.4=0 adj<8=0 pad<16=0 sec<24=0
+en-nord-1440: hOverflow=False over=0 small=0 miss=0 offScale=0 rows<32=0 lh<1.4=0 adj<8=0 pad<16=0 sec<24=0
+en-github-light-1440: hOverflow=False over=0 small=0 miss=0 offScale=0 rows<32=0 lh<1.4=0 adj<8=0 pad<16=0 sec<24=0
+en-studio-dark-1180: hOverflow=False over=0 small=0 miss=0 offScale=0 rows<32=0 lh<1.4=0 adj<8=0 pad<16=0 sec<24=0
+en-studio-light-390: hOverflow=False over=0 small=0 miss=0 offScale=0 rows<32=0 lh<1.4=0 adj<8=0 pad<16=0 sec<24=0
+en-studio-dark-1440-dark: hOverflow=False over=0 small=0 miss=0 offScale=0 rows<32=0 lh<1.4=0 adj<8=0 pad<16=0 sec<24=0
+en-tokyo-night-1440-dark: hOverflow=False over=0 small=0 miss=0 offScale=0 rows<32=0 lh<1.4=0 adj<8=0 pad<16=0 sec<24=0
+en-nord-1440-dark: hOverflow=False over=0 small=0 miss=0 offScale=0 rows<32=0 lh<1.4=0 adj<8=0 pad<16=0 sec<24=0
+en-studio-dark-1180-dark: hOverflow=False over=0 small=0 miss=0 offScale=0 rows<32=0 lh<1.4=0 adj<8=0 pad<16=0 sec<24=0
+en-auto-1440-dark: hOverflow=False over=0 small=0 miss=0 offScale=0 rows<32=0 lh<1.4=0 adj<8=0 pad<16=0 sec<24=0
+pt-BR-studio-dark-390-dark: hOverflow=False over=0 small=0 miss=0 offScale=0 rows<32=0 lh<1.4=0 adj<8=0 pad<16=0 sec<24=0
+pt-BR-studio-light-1180: hOverflow=False over=0 small=0 miss=0 offScale=0 rows<32=0 lh<1.4=0 adj<8=0 pad<16=0 sec<24=0
+en-github-light-1440-light: hOverflow=False over=0 small=0 miss=0 offScale=0 rows<32=0 lh<1.4=0 adj<8=0 pad<16=0 sec<24=0
+console: 0 []
+PASS 4 shots (16 configs incl. dark system appearance) (16 audit lines, 0 failures, 0 console errors)
+en-studio-light-1440-rt: hOverflow=False over=0 small=0 miss=0 offScale=0 rows<32=0 lh<1.4=0 adj<8=0 pad<16=0 sec<24=0
+en-studio-light-1440-hc: hOverflow=False over=0 small=0 miss=0 offScale=0 rows<32=0 lh<1.4=0 adj<8=0 pad<16=0 sec<24=0
+en-studio-light-1440-fc: hOverflow=False over=0 small=0 miss=0 offScale=0 rows<32=0 lh<1.4=0 adj<8=0 pad<16=0 sec<24=0
+en-studio-light-1440-rm: hOverflow=False over=0 small=0 miss=0 offScale=0 rows<32=0 lh<1.4=0 adj<8=0 pad<16=0 sec<24=0
+en-studio-light-1440-inactive: hOverflow=False over=0 small=0 miss=0 offScale=0 rows<32=0 lh<1.4=0 adj<8=0 pad<16=0 sec<24=0
+en-studio-dark-1440-dark-inactive: hOverflow=False over=0 small=0 miss=0 offScale=0 rows<32=0 lh<1.4=0 adj<8=0 pad<16=0 sec<24=0
+en-studio-dark-1440-dark-rt: hOverflow=False over=0 small=0 miss=0 offScale=0 rows<32=0 lh<1.4=0 adj<8=0 pad<16=0 sec<24=0
+en-studio-dark-1440-dark-hc: hOverflow=False over=0 small=0 miss=0 offScale=0 rows<32=0 lh<1.4=0 adj<8=0 pad<16=0 sec<24=0
+en-studio-dark-1440-dark-fc: hOverflow=False over=0 small=0 miss=0 offScale=0 rows<32=0 lh<1.4=0 adj<8=0 pad<16=0 sec<24=0
+console: 0 []
+PASS 6 emulation shots (9 configs) (9 audit lines, 0 failures, 0 console errors)
+PASS F3 menu triggers in the chat view: ["#mb-app", "#mb-file", "#mb-edit", "#mb-view", "#mb-chat", "#mb-run", "#mb-demo", "#mb-window", "#mb-help", "project||Project: kotlinconf-app", "branch||Branch: main", "target||Run on: Android and iOS", "chat|t17|Actions for chat Run the instrumented te", "msg||More actions", "#modelBtn", "perm||Commandsask every time", "branch||Branchmain"]
+PASS F3 menu #mb-app via 'mouse'
+PASS F3 menu #mb-app via 'Enter'
+PASS F3 menu #mb-app via ' '
+PASS F3 menu #mb-app via 'ArrowDown'
+PASS F3 menu #mb-file via 'mouse'
+PASS F3 menu #mb-file via 'Enter'
+PASS F3 menu #mb-file via ' '
+PASS F3 menu #mb-file via 'ArrowDown'
+PASS F3 menu #mb-edit via 'mouse'
+PASS F3 menu #mb-edit via 'Enter'
+PASS F3 menu #mb-edit via ' '
+PASS F3 menu #mb-edit via 'ArrowDown'
+PASS F3 menu #mb-view via 'mouse'
+PASS F3 menu #mb-view via 'Enter'
+PASS F3 menu #mb-view via ' '
+PASS F3 menu #mb-view via 'ArrowDown'
+PASS F3 menu #mb-chat via 'mouse'
+PASS F3 menu #mb-chat via 'Enter'
+PASS F3 menu #mb-chat via ' '
+PASS F3 menu #mb-chat via 'ArrowDown'
+PASS F3 menu #mb-run via 'mouse'
+PASS F3 menu #mb-run via 'Enter'
+PASS F3 menu #mb-run via ' '
+PASS F3 menu #mb-run via 'ArrowDown'
+PASS F3 menu #mb-demo via 'mouse'
+PASS F3 menu #mb-demo via 'Enter'
+PASS F3 menu #mb-demo via ' '
+PASS F3 menu #mb-demo via 'ArrowDown'
+PASS F3 menu #mb-window via 'mouse'
+PASS F3 menu #mb-window via 'Enter'
+PASS F3 menu #mb-window via ' '
+PASS F3 menu #mb-window via 'ArrowDown'
+PASS F3 menu #mb-help via 'mouse'
+PASS F3 menu #mb-help via 'Enter'
+PASS F3 menu #mb-help via ' '
+PASS F3 menu #mb-help via 'ArrowDown'
+PASS F3 menu project||Project: kotlinconf-app via 'mouse'
+PASS F3 menu project||Project: kotlinconf-app via 'Enter'
+PASS F3 menu project||Project: kotlinconf-app via ' '
+PASS F3 menu project||Project: kotlinconf-app via 'ArrowDown'
+PASS F3 menu branch||Branch: main via 'mouse'
+PASS F3 menu branch||Branch: main via 'Enter'
+PASS F3 menu branch||Branch: main via ' '
+PASS F3 menu branch||Branch: main via 'ArrowDown'
+PASS F3 menu target||Run on: Android and iOS via 'mouse'
+PASS F3 menu target||Run on: Android and iOS via 'Enter'
+PASS F3 menu target||Run on: Android and iOS via ' '
+PASS F3 menu target||Run on: Android and iOS via 'ArrowDown'
+PASS F3 menu chat|t17|Actions for chat Run the instrumented te via 'mouse'
+PASS F3 menu chat|t17|Actions for chat Run the instrumented te via 'Enter'
+PASS F3 menu chat|t17|Actions for chat Run the instrumented te via ' '
+PASS F3 menu chat|t17|Actions for chat Run the instrumented te via 'ArrowDown'
+PASS F3 menu msg||More actions via 'mouse'
+PASS F3 menu msg||More actions via 'Enter'
+PASS F3 menu msg||More actions via ' '
+PASS F3 menu msg||More actions via 'ArrowDown'
+PASS F3 menu #modelBtn via 'mouse'
+PASS F3 menu #modelBtn via 'Enter'
+PASS F3 menu #modelBtn via ' '
+PASS F3 menu #modelBtn via 'ArrowDown'
+PASS F3 menu perm||Commandsask every time via 'mouse'
+PASS F3 menu perm||Commandsask every time via 'Enter'
+PASS F3 menu perm||Commandsask every time via ' '
+PASS F3 menu perm||Commandsask every time via 'ArrowDown'
+PASS F3 menu branch||Branchmain via 'mouse'
+PASS F3 menu branch||Branchmain via 'Enter'
+PASS F3 menu branch||Branchmain via ' '
+PASS F3 menu branch||Branchmain via 'ArrowDown'
+PASS F3 hovering a chat row reveals its menu: {"before": "0", "after": "1"}
+PASS F3 hovering a message reveals copy, retry and edit: {"before": "0", "after": "1"}
+PASS F3 tooltip waits about 400 ms on hover: {"el": "view|chat|Chats", "at150ms": false, "at650ms": "Chats (⌘1)"}
+PASS F3 tooltip on keyboard focus: ["thread|t17|Run the instrumented tests on the emulat", true]
+PASS F3 focus-visible ring: ["thread|t17|Run the instrumented tests on the emulat", "solid", "2px", "none"]
+PASS F3 hover changes every interactive element (chat view, 76 checked)
+PASS F3 hover changes every interactive element (open menu, 82 checked)
+PASS F4 reasoning hidden by default: {"thread": "t16", "disclosures": 0}
+PASS F4 setting in Settings (hidden, collapsed, expanded)
+PASS F4 collapsed persists after reload: ["collapsed", "collapsed", 2, 0]
+PASS F4 disclosure toggles open: [true, 149.296875, "Reasoning · 12 s · 1.8k tokens"]
+PASS F5 no avatar image or circle in the transcript: {"img": 0, "circles": [], "botNames": [], "userBlock": 1, "prompt": 1, "toolRows": 5}
+PASS F5 tool rows expand
+PASS F6 drag widens both side columns: [280, 360, 360, 440]
+PASS F6 widths survive reload: [360, 440]
+PASS F6 double-click resets: [280, 360]
+PASS F6 keyboard on a focused handle (arrow, Shift 32 px): [280, 288, 320]
+PASS F6 dragging past the minimum collapses the sidebar: [0, true, false]
+PASS F6 no handles at 390 px: [false, false]
+PASS F7 inspector tabs: ["changes", "files", "tasks", "browser", "device"]
+PASS F7 tab changes renders: ["true", 666]
+PASS F7 changes list +/- and opens the diff
+PASS F7 tab files renders: ["true", 672]
+PASS F7 files filter: [29, [5, true]]
+PASS F7 tab tasks renders: ["true", 668]
+PASS F7 task runs with an output log
+PASS F7 tab browser renders: ["true", 404]
+PASS F7 browser URL bar navigates offline: {"navButtons": 4}
+PASS F7 tab device renders: ["true", 896]
+PASS F7 context meter in the status bar
+PASS F8 Agent tabs: ["instructions", "skills", "plugins", "mcp"]
+PASS F8 tab instructions says when it loads: [true, 1115]
+PASS F8 tab skills says when it loads: [true, 1101]
+PASS F8 tab plugins says when it loads: [true, 795]
+PASS F8 tab mcp says when it loads: [true, 868]
+PASS F3 hover changes every interactive element (agent view, 58 checked)
+PASS F9 bots roster: ["bot|build-medic|build-medicLooks into builds that failed", "bot|pr-reviewer|pr-reviewerReviews each new pull request", "bot|deps-keeper|deps-keeperEvery Monday looks for new de", "bot|device-check|device-checkAfter each merge, runs the a", "bot|release-notes|release-notesWrites the release notes wh", "bot|issue-triage|issue-triageSorts new issues and asks fo"]
+PASS F9 bot 0 detail: [993, true]
+PASS F9 bot 1 detail: [975, true]
+PASS F9 bot 2 detail: [960, true]
+PASS F9 bot 3 detail: [942, true]
+PASS F9 bot 4 detail: [901, true]
+PASS F9 bot 5 detail: [920, true]
+PASS F3 hover changes every interactive element (bots view, 62 checked)
+PASS F3 hover changes every interactive element (settings, 79 checked)
+PASS F10 sidebar search filters and highlights: [8, [1, 1]]
+PASS F10 empty state
+PASS F10 Ctrl+K opens the palette: [true, "palq"]
+PASS F10 palette arrow keys: ["po-0", "po-1"]
+PASS F3 hover changes every interactive element (palette, 70 checked)
+PASS F10 palette runs a command: ["bots", false]
+PASS F10 Cmd+K opens the palette: [true, "palq"]
+PASS F10 Esc closes the palette
+PASS C03 the rail is gone; the sidebar carries the area switcher: [false, 3, "chat"]
+PASS C04 C05 toolbar: area title, chat subtitle, no theme or language menu: [true, true, true]
+PASS C04 toolbar symbol buttons are borderless: []
+PASS C10 controls use the arrow pointer: []
+PASS C13 Run is the only accent-filled toolbar control: ["rgb(240, 240, 242)", []]
+PASS C06 menu bar: Tombolo, File, Edit, View, Chat, Run, Demo, Window, Help: 9
+PASS C06 a click opens File; ArrowRight moves to Edit: [[true, "true"], [true, "true"]]
+PASS C33 Edit has Undo, Redo, Cut, Copy, Paste, Select All: [["Undo", "Redo", "Cut", "Copy", "Paste", "Select All"], "Undo | Redo | Cut | Copy | Paste | Select All | Find in Chat | Search Chats | Rename Chat"]
+PASS C06 Esc closes the menu and focus returns to its title: [false, "mb-edit"]
+PASS C05 C16 View has the inspector and the editor themes: ["Hide Sidebar", "Hide Inspector", "Chats", "Agent", "Bots", "Automatic", "Studio Dark", "Studio Light", "GitHub Dark", "GitHub Light", "Dracula", "Nord", "One Dark", "Solarized Dark", "Tokyo Night", "Catppuccin Mocha", "Enter Full Screen"]
+PASS C05 F3 Demo has the quick language menu: ["Português", "English", "Español", "简体中文", "Português", "English", "Español", "简体中文"]
+PASS C32 Help menu has Tombolo Help and Keyboard Shortcuts: ["Tombolo Help", "Keyboard Shortcuts", "Release Notes"]
+PASS C41 English menu items use Title Case (73 items): []
+PASS C32 Cmd+? opens the Keyboard Shortcuts window: ["keys", true]
+PASS C07 C08 Cmd+, opens Settings on Budget with focus in its toolbar; the main window turns inactive: ["settings", true, true, true, "tab"]
+PASS C08 arrow keys switch panes and the title names the pane: ["models", true, "models"]
+PASS C08 Esc closes Settings and returns focus: [[null, "thread|t17|Run the instrumented tests on the emulat", false], "thread|t17|Run the instrumented tests on the emulat"]
+PASS C07 Ctrl+Cmd+S hides and shows the sidebar: [false, true, false]
+PASS C07 Cmd+B no longer toggles the sidebar
+PASS C07 C16 Opt+Cmd+I hides and shows the inspector: [true, false, true]
+PASS C07 C04 Cmd+2 opens agent and the title follows: ["agent", true]
+PASS C07 C04 Cmd+3 opens bots and the title follows: ["bots", true]
+PASS C07 C04 Cmd+1 opens chat and the title follows: ["chat", true]
+PASS C14 the toolbar search button opens the palette: [true, "palq"]
+PASS C09 right-click on a chat opens Rename, Pin, Archive, Delete: [true, "rename | pin | duplicate | archive | delete"]
+PASS C09 Esc closes the context menu
+PASS C09 Shift+F10 opens the menu of the focused chat
+PASS C09 right-click on a message opens its menu: true
+PASS C09 right-click on a changed file opens its menu: true
+PASS C11 the selected chat is accent-filled while the list has focus, unemphasized otherwise: ["rgb(10, 95, 88)", ["rgba(0, 0, 0, 0.08)", "true"]]
+PASS C11 blur makes the window inactive with opaque chrome; focus restores it: [[true, "none"], false]
+PASS C12 Cmd+Z undoes Pin: [["t17", false, true], false]
+PASS C12 Revert shows an Undo toast and Cmd+Z restores the file: [["t16", "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/MapHandler.kt", "reverted", true], null]
+PASS C01 C18 system dark: dark chrome, the auto theme follows, the chrome is translucent: ["dark", "studio-dark", true]
+PASS C01 the appearance follows a live system change: ["light", "studio-light"]
+PASS C02 Reduce Transparency makes the chrome opaque: "none"
+PASS C02 Increase Contrast makes the chrome opaque: "none"
+PASS C02 Settings > Material > Opaque removes the blur: "none"
+PASS C01 Window frame 'Theme colours' keeps the v3.1 look: ["theme", "none"]
+PASS no console errors: []
+162/162 checks pass
+PASS 5 interact en studio-light
+PASS F3 menu triggers in the chat view: ["#mb-app", "#mb-file", "#mb-edit", "#mb-view", "#mb-chat", "#mb-run", "#mb-demo", "#mb-window", "#mb-help", "project||Projeto: kotlinconf-app", "branch||Branch: main", "target||Rodar em: Android e iOS", "chat|t17|Ações da conversa Rodar os testes instru", "msg||Mais ações", "#modelBtn", "perm||Comandosperguntar sempre", "branch||Branchmain"]
+PASS F3 menu #mb-app via 'mouse'
+PASS F3 menu #mb-app via 'Enter'
+PASS F3 menu #mb-app via ' '
+PASS F3 menu #mb-app via 'ArrowDown'
+PASS F3 menu #mb-file via 'mouse'
+PASS F3 menu #mb-file via 'Enter'
+PASS F3 menu #mb-file via ' '
+PASS F3 menu #mb-file via 'ArrowDown'
+PASS F3 menu #mb-edit via 'mouse'
+PASS F3 menu #mb-edit via 'Enter'
+PASS F3 menu #mb-edit via ' '
+PASS F3 menu #mb-edit via 'ArrowDown'
+PASS F3 menu #mb-view via 'mouse'
+PASS F3 menu #mb-view via 'Enter'
+PASS F3 menu #mb-view via ' '
+PASS F3 menu #mb-view via 'ArrowDown'
+PASS F3 menu #mb-chat via 'mouse'
+PASS F3 menu #mb-chat via 'Enter'
+PASS F3 menu #mb-chat via ' '
+PASS F3 menu #mb-chat via 'ArrowDown'
+PASS F3 menu #mb-run via 'mouse'
+PASS F3 menu #mb-run via 'Enter'
+PASS F3 menu #mb-run via ' '
+PASS F3 menu #mb-run via 'ArrowDown'
+PASS F3 menu #mb-demo via 'mouse'
+PASS F3 menu #mb-demo via 'Enter'
+PASS F3 menu #mb-demo via ' '
+PASS F3 menu #mb-demo via 'ArrowDown'
+PASS F3 menu #mb-window via 'mouse'
+PASS F3 menu #mb-window via 'Enter'
+PASS F3 menu #mb-window via ' '
+PASS F3 menu #mb-window via 'ArrowDown'
+PASS F3 menu #mb-help via 'mouse'
+PASS F3 menu #mb-help via 'Enter'
+PASS F3 menu #mb-help via ' '
+PASS F3 menu #mb-help via 'ArrowDown'
+PASS F3 menu project||Projeto: kotlinconf-app via 'mouse'
+PASS F3 menu project||Projeto: kotlinconf-app via 'Enter'
+PASS F3 menu project||Projeto: kotlinconf-app via ' '
+PASS F3 menu project||Projeto: kotlinconf-app via 'ArrowDown'
+PASS F3 menu branch||Branch: main via 'mouse'
+PASS F3 menu branch||Branch: main via 'Enter'
+PASS F3 menu branch||Branch: main via ' '
+PASS F3 menu branch||Branch: main via 'ArrowDown'
+PASS F3 menu target||Rodar em: Android e iOS via 'mouse'
+PASS F3 menu target||Rodar em: Android e iOS via 'Enter'
+PASS F3 menu target||Rodar em: Android e iOS via ' '
+PASS F3 menu target||Rodar em: Android e iOS via 'ArrowDown'
+PASS F3 menu chat|t17|Ações da conversa Rodar os testes instru via 'mouse'
+PASS F3 menu chat|t17|Ações da conversa Rodar os testes instru via 'Enter'
+PASS F3 menu chat|t17|Ações da conversa Rodar os testes instru via ' '
+PASS F3 menu chat|t17|Ações da conversa Rodar os testes instru via 'ArrowDown'
+PASS F3 menu msg||Mais ações via 'mouse'
+PASS F3 menu msg||Mais ações via 'Enter'
+PASS F3 menu msg||Mais ações via ' '
+PASS F3 menu msg||Mais ações via 'ArrowDown'
+PASS F3 menu #modelBtn via 'mouse'
+PASS F3 menu #modelBtn via 'Enter'
+PASS F3 menu #modelBtn via ' '
+PASS F3 menu #modelBtn via 'ArrowDown'
+PASS F3 menu perm||Comandosperguntar sempre via 'mouse'
+PASS F3 menu perm||Comandosperguntar sempre via 'Enter'
+PASS F3 menu perm||Comandosperguntar sempre via ' '
+PASS F3 menu perm||Comandosperguntar sempre via 'ArrowDown'
+PASS F3 menu branch||Branchmain via 'mouse'
+PASS F3 menu branch||Branchmain via 'Enter'
+PASS F3 menu branch||Branchmain via ' '
+PASS F3 menu branch||Branchmain via 'ArrowDown'
+PASS F3 hovering a chat row reveals its menu: {"before": "0", "after": "1"}
+PASS F3 hovering a message reveals copy, retry and edit: {"before": "0", "after": "1"}
+PASS F3 tooltip waits about 400 ms on hover: {"el": "view|chat|Conversas", "at150ms": false, "at650ms": "Conversas (⌘1)"}
+PASS F3 tooltip on keyboard focus: ["thread|t17|Rodar os testes instrumentados no emulad", true]
+PASS F3 focus-visible ring: ["thread|t17|Rodar os testes instrumentados no emulad", "solid", "2px", "none"]
+PASS F3 hover changes every interactive element (chat view, 76 checked)
+PASS F3 hover changes every interactive element (open menu, 82 checked)
+PASS F4 reasoning hidden by default: {"thread": "t16", "disclosures": 0}
+PASS F4 setting in Settings (hidden, collapsed, expanded)
+PASS F4 collapsed persists after reload: ["collapsed", "collapsed", 2, 0]
+PASS F4 disclosure toggles open: [true, 169.4375, "Raciocínio · 12 s · 1,8k tokens"]
+PASS F5 no avatar image or circle in the transcript: {"img": 0, "circles": [], "botNames": [], "userBlock": 1, "prompt": 1, "toolRows": 5}
+PASS F5 tool rows expand
+PASS F6 drag widens both side columns: [280, 360, 360, 440]
+PASS F6 widths survive reload: [360, 440]
+PASS F6 double-click resets: [280, 360]
+PASS F6 keyboard on a focused handle (arrow, Shift 32 px): [280, 288, 320]
+PASS F6 dragging past the minimum collapses the sidebar: [0, true, false]
+PASS F6 no handles at 390 px: [false, false]
+PASS F7 inspector tabs: ["changes", "files", "tasks", "browser", "device"]
+PASS F7 tab changes renders: ["true", 754]
+PASS F7 changes list +/- and opens the diff
+PASS F7 tab files renders: ["true", 682]
+PASS F7 files filter: [29, [5, true]]
+PASS F7 tab tasks renders: ["true", 694]
+PASS F7 task runs with an output log
+PASS F7 tab browser renders: ["true", 405]
+PASS F7 browser URL bar navigates offline: {"navButtons": 4}
+PASS F7 tab device renders: ["true", 959]
+PASS F7 context meter in the status bar
+PASS F8 Agent tabs: ["instructions", "skills", "plugins", "mcp"]
+PASS F8 tab instructions says when it loads: [true, 1159]
+PASS F8 tab skills says when it loads: [true, 1068]
+PASS F8 tab plugins says when it loads: [true, 831]
+PASS F8 tab mcp says when it loads: [true, 907]
+PASS F3 hover changes every interactive element (agent view, 58 checked)
+PASS F9 bots roster: ["bot|build-medic|build-medicInvestiga builds que falharam", "bot|pr-reviewer|pr-reviewerRevisa cada pull request novo", "bot|deps-keeper|deps-keeperToda segunda procura versões ", "bot|device-check|device-checkDepois de cada merge, roda o", "bot|release-notes|release-notesEscreve as notas de versão ", "bot|issue-triage|issue-triageClassifica issues novas e pe"]
+PASS F9 bot 0 detail: [1066, true]
+PASS F9 bot 1 detail: [1049, true]
+PASS F9 bot 2 detail: [1029, true]
+PASS F9 bot 3 detail: [1009, true]
+PASS F9 bot 4 detail: [986, true]
+PASS F9 bot 5 detail: [981, true]
+PASS F3 hover changes every interactive element (bots view, 62 checked)
+PASS F3 hover changes every interactive element (settings, 78 checked)
+PASS F10 sidebar search filters and highlights: [8, [1, 1]]
+PASS F10 empty state
+PASS F10 Ctrl+K opens the palette: [true, "palq"]
+PASS F10 palette arrow keys: ["po-0", "po-1"]
+PASS F3 hover changes every interactive element (palette, 70 checked)
+PASS F10 palette runs a command: ["bots", false]
+PASS F10 Cmd+K opens the palette: [true, "palq"]
+PASS F10 Esc closes the palette
+PASS C03 the rail is gone; the sidebar carries the area switcher: [false, 3, "chat"]
+PASS C04 C05 toolbar: area title, chat subtitle, no theme or language menu: [true, true, true]
+PASS C04 toolbar symbol buttons are borderless: []
+PASS C10 controls use the arrow pointer: []
+PASS C13 Run is the only accent-filled toolbar control: ["rgb(240, 240, 242)", []]
+PASS C06 menu bar: Tombolo, File, Edit, View, Chat, Run, Demo, Window, Help: 9
+PASS C06 a click opens File; ArrowRight moves to Edit: [[true, "true"], [true, "true"]]
+PASS C33 Edit has Undo, Redo, Cut, Copy, Paste, Select All: [["Desfazer", "Refazer", "Recortar", "Copiar", "Colar", "Selecionar Tudo"], "Desfazer | Refazer | Recortar | Copiar | Colar | Selecionar Tudo | Buscar na Conversa | Buscar Conversas | Renomear Conversa"]
+PASS C06 Esc closes the menu and focus returns to its title: [false, "mb-edit"]
+PASS C05 C16 View has the inspector and the editor themes: ["Ocultar Barra Lateral", "Ocultar Inspetor", "Conversas", "Agente", "Bots", "Automático", "Studio Dark", "Studio Light", "GitHub Dark", "GitHub Light", "Dracula", "Nord", "One Dark", "Solarized Dark", "Tokyo Night", "Catppuccin Mocha", "Entrar em Tela Cheia"]
+PASS C05 F3 Demo has the quick language menu: ["Português", "English", "Español", "简体中文", "Português", "English", "Español", "简体中文"]
+PASS C32 Help menu has Tombolo Help and Keyboard Shortcuts: ["Ajuda do Tombolo", "Atalhos de Teclado", "Notas da Versão"]
+PASS C32 Cmd+? opens the Keyboard Shortcuts window: ["keys", true]
+PASS C07 C08 Cmd+, opens Settings on Budget with focus in its toolbar; the main window turns inactive: ["settings", true, true, true, "tab"]
+PASS C08 arrow keys switch panes and the title names the pane: ["models", true, "models"]
+PASS C08 Esc closes Settings and returns focus: [[null, "thread|t17|Rodar os testes instrumentados no emulad", false], "thread|t17|Rodar os testes instrumentados no emulad"]
+PASS C07 Ctrl+Cmd+S hides and shows the sidebar: [false, true, false]
+PASS C07 Cmd+B no longer toggles the sidebar
+PASS C07 C16 Opt+Cmd+I hides and shows the inspector: [true, false, true]
+PASS C07 C04 Cmd+2 opens agent and the title follows: ["agent", true]
+PASS C07 C04 Cmd+3 opens bots and the title follows: ["bots", true]
+PASS C07 C04 Cmd+1 opens chat and the title follows: ["chat", true]
+PASS C14 the toolbar search button opens the palette: [true, "palq"]
+PASS C09 right-click on a chat opens Rename, Pin, Archive, Delete: [true, "renomear | fixar | duplicar | arquivar | excluir"]
+PASS C09 Esc closes the context menu
+PASS C09 Shift+F10 opens the menu of the focused chat
+PASS C09 right-click on a message opens its menu: true
+PASS C09 right-click on a changed file opens its menu: true
+PASS C11 the selected chat is accent-filled while the list has focus, unemphasized otherwise: ["rgb(10, 95, 88)", ["rgba(0, 0, 0, 0.08)", "true"]]
+PASS C11 blur makes the window inactive with opaque chrome; focus restores it: [[true, "none"], false]
+PASS C12 Cmd+Z undoes Pin: [["t17", false, true], false]
+PASS C12 Revert shows an Undo toast and Cmd+Z restores the file: [["t16", "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/MapHandler.kt", "reverted", true], null]
+PASS C01 C18 system dark: dark chrome, the auto theme follows, the chrome is translucent: ["dark", "studio-dark", true]
+PASS C01 the appearance follows a live system change: ["light", "studio-light"]
+PASS C02 Reduce Transparency makes the chrome opaque: "none"
+PASS C02 Increase Contrast makes the chrome opaque: "none"
+PASS C02 Settings > Material > Opaque removes the blur: "none"
+PASS C01 Window frame 'Theme colours' keeps the v3.1 look: ["theme", "none"]
+PASS no console errors: []
+161/161 checks pass
+PASS 5 interact pt-BR studio-dark
+docs built: ['.nojekyll', 'assets', 'index.html', 'mockup.html', 'report-v2.html', 'report.html', 'resumo.html', 'tracks']
+PASS 7 docs
+docs built: ['.nojekyll', 'assets', 'index.html', 'mockup.html', 'report-v2.html', 'report.html', 'resumo.html', 'tracks']
+PASS 7 docs again
+PASS 7 docs zero diff
+PASS privacy (0 and 0)
+RESULT GREEN

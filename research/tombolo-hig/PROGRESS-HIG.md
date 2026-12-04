@@ -5,12 +5,12 @@ Repo: ~/research/agent-studio, branch hig-macos. Mockup M = apps/macos/mockup. B
 ## Steps
 - [x] 1. DESIGN-HIG.md written (2026-12-03). Nothing in the repo changed in step 1, so no commit.
 - [x] 2a. P0 (C01 to C12, C14 toolbar, C16, C18 tokens, C28 with minors, C32 menu, C33 menu, C41 menus). Commits 7de8484 (chrome tokens, contrast gate), 3b3f046 (frame, menu bar, shortcuts, context menus, undo, Settings window, sidebar areas), 6121449 (minors M1 M4 M5 M7). interact 123/123 en studio-light after each.
-- [ ] 2b. P1
+- [~] 2b. P1: C13 done (63cefcd, check added). R14 to R34 otherwise open; stopped at week 92% to leave quota for stages C and D.
 - [ ] 2c. P2
-- [ ] 3. interact.py and shots.py checks
-- [ ] 4. gates, shots/after, vision compare
-- [ ] 5. docs, README images
-- [ ] 6. VERIFY-HIG, HANDOFF-HIG, report section 9
+- [x] 3. interact.py: 38 new HIG checks (hig_checks, C01 to C41; 161/161 en studio-light, 160/160 pt-BR studio-dark). shots.py: emulation suffixes (dark, light, rt, hc, fc, rm, inactive). tools/gates-b.sh runs every gate. Commits dc8d798, 7e55483.
+- [x] 4. Gates green (logs/gates-b.log): shots/after 16 configs, shots/after/emu 9, vision passes 1 and 2 fixed (commits 7968bbf, eeea093); docs rebuilt (033c958). Compare images: shots/after/compare-*.png, shots/after/emu/compare-emulation*.png.
+- [x] 5. docs rebuilt (033c958); README prints retaken with the Android live view card whole and caption updated (50f9a1a, T/tools/readme-shots.py).
+- [x] 6. VERIFY-HIG.md, HANDOFF-HIG.md, report section 9 (RELATORIO-HIG.md, relatorio-hig.html re-rendered). P1, P2 and step 5 listed as open.
 
 ## Implementation notes (for resuming)
 - Glass numbers: light tint #E8E8EA a .92, dark #2A2A2D a .94; overlays light hover .05 black, unemph sel .08 black; dark hover .06 white, sel .10 white.

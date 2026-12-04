@@ -9,7 +9,7 @@ Pesquisa e aplicação das Human Interface Guidelines da Apple no mockup macOS (
 | `DESIGN-HIG.md` | spec das mudanças |
 | `PROGRESS-HIG.md`, `VERIFY-HIG.md`, `HANDOFF-HIG.md` | progresso, verificação e entrega do estágio B |
 | `review/` | revisões independentes (estágios C e D) |
-| `shots/` | capturas de antes e depois |
+| `shots/` | capturas de antes e depois e a prévia do redesign (as capturas de cada etapa, `shots/v-s*`, ficam fora) |
 | `stages/`, `run.sh`, `resume-B.sh`, `STATUS.md` | prompts, scripts e diário da execução |
 | `tools/` | crawler da HIG, auditoria, interação e capturas |
 

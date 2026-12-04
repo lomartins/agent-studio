@@ -119,7 +119,8 @@ class Pg:
     async def fresh(s, w=1440, h=900, prefs=None, keep=False):
         await s.t.call("Emulation.setDeviceMetricsOverride", width=w, height=h, deviceScaleFactor=1, mobile=w < 720)
         if not keep:
-            pr = dict(lang=opt["--lang"], theme=opt["--theme"]); pr.update(prefs or {})
+            # stage V (F22) rests the inspector as a rail; the older checks exercise its content, so they open it
+            pr = dict(lang=opt["--lang"], theme=opt["--theme"], rightOff=False); pr.update(prefs or {})
             await s.ev(f"localStorage.clear(); localStorage.setItem('kmpstudio.prefs.v4', {json.dumps(json.dumps(pr))}); 1")
         await s.t.load(lambda: s.t.call("Page.reload"))
         await asyncio.sleep(0.8)
@@ -259,9 +260,10 @@ async def checks(p):
       const names = BOTS.map(b => b.name).filter(Boolean).filter(n => tx.innerText.includes(n));
       return {img: tx.querySelectorAll('img, picture, .av, .avatar').length, circles: circ, botNames: names,
         userBlock: tx.querySelectorAll('.turn.u .ub').length, prompt: tx.querySelectorAll('.turn.u .pm').length, toolRows: tx.querySelectorAll('.tool').length}; })()""")
-    p.check("F5 no avatar image or circle in the transcript", not f5["img"] and not f5["circles"] and not f5["botNames"] and f5["userBlock"] > 0 and f5["prompt"] > 0, f5)
-    tool = await p.click_el("[...document.querySelectorAll('#tx .tool')].find(__vis)")
-    p.check("F5 tool rows expand", tool and await p.ev("!!document.querySelector('#tx .tool-o, #tx .tool [aria-expanded=\"true\"], #tx .tool.open')"))
+    p.check("F5 V-F24 no avatar image or circle in the transcript; user turns are bubbles without a prompt mark", not f5["img"] and not f5["circles"] and not f5["botNames"] and f5["userBlock"] > 0 and f5["prompt"] == 0, f5)
+    grp = await p.click_el("[...document.querySelectorAll('#tx .acts .act > summary')].find(__vis)")
+    tool = grp and await p.click_el("[...document.querySelectorAll('#tx .acts .act[open] .tool > summary')].find(__vis)")
+    p.check("F5 V-F23 an activity line opens to its calls, and a call opens to its output", bool(tool) and await p.ev("[...document.querySelectorAll('#tx .tool[open] .tool-o')].some(__vis)"))
 
     # ---------- F6 splitters ----------
     await p.fresh()
@@ -276,12 +278,12 @@ async def checks(p):
     p.check("F6 widths survive reload", (w2, r2) == (w1, r1), [w2, r2])
     await p.click_el("document.querySelector('#splitSide')", count=2); await p.click_el("document.querySelector('#splitRight')", count=2)
     w3, r3 = await p.ev(f"{W}('#side')"), await p.ev(f"{W}('#right')")
-    p.check("F6 double-click resets", (w3, r3) == (280, 360), [w3, r3])
+    p.check("F6 V-F22 double-click resets to 248 and 400", (w3, r3) == (248, 400), [w3, r3])
     await p.ev("document.querySelector('#splitSide').focus(); 1"); await p.key("ArrowRight"); a = await p.ev(f"{W}('#side')")
     await p.key("ArrowRight", SHIFT); b = await p.ev(f"{W}('#side')")
-    p.check("F6 keyboard on a focused handle (arrow, Shift 32 px)", a > 280 and b - a == 32, [280, a, b])
+    p.check("F6 keyboard on a focused handle (arrow, Shift 32 px)", a > 248 and b - a == 32, [248, a, b])
     await p.click_el("document.querySelector('#splitSide')", count=2)
-    await p.drag("document.querySelector('#splitSide')", -(280 - 220 + 70))
+    await p.drag("document.querySelector('#splitSide')", -(248 - 200 + 70))
     col = await p.ev(f"[{W}('#side'), P.sideOff, __vis(document.querySelector('#side'))]")
     p.check("F6 dragging past the minimum collapses the sidebar", col[1] is True and (col[0] == 0 or not col[2]), col)
     await p.fresh()
@@ -338,8 +340,8 @@ async def checks(p):
     p.check("F9 bots roster", len(bots) >= 2, bots)
     for i in range(len(bots)):
         await p.click_el(f"document.querySelectorAll('[data-ui=bot]')[{i}]")
-        st = await p.ev("(m => [m.length, !!document.querySelector('#main use[href=\"#brand-mascot\"], #main svg use[href=\"#brand-mascot\"]')])(document.querySelector('#main').innerText)")
-        p.check(f"F9 bot {i} detail", st[0] > 200 and st[1], st)
+        st = await p.ev(f"[document.querySelectorAll('#main [role=tab]').length, !!document.querySelector('#main .bot-h use[href=\"#brand-mascot\"]'), document.querySelector('#main h1').textContent === document.querySelectorAll('[data-ui=bot]')[{i}].dataset.id]")
+        p.check(f"F9 V-F33 bot {i} page: face, name and four tabs (chats, jobs, soul.md, settings)", st == [4, True, True], st)
     await p.shot("i-bots.png")
     await hover_audit(p, "bots view")
     await p.ev("openSettings(); 1"); await asyncio.sleep(0.3)  # HIG round: the desktop toolbar has no Settings button; Cmd+, has its own check
@@ -398,13 +400,16 @@ async def hig_checks(p):
     await p.fresh()
     st = await p.ev("[!!document.querySelector('#rail'), document.querySelectorAll('#side .areas [data-act=view]').length, (document.querySelector('#side .areas [aria-current=page]') || {}).dataset?.v]")
     p.check("C03 the rail is gone; the sidebar carries the area switcher", st == [False, 3, "chat"], st)
-    st = await p.ev("[document.querySelector('#top .ttl-a')?.textContent === t('chats'), document.querySelector('#top .ttl-s')?.textContent === title(thread(S.cur)), "
+    st = await p.ev("[document.querySelector('#top .ttl-a')?.textContent === title(thread(S.cur)), !document.querySelector('#top .ttl-s, #top .proj, #top .brn, #main .conv-h'), "
                     "!document.querySelector('#top [data-menu=theme], #top [data-menu=lang]')]")
-    p.check("C04 C05 toolbar: area title, chat subtitle, no theme or language menu", st == [True, True, True], st)
+    p.check("C04 C05 V-F21 window top: the chat title, no area title, pickers or header row, no theme or language menu", st == [True, True, True], st)
     st = await p.ev("[...document.querySelectorAll('#top .ib')].filter(__vis).map(b => { const c = getComputedStyle(b); return __desc(b) + ' ' + c.borderTopWidth; }).filter(x => !x.endsWith(' 0px'))")
     p.check("C04 toolbar symbol buttons are borderless", st == [], st)
-    st = await p.ev("[...document.querySelectorAll('#top button, #side button, #menubar button, #right button')].filter(__vis).filter(b => !b.disabled && getComputedStyle(b).cursor !== 'default').map(__desc).slice(0, 8)")
-    p.check("C10 controls use the arrow pointer", st == [], st)
+    st = await p.ev("[...document.querySelectorAll('#top button, #side button, #menubar button, #right button')].filter(__vis).filter(b => !b.disabled && getComputedStyle(b).cursor !== 'pointer').map(__desc).slice(0, 8)")
+    p.check("C10 V-F36 controls use the pointer cursor (FEEDBACK-2 reverses the HIG arrow)", st == [], st)
+    st = await p.ev("(() => { const run = getComputedStyle(document.querySelector('#runBtn')).backgroundColor; "
+                    "return [run, [...document.querySelectorAll('#top button')].filter(__vis).filter(b => !b.closest('.runsplit') && getComputedStyle(b).backgroundColor === run).map(__desc)]; })()")
+    p.check("C13 Run is the only accent-filled toolbar control", st[0] not in ("rgba(0, 0, 0, 0)", "transparent") and st[1] == [], st)
 
     # C06 menu bar
     n = await p.ev("document.querySelectorAll('#menubar [role=menubar] > .mbt').length")
@@ -416,7 +421,8 @@ async def hig_checks(p):
     await p.shot("i-hig-menubar.png")
     p.check("C06 a click opens File; ArrowRight moves to Edit", a == [True, "true"] and b[0] is True and b[1] == "true", [a, b[:2]])
     ed = " | ".join(b[2] or [])
-    p.check("C33 Edit has Undo, Redo, Cut, Copy, Paste, Select All", all(w in ed for w in ("Undo", "Redo", "Cut", "Copy", "Paste", "Select All")), ed[:300])
+    want = await p.ev("['mi_undo', 'mi_redo', 'mi_cut', 'mi_copy', 'mi_paste', 'mi_selectAll'].map(k => t(k))")
+    p.check("C33 Edit has Undo, Redo, Cut, Copy, Paste, Select All", all(w in (b[2] or []) for w in want), [want, ed[:300]])
     await p.key("Escape")
     st = await p.ev("[__menuOpen(), document.activeElement.id]")
     p.check("C06 Esc closes the menu and focus returns to its title", st == [False, "mb-edit"], st)
@@ -426,9 +432,13 @@ async def hig_checks(p):
         got = await p.ev(LABELS) or []
         labels += got
         if m == "help":
-            p.check("C32 Help menu has Tombolo Help and Keyboard Shortcuts", any("Help" in x for x in got) and any("Shortcuts" in x for x in got), got)
+            want = await p.ev("[t('mi_help'), t('mi_shortcuts')]")
+            p.check("C32 Help menu has Tombolo Help and Keyboard Shortcuts", all(w in got for w in want), got)
+        if m == "demo":
+            p.check("C05 F3 Demo has the quick language menu", len([x for x in got if any(n in x for n in ("Português", "English", "Español", "中文"))]) >= 4, got[:8])
         if m == "view":
-            p.check("C05 C16 View has the inspector and the editor themes", any("Inspector" in x for x in got) and "Studio Light" in got, got)
+            want = await p.ev("[t('mi_hideInsp'), t('mi_showInsp')]")
+            p.check("C05 C16 View has the inspector and the editor themes", any(w in got for w in want) and "Studio Light" in got, got)
         await p.key("Escape")
     if await p.ev("P.lang") == "en":
         bad = sorted({x for x in labels if " · " not in x for w in x.split() if re.fullmatch(r"[a-z][a-z']+", w) and w not in SMALL})
@@ -464,7 +474,8 @@ async def hig_checks(p):
     p.check("C07 C16 Opt+Cmd+I hides and shows the inspector", [a, b, c] == [True, False, True], [a, b, c])
     for k, v, ttl in (("2", "agent", "v_agent"), ("3", "bots", "v_bots"), ("1", "chat", "chats")):
         await p.key(k, META)
-        st = await p.ev(f"[S.view, document.querySelector('#top .ttl-a')?.textContent === t('{ttl}')]")
+        want = "title(thread(S.cur))" if v == "chat" else f"t('{ttl}')"
+        st = await p.ev(f"[S.view, document.querySelector('#top .ttl-a')?.textContent === {want}]")
         p.check(f"C07 C04 Cmd+{k} opens {v} and the title follows", st == [v, True], st)
     await p.click_el("document.querySelector('#top [data-ui=palette]')")
     st = await p.ev("[__vis(document.querySelector('.pal')), document.activeElement.id]")
@@ -475,7 +486,8 @@ async def hig_checks(p):
     ok = await rclick(p, "document.querySelector('#chatlist [data-act=thread]')")
     st = await p.ev(f"[__menuOpen(), {LABELS}.join(' | ').toLowerCase()]")
     await p.shot("i-hig-ctx.png")
-    p.check("C09 right-click on a chat opens Rename, Pin, Archive, Delete", ok and st[0] is True and all(w in st[1] for w in ("rename", "pin", "archive", "delete")), st)
+    want = (await p.ev("t('rename')")).lower()
+    p.check("C09 right-click on a chat opens Rename, Pin, Archive, Delete", ok and st[0] is True and want in st[1] and st[1].count(" | ") >= 3, st)
     await p.key("Escape")
     p.check("C09 Esc closes the context menu", await p.ev("__menuOpen()") is False)
     await p.ev("document.querySelector('#chatlist [data-act=thread]').focus(); 1")
@@ -493,7 +505,7 @@ async def hig_checks(p):
     a = await p.ev(f"getComputedStyle({sel}).backgroundColor")
     await p.ev("document.activeElement.blur(); 1")
     b = await p.ev(f"[getComputedStyle({sel}).backgroundColor, {sel}.getAttribute('aria-current')]")
-    p.check("C11 the selected chat is accent-filled while the list has focus, unemphasized otherwise", a != b[0], [a, b])
+    p.check("C11 the selected chat is accent-tinted while the list has focus, neutral otherwise", a != b[0], [a, b])
     await p.ev("window.dispatchEvent(new Event('blur')); 1"); await asyncio.sleep(0.1)
     a = await p.ev(f"[document.documentElement.classList.contains('inactive'), {BF}]")
     await p.shot("i-hig-inactive.png")
@@ -514,7 +526,7 @@ async def hig_checks(p):
 
     # C01 C02 C18 appearance, material, frame
     await p.t.call("Emulation.setEmulatedMedia", features=[{"name": "prefers-color-scheme", "value": "dark"}])
-    await p.fresh(prefs={"theme": "auto", "appearance": "system"})
+    await p.fresh(prefs={"theme": "auto", "appearance": "system", "frame": "system"})
     st = await p.ev(f"[document.documentElement.dataset.appearance, document.documentElement.dataset.theme, {BF} !== 'none']")
     await p.shot("i-hig-system-dark.png")
     p.check("C01 C18 system dark: dark chrome, the auto theme follows, the chrome is translucent", st == ["dark", "studio-dark", True], st)
@@ -525,16 +537,16 @@ async def hig_checks(p):
     for feat, val, name in (("prefers-reduced-transparency", "reduce", "Reduce Transparency"), ("prefers-contrast", "more", "Increase Contrast")):
         try:
             await p.t.call("Emulation.setEmulatedMedia", features=[{"name": feat, "value": val}])
-            await p.fresh()
+            await p.fresh(prefs={"frame": "system"})
             p.check(f"C02 {name} makes the chrome opaque", await p.ev(BF) == "none", await p.ev(BF))
         except Exception as e:
             p.check(f"C02 {name} emulation", False, repr(e)[:200])
     await p.t.call("Emulation.setEmulatedMedia", features=[{"name": "prefers-color-scheme", "value": ""}, {"name": "prefers-reduced-transparency", "value": ""}, {"name": "prefers-contrast", "value": ""}])
-    await p.fresh(prefs={"material": "opaque"})
+    await p.fresh(prefs={"material": "opaque", "frame": "system"})
     p.check("C02 Settings > Material > Opaque removes the blur", await p.ev(BF) == "none", await p.ev(BF))
-    await p.fresh(prefs={"frame": "theme"})
+    await p.fresh()
     st = await p.ev(f"[document.documentElement.dataset.frame, {BF}]")
-    p.check("C01 Window frame 'Theme colours' keeps the v3.1 look", st == ["theme", "none"], st)
+    p.check("C01 V-F17 the default window frame is 'Theme colours' (deep, flat, no blur); System material is a setting", st == ["theme", "none"], st)
     await p.fresh()
 
 
@@ -563,6 +575,7 @@ async def main():
             try:
                 await checks(p)
                 await hig_checks(p)
+                await v_checks(p)
             except Exception as e:  # a broken step is a failed check, not a crash without a report
                 p.check("run completed", False, repr(e)[:400])
             p.check("no console errors", not tab.console, tab.console[:10])
@@ -579,5 +592,7 @@ async def main():
     print(f"{len(p.res) - len(bad)}/{len(p.res)} checks pass")
     sys.exit(1 if bad else 0)
 
+
+from interact_v import v_checks  # noqa: E402  (stage V checks)
 
 asyncio.run(main())

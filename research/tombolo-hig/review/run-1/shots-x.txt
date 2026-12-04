@@ -1,0 +1,7 @@
+pt-BR-studio-dark-1440-dark: hOverflow=False over=0 small=0 miss=0 offScale=0 rows<32=0 lh<1.4=0 adj<8=0 pad<16=0 sec<24=0
+pt-BR-tokyo-night-1440-dark: hOverflow=False over=0 small=0 miss=0 offScale=0 rows<32=0 lh<1.4=0 adj<8=0 pad<16=0 sec<24=0
+pt-BR-studio-light-390-light: hOverflow=False over=0 small=0 miss=0 offScale=0 rows<32=0 lh<1.4=0 adj<8=0 pad<16=0 sec<24=0
+en-studio-dark-390-dark: hOverflow=False over=0 small=0 miss=0 offScale=0 rows<32=0 lh<1.4=0 adj<8=0 pad<16=0 sec<24=0
+en-nord-390-light: hOverflow=False over=0 small=0 miss=0 offScale=0 rows<32=0 lh<1.4=0 adj<8=0 pad<16=0 sec<24=0
+pt-BR-github-light-1440-light: hOverflow=False over=0 small=0 miss=0 offScale=0 rows<32=0 lh<1.4=0 adj<8=0 pad<16=0 sec<24=0
+console: 0 []

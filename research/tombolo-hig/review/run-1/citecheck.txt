@@ -1,0 +1,23 @@
+error: line 354: uncited claim: Etapa B, em 4 de dezembro de 2026.
+error: line 354: uncited claim: Tudo está no branch hig-macos do repositório agent-studio, em 11 commits locais; nada foi publicado e o main não mudou.
+error: line 354: uncited claim: Detalhes e evidências: VERIFY-HIG.md; decisões pendentes: HANDOFF-HIG.md.
+error: line 362: uncited claim: A moldura da janela (barra de menus, barra de ferramentas, barra lateral, inspetor, barra de status) usa o material do sistema, claro ou esc
+error: line 362: uncited claim: Os 10 temas pintam só o conteúdo.
+error: line 362: uncited claim: O visual da v3.1 continua em Ajustes > Aparência > Moldura da janela > Cores do tema.
+error: line 363: uncited claim: Reduzir Transparência, Aumentar Contraste e Material > Opaco deixam a moldura opaca; o contraste do vidro foi medido sobre fundo preto e bra
+error: line 364: uncited claim: Barra de menus emulada (Tombolo, Arquivo, Editar, Visualizar, Conversa, Rodar, Demo, Janela, Ajuda), navegável por teclado.
+error: line 365: uncited claim: Atalhos da Apple: ⌘, Ajustes; ⌃⌘S barra lateral; ⌥⌘I inspetor; ⌘1, ⌘2 e ⌘3 áreas; ⌘Z desfazer; ⌘?
+error: line 365: uncited claim: O ⌘K da paleta ficou (F10) e o ⌘B foi liberado.
+error: line 366: uncited claim: A faixa de ícones de 52 px saiu; a barra lateral ganhou o seletor de áreas (Conversas, Agente, Bots).
+error: line 367: uncited claim: Barra de ferramentas com título da área e a conversa como subtítulo, em três grupos, com botões de símbolo sem borda.
+error: line 367: uncited claim: Tema e idioma saíram dela e foram para os menus Visualizar e Demo e para os Ajustes.
+error: line 368: uncited claim: Ajustes em janela própria; a janela principal fica inativa enquanto ela está aberta e quando a página perde o foco.
+error: line 369: uncited claim: Menus de contexto no clique direito (e Shift+F10) em conversas, mensagens e arquivos.
+error: line 369: uncited claim: Fixar, Arquivar, Renomear e Reverter têm Desfazer (⌘Z e aviso com botão Desfazer).
+error: line 370: uncited claim: Os 7 itens menores da revisão 3 foram feitos; os prints do README foram refeitos com a conversa no topo e o card "Visão ao vivo do Android" 
+error: line 371: uncited claim: Da lista P1, a R13: Rodar é o único botão em destaque na barra de ferramentas.
+error: line 373: uncited claim: Verificação: build duas vezes sem diferença; contraste em 10 temas e 2 aparências sem falhas; lint limpo; 16 capturas e 9 capturas de acessi
+error: line 373: uncited claim: Duas rodadas de comparação visual corrigiram o chip do Kotlin cortado, o alinhamento do título, o chip sumido no celular, o contraste alto s
+error: line 375: uncited claim: Em aberto: as recomendações P1 (R14 a R34, fora as partes P0 já feitas) e P2 (R35 a R42) e os itens só nativos da seção 6.
+error: line 375: uncited claim: Ficaram para depois da renovação da cota semanal, em 6 de dezembro, ou para quando a Luisa decidir.
+citecheck: FAIL claims=264 cited=242 marker_only=0 uncited=22 sources_cited=132/132 domains=12

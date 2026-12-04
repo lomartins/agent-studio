@@ -1,0 +1,133 @@
+{
+ "results": {
+  "pt-BR-studio-dark-1440-dark": {
+   "vw": 1440,
+   "docW": 1440,
+   "hOverflow": false,
+   "over": [],
+   "small": [],
+   "smallN": 0,
+   "miss": [],
+   "lang": "pt-BR",
+   "theme": "studio-dark",
+   "spacing": {
+    "n": 0,
+    "list": []
+   },
+   "rows": [],
+   "lh": [],
+   "adj": [],
+   "pad": [],
+   "sec": []
+  },
+  "shots": [
+   "review/run-1/shots-x/pt-BR-studio-dark-1440-dark.png",
+   "review/run-1/shots-x/pt-BR-tokyo-night-1440-dark.png",
+   "review/run-1/shots-x/pt-BR-studio-light-390-light.png",
+   "review/run-1/shots-x/en-studio-dark-390-dark.png",
+   "review/run-1/shots-x/en-nord-390-light.png",
+   "review/run-1/shots-x/pt-BR-github-light-1440-light.png"
+  ],
+  "pt-BR-tokyo-night-1440-dark": {
+   "vw": 1440,
+   "docW": 1440,
+   "hOverflow": false,
+   "over": [],
+   "small": [],
+   "smallN": 0,
+   "miss": [],
+   "lang": "pt-BR",
+   "theme": "tokyo-night",
+   "spacing": {
+    "n": 0,
+    "list": []
+   },
+   "rows": [],
+   "lh": [],
+   "adj": [],
+   "pad": [],
+   "sec": []
+  },
+  "pt-BR-studio-light-390-light": {
+   "vw": 390,
+   "docW": 390,
+   "hOverflow": false,
+   "over": [],
+   "small": [],
+   "smallN": 0,
+   "miss": [],
+   "lang": "pt-BR",
+   "theme": "studio-light",
+   "spacing": {
+    "n": 0,
+    "list": []
+   },
+   "rows": [],
+   "lh": [],
+   "adj": [],
+   "pad": [],
+   "sec": []
+  },
+  "en-studio-dark-390-dark": {
+   "vw": 390,
+   "docW": 390,
+   "hOverflow": false,
+   "over": [],
+   "small": [],
+   "smallN": 0,
+   "miss": [],
+   "lang": "en",
+   "theme": "studio-dark",
+   "spacing": {
+    "n": 0,
+    "list": []
+   },
+   "rows": [],
+   "lh": [],
+   "adj": [],
+   "pad": [],
+   "sec": []
+  },
+  "en-nord-390-light": {
+   "vw": 390,
+   "docW": 390,
+   "hOverflow": false,
+   "over": [],
+   "small": [],
+   "smallN": 0,
+   "miss": [],
+   "lang": "en",
+   "theme": "nord",
+   "spacing": {
+    "n": 0,
+    "list": []
+   },
+   "rows": [],
+   "lh": [],
+   "adj": [],
+   "pad": [],
+   "sec": []
+  },
+  "pt-BR-github-light-1440-light": {
+   "vw": 1440,
+   "docW": 1440,
+   "hOverflow": false,
+   "over": [],
+   "small": [],
+   "smallN": 0,
+   "miss": [],
+   "lang": "pt-BR",
+   "theme": "github-light",
+   "spacing": {
+    "n": 0,
+    "list": []
+   },
+   "rows": [],
+   "lh": [],
+   "adj": [],
+   "pad": [],
+   "sec": []
+  }
+ },
+ "console": []
+}
