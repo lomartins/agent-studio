@@ -56,13 +56,15 @@ function renderMbar() {
 /* ---------- inspector frame (tabs and panes come from areas.js) ---------- */
 function renderRight() {
   const el = $("#right");
-  if (!insMode()) { $("#app").classList.remove("code"); el.innerHTML = ""; return; }
-  $("#app").classList.toggle("code", !!S.code.cur);
+  if (!insMode()) { $("#app").classList.remove("code", "rev"); el.innerHTML = ""; return; }
+  if (S.rtab !== "changes" || railMode()) S.rev.wide = false;
+  const rv = revWide(); $("#app").classList.toggle("code", !!S.code.cur || rv); $("#app").classList.toggle("rev", rv);  /* F31: the review opens wide beside the chat */
   if (S.code.cur) { el.innerHTML = codeView(); bindCode(); return; }
   if (railMode()) { el.innerHTML = inspRail(); return; }
   el.innerHTML = `<div class="rhead">${inspTabs()}<button class="ib hide-m" data-act="insp" aria-label="${esc(t("inspHide"))}" data-tip="${esc(t("inspHide"))} (⌥⌘I)">${icon("insp", "s")}</button></div>
     <div class="pane" id="rpane" role="tabpanel" aria-labelledby="rt-${S.rtab}">${inspPane()}</div>`;
   if (S.rtab === "files") renderFilesList();
+  if (S.rtab === "changes") bindRev();
 }
 /* the in-app agent's state for the current run; shown in the status bar beside the bots */
 function setMood(m) { S.mood = m; renderStatus(); }
@@ -307,7 +309,7 @@ function onClick(e) {
     thread: () => openThread(b.dataset.id),
     newchat: () => { newChat(); S.view = "chat"; S.page = null; S.mpane = "main"; renderAll(); const i = $("#input"); if (i) i.focus(); },
     dir: () => { S.open[b.dataset.path] = !S.open[b.dataset.path]; renderFilesList(); const n = $(`[data-act=dir][data-path="${CSS.escape(b.dataset.path)}"]`); if (n) n.focus(); },
-    open: () => openFile(b.dataset.path, b.dataset.t, b.dataset.line), review: () => { const f = changeSet(b.dataset.t); if (f.length) openFile(f[0].p, b.dataset.t); },
+    open: () => openFile(b.dataset.path, b.dataset.t, b.dataset.line), review: () => { S.rev.wide = innerWidth >= 720; showInspector("changes"); },
     ctab: () => openFile(b.dataset.path, b.dataset.t || null), cclose: () => { S.code.tabs = S.code.tabs.filter(x => x.p !== b.dataset.path); if (!S.code.tabs.length) return closeCode(); const n = S.code.tabs[S.code.tabs.length - 1]; openFile(n.p, n.tid); },
     cback: closeCode, nextfile: () => { const f = changeSet(S.code.tid), i = f.findIndex(x => x.p === S.code.cur); openFile(f[(i + 1) % f.length].p, S.code.tid); },
     keep: () => mark(b.dataset.t, [b.dataset.path], "kept"), revert: () => mark(b.dataset.t, [b.dataset.path], "reverted"),
@@ -389,6 +391,7 @@ function onKey(e) {
     if ($(".pop,.qd")) { const g = $("#gpop") && $$(".gchip").find(e => e.offsetParent); closePops(); if (g) g.focus(); return; }
     if (S.win) { closeWin(); return; }
     if (S.code.cur) { closeCode(); return; }
+    if (!inField && $("#app").classList.contains("rev")) { S.rev.wide = false; renderAll(); const w = $("[data-rv=wide]"); if (w) w.focus(); return; }
     if (S.page) { S.page = null; renderAll(); return; }
     if (S.insp && $("#app").classList.contains("drawer")) { S.insp = false; renderAll(); const tg = $("#inspToggle"); if (tg) tg.focus(); return; }
   }

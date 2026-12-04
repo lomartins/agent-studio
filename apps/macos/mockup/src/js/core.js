@@ -9,7 +9,7 @@ const LANGS = [["pt-BR", "Português", "Brasil"], ["en", "English", "US"], ["es"
 /* ---------- preferences: kmpstudio.prefs.v4, migrated once from v3 ---------- */
 const PREF_KEY = "kmpstudio.prefs.v4", PREF_V3 = "kmpstudio.prefs.v3";
 const THEMES = ["studio-dark", "studio-light", "github-dark", "github-light", "dracula", "nord", "one-dark", "solarized-dark", "tokyo-night", "catppuccin-mocha"];
-const DEF = {model: "Sonnet 5.5", theme: "auto", appearance: "system", frame: "theme", material: "translucent", lang: "pt-BR", mascot: true, budgetOn: true, budget: 2, allow: ["./gradlew :app:shared:*"],
+const DEF = {diffSplit: false, model: "Sonnet 5.5", theme: "auto", appearance: "system", frame: "theme", material: "translucent", lang: "pt-BR", mascot: true, budgetOn: true, budget: 2, allow: ["./gradlew :app:shared:*"],
   reasoning: "hidden", sideW: 248, rightW: 400, sideOff: false, rightOff: true, dayLimit: 20, onePlatform: false, platform: "both", iosMode: "live", roles: {fast: "Haiku 5.5", balanced: "Sonnet 5.5", hard: "Opus 5.5"}, codeInChat: false};
 function loadPrefs() {
   let p = null;
@@ -98,7 +98,7 @@ const IC = {
   ext: '<path d="M14 4.5h5.5V10M19.5 4.5L11 13"/><path d="M18 14v5.5H4.5V6H10"/>', send: '<path d="M4 12l16-8-6 16-2.5-6.5z"/>', hour: '<path d="M7 3.5h10M7 20.5h10M8 3.5c0 5 8 5 8 8.5s-8 3.5-8 8.5M16 3.5c0 5-8 5-8 8.5"/>',
   flask: '<path d="M9.5 3.5h5M10.5 3.5v6L5 19a1.3 1.3 0 0 0 1.1 2h11.8a1.3 1.3 0 0 0 1.1-2l-5.5-9.5v-6"/><path d="M7.5 15h9"/>', key: '<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16.5 6.5l2.5 2.5"/>',
   globe: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.5 3.5 5.5 3.5 8.5s-1 6-3.5 8.5c-2.5-2.5-3.5-5.5-3.5-8.5s1-6 3.5-8.5z"/>',
-  monitor: '<rect x="3" y="4.5" width="18" height="12" rx="1.5"/><path d="M9 20h6M12 16.5V20"/>', panel: '<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M14.5 4.5v15"/>',
+  monitor: '<rect x="3" y="4.5" width="18" height="12" rx="1.5"/><path d="M9 20h6M12 16.5V20"/>', panel: '<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M14.5 4.5v15"/>', widen: '<path d="M9.5 4.5h-5v5M14.5 4.5h5v5M9.5 19.5h-5v-5M14.5 19.5h5v-5"/>', narrow: '<path d="M4.5 9.5h5v-5M19.5 9.5h-5v-5M4.5 14.5h5v5M19.5 14.5h-5v5"/>',
   info: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.8v.01"/>', back: '<path d="M15 5.5L8.5 12l6.5 6.5"/>', file: '<path d="M6 3.5h8l4.5 4.5v12.5H6z"/><path d="M14 3.5V8h4.5"/>',
   folder: '<path d="M3.5 6.5h6l2 2h9v10h-17z"/>', pause: '<path d="M9 6v12M15 6v12"/>', folderOpen: '<path d="M3.5 18.5v-12h6l2 2h7v2"/><path d="M3.5 18.5l2.5-8h15l-2.5 8z"/>', trash: '<path d="M5 7h14M10 7V4.5h4V7M7 7l1 13h8l1-13"/>', user: '<circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/>',
   cpu: '<rect x="6.5" y="6.5" width="11" height="11" rx="1.5"/><path d="M9.5 3.5v3M14.5 3.5v3M9.5 17.5v3M14.5 17.5v3M3.5 9.5h3M3.5 14.5h3M17.5 9.5h3M17.5 14.5h3"/>',

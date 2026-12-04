@@ -1211,3 +1211,74 @@ html[data-prose=sans] .soul p,html[data-prose=sans] .soul li{font-family:var(--s
 .tx{padding-bottom:48px;-webkit-mask-image:linear-gradient(to bottom,currentColor calc(100% - 24px),transparent);mask-image:linear-gradient(to bottom,currentColor calc(100% - 24px),transparent)}
 .tx.scrolled{-webkit-mask-image:linear-gradient(to bottom,transparent,currentColor 48px,currentColor calc(100% - 24px),transparent);mask-image:linear-gradient(to bottom,transparent,currentColor 48px,currentColor calc(100% - 24px),transparent)}
 @media (max-width:719px){.tx{padding-bottom:48px}.tx.scrolled{-webkit-mask-image:linear-gradient(to bottom,transparent,currentColor 32px,currentColor calc(100% - 24px),transparent);mask-image:linear-gradient(to bottom,transparent,currentColor 32px,currentColor calc(100% - 24px),transparent)}}
+/* stage V (F31): the review of changes, wide beside the chat, on the canvas tone (GitHub's Files changed, quieter) */
+#app.rev{--right:minmax(560px,56%)}
+#app.rev .right{background:var(--bg)}
+#app.rev #rpane{padding:0}
+.rev{padding-bottom:32px}
+.rev-top{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:12px;min-height:48px;padding:8px 16px;background:var(--bg);border-bottom:1px solid var(--line)}
+.rev-sum{display:flex;align-items:baseline;gap:8px;font-size:13px;white-space:nowrap}
+.rev-sum b{font-weight:600;color:var(--ink)}
+.rev-top .meta{font-size:12px;color:var(--ink-2);white-space:nowrap}
+.rev-top .seg,.rev-top .btn{flex:none}
+.rev-list{margin:8px 8px 0}
+.rev-list button{display:grid;grid-template-columns:16px minmax(0,1fr) 40px 40px;align-items:center;gap:8px;width:100%;min-height:32px;padding:4px 8px;border-radius:var(--r);font-size:13px;text-align:left;color:var(--ink)}
+.rev-list button:hover{background:var(--hover)}
+.rev-list svg.i{color:var(--ink-2)}
+.rev-list .seen{color:var(--ink-2)}
+.rev-list .seen svg.i{color:var(--ok-ink)}
+.rev-list .plus,.rev-list .minus{text-align:right}
+.rpath{display:flex;align-items:baseline;min-width:0}
+.rdir{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink-2)}
+.rpath b{flex:none;font-weight:600;color:var(--ink)}
+.rev-help{margin:8px 16px 16px;font-size:12px;line-height:1.5;color:var(--ink-2)}
+.rfile{scroll-margin-top:48px;border-top:1px solid var(--line)}
+.rfile-h{position:sticky;top:48px;z-index:2;display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 12px 4px 8px;background:var(--bg)}
+.rfile-h .rpath{flex:1;font:12.5px/1.4 var(--mono)}
+.rfold{display:inline-grid;place-items:center;flex:none;width:28px;height:28px;border-radius:var(--r);color:var(--ink-2)}
+.rfold:hover{background:var(--hover);color:var(--ink)}
+.rnum{display:flex;flex:none;gap:8px}
+.rst{flex:none;font-size:12px;color:var(--ink-2)}
+.rview{display:inline-flex;flex:none;align-items:center;gap:8px;min-height:28px;padding:0 8px;border:1px solid var(--line-2);border-radius:var(--r);font-size:12px;color:var(--ink-2);cursor:pointer}
+.rview:hover{background:var(--hover);color:var(--ink)}
+.rview input{margin:0;accent-color:var(--accent);cursor:pointer}
+.rfile.viewed .rview{color:var(--ink)}
+.rwarn{display:flex;align-items:flex-start;gap:8px;margin:0 16px 8px 44px;font-size:12px;line-height:1.5;color:var(--ink-2)}
+.rwarn svg.i{flex:none;margin-top:2px;color:var(--warn-ink)}
+.rdiff{font:12.5px/20px var(--mono);background:var(--code-bg);color:var(--code-ink);border-top:1px solid var(--line)}
+.rl{display:grid;grid-template-columns:88px 20px minmax(0,1fr)}
+.rg{display:grid;grid-template-columns:1fr 1fr;align-content:start;font:12px/20px var(--mono);color:var(--gutter);text-align:right;user-select:none}
+.rg span{padding-right:8px}
+.rg:hover,.rg:focus-visible{color:var(--accent-ink)}
+.rm{text-align:center;color:var(--gutter);user-select:none}
+.rc{min-width:0;padding-right:16px;white-space:pre-wrap;overflow-wrap:anywhere}
+.rl.a>.rm,.rl.a>.rc,.h.a>.rm,.h.a>.rc{background:var(--diff-add)}
+.rl.d>.rm,.rl.d>.rc,.h.d>.rm,.h.d>.rc{background:var(--diff-del)}
+.rl.a>.rm,.h.a>.rm{color:var(--ok-ink)}
+.rl.d>.rm,.h.d>.rm{color:var(--err-ink)}
+.rl.on>.rm,.rl.on>.rc,.h.on>.rm,.h.on>.rc{background:var(--accent-soft)}
+.rl.on .rc *,.h.on .rc *{color:inherit}
+.rl.on>.rg,.h.on>.rg{background:var(--accent);color:var(--on-accent);font-weight:600}
+.rl2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.rl2 .h{display:grid;grid-template-columns:48px 20px minmax(0,1fr);min-width:0}
+.rl2 .h+.h{border-left:1px solid var(--line)}
+.rl2 .rg{grid-template-columns:1fr}
+.rgap{display:flex;align-items:center;gap:8px;width:100%;min-height:28px;padding:0 12px 0 32px;border-block:1px solid var(--line);font:12px/1.4 var(--sans);color:var(--gutter)}
+.rgap:hover{color:var(--accent-ink)}
+.rcom{margin:8px 16px 12px;padding:12px;border:1px solid var(--line-2);border-radius:var(--r2);background:var(--surface);font:14px/1.45 var(--sans);color:var(--ink)}
+.rcom label{display:block;margin-bottom:8px;font-size:12px;color:var(--ink-2)}
+.rcom textarea{display:block;width:100%;min-height:72px;padding:8px 12px;border:1px solid var(--line-2);border-radius:var(--r);background:var(--bg);color:var(--ink);resize:vertical}
+.rcom-a{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
+.qpop{position:fixed;z-index:60;box-shadow:var(--shadow-2)}
+.quotes{display:flex;flex-direction:column;gap:4px;margin:0 0 8px}
+.quote{display:grid;grid-template-columns:16px auto minmax(0,1fr) 28px;align-items:center;gap:8px;min-height:32px;padding:2px 2px 2px 8px;border:1px solid var(--line);border-radius:var(--r);font-size:12px;color:var(--ink-2)}
+.quote .qf b{font:600 12px var(--mono);color:var(--ink)}
+.quote .qt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--mono)}
+.quote .ib{width:28px;height:28px}
+.uq{margin:0 0 8px;padding:8px 12px;border:1px solid var(--line);border-radius:var(--r);font-size:12px}
+.uq figcaption{display:flex;align-items:center;gap:8px;color:var(--ink-2)}
+.uq figcaption b{font:600 12px var(--mono);color:var(--ink)}
+.uq pre{margin:4px 0 0;font:12px/1.5 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink)}
+.uq p{margin-top:8px;font-size:14px;color:var(--ink)}
+.rev-top{flex-wrap:wrap;row-gap:8px}
+.rl2 .h.x{background:color-mix(in srgb,var(--ink) 4%,transparent)}

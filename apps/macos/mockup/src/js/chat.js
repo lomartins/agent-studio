@@ -134,7 +134,7 @@ function renderTurn(th, turn, i) {
       } else if (r === i) ck = `<div class="ckpt">${icon("undo", "s")}<span>${t("restoredHere")}</span><button class="btn sm" data-act="unrestore">${t("undoRestore")}</button></div>`;
       else ck = `<div class="ckpt">${icon("flag", "s")}<span>${t("checkpoint")}</span><button class="btn ghost sm" data-act="ckpt" data-i="${i}">${t("restoreHere")}</button></div>`;
     }
-    return `<div class="turn u" data-i="${i}"><span class="sr">${esc(t("speaker", {who: t("you")}))}</span><div class="ub"><div class="ut">${paras(text)}</div></div>
+    return `<div class="turn u" data-i="${i}"><span class="sr">${esc(t("speaker", {who: t("you")}))}</span><div class="ub">${(turn.quotes || []).map(quoteBlock).join("")}${text ? `<div class="ut">${paras(text)}</div>` : ""}</div>
       <div class="tfoot"><span>${turn.time || th.when}</span>${mact(i, "u")}</div>${ck}</div>`;
   }
   const parts = [reasonBlock(turn)];
@@ -203,10 +203,10 @@ function composer() {
   const e = envelope(), running = !!S.live, m = model(chatModel());
   const send = running
     ? `<button class="btn" data-act="stop">${icon("stop", "s")}<span class="slbl">${t("stop")}</span></button><button class="btn primary" data-act="send" id="sendBtn">${icon("send", "s")}<span class="slbl">${t("queue")}</span></button>`
-    : `<button class="btn primary" data-act="send" id="sendBtn" ${e.block || !(S.draft || "").trim() ? "disabled" : ""} data-tip="${esc(e.block ? t("sendBlocked") : t("sendHint"))}">${icon("send", "s")}<span class="slbl">${t("send")}</span></button>`;
+    : `<button class="btn primary" data-act="send" id="sendBtn" ${e.block || (!(S.draft || "").trim() && !S.quotes.length) ? "disabled" : ""} data-tip="${esc(e.block ? t("sendBlocked") : t("sendHint"))}">${icon("send", "s")}<span class="slbl">${t("send")}</span></button>`;
   return `<div class="composer"><div class="composer-in">
     ${e.block ? `<div class="env ${e.cls}" id="envelope" aria-live="polite">${e.html}</div>` : ""}
-    <div class="cbox"><label class="sr" for="input">${t("inputLabel")}</label><textarea id="input" rows="2" placeholder="${esc(t(running ? "phQueue" : "phAsk"))}">${esc(S.draft || "")}</textarea>
+    <div class="cbox">${quotesHtml()}<label class="sr" for="input">${t("inputLabel")}</label><textarea id="input" rows="2" placeholder="${esc(t(running ? "phQueue" : "phAsk"))}">${esc(S.draft || "")}</textarea>
       <div class="strip" role="toolbar" aria-label="${esc(t("composerStrip"))}">
         ${menuTrig("model", `${icon("cpu", "s")}<b>${esc(m.id)}</b>`, {id: "modelBtn", tip: t("modelPicker"), label: t("modelLbl") + ": " + m.id})}
         ${menuTrig("perm", `${icon("shield", "s")}<b>${t("perm_" + S.perm)}</b>`, {tip: t("permHelp"), label: t("permLbl") + ": " + t("perm_" + S.perm)})}
@@ -218,7 +218,7 @@ function composer() {
 }
 function bindComposer() {
   const ta = $("#input"); if (!ta) return;
-  ta.addEventListener("input", () => { S.draft = ta.value; const b = $("#sendBtn"); if (b && !S.live) b.disabled = envelope().block || !ta.value.trim(); });
+  ta.addEventListener("input", () => { S.draft = ta.value; const b = $("#sendBtn"); if (b && !S.live) b.disabled = envelope().block || (!ta.value.trim() && !S.quotes.length); });
   ta.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(); } });
 }
 function refreshComposer() { const c = $(".composer"); if (c) { const f = document.activeElement && document.activeElement.id === "input"; c.outerHTML = composer(); bindComposer(); if (f) $("#input").focus(); } renderStatus(); }
@@ -255,16 +255,18 @@ function kindOf(q) {
 function now() { const d = new Date(); return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); }
 function send(text) {
   const q = (text != null ? text : S.draft || "").trim();
-  if (!q) return;
+  if (!q && (text != null || !S.quotes.length)) return;
+  if (S.live && !q) return;
   if (S.live) { S.queue.push(q); S.draft = ""; toast(t("queued", {n: S.queue.length})); refreshComposer(); return; }
   if (envelope().block) { toast(t("sendBlocked")); return; }
   let th = thread(S.cur);
   if (!th) { newChat(); th = thread(S.cur); }
-  if (th.title === "") th.title = q.length > 48 ? q.slice(0, 46) + "…" : q;
+  const qs = text != null ? [] : S.quotes.splice(0), head = q || (qs[0] ? short(qs[0].p) + ", " + qs[0].l : "");  /* F31: quoted lines ride with the message */
+  if (th.title === "") th.title = head.length > 48 ? head.slice(0, 46) + "…" : head;
   if (!th.model) th.model = P.model;
-  th.turns.push({text: q, time: now()});
+  th.turns.push(Object.assign({text: q, time: now()}, qs.length ? {quotes: qs} : {}));
   S.draft = "";
-  const kind = kindOf(q);
+  const kind = qs.length ? "quote" : kindOf(q);
   if (kind === "run") { renderChat(); renderSide(); return startRun(); }
   const turn = {typing: true, time: now()};
   th.turns.push(turn); th.st = "running"; setMood("thinking");
@@ -274,6 +276,7 @@ function send(text) {
 function answer(th, turn, q, kind) {
   const tok = [5200, 24000, 900];
   turn.foot = {s: 3, files: 0, tok};
+  if (kind === "quote") { const z = th.turns.filter(x => x.quotes).pop().quotes[0]; turn.html = `<p>${md(t("quoteReply", {f: "`" + short(z.p) + "`", l: z.l}))}</p>`; turn.grounded = true; return; }
   if (kind === "settings") {
     const s = q.toLowerCase(), done = [];
     const th_ = THEMES.find(x => s.includes(x) || s.includes(x.replace("-", " ")) || s.includes(t("th_" + x).toLowerCase()));

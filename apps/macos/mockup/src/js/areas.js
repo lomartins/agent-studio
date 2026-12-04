@@ -43,24 +43,9 @@ function inspPane() {
   if (S.rtab === "tasks") return tasksPane();
   if (S.rtab === "browser") return browserPane();
   if (S.rtab === "device") return devicePane();
-  return changesPane();
+  return reviewPane();
 }
 
-/* Changes: every change set, the current chat first; a row opens the diff in the code view */
-function changesPane() {
-  const sets = changeSets(), mine = sets.filter(c => c.th.id === S.cur), other = sets.filter(c => c.th.id !== S.cur);
-  const block = (c, own) => {
-    const fs = changeSet(c.tid), A = fs.reduce((a, f) => a + f.add, 0), D = fs.reduce((a, f) => a + f.del, 0);
-    return `<div class="cset"><div class="cset-h"><h3 class="cset-t">${esc(title(c.th))}</h3>${A ? `<span class="plus">+${A}</span>` : ""}${D ? `<span class="minus">−${D}</span>` : ""}</div>
-      <ul class="flist">${fs.map(f => { const st = fileState(c.tid, f.p) || "pending"; return `<li><button class="frow2" data-act="open" data-path="${esc(f.p)}" data-t="${c.tid}" data-tip="${esc(t("openDiff", {f: f.p}) + " · " + t(st))}">${icon("file", "s")}<span class="fnm">${esc(short(f.p))}<small>${esc(f.set)}</small></span>${f.add ? `<span class="plus">+${f.add}</span>` : ""}${f.del ? `<span class="minus">−${f.del}</span>` : ""}${st === "pending" ? `<span class="fst pending" data-tip="${esc(t(st))}"><span class="sr">${esc(t(st))}</span></span>` : `<span class="fst ${st}">${t(st)}</span>`}</button></li>`; }).join("")}</ul>
-      <div class="actions">${own ? "" : `<button class="btn sm" data-act="thread" data-id="${c.th.id}">${t("openChat")}</button>`}${own ? `<button class="btn sm danger" data-act="undoall" data-t="${c.tid}">${icon("undo", "s")}${t("undoAll")}</button><button class="btn sm" data-act="keepall" data-t="${c.tid}">${t("keepAll")}</button>` : ""}<button class="btn sm" data-act="review" data-t="${c.tid}">${icon("eye", "s")}${t("review")}</button></div></div>`;
-  };
-  const legend = cs => cs.some(c => changeSet(c.tid).some(f => (fileState(c.tid, f.p) || "pending") === "pending"))
-    ? `<span class="end legend"><span class="fst pending"></span>${t("pending")}</span>` : "";
-  return `<section class="sec"><h3>${t("chgThis")}${legend(mine)}</h3>${mine.length ? mine.map(c => block(c, true)).join("") : `<div class="empty-s">${icon("swap")}<b>${t("chgNone")}</b><p>${t("chgNoneHelp")}</p></div>`}</section>
-    ${other.length ? `<section class="sec"><h3>${t("chgOther")}${legend(other)}</h3>${other.map(c => block(c, false)).join("")}</section>` : ""}
-    <p class="fn">${md(t("chgFrom", {sha: KC.sha}))}</p>`;
-}
 
 /* Files: the project tree of the clone at KC.sha, with a filter (title and path, highlighted) */
 function filesPane() {

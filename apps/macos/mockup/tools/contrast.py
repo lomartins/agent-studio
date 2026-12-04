@@ -40,10 +40,12 @@ PAIRS = (
     + [(f"{k}-ink", s, 5, "secondary") for k in ("ok", "warn", "err") for s in (f"{k}-soft", "surface", "bg", "side")]
     + [(c, "code-bg", 5, "secondary") for c in SYN]
     + [(c, s, 5, "secondary") for c in ("c-kw", "c-str", "c-type", "c-fn") for s in ("diff-add", "diff-del")]
+    + [("code-ink", "accent-soft", 7, "primary"), ("accent-ink", "code-bg", 5, "secondary")]  # F31: a selected diff line and its number
     # tertiary and placeholder text 4.5:1
     + [("ink-3", s, 4.5, "tertiary") for s in SURF + ["side", "hover", "sel", "side-hi"]]
     + [(c, "code-bg", 4.5, "tertiary") for c in ("c-com", "gutter")]
     # non-text 3:1
+    + [("ok-ink", "diff-add", 3, "non-text"), ("err-ink", "diff-del", 3, "non-text")]  # F31: the + and - markers
     + [("focus", s, 3, "non-text") for s in SURF + PANELS + ["side-hi"]]
     + [("ctl", s, 3, "non-text") for s in SURF + PANELS + ["side-hi", "hover"]]
     + [("accent", s, 3, "non-text") for s in ["bg", "surface", "surface-2"] + PANELS + ["chrome-hi"]]
