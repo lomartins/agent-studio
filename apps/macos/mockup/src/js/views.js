@@ -39,7 +39,7 @@ function renderStatus() {
   /* stage V (F26, F19): a statusline in the Claude Code manner. Left: context used over the real window. Right: what this chat and today spent, against the limit */
   keepFocus(document.activeElement, () => {
     $("#status").innerHTML = `${ctxMeter()}
-      ${S.live ? `<span class="slanes" role="status" aria-label="${esc(t("sbRun"))}">${S.live.plats.map(lane).join("")}</span>` : ""}<span class="sp"></span>
+      ${S.live ? `<button class="slanes" data-act="golive" aria-label="${esc(t("sbRun") + ", " + pctOf(S.live.turn.liveState, S.live.plats) + "%. " + t("goLive"))}" data-tip="${esc(t("goLive"))}"><span class="spct">${t("sbRunPct", {p: pctOf(S.live.turn.liveState, S.live.plats)})}</span>${S.live.plats.map(lane).join("")}</button>` : ""}<span class="sp"></span>
       <button class="sbot" data-act="view" data-v="bots" data-tip="${esc(t("sbAgent") + " " + t("bs_" + mood) + ". " + t("sbBotsTip"))}">${P.mascot ? mascotSlot("xs", mood) : icon(BOT_ICON[mood], "s")}<span>${t(active === 1 ? "sbBots1" : "sbBotsN", {n: active})}</span></button>
       <span class="demo" id="demoLabel" tabindex="0" data-tip="${esc(t("demoHelp"))}">${t("demoShort")}</span><button class="gchip" id="gchip" data-act="gpop" aria-haspopup="dialog" aria-expanded="false" aria-label="${esc("Kotlin " + v.kotlin + " · CMP " + v["compose-multiplatform"] + " · " + t("idxFrom", {sha: KC.sha}))}" data-tip="${esc("Kotlin " + v.kotlin + " · CMP " + v["compose-multiplatform"] + " · " + t("idxFrom", {sha: KC.sha}))}">${icon("layers", "s")}</button>
       <button class="cost${warn ? " warn" : ""}" id="costBtn" data-act="costpop" aria-haspopup="dialog" aria-expanded="false" data-tip="${esc(t("costTip"))}">${warn ? icon("alert", "s") : ""}<span>${md(t("sbChat", {s: mine == null ? "-" : usd(mine)}))}</span><span>${md(t("sbToday", {s: usd(today), l: usd(P.dayLimit, 0)}))}</span>${warn ? `<span class="warn-t">${t("costWarn", {p: pc})}</span>` : ""}</button>`;
@@ -309,7 +309,7 @@ function onClick(e) {
     thread: () => openThread(b.dataset.id),
     newchat: () => { newChat(); S.view = "chat"; S.page = null; S.mpane = "main"; renderAll(); const i = $("#input"); if (i) i.focus(); },
     dir: () => { S.open[b.dataset.path] = !S.open[b.dataset.path]; renderFilesList(); const n = $(`[data-act=dir][data-path="${CSS.escape(b.dataset.path)}"]`); if (n) n.focus(); },
-    open: () => openFile(b.dataset.path, b.dataset.t, b.dataset.line), review: () => { S.rev.wide = innerWidth >= 720; showInspector("changes"); },
+    open: () => openFile(b.dataset.path, b.dataset.t, b.dataset.line), review: () => { S.rev.wide = innerWidth >= 720; showInspector("changes"); }, golive: () => goLive(),
     ctab: () => openFile(b.dataset.path, b.dataset.t || null), cclose: () => { S.code.tabs = S.code.tabs.filter(x => x.p !== b.dataset.path); if (!S.code.tabs.length) return closeCode(); const n = S.code.tabs[S.code.tabs.length - 1]; openFile(n.p, n.tid); },
     cback: closeCode, nextfile: () => { const f = changeSet(S.code.tid), i = f.findIndex(x => x.p === S.code.cur); openFile(f[(i + 1) % f.length].p, S.code.tid); },
     keep: () => mark(b.dataset.t, [b.dataset.path], "kept"), revert: () => mark(b.dataset.t, [b.dataset.path], "reverted"),

@@ -98,7 +98,7 @@
 "off": "off",
 "inputLabel": "Message",
 "phAsk": "Ask for a change, a run or an explanation",
-"phQueue": "Type the next message; it waits until this run ends",
+"phQueue": "Ask anything; the run keeps going in the background",
 "send": "Send",
 "sendHint": "Send (Enter). Shift+Enter adds a line.",
 "sendBlocked": "Sending is off until the model has a price",
@@ -230,7 +230,7 @@
 "sevMid": "Check",
 "reviewReply": "I can review chat 16's changes grouped by source set. Open the review to keep or revert them per set or per file.",
 "changeReply": "Here is my plan. I will ask before any command that is not on the allowed list.",
-"changeDemoNote": "Demo: this chat stops at the plan. The seeded chats show the full flow.",
+"changeDemoNote": "Demo: the first two steps are simulated and change no files. The seeded chats show a real change.",
 "gen_p1": "Find the declarations involved, in every source set",
 "gen_p2": "Change commonMain first, then each actual",
 "gen_p3": "Run `./gradlew :app:shared:jvmTest`, then run on both platforms",
@@ -945,5 +945,14 @@
 "quoteRemove": "Remove the quote",
 "quoteReply": "About {f}, {l}: I read the quoted lines with the rest of this change. Tell me what to change and I will edit them on this branch, then run both apps again.",
 "revWiden": "Widen the review",
-"revNarrow": "Back to the inspector width"
+"revNarrow": "Back to the inspector width",
+"stFailed": "Failed",
+"planN": "Plan: {d} of {n} done",
+"runAlready": "A run is already going; its progress is in the status line. Stop it before you start another.",
+"runDoneToast": "The background run finished. It is in the chat.",
+"goLive": "Show the run",
+"t12_p1": "Build and launch on the iPhone 15 Pro",
+"t12_p2": "Build and launch on the Pixel 8",
+"t12_p3": "Capture both screens",
+"sbRunPct": "Run {p}%"
 }

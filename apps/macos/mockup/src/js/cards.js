@@ -35,12 +35,26 @@ function membersOf(path) {
 }
 
 /* ---------- message parts ---------- */
-function steps(keys, states) {
-  return `<ol class="steps">${keys.map((k, i) => {
-    const st = states ? states[i] : "ok";
-    const r = st === "ok" ? `<span class="r ok">${icon("check", "s")}${t("stDone")}</span>` : st === "stop" ? `<span class="r stop">${icon("stop", "s")}${t("stStopped")}</span>` : st === "go" ? `<span class="r go">${icon("clock", "s")}${t("stRunning")}</span>` : `<span class="r">${t("stNotRun")}</span>`;
-    return `<li><span>${tm(k)}</span>${r}</li>`;
-  }).join("")}</ol>`;
+/* stage V (F27, F25): a plan is a plain to-do list, not a box. The mark carries the state; a word shows only when an item runs, failed or stopped */
+const STEP = {ok: ["stDone", 0], go: ["stRunning", 1], fail: ["stFailed", 1], stop: ["stStopped", 1], q: ["stNotRun", 0]};
+function stepMark(st) {
+  if (st === "ok") return icon("check", "s");
+  if (st === "fail") return icon("x", "s");
+  if (st === "stop") return icon("stop", "s");
+  if (st === "go") return `<svg class="i s spin" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.5" opacity=".25"/><path d="M12 4.5a7.5 7.5 0 0 1 0 15" stroke-width="2.4"/></svg>`;
+  return `<svg class="i s" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/></svg>`;
+}
+function steps(keys, states, o = {}) {
+  const ss = keys.map((k, i) => (states && states[i]) || "ok"), d = ss.filter(s => s === "ok").length;
+  return `<div class="plan"${o.live ? ' data-plan="live"' : ""}><p class="plan-h"><span>${t("planN", {d, n: keys.length})}</span><span class="pm" aria-hidden="true"><i style="--p:${Math.round(d / (keys.length || 1) * 100)}%"></i></span></p><ol class="steps">${keys.map((k, i) => {
+    const st = ss[i], w = STEP[st] || STEP.q;
+    return `<li class="${st}"><span class="sm">${stepMark(st)}</span><span class="sx">${tm(k)}${w[1] ? `<span class="r">${t(w[0])}</span>` : `<span class="sr">${t(w[0])}</span>`}</span></li>`;
+  }).join("")}</ol>${o.note ? `<p class="fn">${t(o.note)}</p>` : ""}</div>`;
+}
+/* stage V (F28): how far a live run is, over every platform */
+function pctOf(live, plats) {
+  const v = plats.map(p => { const L = live && live[p]; return L ? (L.done ? 1 : (L.i + Math.min(1, L.p || 0)) / PHASES.length) : 0; });
+  return Math.round(v.reduce((a, b) => a + b, 0) / (v.length || 1) * 100);
 }
 function grounded() {
   const v = KC.index.versions;
@@ -177,14 +191,15 @@ function platRow(plat, state, o = {}) {
   }).join("");
   const stChip = live && !live.done ? `<span class="st go">${icon("clock", "s")}${t("rGo")}</span>` : state === "ok" ? `<span class="st ok">${icon("check", "s")}${t("rOk")}</span>` : state === "fail" ? `<span class="st fail">${icon("x", "s")}${t("rFail")}</span>` : `<span class="st skip">${t("rSkip")}</span>`;
   const done = !live || live.done;
-  const shot = done && state === "ok"
+  /* stage V (F28): a running card stays compact; the screenshot slot appears when the platform is done */
+  const shot = !done ? "" : state === "ok"
     ? `<div class="shot${o.reveal ? " reveal" : ""}"><div class="scr" role="img" aria-label="${esc(t("shotOf", {d: d.name}))}">${scaled(plat, d.id, 124, {room: o.room, hl: o.room})}</div></div>`
     : `<div class="shot"><div class="wait">${state === "fail" && done ? t("noShot") : state === "skip" ? t("rSkip") : t("waitShot")}</div></div>`;
   const total = plat === "android"
     ? `<p class="tot">${t("total")} <b>${src(t("about1213"), "fnAndroid")}</b></p><p class="fn">${t("fnAndroid")}</p>`
     : `<p class="tot">${t("total")} <b>${src(t("aboutS", {s: num(spec.d.reduce((a, b) => a + b, 0), 0)}) + "*", "srcIos")}</b></p><p class="fn">* ${t("iosEst")}</p>`;
   const err = state === "fail" && done ? `<details class="firsterr"><summary>${t("firstError")}: <code>${esc(OOM.file)}:${OOM.line}</code></summary><pre>${OOM.log.map(esc).join("\n")}</pre></details>` : "";
-  return `<div class="plat" data-plat="${plat}">${shot}<div><div class="plat-h"><b>${name}</b><span class="meta">${esc(d.name)}${plat === "android" ? " · " + esc(d.serial) : ""}</span>${stChip}</div>
+  return `<div class="plat${shot ? "" : " noshot"}" data-plat="${plat}">${shot}<div><div class="plat-h"><b>${name}</b><span class="meta">${esc(d.name)}${plat === "android" ? " · " + esc(d.serial) : ""}</span>${stChip}</div>
     <div class="pbar" aria-hidden="true">${bar}</div><ol class="phases" aria-label="${esc(t("phasesOf", {p: name}))}">${ph}</ol>${done && state !== "skip" ? total : ""}${err}</div></div>`;
 }
 function runCard(id, o = {}) {
@@ -200,7 +215,7 @@ function runCard(id, o = {}) {
       return `<button class="shotc${o.reveal ? " reveal" : ""}" data-act="shotopen" aria-label="${esc(t("shotOf", {d: d.name}) + ". " + t("openDevice"))}" data-tip="${esc(t("openDevice"))}"><span class="shot"><span class="scr" role="img" aria-label="${esc(t("shotOf", {d: d.name}))}">${scaled(p, d.id, 72, {room: r.room, hl: r.room})}</span></span><span class="shotn">${esc(d.name)}</span></button>`; }).join("");
     return `<div class="runl" data-run="${id}"><details class="act"><summary>${icon("phone", "s")}<span>${ran}${r.at ? " · " + t("atTime", {t: r.at}) : ""}</span>${st}${icon("chev", "s chev")}</summary><div class="runcard runcard-b">${plats.map(p => platRow(p, r[p], {room: r.room})).join("")}</div></details>${shots ? `<div class="shots">${shots}</div>` : ""}</div>`;
   }
-  return `<section class="card runcard" data-run="${id}"><div class="card-h">${icon("phone")}<b>${title}</b><span class="meta">${r.at ? t("atTime", {t: r.at}) : ""}</span><span class="end"><span class="meta">${t("demoReplay")}</span></span></div>
+  return `<section class="card runcard" data-run="${id}"><div class="card-h">${icon("phone")}<b>${title}</b><span class="pct">${pctOf(o.live, plats)}%</span><span class="meta">${r.at ? t("atTime", {t: r.at}) : ""}</span><span class="end"><span class="meta">${t("demoReplay")}</span></span></div>
     ${plats.map(p => platRow(p, r[p], {room: r.room, live: o.live && o.live[p], reveal: o.reveal})).join("")}</section>`;
 }
 /* Gradle failure card: named cause, evidence lines, file:line, Retry */

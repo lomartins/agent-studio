@@ -98,7 +98,7 @@
 "off": "关",
 "inputLabel": "消息",
 "phAsk": "请求更改、运行或解释",
-"phQueue": "输入下一条消息；它会等待本次运行结束",
+"phQueue": "随时提问，运行会在后台继续",
 "send": "发送",
 "sendHint": "发送（Enter）。Shift+Enter 换行。",
 "sendBlocked": "模型有价格后才能发送",
@@ -230,7 +230,7 @@
 "sevMid": "检查",
 "reviewReply": "我可以按源集分组审查对话 16 的更改。打开审查以按源集或文件保留或还原它们。",
 "changeReply": "这是我的计划。对于不在允许列表中的任何命令，我都会先询问。",
-"changeDemoNote": "演示：此对话停在计划阶段。预置对话展示完整流程。",
+"changeDemoNote": "演示：前两步为模拟，不会修改文件。示例对话展示了真实的修改。",
 "gen_p1": "查找每个源集中涉及的声明",
 "gen_p2": "先修改 commonMain，再修改每个 actual",
 "gen_p3": "运行 `./gradlew :app:shared:jvmTest`，然后在两个平台上运行",
@@ -945,5 +945,14 @@
 "quoteRemove": "移除引用",
 "quoteReply": "关于 {f} 的{l}：我结合这次改动的其余部分读了你引用的代码行。告诉我要改什么，我会在这个分支上修改，然后重新运行两个应用。",
 "revWiden": "加宽审查视图",
-"revNarrow": "恢复检查器宽度"
+"revNarrow": "恢复检查器宽度",
+"stFailed": "失败",
+"planN": "计划：已完成 {d}/{n}",
+"runAlready": "已有一次运行正在进行，进度显示在状态栏。请先停止它再开始新的运行。",
+"runDoneToast": "后台运行已完成，可在对话中查看。",
+"goLive": "显示运行",
+"t12_p1": "在 iPhone 15 Pro 上构建并启动",
+"t12_p2": "在 Pixel 8 上构建并启动",
+"t12_p3": "截取两个屏幕",
+"sbRunPct": "运行 {p}%"
 }

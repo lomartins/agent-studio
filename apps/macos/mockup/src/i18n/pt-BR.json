@@ -98,7 +98,7 @@
 "off": "desligado",
 "inputLabel": "Mensagem",
 "phAsk": "Peça uma mudança, uma execução ou uma explicação",
-"phQueue": "Digite a próxima mensagem; ela espera esta execução terminar",
+"phQueue": "Pergunte o que quiser; a execução continua em segundo plano",
 "send": "Enviar",
 "sendHint": "Enviar (Enter). Shift+Enter quebra a linha.",
 "sendBlocked": "O envio fica desativado até o modelo ter um preço",
@@ -230,7 +230,7 @@
 "sevMid": "Verificar",
 "reviewReply": "Posso revisar as mudanças da conversa 16 agrupadas por source set. Abra a revisão para manter ou reverter por conjunto ou por arquivo.",
 "changeReply": "Aqui está meu plano. Vou perguntar antes de qualquer comando que não esteja na lista permitida.",
-"changeDemoNote": "Demonstração: esta conversa para no plano. As conversas de exemplo mostram o fluxo completo.",
+"changeDemoNote": "Demo: os dois primeiros passos são simulados e não mudam arquivos. As conversas de exemplo mostram uma mudança real.",
 "gen_p1": "Encontrar as declarações envolvidas, em todos os source sets",
 "gen_p2": "Mudar o commonMain primeiro, depois cada actual",
 "gen_p3": "Rodar `./gradlew :app:shared:jvmTest`, depois rodar nas duas plataformas",
@@ -945,5 +945,14 @@
 "quoteRemove": "Remover a citação",
 "quoteReply": "Sobre {f}, {l}: li as linhas citadas junto com o resto desta mudança. Diga o que mudar e eu edito neste branch e rodo os dois apps de novo.",
 "revWiden": "Ampliar a revisão",
-"revNarrow": "Voltar à largura do painel"
+"revNarrow": "Voltar à largura do painel",
+"stFailed": "Falhou",
+"planN": "Plano: {d} de {n} concluídos",
+"runAlready": "Já há uma execução em andamento; o progresso está na barra de status. Pare-a antes de começar outra.",
+"runDoneToast": "A execução em segundo plano terminou. Está na conversa.",
+"goLive": "Mostrar a execução",
+"t12_p1": "Compilar e abrir no iPhone 15 Pro",
+"t12_p2": "Compilar e abrir no Pixel 8",
+"t12_p3": "Capturar as duas telas",
+"sbRunPct": "Execução {p}%"
 }

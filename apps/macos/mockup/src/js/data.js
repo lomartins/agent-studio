@@ -85,7 +85,7 @@ const TH = [
   {id: "t12", st: "done", model: "Sonnet 5.5", when: "10:30", rounds: [12, 80], turns: [
     {u: "t12_u1"},
     {a: "t12_a1", reason: {s: 15, tok: 2300, k: "t12_rs1"}, skills: ["gradle-doctor", "run-both"], tools: [["run", "./gradlew :app:androidApp:assembleDebug", "fail", null, OOM.log]],
-      run: "run12a", fail: "oom", foot: {s: 41, files: 0, tok: [8000, 52000, 1500]}},
+      plan: ["t12_p1", "t12_p2", "t12_p3"], planSt: ["ok", "fail", "q"], run: "run12a", fail: "oom", foot: {s: 41, files: 0, tok: [8000, 52000, 1500]}},
     {u: "t12_u2"},
     {a: "t12_a2", skills: ["run-both"], tools: [["run", "./gradlew :app:androidApp:assembleDebug", "ok", null]], run: "run12b", foot: {s: 44, files: 0, tok: [5400, 61000, 1100]}}]},
   {id: "t11", st: "answered", model: "Haiku 5.5", when: "09:58", rounds: [2, 25], turns: [

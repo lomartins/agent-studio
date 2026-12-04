@@ -141,7 +141,7 @@ function renderTurn(th, turn, i) {
   if (turn.a) parts.push(paras(t(turn.a)));
   if (turn.html) parts.push(turn.html);
   if (turn.tools) parts.push(toolRows(turn.tools));
-  if (turn.plan) parts.push(steps(turn.plan));
+  if (turn.plan) parts.push(steps(turn.plan, turn.planSt, {live: turn.planLive, note: turn.planLive ? null : turn.note}));
   if (turn.ap) parts.push(approvalCard(turn.ap));
   if (turn.tests) parts.push(testsCard(turn.tests));
   if (turn.chg) parts.push(changeCard(turn.chg));
@@ -202,7 +202,7 @@ const PERMS = ["ask", "listed", "plan"];
 function composer() {
   const e = envelope(), running = !!S.live, m = model(chatModel());
   const send = running
-    ? `<button class="btn" data-act="stop">${icon("stop", "s")}<span class="slbl">${t("stop")}</span></button><button class="btn primary" data-act="send" id="sendBtn">${icon("send", "s")}<span class="slbl">${t("queue")}</span></button>`
+    ? `<button class="btn" data-act="stop">${icon("stop", "s")}<span class="slbl">${t("stop")}</span></button><button class="btn primary" data-act="send" id="sendBtn" ${e.block || (!(S.draft || "").trim() && !S.quotes.length) ? "disabled" : ""}>${icon("send", "s")}<span class="slbl">${t("send")}</span></button>`
     : `<button class="btn primary" data-act="send" id="sendBtn" ${e.block || (!(S.draft || "").trim() && !S.quotes.length) ? "disabled" : ""} data-tip="${esc(e.block ? t("sendBlocked") : t("sendHint"))}">${icon("send", "s")}<span class="slbl">${t("send")}</span></button>`;
   return `<div class="composer"><div class="composer-in">
     ${e.block ? `<div class="env ${e.cls}" id="envelope" aria-live="polite">${e.html}</div>` : ""}
@@ -218,7 +218,7 @@ function composer() {
 }
 function bindComposer() {
   const ta = $("#input"); if (!ta) return;
-  ta.addEventListener("input", () => { S.draft = ta.value; const b = $("#sendBtn"); if (b && !S.live) b.disabled = envelope().block || (!ta.value.trim() && !S.quotes.length); });
+  ta.addEventListener("input", () => { S.draft = ta.value; const b = $("#sendBtn"); if (b) b.disabled = envelope().block || (!ta.value.trim() && !S.quotes.length); });
   ta.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(); } });
 }
 function refreshComposer() { const c = $(".composer"); if (c) { const f = document.activeElement && document.activeElement.id === "input"; c.outerHTML = composer(); bindComposer(); if (f) $("#input").focus(); } renderStatus(); }
@@ -256,8 +256,6 @@ function now() { const d = new Date(); return String(d.getHours()).padStart(2, "
 function send(text) {
   const q = (text != null ? text : S.draft || "").trim();
   if (!q && (text != null || !S.quotes.length)) return;
-  if (S.live && !q) return;
-  if (S.live) { S.queue.push(q); S.draft = ""; toast(t("queued", {n: S.queue.length})); refreshComposer(); return; }
   if (envelope().block) { toast(t("sendBlocked")); return; }
   let th = thread(S.cur);
   if (!th) { newChat(); th = thread(S.cur); }
@@ -267,15 +265,42 @@ function send(text) {
   th.turns.push(Object.assign({text: q, time: now()}, qs.length ? {quotes: qs} : {}));
   S.draft = "";
   const kind = qs.length ? "quote" : kindOf(q);
-  if (kind === "run") { renderChat(); renderSide(); return startRun(); }
+  if (kind === "run" && !S.live) { renderChat(); renderSide(); return startRun(); }  /* stage V (F28): during a run, messages are answered at once */
   const turn = {typing: true, time: now()};
   th.turns.push(turn); th.st = "running"; setMood("thinking");
   renderChat(); renderSide(); scrollEnd();
-  setTimeout(() => { delete turn.typing; answer(th, turn, q, kind); th.st = kind === "change" ? "input" : "answered"; setMood("done"); renderAll(); scrollEnd(); }, reduced() ? 50 : 900);
+  setTimeout(() => {
+    delete turn.typing; answer(th, turn, q, kind);
+    const fin = () => { th.st = S.live && S.live.th === th.id ? "running" : kind === "change" ? "input" : "answered"; setMood(S.live ? "working" : "done"); renderAll(); };
+    if (turn.planLive) { setMood("working"); renderAll(); scrollEnd(); return runPlan(turn, fin); }
+    fin(); scrollEnd();
+  }, reduced() ? 50 : 900);
+}
+/* stage V (F27): the plan moves live, item by item, while the composer stays free. The last item waits for the user: it needs a command off the allowed list */
+function runPlan(turn, done) {
+  const stop = turn.plan.length - 1;
+  if (reduced()) { turn.planSt = turn.plan.map((_, j) => j < stop ? "ok" : "q"); delete turn.planLive; return done(); }
+  let i = 0;
+  const step = () => {
+    turn.planSt[i] = "ok"; i++;
+    if (i < stop) turn.planSt[i] = "go"; else delete turn.planLive;
+    const el = $('[data-plan="live"]');
+    if (el) el.outerHTML = steps(turn.plan, turn.planSt, {live: turn.planLive, note: turn.planLive ? null : turn.note});
+    if (turn.planLive) S.planT = setTimeout(step, 1500); else done();
+  };
+  S.planT = setTimeout(step, 1500);
+}
+/* stage V (F28): the statusline progress takes you to the run card */
+function goLive() {
+  if (!S.live) return;
+  if (S.cur !== S.live.th) openThread(S.live.th);
+  const c = $('[data-run="live"]');
+  if (c) c.scrollIntoView({block: "nearest", behavior: reduced() ? "auto" : "smooth"});
 }
 function answer(th, turn, q, kind) {
   const tok = [5200, 24000, 900];
   turn.foot = {s: 3, files: 0, tok};
+  if (kind === "run") { turn.html = `<p>${md(t("runAlready"))}</p>`; return; }
   if (kind === "quote") { const z = th.turns.filter(x => x.quotes).pop().quotes[0]; turn.html = `<p>${md(t("quoteReply", {f: "`" + short(z.p) + "`", l: z.l}))}</p>`; turn.grounded = true; return; }
   if (kind === "settings") {
     const s = q.toLowerCase(), done = [];
@@ -295,7 +320,8 @@ function answer(th, turn, q, kind) {
     return;
   }
   if (kind === "review") { turn.html = `<p>${md(t("reviewReply"))}</p>`; turn.review = !!KC.changes.t16; turn.grounded = true; return; }
-  turn.html = `<p>${md(t("changeReply"))}</p>` + steps(["gen_p1", "gen_p2", "gen_p3"], ["q", "q", "q"]) + `<p class="fn">${t("changeDemoNote")}</p>`;
+  turn.html = `<p>${md(t("changeReply"))}</p>`;
+  turn.plan = ["gen_p1", "gen_p2", "gen_p3"]; turn.planSt = ["go", "q", "q"]; turn.planLive = true; turn.note = "changeDemoNote";
   turn.grounded = true; turn.applied = S.rules.filter(r => r.on && [38, 40, 42].includes(r.id)).map(r => r.id);
   turn.skills = S.skills.filter(s => s.on && s.id === "kmp-expect-actual").map(s => s.id);
 }
@@ -347,7 +373,7 @@ function finishRun(th, turn, run) {
   turn.foot = {s: 46, files: 0, tok: [4100, 36000, 800]};
   S.live = null; th.st = "done"; setMood("done");
   renderAll(); scrollEnd();
-  if (S.queue.length) { const q = S.queue.shift(); setTimeout(() => send(q), 400); }
+  if (S.cur !== th.id || th.turns[th.turns.length - 1] !== turn) toast(t("runDoneToast"));  /* stage V (F28): the chat moved on; say the run ended */
 }
 function stopRun() {
   if (!S.live) return;
