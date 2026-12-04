@@ -1423,6 +1423,24 @@ html[data-prose=sans] .soul p,html[data-prose=sans] .soul li{font-family:var(--s
 .lay-tiles+.lay-save{margin-top:12px}
 .lay-foot{display:flex;justify-content:space-between;gap:8px;flex:none;padding:12px 20px;border-top:1px solid var(--edge)}
 @media (forced-colors:active){.lay-mode[aria-checked=true],.lay-tile[aria-checked=true],.lay-zone.over{outline:2px solid Highlight}}
+/* ---------- stage V (F30): motion. Short and quiet; nothing loops while idle; every duration drops to 0.01 ms with Reduce Motion ---------- */
+:root{interpolate-size:allow-keywords}
+@media (min-width:720px){
+#app.ready{transition:grid-template-columns var(--dur-3) var(--ease-io),grid-template-rows var(--dur-3) var(--ease-io)}
+body.dragging #app,#app.snap{transition:none}
+}
+@keyframes turnIn{from{opacity:0;transform:translateY(4px)}}
+.turn.in{animation:turnIn var(--dur-2) var(--ease) both}
+details::details-content{block-size:0;overflow-y:clip;transition:block-size var(--dur-2) var(--ease-io),content-visibility var(--dur-2) var(--ease-io) allow-discrete}
+details[open]::details-content{block-size:auto}
+:is(.menu,.pal,.swin,.toast){transition:opacity var(--dur-2) var(--ease),scale var(--dur-2) var(--ease),translate var(--dur-2) var(--ease),display var(--dur-2) allow-discrete}
+@starting-style{
+.menu,.pal{opacity:0}
+.swin{opacity:0;scale:.98}
+.toast{opacity:0;translate:0 6px}
+}
+:is(.btn,.ib,.chat,.tabs button,.mrow,.lay-chip,.inp){transition:background-color var(--dur-1) var(--ease),border-color var(--dur-1) var(--ease),color var(--dur-1) var(--ease),box-shadow var(--dur-1) var(--ease)}
+@media (prefers-reduced-motion:reduce){:root{--dur-1:.01ms;--dur-2:.01ms;--dur-3:.01ms}}
 </style>
 </head>
 <body>
@@ -2325,6 +2343,8 @@ function layout() {
   const rail = railMode() && P.rail && !simpleUI(); if (rail) rw = RRAIL;  /* F35: Focus and Simple drop the rail too */
   app.style.setProperty("--side-w", sw + "px"); app.style.setProperty("--right-w", rw + "px");
   app.classList.toggle("side-off", desk && !sw); app.classList.toggle("right-off", rail); app.classList.toggle("no-insp", !insMode());
+  const swapped = app.classList.contains("swap") !== (desk && !!P.swap);  /* F30: the sides trade places at once; only widths slide */
+  if (swapped) { app.classList.add("snap"); requestAnimationFrame(() => requestAnimationFrame(() => app.classList.remove("snap"))); }
   app.classList.toggle("insp-off", desk && wide && !rw); app.classList.toggle("swap", desk && !!P.swap); app.classList.toggle("simple", simpleUI());
   if (app.dataset.rail !== String(rail)) { const was = app.dataset.rail; app.dataset.rail = rail; if (was != null && $("#right").childElementCount) renderRight(); }
   app.classList.toggle("drawer", desk && !wide);
@@ -2712,7 +2732,7 @@ function renderChat() {
   const r = S.restored[th.id];
   const turns = th.turns.map((x, i) => (r != null && i > r) ? "" : renderTurn(th, x, i)).join("");
   main.innerHTML = `<div class="tx" id="tx" aria-live="polite"><div class="tx-in">${th.turns.length ? turns : emptyThread()}</div></div>${composer()}`;
-  bindComposer();
+  bindComposer(); markNewTurns();
 }
 function emptyThread() {
   return `<div class="empty-c">${mascotSlot("lg", "idle")}<h2>${t("newTitle")}</h2><p>${t("newBody")}</p><div class="chips">${["sug1", "sug2", "sug3"].map(k => `<button class="chip" data-act="ask" data-q="${esc(t(k))}">${esc(t(k))}</button>`).join("")}</div></div>`;
@@ -4148,6 +4168,16 @@ function renderMain() {
   if (S.view === "bots" && !S.botChat) return renderBots();
   renderChat();
 }
+/* F30: a turn that is new since the last render of the same chat, or an answer that replaces the working line, rises 4 px and fades in;
+   opening another chat does not animate */
+let txSeen = {id: null, n: 0, typing: false};
+function markNewTurns() {
+  const inn = $("#tx .tx-in"); if (!inn) { txSeen = {id: null, n: 0, typing: false}; return; }
+  const id = S.view + ":" + (S.botChat || S.cur), ts = [...inn.children].filter(x => x.classList.contains("turn")), last = ts[ts.length - 1];
+  const typing = !!(last && last.querySelector(".typing"));
+  if (id === txSeen.id) { ts.slice(txSeen.n).forEach(x => x.classList.add("in")); if (txSeen.typing && !typing && last) last.classList.add("in"); }
+  txSeen = {id, n: ts.length, typing};
+}
 function renderAll() {
   const sc = $("#tx") ? $("#tx").scrollTop : null;
   applyPrefs(); layout(); renderMenubar(); renderTop(); renderSide(); renderMain(); renderRight(); renderStatus(); renderMbar(); renderWin(); applyInactive();
@@ -4292,6 +4322,7 @@ function init() {
   renderAll();
   scrollLast();
   document.body.dataset.ready = "1";
+  requestAnimationFrame(() => requestAnimationFrame(() => $("#app").classList.add("ready")));  /* F30: panels slide only after the first paint */
   setInterval(tickApprovals, 1000);
 }
 init();

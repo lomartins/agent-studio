@@ -170,6 +170,8 @@ function layout() {
   const rail = railMode() && P.rail && !simpleUI(); if (rail) rw = RRAIL;  /* F35: Focus and Simple drop the rail too */
   app.style.setProperty("--side-w", sw + "px"); app.style.setProperty("--right-w", rw + "px");
   app.classList.toggle("side-off", desk && !sw); app.classList.toggle("right-off", rail); app.classList.toggle("no-insp", !insMode());
+  const swapped = app.classList.contains("swap") !== (desk && !!P.swap);  /* F30: the sides trade places at once; only widths slide */
+  if (swapped) { app.classList.add("snap"); requestAnimationFrame(() => requestAnimationFrame(() => app.classList.remove("snap"))); }
   app.classList.toggle("insp-off", desk && wide && !rw); app.classList.toggle("swap", desk && !!P.swap); app.classList.toggle("simple", simpleUI());
   if (app.dataset.rail !== String(rail)) { const was = app.dataset.rail; app.dataset.rail = rail; if (was != null && $("#right").childElementCount) renderRight(); }
   app.classList.toggle("drawer", desk && !wide);

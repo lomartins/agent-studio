@@ -282,6 +282,16 @@ function renderMain() {
   if (S.view === "bots" && !S.botChat) return renderBots();
   renderChat();
 }
+/* F30: a turn that is new since the last render of the same chat, or an answer that replaces the working line, rises 4 px and fades in;
+   opening another chat does not animate */
+let txSeen = {id: null, n: 0, typing: false};
+function markNewTurns() {
+  const inn = $("#tx .tx-in"); if (!inn) { txSeen = {id: null, n: 0, typing: false}; return; }
+  const id = S.view + ":" + (S.botChat || S.cur), ts = [...inn.children].filter(x => x.classList.contains("turn")), last = ts[ts.length - 1];
+  const typing = !!(last && last.querySelector(".typing"));
+  if (id === txSeen.id) { ts.slice(txSeen.n).forEach(x => x.classList.add("in")); if (txSeen.typing && !typing && last) last.classList.add("in"); }
+  txSeen = {id, n: ts.length, typing};
+}
 function renderAll() {
   const sc = $("#tx") ? $("#tx").scrollTop : null;
   applyPrefs(); layout(); renderMenubar(); renderTop(); renderSide(); renderMain(); renderRight(); renderStatus(); renderMbar(); renderWin(); applyInactive();
@@ -426,6 +436,7 @@ function init() {
   renderAll();
   scrollLast();
   document.body.dataset.ready = "1";
+  requestAnimationFrame(() => requestAnimationFrame(() => $("#app").classList.add("ready")));  /* F30: panels slide only after the first paint */
   setInterval(tickApprovals, 1000);
 }
 init();

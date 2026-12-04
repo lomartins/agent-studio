@@ -1392,3 +1392,21 @@ html[data-prose=sans] .soul p,html[data-prose=sans] .soul li{font-family:var(--s
 .lay-tiles+.lay-save{margin-top:12px}
 .lay-foot{display:flex;justify-content:space-between;gap:8px;flex:none;padding:12px 20px;border-top:1px solid var(--edge)}
 @media (forced-colors:active){.lay-mode[aria-checked=true],.lay-tile[aria-checked=true],.lay-zone.over{outline:2px solid Highlight}}
+/* ---------- stage V (F30): motion. Short and quiet; nothing loops while idle; every duration drops to 0.01 ms with Reduce Motion ---------- */
+:root{interpolate-size:allow-keywords}
+@media (min-width:720px){
+#app.ready{transition:grid-template-columns var(--dur-3) var(--ease-io),grid-template-rows var(--dur-3) var(--ease-io)}
+body.dragging #app,#app.snap{transition:none}
+}
+@keyframes turnIn{from{opacity:0;transform:translateY(4px)}}
+.turn.in{animation:turnIn var(--dur-2) var(--ease) both}
+details::details-content{block-size:0;overflow-y:clip;transition:block-size var(--dur-2) var(--ease-io),content-visibility var(--dur-2) var(--ease-io) allow-discrete}
+details[open]::details-content{block-size:auto}
+:is(.menu,.pal,.swin,.toast){transition:opacity var(--dur-2) var(--ease),scale var(--dur-2) var(--ease),translate var(--dur-2) var(--ease),display var(--dur-2) allow-discrete}
+@starting-style{
+.menu,.pal{opacity:0}
+.swin{opacity:0;scale:.98}
+.toast{opacity:0;translate:0 6px}
+}
+:is(.btn,.ib,.chat,.tabs button,.mrow,.lay-chip,.inp){transition:background-color var(--dur-1) var(--ease),border-color var(--dur-1) var(--ease),color var(--dur-1) var(--ease),box-shadow var(--dur-1) var(--ease)}
+@media (prefers-reduced-motion:reduce){:root{--dur-1:.01ms;--dur-2:.01ms;--dur-3:.01ms}}

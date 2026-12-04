@@ -173,7 +173,7 @@ function renderChat() {
   const r = S.restored[th.id];
   const turns = th.turns.map((x, i) => (r != null && i > r) ? "" : renderTurn(th, x, i)).join("");
   main.innerHTML = `<div class="tx" id="tx" aria-live="polite"><div class="tx-in">${th.turns.length ? turns : emptyThread()}</div></div>${composer()}`;
-  bindComposer();
+  bindComposer(); markNewTurns();
 }
 function emptyThread() {
   return `<div class="empty-c">${mascotSlot("lg", "idle")}<h2>${t("newTitle")}</h2><p>${t("newBody")}</p><div class="chips">${["sug1", "sug2", "sug3"].map(k => `<button class="chip" data-act="ask" data-q="${esc(t(k))}">${esc(t(k))}</button>`).join("")}</div></div>`;
