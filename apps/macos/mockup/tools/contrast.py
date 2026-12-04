@@ -75,6 +75,75 @@ def themes(text=None):
             for m in re.finditer(r"\[data-theme=([\w-]+)\]\{([^}]*)\}", text) if "--ink:" in m.group(2)}
 
 
+# System chrome (HIG round): [data-appearance=light|dark] blocks. Text roles are checked on the glass composited over a
+# black and a white wallpaper and on the opaque tint, each plain, with the hover overlay and with the unemphasized
+# selection overlay; hairlines only on the plain grounds. Opaque fields, the accent fill, tooltips and soft fills too.
+SYS_ON_GLASS = [("sys-ink", 7, "primary"), ("sys-ink-2", 5, "secondary"), ("sys-accent-ink", 5, "secondary"),
+                ("sys-ok-ink", 5, "secondary"), ("sys-warn-ink", 5, "secondary"), ("sys-err-ink", 5, "secondary"),
+                ("sys-ink-3", 4.5, "tertiary"), ("sys-ctl", 3, "non-text"), ("sys-focus", 3, "non-text"),
+                ("sys-accent", 3, "non-text"), ("sys-ok", 3, "non-text"), ("sys-warn", 3, "non-text"), ("sys-err", 3, "non-text")]
+SYS_OPAQUE = ([(fg, bg, need, role) for bg in ("sys-field", "sys-surface", "sys-surface-2", "sys-sunken")
+               for fg, need, role in SYS_ON_GLASS[:7] + [("sys-ctl", 3, "non-text"), ("sys-focus", 3, "non-text")]]
+              + [("sys-on-accent", "sys-accent", 7, "primary"), ("sys-tip-ink", "sys-tip-bg", 7, "primary"),
+                 ("sys-accent-ink", "sys-accent-soft", 5, "secondary")]
+              + [(f"sys-{k}-ink", f"sys-{k}-soft", 5, "secondary") for k in ("ok", "warn", "err")])
+
+
+def system(text=None):
+    text = text if text is not None else CSS.read_text()
+    out = {}
+    for m in re.finditer(r"\[data-appearance=([\w-]+)\]\{([^}]*)\}", text):
+        v = dict(re.findall(r"--([\w-]+):(#[0-9A-Fa-f]{6})", m.group(2)))
+        v.update({k: (tuple(int(x) for x in (r, g, b)), float(a)) for k, r, g, b, a in
+                  re.findall(r"--([\w-]+):rgba\((\d+),(\d+),(\d+),([\d.]+)\)", m.group(2))})
+        out[m.group(1)] = v
+    return out
+
+
+def _rgb(h):
+    h = h.lstrip("#")
+    return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
+
+
+def _over(fg, a, bg):
+    return "#%02X%02X%02X" % tuple(round(f * a + b * (1 - a)) for f, b in zip(fg, bg))
+
+
+def sys_grounds(v):
+    """Plain grounds (glass over black and white wallpapers, opaque tint), then each with hover and selection overlays."""
+    rgb, a = v["sys-glass"]
+    plain = {"glass/black": _over(rgb, a, (0, 0, 0)), "glass/white": _over(rgb, a, (255, 255, 255)), "mat": v["sys-mat"]}
+    if "#%02X%02X%02X" % rgb != v["sys-mat"].upper():
+        raise SystemExit(f"sys-glass {rgb} is not sys-mat {v['sys-mat']}")
+    allg = dict(plain)
+    for g, h in plain.items():
+        for o in ("sys-hover", "sys-selq"):
+            allg[f"{g}+{o[4:]}"] = _over(*v[o], _rgb(h))
+    return plain, allg
+
+
+def check_system(rows):
+    fails, n = 0, 0
+    for name, v in system().items():
+        plain, allg = sys_grounds(v)
+        pairs = [(fg, g, h, need, role) for fg, need, role in SYS_ON_GLASS for g, h in allg.items()]
+        pairs += [("sys-sep", g, h, 1.2, "hairline") for g, h in plain.items()]
+        pairs += [(fg, bg, v.get(bg), need, role) for fg, bg, need, role in SYS_OPAQUE]
+        for fg, gname, ground, need, role in pairs:
+            n += 1
+            if fg not in v or not ground:
+                fails += 1
+                print(f"FAIL system {name}: missing token {fg if fg not in v else gname}")
+                continue
+            r = ratio(v[fg], ground)
+            ok = r >= need
+            fails += not ok
+            rows.append({"theme": "system-" + name, "fg": fg, "bg": gname, "role": role, "ratio": round(r, 2), "need": need, "pass": ok})
+            if not ok:
+                print(f"FAIL system {name}: {fg} {v[fg]} on {gname} {ground} = {r:.2f} (< {need}, {role})")
+    return n, fails, len(system())
+
+
 def main():
     th = themes()
     rows, fails = [], 0
@@ -90,7 +159,10 @@ def main():
             rows.append({"theme": name, "fg": fg, "bg": bg, "role": role, "ratio": round(r, 2), "need": need, "pass": ok})
             if not ok:
                 print(f"FAIL {name}: {fg} {v[fg]} on {bg} {v[bg]} = {r:.2f} (< {need}, {role})")
-    print(f"{len(th)} themes, {len(rows)} pairs, {fails} fails")
+    tn = len(rows)
+    sn, sf, an = check_system(rows)
+    fails += sf
+    print(f"{len(th)} themes, {tn} pairs; {an} system appearances, {sn} pairs; {fails} fails")
     if "--json" in sys.argv:
         Path(sys.argv[sys.argv.index("--json") + 1]).write_text(json.dumps(rows, indent=1))
     sys.exit(1 if fails else 0)
