@@ -9,7 +9,7 @@ const LANGS = [["pt-BR", "Português", "Brasil"], ["en", "English", "US"], ["es"
 /* ---------- preferences: kmpstudio.prefs.v4, migrated once from v3 ---------- */
 const PREF_KEY = "kmpstudio.prefs.v4", PREF_V3 = "kmpstudio.prefs.v3";
 const THEMES = ["studio-dark", "studio-light", "github-dark", "github-light", "dracula", "nord", "one-dark", "solarized-dark", "tokyo-night", "catppuccin-mocha"];
-const DEF = {model: "Sonnet 5.5", theme: "studio-light", lang: "pt-BR", mascot: true, budgetOn: true, budget: 2, allow: ["./gradlew :app:shared:*"],
+const DEF = {model: "Sonnet 5.5", theme: "auto", appearance: "system", frame: "system", material: "translucent", lang: "pt-BR", mascot: true, budgetOn: true, budget: 2, allow: ["./gradlew :app:shared:*"],
   reasoning: "hidden", sideW: 280, rightW: 360, sideOff: false, rightOff: false, onePlatform: false, platform: "both", iosMode: "live", roles: {fast: "Haiku 5.5", balanced: "Sonnet 5.5", hard: "Opus 5.5"}, codeInChat: false};
 function loadPrefs() {
   let p = null;
@@ -18,13 +18,13 @@ function loadPrefs() {
     let v3 = null;
     try { v3 = JSON.parse(localStorage.getItem(PREF_V3) || "null"); } catch (e) { v3 = null; }
     p = v3 ? {model: v3.model, theme: v3.theme, lang: v3.lang, mascot: v3.mascot, budgetOn: v3.budgetOn, budget: v3.budget, allow: v3.allow, migrated: "v3"} : {};
-    if (!v3 && !p.theme && window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches) p.theme = "studio-dark";
     Object.keys(p).forEach(k => p[k] === undefined && delete p[k]);
     if (v3) try { localStorage.setItem(PREF_KEY, JSON.stringify(p)); } catch (e) { /* storage off: keep defaults */ }
   }
   const o = Object.assign({}, DEF, p, {roles: Object.assign({}, DEF.roles, p.roles || {})});
-  if (!THEMES.includes(o.theme)) o.theme = DEF.theme;
-  [["reasoning", ["hidden", "collapsed", "expanded"]], ["platform", ["both", "android", "ios"]], ["iosMode", ["live", "window"]]]
+  if (o.theme !== "auto" && !THEMES.includes(o.theme)) o.theme = DEF.theme;
+  [["reasoning", ["hidden", "collapsed", "expanded"]], ["platform", ["both", "android", "ios"]], ["iosMode", ["live", "window"]],
+   ["appearance", ["system", "light", "dark"]], ["frame", ["system", "theme"]], ["material", ["translucent", "opaque"]]]
     .forEach(([k, ok]) => { if (!ok.includes(o[k])) o[k] = DEF[k]; });
   ["mascot", "budgetOn", "sideOff", "rightOff", "onePlatform", "codeInChat"].forEach(k => { if (typeof o[k] !== "boolean") o[k] = DEF[k]; });
   if (!LANGS.some(l => l[0] === o.lang)) o.lang = DEF.lang;
