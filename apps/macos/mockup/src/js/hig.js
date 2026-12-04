@@ -32,6 +32,9 @@ function undoStep(only) {
 function redoStep() { const u = REDO.pop(); if (!u) return; undoRestore(u.after); UNDO.push(u); renderAll(); }
 
 /* ---------- small actions shared by the menu bar, the shortcuts and the context menus ---------- */
+/* English menu items use Title Case (HIG round, C41); other languages keep their own capitalisation */
+const SMALLW = new Set("a an and as at but by for in of on or the to with from into via vs".split(" "));
+const titleCase = s => P.lang !== "en" ? s : s.replace(/[A-Za-z][a-z']*/g, (w, i) => i && SMALLW.has(w) ? w : w[0].toUpperCase() + w.slice(1));
 const nativeOnly = lbl => () => toast(t("nativeOnly", {n: lbl}));
 const mitem = (k, kbd, run, o = {}) => Object.assign({label: t(k), kbd: kbd || "", run: run || nativeOnly(t(k))}, o);
 function newChatNow() { newChat(); S.view = "chat"; S.page = null; S.mpane = "main"; renderAll(); const i = $("#input"); if (i) i.focus(); }
@@ -51,7 +54,9 @@ function selectAllTx() {
 function copySel() { const s = String(getSelection() || ""); if (s.trim()) copyText(s); }
 
 /* ---------- the inactive window: grey lights, unemphasized selection, opaque material (also a Demo menu toggle) ---------- */
-function applyInactive() { document.documentElement.classList.toggle("inactive", !!(S.inactive || S.blurred)); }
+function applyInactive() {  /* the main window is inactive while Settings is key; the whole app while blurred */
+  const de = document.documentElement; de.classList.toggle("inactive", !!(S.inactive || S.blurred || S.win)); de.classList.toggle("appoff", !!(S.inactive || S.blurred));
+}
 addEventListener("blur", () => setTimeout(() => { if (document.activeElement && document.activeElement.tagName === "IFRAME") return; S.blurred = true; applyInactive(); }, 0));
 addEventListener("focus", () => { S.blurred = false; applyInactive(); });
 
@@ -108,7 +113,7 @@ MENUS.mb_run = () => ({label: t("mb_run"), cls: "mbm", groups: [
   ...MENUS.target().groups]});
 MENUS.mb_demo = () => ({label: t("mb_demo"), cls: "mbm", groups: [
   {head: t("language"), items: LANGS.map(l => ({label: l[1], sub: l[2], checked: P.lang === l[0], run: () => setPref("lang", l[0])}))},
-  ...MENUS.demo().groups,
+  ...MENUS.demo().groups.map(g => ({...g, items: g.items.map(i => ({...i, label: titleCase(i.label)}))})),
   {items: [{label: t("mi_inactive"), checked: !!S.inactive, run: () => { S.inactive = !S.inactive; applyInactive(); }}]}]});
 MENUS.mb_window = () => {
   const th = thread(S.cur);

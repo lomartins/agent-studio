@@ -1011,7 +1011,7 @@ svg.i.fx{transform:scaleX(-1)}
 /* selection: accent fill while the list has focus, unemphasized otherwise and in an inactive window (R11) */
 html[data-frame=system] #chatlist:focus-within .chat[aria-current=true]{background:var(--sys-accent);--ink:var(--sys-on-accent);--ink-2:var(--sys-on-accent);--ink-3:var(--sys-on-accent);--on-side:var(--sys-on-accent);--on-side-2:var(--sys-on-accent);color:var(--sys-on-accent)}
 html.inactive #chatlist .chat[aria-current=true]{background:var(--sys-selq);--ink:var(--sys-ink);--on-side:var(--sys-ink);--on-side-2:var(--sys-ink-2);color:var(--sys-ink)}
-html.inactive .lights i,html.inactive .wl .wl-x::before{background:var(--sys-off)}
+html.inactive .lights i,html.appoff .wl .wl-x::before{background:var(--sys-off)}
 .ctx-on{outline:2px solid var(--focus);outline-offset:-2px;border-radius:var(--r)}
 /* pointer: the arrow on controls, the hand only on links (R10) */
 html body :is(button,summary,label,select,[role=button],[role=tab],[role=menuitem],[role=menuitemradio],[role=switch],[role=radio],[role=option],.pal-o){cursor:default}

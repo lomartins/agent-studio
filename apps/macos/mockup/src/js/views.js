@@ -231,6 +231,7 @@ function renderWin() {
   const w = $("#swin"); if (!w) return;
   w.hidden = !S.win; w.classList.toggle("keys", S.win === "keys");
   w.innerHTML = S.win === "settings" ? settingsWin() : S.win === "keys" ? keysWin() : "";
+  applyInactive();
 }
 /* ---------- setup (install flow) ---------- */
 function renderSetup() {
