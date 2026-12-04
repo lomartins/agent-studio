@@ -31,7 +31,6 @@ function mascotSlot(size = "md", state, always) {
   if (!always && !P.mascot) return "";
   return `<span class="mascot ${size}"${state ? ` data-state="${state}"` : ""} aria-hidden="true"><svg viewBox="0 0 48 48"><use href="#brand-mascot"/></svg>${state && size !== "lg" ? `<i class="mst">${icon(BOT_ICON[state], "s")}</i>` : ""}</span>`;
 }
-const stateChip = st => `<span class="bst ${st}">${icon(BOT_ICON[st], "s")}${t("bs_" + st)}</span>`;
 
 /* ---------- search helpers: accent- and case-insensitive, highlights map back to the original text ---------- */
 const fold = s => String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
@@ -175,11 +174,13 @@ document.addEventListener("scroll", e => {
 const COL = {side: {min: 200, max: 360, def: 248, w: "sideW", off: "sideOff"}, right: {min: 320, max: 560, def: 400, w: "rightW", off: "rightOff"}};
 const MAIN_MIN = 480, RAIL = 0, RRAIL = 32, COLLAPSE_PAST = 48;  /* RAIL: the 52 px icon rail is gone (HIG round, R03) */
 const clampW = (c, v) => Math.min(c.max, Math.max(c.min, Math.round(v)));
-const railMode = () => innerWidth >= 720 && innerWidth >= RAIL + COL.side.min + MAIN_MIN + COL.right.min && P.rightOff;
+/* stage V (F32): the project inspector belongs to chats; Agent and Bots have none */
+const insMode = () => !!S.page || S.view === "chat" || (S.view === "bots" && S.botChat);
+const railMode = () => insMode() && innerWidth >= 720 && innerWidth >= RAIL + COL.side.min + MAIN_MIN + COL.right.min && P.rightOff;
 function layout() {
   const app = $("#app"); if (!app) return;
   const vw = innerWidth, desk = vw >= 720, wide = vw >= RAIL + COL.side.min + MAIN_MIN + COL.right.min;
-  let sw = P.sideOff ? 0 : clampW(COL.side, P.sideW), rw = P.rightOff ? 0 : clampW(COL.right, P.rightW);
+  let sw = P.sideOff ? 0 : clampW(COL.side, P.sideW), rw = P.rightOff || !insMode() ? 0 : clampW(COL.right, S.rtab === "files" && P.rightW === DEF.rightW ? COL.right.min : P.rightW);  /* F34: the tree opens narrow */
   if (desk) {
     const avail = vw - RAIL - MAIN_MIN;
     if (!wide) { rw = 0; }                                             /* the inspector becomes a drawer (toggle) */
@@ -189,7 +190,7 @@ function layout() {
   }
   const rail = railMode(); if (rail) rw = RRAIL;
   app.style.setProperty("--side-w", sw + "px"); app.style.setProperty("--right-w", rw + "px");
-  app.classList.toggle("side-off", desk && !sw); app.classList.toggle("right-off", rail);
+  app.classList.toggle("side-off", desk && !sw); app.classList.toggle("right-off", rail); app.classList.toggle("no-insp", !insMode());
   if (app.dataset.rail !== String(rail)) { const was = app.dataset.rail; app.dataset.rail = rail; if (was != null && $("#right").childElementCount) renderRight(); }
   app.classList.toggle("drawer", desk && !wide);
   [["splitSide", COL.side, sw], ["splitRight", COL.right, rw]].forEach(([id, c, w]) => {

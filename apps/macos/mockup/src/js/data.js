@@ -150,3 +150,12 @@ const TASKS = [
   {m: ":core", k: ["jvmTest", "allTests"]},
   {m: ":backend", k: ["run", "test", "buildFatJar"]}];
 const TASK_TIME = {":app:androidApp:assembleDebug": [10.7, "srcBuild"]};
+
+/* stage V (F33): each bot keeps its own chats (out of the Chats list) and its scheduled jobs */
+TH.push(
+  {id: "bm1", bot: "build-medic", st: "done", model: "Sonnet 5.5", when: "07:12", turns: [{u: "bm1_u1"}, {a: "bm1_a1"}]},
+  {id: "bm2", bot: "build-medic", st: "done", model: "Sonnet 5.5", when: "09:04", turns: [{u: "bm2_u1"}, {a: "bm2_a1"}]},
+  {id: "pr1", bot: "pr-reviewer", st: "done", model: "Haiku 5.5", when: "13:24", turns: [{u: "pr1_u1"}, {a: "pr1_a1"}]},
+  {id: "dk1", bot: "deps-keeper", st: "done", model: "Sonnet 5.5", when: "09:00", turns: [{u: "dk1_u1"}, {a: "dk1_a1"}]},
+  {id: "dc1", bot: "device-check", st: "done", model: "Sonnet 5.5", when: "14:47", turns: [{u: "dc1_u1"}, {a: "dc1_a1"}]});
+BOTS.forEach(b => { b.jobs = b.routines.map((r, i) => ({id: b.id + "-j" + i, what: "jobW_" + b.id, sched: "rtn_" + r, next: r === "mon_0900" ? ["day_mon", "09:00"] : ["day_tom", "07:00"], on: true})); });

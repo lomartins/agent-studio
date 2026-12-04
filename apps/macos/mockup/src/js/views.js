@@ -7,7 +7,7 @@ const THEME_CSS = document.getElementById("themes").textContent;
 
 /* ---------- shell ---------- */
 const tgtKey = () => S.target !== "both" ? S.target : P.onePlatform ? (P.platform === "ios" ? "ios" : "android") : "both";
-const inspOpen = () => innerWidth < 720 ? S.mpane === "right" : $("#app").classList.contains("drawer") ? S.insp : !P.rightOff;
+const inspOpen = () => !insMode() ? false : innerWidth < 720 ? S.mpane === "right" : $("#app").classList.contains("drawer") ? S.insp : !P.rightOff;
 function toggleInsp() {
   if (innerWidth < 720) { S.mpane = S.mpane === "right" ? "main" : "right"; renderAll(); return; }
   togglePanel("right");
@@ -16,7 +16,7 @@ function renderTop() {
   const tk = tgtKey(), th = thread(S.cur);
   const ib = (attrs, ic, lbl, cls = "", icls = "") => `<button class="ib${cls}" ${attrs} aria-label="${esc(lbl)}" data-tip="${esc(lbl)}">${icon(ic, icls)}</button>`;
   /* stage V (F21): one row. The chat title sits beside the traffic lights and opens the chat menu; Run, search and the inspector at the right */
-  const area = t(S.view === "agent" ? "v_agent" : S.view === "bots" ? "v_bots" : "chats"), inChat = !S.page && S.view === "chat" && th;
+  const area = t(S.view === "agent" ? "v_agent" : S.view === "bots" ? "v_bots" : "chats"), inChat = !S.page && (S.view === "chat" || (S.view === "bots" && S.botChat)) && th;
   const ttl = inChat ? `<button class="ttl-a" data-menu="chat" data-id="${th.id}" data-from="head" aria-haspopup="menu" aria-expanded="false" aria-label="${esc(t("chatActions", {n: title(th)}))}" data-tip="${esc(t("chatMenuTip"))}"><span class="tt">${esc(title(th))}</span>${icon("chevd", "s")}</button>` : `<span class="ttl-a"><span class="tt">${esc(area)}</span></span>`;
   $("#top").innerHTML = `<div class="lead"><div class="lights" aria-hidden="true"><i></i><i></i><i></i></div>
     ${ib(`id="sideToggle" data-act="sidetoggle" aria-pressed="${sideOpen()}"`, "insp", t(sideOpen() ? "mi_hideSide" : "mi_showSide") + " (⌃⌘S)", " hide-m", "fx")}</div>
@@ -24,7 +24,7 @@ function renderTop() {
     <div class="end"><span class="demo only-m" data-tip="${esc(t("demoHelp"))}">${t("demoShort")}</span>
       <div class="runsplit"><button class="runb" id="runBtn" data-act="run" aria-keyshortcuts="Meta+R" ${S.live ? "disabled" : ""} data-tip="${esc(t("runHelp"))} (⌘R)">${icon("play", "s")}<span>${t("run")}</span></button>${menuTrig("target", `<span>${esc(t("tgt_" + tk))}</span>`, {cls: "runt", label: t("tgtH") + ": " + t("tgt_" + tk)})}</div>
       ${ib(`data-ui="palette" aria-keyshortcuts="Meta+K Control+K"`, "search", t("cmdkPh") + " (⌘K)", " cmdk")}
-      ${ib(`id="inspToggle" data-act="insp" aria-pressed="${inspOpen()}"`, "insp", t(inspOpen() ? "mi_hideInsp" : "mi_showInsp") + " (⌥⌘I)")}
+      ${!insMode() ? "" : ib(`id="inspToggle" data-act="insp" aria-pressed="${inspOpen()}"`, "insp", t(inspOpen() ? "mi_hideInsp" : "mi_showInsp") + " (⌥⌘I)")}
       ${ib(`data-act="settings"`, "gear", t("settings") + " (⌘,)", " only-m")}</div>`;
 }
 /* status bar: context meter, rounds, spend, the run lanes while a run is live, the agent's state and the bots */
@@ -49,13 +49,14 @@ function renderStatus() {
 function renderMbar() {
   const m = S.mpane, main = v => m === "main" && !S.page && S.view === v;
   const b = (v, ic, lbl, on) => `<button data-act="mpane" data-v="${v}" aria-pressed="${on}">${icon(ic)}<span>${esc(lbl)}</span></button>`;
-  $("#mbar").innerHTML = b("side", "list", t("m_list"), m === "side") + b("main", "chat", t("v_chat"), main("chat")) + b("right", "insp", t("inspTab"), m === "right")
+  $("#mbar").innerHTML = b("side", "list", t("m_list"), m === "side") + b("main", "chat", t("v_chat"), main("chat")) + (insMode() ? b("right", "insp", t("inspTab"), m === "right") : "")
     + b("agent", "book", t("v_agent"), main("agent")) + b("bots", "bot", t("v_bots"), main("bots"));
 }
 
 /* ---------- inspector frame (tabs and panes come from areas.js) ---------- */
 function renderRight() {
   const el = $("#right");
+  if (!insMode()) { $("#app").classList.remove("code"); el.innerHTML = ""; return; }
   $("#app").classList.toggle("code", !!S.code.cur);
   if (S.code.cur) { el.innerHTML = codeView(); bindCode(); return; }
   if (railMode()) { el.innerHTML = inspRail(); return; }
@@ -275,7 +276,7 @@ function applyPrefs() {
 function renderMain() {
   if (S.page === "setup") return renderSetup();
   if (S.view === "agent") return renderAgent();
-  if (S.view === "bots") return renderBots();
+  if (S.view === "bots" && !S.botChat) return renderBots();
   renderChat();
 }
 function renderAll() {
@@ -333,7 +334,7 @@ function onClick(e) {
     revoke: () => { P.allow.splice(+b.dataset.i, 1); savePrefs(); renderAll(); toast(t("revoked")); },
     reset: () => { try { localStorage.removeItem(PREF_KEY); } catch (er) { /* storage may be blocked; prefs reset in memory */ } Object.assign(P, JSON.parse(JSON.stringify(DEF))); savePrefs(); renderAll(); toast(t("resetDone")); },
     testmodel: () => { const i = $("#k-" + v), o = $("#testOut"); if (!i.value.trim()) { i.setAttribute("aria-invalid", "true"); o.innerHTML = `<span class="err">${esc(t("keyMissing", {v}))}</span>`; i.focus(); return; } i.removeAttribute("aria-invalid"); o.innerHTML = `<span class="okmsg">${esc(t("testOk", {v}))}</span>`; },
-    rtab: () => { S.rtab = v; if (railMode()) { setCol("right", null, false); savePrefs(); renderTop(); } renderRight(); const tb = $("#rt-" + v); if (tb && b.closest(".rrail")) tb.focus(); }, atab: () => { S.atab = v; renderAgent(); }, insp: toggleInsp,
+    rtab: () => { S.rtab = v; if (railMode()) { setCol("right", null, false); savePrefs(); renderTop(); } else layout(); renderRight(); const tb = $("#rt-" + v); if (tb && b.closest(".rrail")) tb.focus(); }, atab: () => { S.atab = v; if (innerWidth < 720) S.mpane = "main"; renderAll(); const x = $(`#side [data-act=atab][data-v="${v}"]`); if (x && innerWidth >= 720) x.focus(); }, insp: toggleInsp,
     plat: () => { S.devPlat = v; renderRight(); }, iosmode: () => setPref("iosMode", v), job: runJob, jobcancel: () => { clearTimeout(S.jt); S.job = null; S.screen = "app"; renderRight(); },
     fav: () => { S.fav = !S.fav; renderRight(); }, day: () => { S.day = (S.day + 1) % SCHED.length; renderRight(); },
     oneplat: () => { P.onePlatform = !P.onePlatform; P.platform = S.devPlat; savePrefs(); renderAll(); }, codeinchat: () => setPref("codeInChat", !P.codeInChat),
@@ -419,7 +420,7 @@ function init() {
   initSplitters();
   S.mood = S.threads.some(th => th.st === "approval" || th.st === "input") ? "waiting" : "idle";
   renderAll();
-  scrollEnd();
+  scrollLast();
   document.body.dataset.ready = "1";
   setInterval(tickApprovals, 1000);
 }

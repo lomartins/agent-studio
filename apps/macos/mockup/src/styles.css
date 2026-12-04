@@ -620,12 +620,6 @@ mark{background:var(--warn-soft);color:var(--ink);border-radius:4px;box-shadow:i
 .mascot[data-state=waiting]{--m-waiting:inline;--m-tip:var(--warn-ink)}
 .mascot[data-state=blocked]{--m-blocked:inline;--m-tip:var(--err-ink)}
 .mascot[data-state=done]{--m-done:inline;--m-tip:var(--ok-ink)}
-.bst{display:inline-flex;align-items:center;gap:4px;font-size:12px;line-height:20px;padding:0 8px 0 4px;border-radius:999px;border:1px solid var(--line-2);background:var(--surface);color:var(--ink);white-space:nowrap}
-.bst svg.i{width:12px;height:12px;color:var(--ink-2)}
-.bst.working,.bst.thinking{border-color:var(--accent)}.bst.working svg.i,.bst.thinking svg.i{color:var(--accent-ink)}
-.bst.waiting{border-color:color-mix(in srgb,var(--warn) 70%,transparent);background:var(--warn-soft)}.bst.waiting svg.i{color:var(--warn-ink)}
-.bst.blocked{border-color:color-mix(in srgb,var(--err) 70%,transparent);background:var(--err-soft);color:var(--ink)}.bst.blocked svg.i{color:var(--err-ink)}
-.bst.done svg.i{color:var(--ok-ink)}
 
 /* ---------- v3.1: menus (F3) ---------- */
 .menu{position:fixed;z-index:50;min-width:224px;max-width:min(360px,calc(100vw - 16px));max-height:min(70vh,560px);overflow:auto;padding:4px;background:var(--surface);border:1px solid var(--line-2);border-radius:var(--r2);box-shadow:var(--shadow-2);font-size:13px}
@@ -1131,3 +1125,89 @@ html:not([data-prose=sans]) .turn.a>.checks li svg{height:1.6em}
 .status .demo{color:var(--ink-2);background:none;border-color:var(--line-2)}
 .top .ib[aria-pressed=true]:not(:hover){background:none;color:var(--ink-2)}
 .tmeta{font-size:13px}
+/* ---------- stage V: S4 sidebar and modes (F32, F33, F34) ---------- */
+.areas{padding:8px 16px 0}
+.modes{display:flex;gap:16px;border-bottom:1px solid var(--line)}
+.modes button{position:relative;min-height:36px;padding:8px 0;color:var(--on-side-2);font-size:13px;font-weight:550;white-space:nowrap}
+.modes button:hover{color:var(--on-side)}
+.modes button[aria-current=page]{color:var(--on-side)}
+.modes button[aria-current=page]::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;border-radius:2px;background:var(--on-side)}
+.side-h .ib.newchat,.side-h .ib{width:32px;height:32px;padding:0;display:inline-grid;place-items:center;border:0;border-radius:var(--r);background:none;color:var(--on-side-2);margin-left:auto;flex:none}
+.side-h .ib:hover{background:var(--side-hi);color:var(--on-side)}
+.snav{list-style:none;margin:0;padding:4px 8px 12px;display:grid;align-content:start;gap:2px;overflow:auto;flex:1}
+.snav button{display:flex;align-items:center;gap:12px;width:100%;min-height:32px;padding:4px 8px;border-radius:var(--r);color:var(--on-side);text-align:left;font-size:13px}
+.snav button:hover{background:color-mix(in srgb,var(--side-hi) 60%,transparent)}
+.snav button[aria-current=true]{background:var(--side-hi)}
+.snav button>svg.i{color:var(--on-side-2)}
+.snav .cnt{margin-left:auto;font-size:12px;color:var(--on-side-2)}
+.bots-l button{min-height:52px;padding:8px}
+.bots-l .bn{display:grid;gap:2px;min-width:0}
+.bots-l .bn b{font-weight:550}
+.bots-l .bn small{display:flex;align-items:center;gap:4px;min-width:0;font-size:12px;color:var(--on-side-2);white-space:nowrap}
+.face{display:inline-grid;place-items:center;flex:none;width:32px;height:32px;border-radius:var(--r2);background:var(--face);color:#fff}
+.face svg{width:72%;height:72%}
+.face.lg{width:48px;height:48px;border-radius:var(--r3)}
+.bpage,.apage{max-width:var(--col)}
+.bot-h{display:flex;align-items:center;gap:16px}
+.bot-h h1{font-size:20px;font-weight:600;line-height:1.3}
+.bot-h p{margin-top:4px;color:var(--ink-2)}
+.bot-a{display:flex;align-items:center;gap:8px;margin:16px 0 24px}
+.bot-a .bst{margin-right:8px}
+.btabs{margin-bottom:16px}
+.blist{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:2px}
+.blist button{display:flex;align-items:center;gap:12px;width:calc(100% + 24px);min-height:40px;margin-left:-12px;padding:8px 12px;border-radius:var(--r);text-align:left;color:var(--ink)}
+.blist button:hover{background:var(--hover)}
+.blist .when{margin-left:auto;font-size:12px;color:var(--ink-2)}
+.soul-h,.jobs-h{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.soul-h p,.jobs-h p{flex:1;font-size:13px;color:var(--ink-2)}
+.soul-h .fn-n{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:13px}
+.soul{padding:16px 24px;border:1px solid var(--line);border-radius:var(--r2);line-height:1.6}
+.soul h2{font-size:16px;font-weight:600;margin:0 0 4px}
+.soul h3{font-size:13px;font-weight:600;margin:16px 0 4px;color:var(--ink-2)}
+.soul p,.soul li{font-family:var(--serif);font-size:15px}
+html[data-prose=sans] .soul p,html[data-prose=sans] .soul li{font-family:var(--sans);font-size:14px}
+.soul ul{margin:0;padding-left:24px}
+.soul-e textarea{display:block;width:100%;min-height:320px;padding:12px;font:13px/1.6 var(--mono);resize:vertical}
+.soul-e .actions,.jobf .actions{display:flex;gap:8px;margin-top:12px}
+.jobs{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.job{display:flex;align-items:center;gap:16px;min-height:56px;padding:8px 0;border-bottom:1px solid var(--line)}
+.job .jb{display:grid;gap:4px;flex:1;min-width:0}
+.job .jb b{font-weight:550}
+.job .jb span{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--ink-2)}
+.job .next{font-size:12px;color:var(--ink-2);white-space:nowrap}
+.job.off .jb b{color:var(--ink-2)}
+.jobf{margin-bottom:16px}
+.jobf .row{display:flex;gap:12px}
+.jobf .row label{flex:1}
+#app.no-insp #right,#app.no-insp #splitRight{display:none}
+.tree button{min-height:28px;gap:8px}
+.tree ul,.flwrap .tree ul{padding-left:12px}  /* the nested list is a .tree too; .flwrap .tree had zeroed every level */
+.tree svg.fold{color:var(--ink-2)}
+.snav-add{padding:0 8px 12px}
+.snav-add button{display:flex;align-items:center;gap:20px;width:100%;min-height:40px;padding:4px 8px 4px 16px;border-radius:var(--r);color:var(--on-side-2);font-size:13px}
+.snav-add button:hover{background:color-mix(in srgb,var(--side-hi) 60%,transparent);color:var(--on-side)}
+.bots-l small.blocked svg.i{color:var(--err-ink)}
+.bots-l small.waiting svg.i{color:var(--warn-ink)}
+.bot-h p.bot-st{display:inline-flex;align-items:center;gap:4px;margin-top:4px;font-size:13px}
+.bot-st.blocked svg.i{color:var(--err-ink)}.bot-st.waiting svg.i{color:var(--warn-ink)}.bot-st.working svg.i,.bot-st.thinking svg.i{color:var(--accent-ink)}
+.bot-a{margin:16px 0 24px}
+.bpage .tabs{padding:0;gap:24px}
+.bpage .tabs button{padding:8px 0;border-radius:0}
+.blist{border-top:1px solid var(--line)}
+.blist li{border-bottom:1px solid var(--line)}
+.blist button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;width:calc(100% + 16px);margin-left:-8px;padding:12px 8px;min-height:56px;border-radius:var(--r)}
+.blist .tt{font-weight:550;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.blist .pv{grid-column:1/-1;font-size:13px;color:var(--ink-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.soul{padding:0;border:0}
+.soul h3{font-size:17px;font-weight:600;line-height:1.3;color:var(--ink);margin:32px 0 8px}
+.soul h3:first-child{margin-top:0}
+.soul li{margin:4px 0}
+.soul code{font:500 .86em var(--mono);padding:1px 4px;border-radius:var(--r1);background:var(--surface-2)}
+.soul-h{margin-bottom:16px}
+.tree button>span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+/* stage V: the hover footer sits in the gap under its turn and adds no space, so the rhythm stays even; the transcript fades into the composer */
+.turn{position:relative}
+.tfoot,.turn.a .tfoot{position:absolute;top:100%;left:0;right:0;min-height:24px;margin-top:0}
+.tx{padding-bottom:48px;-webkit-mask-image:linear-gradient(to bottom,currentColor calc(100% - 24px),transparent);mask-image:linear-gradient(to bottom,currentColor calc(100% - 24px),transparent)}
+.tx.scrolled{-webkit-mask-image:linear-gradient(to bottom,transparent,currentColor 48px,currentColor calc(100% - 24px),transparent);mask-image:linear-gradient(to bottom,transparent,currentColor 48px,currentColor calc(100% - 24px),transparent)}
+@media (max-width:719px){.tx{padding-bottom:48px}.tx.scrolled{-webkit-mask-image:linear-gradient(to bottom,transparent,currentColor 32px,currentColor calc(100% - 24px),transparent);mask-image:linear-gradient(to bottom,transparent,currentColor 32px,currentColor calc(100% - 24px),transparent)}}

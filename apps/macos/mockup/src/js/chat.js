@@ -8,7 +8,7 @@ const S = {cur: "t16", view: "chat", rtab: "changes", page: null, code: {tabs: [
   skills: SKILLS.map(s => Object.assign({}, s)), mcps: MCPS.map(s => Object.assign({}, s)), plugins: PLUGINS.map(s => Object.assign({}, s)),
   aps: JSON.parse(JSON.stringify(APS)), chg: {}, ckpt: {}, restored: {}, threads: JSON.parse(JSON.stringify(TH)), live: null, queue: [],
   mood: "idle", perm: "ask", mpane: "main", insp: false, open: {}, emptyList: false, job: null, fav: false, day: 0, screen: "app",
-  q: "", atab: "instructions", bot: BOTS[0].id, branch: "main", target: "both", filter: "", tasks: {}, taskLog: null, web: {h: ["/"], i: 0}, renaming: null};
+  q: "", atab: "instructions", bot: BOTS[0].id, btab: "chats", botChat: false, soulEdit: false, jobForm: false, lastChat: "t16", branch: "main", target: "both", filter: "", tasks: {}, taskLog: null, web: {h: ["/"], i: 0}, renaming: null};
 S.aps.ap17.deadline = Date.now() + model("Codex").hook * 1000;
 const thread = id => S.threads.find(x => x.id === id);
 const title = th => th.title != null ? th.title : t(th.id + "_title");
@@ -34,9 +34,14 @@ function threadText(th) {
   });
   return parts.join(" \n ").replace(/[`*]/g, "");
 }
+/* stage V (F32): the mode switch changes the sidebar, the center and the inspector, not only the center */
+const MODES = [["chat", "chats", 1], ["agent", "v_agent", 2], ["bots", "v_bots", 3]];
 function renderSide() {
   const el = $("#side");
-  el.innerHTML = `<nav class="areas" aria-label="${esc(t("areas"))}"><div class="seg">${[["chat", "chat", "chats", 1], ["agent", "book", "v_agent", 2], ["bots", "bot", "v_bots", 3]].map(([v, ic, k, n]) => `<button data-act="view" data-v="${v}" aria-current="${!S.page && S.view === v ? "page" : "false"}" aria-keyshortcuts="Meta+${n}" data-tip="${esc(t(k))} (⌘${n})">${icon(ic, "s")}<span>${esc(t(k))}</span></button>`).join("")}</div></nav><div class="side-h"><h2 class="sr">${t("chats")}</h2>${menuTrig("project", `${icon("folder", "s")}<b>kotlinconf-app</b>`, {cls: "proj", label: t("projMenu") + ": kotlinconf-app", tip: t("projHelp")})}<button class="btn sm newchat" data-act="newchat" data-tip="${esc(t("newChat"))}">${icon("plus", "s")}${t("newChat")}</button></div>
+  const nav = `<nav class="areas" aria-label="${esc(t("areas"))}"><div class="modes">${MODES.map(([v, k, n]) => `<button data-act="view" data-v="${v}" aria-current="${!S.page && S.view === v ? "page" : "false"}" aria-keyshortcuts="Meta+${n}" data-tip="${esc(t(k))} (⌘${n})">${esc(t(k))}</button>`).join("")}</div></nav>`;
+  if (S.view === "agent") { el.innerHTML = nav + agentSide(); return; }
+  if (S.view === "bots") { el.innerHTML = nav + botSide(); return; }
+  el.innerHTML = nav + `<div class="side-h"><h2 class="sr">${t("chats")}</h2>${menuTrig("project", `${icon("folder", "s")}<b>kotlinconf-app</b>`, {cls: "proj", label: t("projMenu") + ": kotlinconf-app", tip: t("projHelp")})}<button class="ib newchat" data-act="newchat" aria-label="${esc(t("newChat"))}" aria-keyshortcuts="Meta+N" data-tip="${esc(t("newChat"))} (⌘N)">${icon("plus", "s")}</button></div>
     <div class="search" role="search"><label class="sr" for="q">${t("searchChats")}</label>${icon("search", "s")}<input id="q" type="search" placeholder="${esc(t("searchPh"))}" value="${esc(S.q)}" autocomplete="off" spellcheck="false"></div>
     <div id="chatlist" class="chatlist"></div>`;
   renderChatList();
@@ -44,9 +49,9 @@ function renderSide() {
 function renderChatList() {
   const box = $("#chatlist"); if (!box) return;
   const q = S.q.trim();
-  const live = S.emptyList ? [] : S.threads.filter(th => !th.archived);
+  const live = S.emptyList ? [] : S.threads.filter(th => !th.archived && !th.bot);
   const hits = q ? live.filter(th => findIn(threadText(th), q) >= 0) : live;
-  const arch = S.emptyList ? [] : S.threads.filter(th => th.archived && (!q || findIn(threadText(th), q) >= 0));
+  const arch = S.emptyList ? [] : S.threads.filter(th => th.archived && !th.bot && (!q || findIn(threadText(th), q) >= 0));
   const row = th => {
     const sp = threadSpend(th), ti = title(th);
     const snip = q && findIn(ti, q) < 0 ? snippet(threadText(th), q) : "";
@@ -89,14 +94,14 @@ function chatAction(id, act) {
   if (act === "archive") {
     undoable(t(th.archived ? "mi_unarchive" : "u_archive"), () => {
       th.archived = !th.archived;
-      if (th.archived && S.cur === id) { const nx = S.threads.find(x => !x.archived); S.cur = nx ? nx.id : null; }
+      if (th.archived && S.cur === id) { const nx = S.threads.find(x => !x.archived && !x.bot); S.cur = nx ? nx.id : null; }
     });
     toast(t(th.archived ? "archivedOk" : "unarchivedOk"));
   }
   if (act === "delete") {
     const step = undoable(t("u_delete"), () => {
       S.threads.splice(i, 1);
-      if (S.cur === id) { const nx = S.threads.find(x => !x.archived); S.cur = nx ? nx.id : null; }
+      if (S.cur === id) { const nx = S.threads.find(x => !x.archived && !x.bot); S.cur = nx ? nx.id : null; }
     });
     toastUndo(t("deletedOk", {n: title(th)}), () => undoStep(step));
   }
@@ -292,7 +297,15 @@ function answer(th, turn, q, kind) {
   turn.skills = S.skills.filter(s => s.on && s.id === "kmp-expect-actual").map(s => s.id);
 }
 /* the transcript fades out under the header only once it has scrolled, so the first line is never faded */
-document.addEventListener("scroll", e => { const tx = e.target; if (tx && tx.id === "tx") tx.classList.toggle("scrolled", tx.scrollTop > 4); }, true);
+document.addEventListener("scroll", e => { const tx = e.target; if (tx && tx.id === "tx") tx.classList.toggle("scrolled", tx.scrollTop > 4 && Math.abs(tx.scrollTop - (tx.dataset.pin == null ? -99 : +tx.dataset.pin)) > 2); }, true);
+/* REVIEW-1 D7: a chat opens with its last turn at the top, on a turn boundary, never on a sliver of a card */
+function scrollLast() {
+  const tx = $("#tx"), inn = tx && tx.querySelector(".tx-in"), last = inn && [...inn.children].filter(x => x.classList.contains("turn")).pop();
+  if (!last || tx.scrollHeight <= tx.clientHeight) return scrollEnd();
+  const y = Math.round(last.getBoundingClientRect().top - tx.getBoundingClientRect().top + tx.scrollTop - 24), max = tx.scrollHeight - tx.clientHeight;
+  if (y > max) inn.style.paddingBottom = (y - max) + "px";
+  tx.dataset.pin = y; tx.scrollTo({top: y, behavior: "instant"}); tx.classList.remove("scrolled");
+}
 function scrollEnd() { const tx = $("#tx"); if (tx) tx.scrollTo({top: tx.scrollHeight, behavior: "instant"}); }
 
 /* ---------- Run on both platforms (one control) ---------- */
