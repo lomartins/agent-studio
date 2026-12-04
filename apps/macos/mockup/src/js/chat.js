@@ -118,7 +118,7 @@ function mact(i, kind) {
 function reasonBlock(turn) {
   if (!turn.reason || P.reasoning === "hidden") return "";
   const r = turn.reason;
-  return `<details class="reason"${P.reasoning === "expanded" ? " open" : ""}><summary>${icon("chev", "s chev")}${icon("sparkle", "s")}<span>${t("reasonSum", {s: r.s, tok: kTok(r.tok / 1000)})}</span></summary>
+  return `<details class="reason"${P.reasoning === "expanded" ? " open" : ""}><summary>${icon("chev", "s chev")}${icon("bulb", "s")}<span>${t("reasonSum", {s: r.s, tok: kTok(r.tok / 1000)})}</span></summary>
     <div class="reason-b"><p class="reason-l">${t("reasonLabel")}</p>${paras(t(r.k))}</div></details>`;
 }
 function renderTurn(th, turn, i) {
@@ -156,10 +156,10 @@ function renderTurn(th, turn, i) {
     <div class="actions"><button class="btn" data-act="settings" data-sec="budget">${t("changeBudget")}</button></div></div></section>`);
   if (turn.run) parts.push(runCard(turn.run, {run: turn.runData, live: turn.liveState, reveal: turn.reveal}));
   if (turn.fail) parts.push(failCard());
-  if (turn.checks) parts.push(`<ul class="checks">${turn.checks.map(k => k[0] === "-" ? `<li class="na">${icon("info", "s")}<span>${md(t(k.slice(1)))}</span></li>` : `<li>${icon("check", "s")}<span>${md(t(k))}</span></li>`).join("")}</ul>`);
+  if (turn.checks) parts.push(`<ul class="checks">${turn.checks.map(k => k[0] === "-" ? `<li class="na">${icon("skip", "s")}<span>${md(t(k.slice(1)))}</span></li>` : `<li>${icon("check", "s")}<span>${md(t(k))}</span></li>`).join("")}</ul>`);
   if (turn.review) parts.push(`<div class="actions"><button class="btn" data-act="review" data-t="${th.id}">${icon("eye", "s")}${t("reviewChanges")}</button></div>`);
   if (turn.ask) parts.push(`<p class="ask">${tm(turn.ask)}</p><div class="chips"><button class="chip" data-act="ask" data-q="${esc(t("t15_r1"))}">${t("t15_r1")}</button><button class="chip" data-act="ask" data-q="${esc(t("t15_r2"))}">${t("t15_r2")}</button></div>`);
-  if (turn.typing) parts.push(`<div class="typing" role="status" aria-label="${esc(t("thinking"))}"><i></i><i></i><i></i><span>${t("thinking")}</span></div>`);
+  if (turn.typing) parts.push(typingHtml());
   const meta = applied(turn);
   if (meta) parts.push(`<div class="tmeta">${meta}</div>`);
   /* stage V (F20): the model, time, grounding and cost of a turn show on hover or focus */
@@ -292,6 +292,8 @@ function runPlan(turn, done) {
   S.planT = setTimeout(step, 1500);
 }
 /* ---------- /btw side chat (stage V, F29): a side question on the right with the main chat's context; the main chat does not change ---------- */
+/* stage V (F38): the working indicator is the mascot, blinking slowly; three dots when the mascot is off */
+const typingHtml = () => `<div class="typing" role="status" aria-label="${esc(t("thinking"))}">${P.mascot ? mascotSlot("xs") : "<i></i><i></i><i></i>"}<span>${t("thinking")}</span></div>`;
 /* Markup safety: every dynamic string here (the user's question, the chat title, the canned answers) passes through esc() or md(), and md() escapes before it adds <code> and <b>, so innerHTML only ever receives escaped text. */
 function openBtw(q) {
   const th = thread(S.cur), id = th ? th.id : null;
@@ -323,7 +325,7 @@ function btwPane() {
   const b = S.btw, th = thread(b.th), who = th ? agentName(th) : t("agentName"), c = th ? title(th) : t("newChat");
   const turn = x => x.u != null
     ? `<div class="turn u"><span class="sr">${esc(t("speaker", {who: t("you")}))}</span><div class="ub"><div class="ut">${esc(x.u)}</div></div></div>`
-    : `<div class="turn a"><span class="sr">${esc(t("speaker", {who}))}</span>${x.typing ? `<div class="typing" role="status" aria-label="${esc(t("thinking"))}"><i></i><i></i><i></i><span>${t("thinking")}</span></div>` : x.html}</div>`;
+    : `<div class="turn a"><span class="sr">${esc(t("speaker", {who}))}</span>${x.typing ? typingHtml() : x.html}</div>`;
   return `<div class="rhead btw-h"><h2 class="btw-t">${icon("chat", "s")}<span>${t("btwTitle")}</span></h2><button class="ib" data-act="btwclose" aria-label="${esc(t("btwClose"))}" data-tip="${esc(t("btwClose"))} (Esc)">${icon("x", "s")}</button></div>
     <div class="pane btw" id="btwpane"><p class="btw-ctx">${md(t("btwCtx", {c: "**" + c.replace(/\*/g, "") + "**"}))}</p>${b.turns.length ? "" : `<p class="btw-ctx">${md(t("btwEmpty"))}</p>`}
     <div class="btw-tx" id="btwTx">${b.turns.map(turn).join("")}</div>

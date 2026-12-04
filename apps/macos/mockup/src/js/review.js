@@ -80,7 +80,7 @@ function revFile(f, idx, split) {
 }
 function reviewPane() {
   const fs = revFiles();
-  if (!fs.length) return `<div class="empty-s">${icon("swap")}<b>${t("chgNone")}</b><p>${t("chgNoneHelp")}</p></div>`;
+  if (!fs.length) return `<div class="empty-s">${icon("diff")}<b>${t("chgNone")}</b><p>${t("chgNoneHelp")}</p></div>`;
   const A = fs.reduce((a, f) => a + f.add, 0), D = fs.reduce((a, f) => a + f.del, 0), nv = fs.filter(f => S.rev.viewed[revKey(f)]).length;
   const wide = revWide(), split = !!P.diffSplit && wide, tid = fs[0].tid;
   return `<div class="rev" id="rev">

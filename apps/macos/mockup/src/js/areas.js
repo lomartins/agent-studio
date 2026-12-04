@@ -18,7 +18,7 @@ function showInspector(tab) {
 function flash(id) { const r = $("#" + id); if (r) { r.scrollIntoView({block: "center"}); r.classList.add("flash"); } }
 
 /* ---------- inspector tabs (F7) ---------- */
-const RTABS = [["changes", "swap"], ["files", "files"], ["tasks", "list"], ["browser", "globe"], ["device", "phone"]];
+const RTABS = [["changes", "diff"], ["files", "folder"], ["tasks", "list"], ["browser", "globe"], ["device", "phone"]];
 function changeSets() {
   const out = [];
   S.threads.forEach(th => th.turns.forEach(x => { if (x.chg && !out.some(o => o.tid === x.chg)) out.push({tid: x.chg, th}); }));

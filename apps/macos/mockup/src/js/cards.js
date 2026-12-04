@@ -41,8 +41,8 @@ function stepMark(st) {
   if (st === "ok") return icon("check", "s");
   if (st === "fail") return icon("x", "s");
   if (st === "stop") return icon("stop", "s");
-  if (st === "go") return `<svg class="i s spin" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.5" opacity=".25"/><path d="M12 4.5a7.5 7.5 0 0 1 0 15" stroke-width="2.4"/></svg>`;
-  return `<svg class="i s" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/></svg>`;
+  if (st === "go") return `<svg class="i s spin" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5" opacity=".25"/><path d="M8 2.5a5.5 5.5 0 0 1 0 11" stroke-width="2"/></svg>`;
+  return `<svg class="i s" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/></svg>`;
 }
 function steps(keys, states, o = {}) {
   const ss = keys.map((k, i) => (states && states[i]) || "ok"), d = ss.filter(s => s === "ok").length;
@@ -252,7 +252,7 @@ function changeCard(tid) {
       ${s === "commonMain" ? eaBlock(tid) : ""}</div>`;
   };
   const swift = tid === "t16" ? `<div class="swift"><h4>${icon("phone", "s")}${t("swiftApi")}</h4><pre>${SWIFT16.map(l => l.startsWith("+") ? `<span class="a">${esc(l)}</span>` : esc(l)).join("\n")}</pre><p class="fn">${t("swiftNote")}</p></div>` : "";
-  return `<section class="card chg" data-chg="${tid}"><div class="card-h chg-h">${icon("layers")}<b>${t(files.length === 1 ? "changedN1" : "changedN", {n: files.length})}</b><span class="plus">+${A}</span>${D ? `<span class="minus">−${D}</span>` : ""}
+  return `<section class="card chg" data-chg="${tid}"><div class="card-h chg-h">${icon("diff")}<b>${t(files.length === 1 ? "changedN1" : "changedN", {n: files.length})}</b><span class="plus">+${A}</span>${D ? `<span class="minus">−${D}</span>` : ""}
       <span class="meta">${src(t("idxEA", {e: KC.index.expectActual, a: KC.index.actuals}), "srcIdx", {sha: KC.sha})}</span>
       <span class="end"><button class="btn sm danger" data-act="undoall" data-t="${tid}">${icon("undo", "s")}${t("undoAll")}</button><button class="btn sm" data-act="keepall" data-t="${tid}">${t("keepAll")}</button><button class="btn sm primary" data-act="review" data-t="${tid}">${icon("eye", "s")}${t("review")}</button></span></div>
     ${sets.map(group).join("")}${swift}</section>`;

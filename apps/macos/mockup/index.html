@@ -57,7 +57,7 @@ a{color:var(--accent-ink);text-underline-offset:3px}
 code,.mono{font-family:var(--mono);font-size:12px}
 p{margin:0}
 h1,h2,h3,h4{margin:0;text-wrap:balance}
-svg.i{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+svg.i{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 svg.i.s{width:14px;height:14px}
 .sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .muted{color:var(--ink-2)}.meta{color:var(--ink-3);font-size:12px}
@@ -1342,6 +1342,11 @@ html[data-prose=sans] .soul p,html[data-prose=sans] .soul li{font-family:var(--s
 .btw-ctx b{font-weight:500;color:var(--ink)}
 .btw-cb{display:flex;gap:8px;align-items:flex-end}
 .btw-cb textarea{flex:1;min-width:0;border:0;background:none;resize:none;font:inherit;font-size:14px;line-height:1.45;color:var(--ink);outline:none}
+.typing{align-items:center;gap:8px}
+.typing>span{font-size:13px;color:var(--ink-2)}
+.typing .mascot{animation:mblink 1.6s steps(1,end) infinite}
+@keyframes mblink{50%{opacity:.45}}
+@media (prefers-reduced-motion:reduce){.typing .mascot{animation:none}}
 </style>
 </head>
 <body>
@@ -1454,30 +1459,9 @@ const kMax = k => k >= 1000 ? num(k / 1000, 0) + "M" : num(k, 0) + "k";
 function costOf(mid, tok) { const m = model(mid); return m.p ? (tok[0] * m.p[0] + tok[1] * m.p[2] + tok[2] * m.p[1]) / 1e6 : null; }
 const priceLine = m => m.g === "api" ? (m.p ? t("mPrice", {i: usd(m.p[0], 2), o: usd(m.p[1], 2), c: usd(m.p[2], 2)}) : t("mNoPrice")) : m.g === "local" ? t("estLocalShort") : t("estSubShort");
 
-/* ---------- icons (stroke, 24 grid) ---------- */
-const IC = {
-  chat: '<path d="M4 5h16v11H9l-5 4z"/>', files: '<path d="M4 4h6l2 2h8v13H4z"/>', gear: '<circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6a7 7 0 0 0 0 2.4l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z"/>',
-  play: '<path d="M7 4.5v15l12-7.5z"/>', stop: '<rect x="6" y="6" width="12" height="12" rx="1.5"/>', check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>',
-  alert: '<path d="M12 3.5l9.5 16.5h-19z"/><path d="M12 10v4.5M12 17.5v.01"/>', clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
-  shield: '<path d="M12 3l7.5 3v6c0 4.5-3.2 7.8-7.5 9-4.3-1.2-7.5-4.5-7.5-9V6z"/>', branch: '<circle cx="6" cy="5.5" r="2"/><circle cx="6" cy="18.5" r="2"/><circle cx="18" cy="8" r="2"/><path d="M6 7.5v9M18 10c0 4-6 3-11.2 7"/>',
-  coin: '<circle cx="12" cy="12" r="8.5"/><path d="M14.8 9.2c-.6-.9-1.6-1.4-2.8-1.4-1.6 0-2.8.8-2.8 2.1 0 3 5.8 1.4 5.8 4.3 0 1.3-1.3 2.1-3 2.1-1.3 0-2.4-.5-3-1.5M12 6v1.8M12 16.3V18"/>',
-  layers: '<path d="M12 3.5l9 4.5-9 4.5-9-4.5z"/><path d="M3 12.5l9 4.5 9-4.5"/>', chev: '<path d="M9 5.5l6.5 6.5L9 18.5"/>', chevd: '<path d="M5.5 9l6.5 6.5L18.5 9"/>',
-  plus: '<path d="M12 5v14M5 12h14"/>', pin: '<path d="M9 3.5h6l-1 5 3.5 3.5h-11L10 8.5z"/><path d="M12 12v8.5"/>', book: '<path d="M5 4.5h10a3 3 0 0 1 3 3v12H8a3 3 0 0 1-3-3z"/><path d="M5 16.5a3 3 0 0 1 3-3h10"/>',
-  phone: '<rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M11 18.5h2"/>', term: '<rect x="3" y="4.5" width="18" height="15" rx="2"/><path d="M7 9.5l3 2.5-3 2.5M12.5 15h4.5"/>',
-  refresh: '<path d="M19.5 7.5A8 8 0 1 0 20 13"/><path d="M20 3.5v4.5h-4.5"/>', undo: '<path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
-  eye: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>', code: '<path d="M8.5 7L3.5 12l5 5M15.5 7l5 5-5 5"/>',
-  ext: '<path d="M14 4.5h5.5V10M19.5 4.5L11 13"/><path d="M18 14v5.5H4.5V6H10"/>', send: '<path d="M4 12l16-8-6 16-2.5-6.5z"/>', hour: '<path d="M7 3.5h10M7 20.5h10M8 3.5c0 5 8 5 8 8.5s-8 3.5-8 8.5M16 3.5c0 5-8 5-8 8.5"/>',
-  flask: '<path d="M9.5 3.5h5M10.5 3.5v6L5 19a1.3 1.3 0 0 0 1.1 2h11.8a1.3 1.3 0 0 0 1.1-2l-5.5-9.5v-6"/><path d="M7.5 15h9"/>', key: '<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16.5 6.5l2.5 2.5"/>',
-  globe: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.5 3.5 5.5 3.5 8.5s-1 6-3.5 8.5c-2.5-2.5-3.5-5.5-3.5-8.5s1-6 3.5-8.5z"/>',
-  monitor: '<rect x="3" y="4.5" width="18" height="12" rx="1.5"/><path d="M9 20h6M12 16.5V20"/>', panel: '<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M14.5 4.5v15"/>', widen: '<path d="M9.5 4.5h-5v5M14.5 4.5h5v5M9.5 19.5h-5v-5M14.5 19.5h5v-5"/>', narrow: '<path d="M4.5 9.5h5v-5M19.5 9.5h-5v-5M4.5 14.5h5v5M19.5 14.5h-5v5"/>',
-  info: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.8v.01"/>', back: '<path d="M15 5.5L8.5 12l6.5 6.5"/>', file: '<path d="M6 3.5h8l4.5 4.5v12.5H6z"/><path d="M14 3.5V8h4.5"/>',
-  folder: '<path d="M3.5 6.5h6l2 2h9v10h-17z"/>', pause: '<path d="M9 6v12M15 6v12"/>', folderOpen: '<path d="M3.5 18.5v-12h6l2 2h7v2"/><path d="M3.5 18.5l2.5-8h15l-2.5 8z"/>', trash: '<path d="M5 7h14M10 7V4.5h4V7M7 7l1 13h8l1-13"/>', user: '<circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/>',
-  cpu: '<rect x="6.5" y="6.5" width="11" height="11" rx="1.5"/><path d="M9.5 3.5v3M14.5 3.5v3M9.5 17.5v3M14.5 17.5v3M3.5 9.5h3M3.5 14.5h3M17.5 9.5h3M17.5 14.5h3"/>',
-  list: '<path d="M9 6.5h11M9 12h11M9 17.5h11M4.5 6.5v.01M4.5 12v.01M4.5 17.5v.01"/>', wand: '<path d="M4.5 19.5L15 9M13 5.5V3M18.5 11h2.5M16.5 7.5l2-2M9.5 5.5l-1-1"/>',
-  lock: '<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>', dots: '<path d="M5.5 12h.01M12 12h.01M18.5 12h.01"/>',
-  menu: '<path d="M4 7h16M4 12h16M4 17h16"/>', flag: '<path d="M5 21V4.5M5 4.5h11l-2 4 2 4H5"/>', box: '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/>',
-  sparkle: '<path d="M12 3.5l1.8 5 5 1.8-5 1.8-1.8 5-1.8-5-5-1.8 5-1.8z"/>', swap: '<path d="M7 7.5h12l-3.5-3.5M17 16.5H5l3.5 3.5"/>'};
-const icon = (n, cls = "") => `<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true">${IC[n] || ""}</svg>`;
+/* ---------- icons (stroke, 16 grid; drawn in icons.js) ---------- */
+const IC = {};  /* stage V (F37): the set is drawn in icons.js */
+const icon = (n, cls = "") => `<svg class="i ${cls}" viewBox="0 0 16 16" aria-hidden="true">${IC[n] || ""}</svg>`;
 
 /* ---------- brand slot (F11): one logo and one mascot, each from one file (src/brand/logo.svg, src/brand/mascot.svg),
    inlined once by build-mockup.py as <symbol id="brand-logo"> and <symbol id="brand-mascot">. The brand kit swaps
@@ -1492,6 +1476,159 @@ function toast(msg) {
   el.textContent = msg; el.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => (el.hidden = true), 2600);
 }
 const reduced = () => window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* exported SF */
+/* ---------- icons (stage V, F37): one set drawn for Tombolo ----------
+   16 px grid, 1.5 px stroke, round caps and joins, 2 px corners on containers, 45 degree cuts taken from the set square
+   (file corner, flag notch, hourglass, pencil, bot). One metaphor per action; ALIAS names share a glyph on purpose.
+   SF maps every key to the SF Symbol the native app uses (DESIGN-V section 9). */
+Object.assign(IC, {
+  chat: '<path d="M4.75 3h6.5a2 2 0 0 1 2 2v4.5a2 2 0 0 1-2 2H8L5 14v-2.5h-.25a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/>',
+  files: '<path d="M3.25 2.5v8.75a1 1 0 0 0 1 1h2.25M3.25 6.25h3.25"/><rect x="7.5" y="4.25" width="6" height="4" rx="1"/><rect x="7.5" y="10.25" width="6" height="4" rx="1"/>',
+  gear: '<path d="M6.42 3.41L6.78 1.72L9.22 1.72L9.58 3.41L11.18 4.34L12.83 3.80L14.05 5.92L12.76 7.07L12.76 8.93L14.05 10.08L12.83 12.20L11.18 11.66L9.58 12.59L9.22 14.28L6.78 14.28L6.42 12.59L4.82 11.66L3.17 12.20L1.95 10.08L3.24 8.93L3.24 7.07L1.95 5.92L3.17 3.80L4.82 4.34z"/><circle cx="8" cy="8" r="2"/>',
+  play: '<path d="M5.25 3.4v9.2a.6.6 0 0 0 .9.52l7.6-4.6a.6.6 0 0 0 0-1.04l-7.6-4.6a.6.6 0 0 0-.9.52z"/>',
+  stop: '<rect x="3.75" y="3.75" width="8.5" height="8.5" rx="1.5"/>',
+  check: '<path d="M3 8.25l3.25 3.25L13 4.75"/>',
+  x: '<path d="M4 4l8 8M12 4l-8 8"/>',
+  alert: '<path d="M7.13 3.25a1 1 0 0 1 1.74 0l5.2 9a1 1 0 0 1-.87 1.5H2.8a1 1 0 0 1-.87-1.5z"/><path d="M8 6.5v3M8 11.75v.01"/>',
+  clock: '<circle cx="8" cy="8" r="5.75"/><path d="M8 4.75V8l2.25 1.5"/>',
+  shield: '<path d="M8 2.25l5 1.75v3.75c0 3-2.1 5.1-5 6-2.9-.9-5-3-5-6V4z"/>',
+  branch: '<circle cx="4.75" cy="3.75" r="1.5"/><circle cx="4.75" cy="12.25" r="1.5"/><circle cx="11.25" cy="5.25" r="1.5"/><path d="M4.75 5.25v5.5M11.25 6.75c0 2.5-6.5 1.5-6.5 4"/>',
+  coin: '<circle cx="8" cy="8" r="5.75"/><path d="M9.6 6.3c-.35-.55-.9-.85-1.6-.85-.95 0-1.6.55-1.6 1.25 0 1.65 3.2.9 3.2 2.55 0 .75-.7 1.3-1.6 1.3-.7 0-1.3-.3-1.65-.85M8 4.25v1.2M8 10.55v1.2"/>',
+  layers: '<path d="M8 2.25l6 3.25-6 3.25-6-3.25z"/><path d="M2 9l6 3.25L14 9"/>',
+  chev: '<path d="M6 4l4 4-4 4"/>',
+  chevd: '<path d="M4 6l4 4 4-4"/>',
+  plus: '<path d="M8 3.25v9.5M3.25 8h9.5"/>',
+  pin: '<path d="M5.75 2.25h4.5M6.5 2.25v4.25L4.25 9.5h7.5L9.5 6.5V2.25M8 9.5v4.25"/>',
+  book: '<path d="M8 4.25C6.75 3.15 4.75 2.75 2.75 3v9.5c2-.25 4 .15 5.25 1.25 1.25-1.1 3.25-1.5 5.25-1.25V3c-2-.25-4 .15-5.25 1.25zM8 4.25v9.5"/>',
+  phone: '<rect x="4.25" y="1.75" width="7.5" height="12.5" rx="1.75"/><path d="M7.25 11.75h1.5"/>',
+  term: '<rect x="1.75" y="2.75" width="12.5" height="10.5" rx="2"/><path d="M4.75 6.25L6.75 8l-2 1.75M8.5 10h2.75"/>',
+  refresh: '<path d="M13.25 8A5.25 5.25 0 1 1 11.7 4.3"/><path d="M12.25 1.75v3h-3"/>',
+  undo: '<path d="M5.5 3.5L2.75 6.25 5.5 9"/><path d="M3 6.25h6.5a3.25 3.25 0 0 1 0 6.5H6.5"/>',
+  eye: '<path d="M1.75 8C3.25 5.25 5.4 3.75 8 3.75s4.75 1.5 6.25 4.25C12.75 10.75 10.6 12.25 8 12.25S3.25 10.75 1.75 8z"/><circle cx="8" cy="8" r="2"/>',
+  code: '<path d="M5.5 4.5L2 8l3.5 3.5M10.5 4.5L14 8l-3.5 3.5"/>',
+  ext: '<path d="M9.5 2.75h3.75V6.5M13.25 2.75L7.75 8.25"/><path d="M11.75 9.25v3a1.5 1.5 0 0 1-1.5 1.5h-5.5a1.5 1.5 0 0 1-1.5-1.5v-5.5a1.5 1.5 0 0 1 1.5-1.5h3"/>',
+  send: '<path d="M8 13.25V3M3.75 7.25L8 3l4.25 4.25"/>',
+  hour: '<path d="M4.25 2.25h7.5M4.25 13.75h7.5M5 2.25v1.5L8 8l3-4.25v-1.5M5 13.75v-1.5L8 8l3 4.25v1.5"/>',
+  flask: '<path d="M6.25 2.25v4.25L2.9 12.35a.9.9 0 0 0 .8 1.4h8.6a.9.9 0 0 0 .8-1.4L9.75 6.5V2.25M5.25 2.25h5.5M4.6 10h6.8"/>',
+  key: '<circle cx="5" cy="11" r="2.75"/><path d="M7 9l6.25-6.25M11 5l1.75 1.75M9.5 6.5l1.25 1.25"/>',
+  globe: '<circle cx="8" cy="8" r="5.75"/><path d="M2.25 8h11.5M8 2.25c1.6 1.6 2.4 3.5 2.4 5.75S9.6 12.15 8 13.75C6.4 12.15 5.6 10.25 5.6 8S6.4 3.85 8 2.25z"/>',
+  monitor: '<rect x="1.75" y="2.75" width="12.5" height="8.5" rx="1.5"/><path d="M5.5 13.75h5M8 11.25v2.5"/>',
+  panel: '<rect x="1.75" y="2.75" width="12.5" height="10.5" rx="2"/><path d="M1.75 6h12.5"/>',
+  widen: '<path d="M2.75 8h10.5M5 5.75L2.75 8 5 10.25M11 5.75L13.25 8 11 10.25"/>',
+  narrow: '<path d="M8 2.75v10.5M1.75 8h4M14.25 8h-4M4 5.75L6.25 8 4 10.25M12 5.75L9.75 8 12 10.25"/>',
+  info: '<circle cx="8" cy="8" r="5.75"/><path d="M8 7.25v3.5M8 5v.01"/>',
+  back: '<path d="M10 4L6 8l4 4"/>',
+  file: '<path d="M4 1.75h5.25l3.75 3.75v7.75a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V2.75a1 1 0 0 1 1-1z"/><path d="M9.25 1.75V5.5H13"/>',
+  folder: '<path d="M1.75 4.25a1 1 0 0 1 1-1h3.5l1.5 1.75h5.5a1 1 0 0 1 1 1v6.75a1 1 0 0 1-1 1H2.75a1 1 0 0 1-1-1z"/>',
+  pause: '<path d="M5.5 3.75v8.5M10.5 3.75v8.5"/>',
+  folderOpen: '<path d="M1.75 12.25V4.25a1 1 0 0 1 1-1h3.5l1.5 1.75h4.5a1 1 0 0 1 1 1v1.25"/><path d="M1.75 12.75l2.25-6h10.25l-2.25 6z"/>',
+  trash: '<path d="M2.75 4.25h10.5M6.25 4.25v-1.5h3.5v1.5M4 4.25l.7 8.6a1 1 0 0 0 1 .9h4.6a1 1 0 0 0 1-.9l.7-8.6M6.75 6.75v4.25M9.25 6.75v4.25"/>',
+  user: '<circle cx="8" cy="5.25" r="2.75"/><path d="M2.75 13.75a5.25 4.25 0 0 1 10.5 0"/>',
+  cpu: '<rect x="3.75" y="3.75" width="8.5" height="8.5" rx="1.5"/><rect x="6.5" y="6.5" width="3" height="3" rx=".5"/><path d="M8 1.5v2.25M8 12.25v2.25M1.5 8h2.25M12.25 8h2.25"/>',
+  list: '<path d="M6 4h7.25M6 8h7.25M6 12h7.25M2.75 4h.01M2.75 8h.01M2.75 12h.01"/>',
+  wand: '<path d="M2.75 13.25L10 6M8.75 4.75l2.5 2.5M12 1.75v2.5M10.75 3h2.5M13.75 7.25v2M12.75 8.25h2"/>',
+  lock: '<rect x="3.25" y="7" width="9.5" height="6.75" rx="1.5"/><path d="M5.25 7V5a2.75 2.75 0 0 1 5.5 0v2"/>',
+  more: '<circle cx="3.5" cy="8" r=".75"/><circle cx="8" cy="8" r=".75"/><circle cx="12.5" cy="8" r=".75"/>',
+  menu: '<path d="M2.75 4.5h10.5M2.75 8h10.5M2.75 11.5h10.5"/>',
+  flag: '<path d="M3.5 14V2.75M3.5 3h8.75l-2 3 2 3H3.5"/>',
+  box: '<path d="M8 1.75l5.75 3.1v6.3L8 14.25l-5.75-3.1v-6.3z"/><path d="M2.25 4.85L8 8l5.75-3.15M8 8v6.25"/>',
+  bulb: '<path d="M8 1.75a4.25 4.25 0 0 0-2.6 7.6c.5.4.85.95.85 1.6v.3h3.5v-.3c0-.65.35-1.2.85-1.6A4.25 4.25 0 0 0 8 1.75zM6.5 13.5h3"/>',
+  swap: '<path d="M2.75 5.25h10M10.5 2.75l2.5 2.5-2.5 2.5M13.25 10.75h-10M5.5 8.25L3 10.75l2.5 2.5"/>',
+  search: '<circle cx="7" cy="7" r="4.25"/><path d="M10.25 10.25l3.5 3.5"/>',
+  copy: '<rect x="5.25" y="5.25" width="8.5" height="8.5" rx="1.5"/><path d="M10.75 5.25v-1.5a1.5 1.5 0 0 0-1.5-1.5h-5.5a1.5 1.5 0 0 0-1.5 1.5v5.5a1.5 1.5 0 0 0 1.5 1.5h1.5"/>',
+  edit: '<path d="M10.25 2.75l3 3L6 13H3v-3z"/><path d="M8.75 4.25l3 3"/>',
+  archive: '<rect x="1.75" y="2.75" width="12.5" height="3" rx="1"/><path d="M3 5.75v6.5a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-6.5M6.5 8.5h3"/>',
+  bot: '<path d="M3 2.25v11h11z"/><circle cx="5.6" cy="10.6" r=".6"/><circle cx="8.1" cy="10.6" r=".6"/>',
+  plug: '<path d="M6 1.75v3M10 1.75v3M4.25 4.75h7.5v2.5a3.75 3.75 0 0 1-7.5 0zM8 11v3.25"/>',
+  server: '<rect x="2.25" y="2.25" width="11.5" height="4.75" rx="1.25"/><rect x="2.25" y="9" width="11.5" height="4.75" rx="1.25"/><path d="M4.75 4.6h.01M4.75 11.35h.01"/>',
+  side: '<rect x="1.75" y="2.75" width="12.5" height="10.5" rx="2"/><path d="M6 2.75v10.5"/>',
+  insp: '<rect x="1.75" y="2.75" width="12.5" height="10.5" rx="2"/><path d="M10 2.75v10.5"/>',
+  cmd: '<path d="M6 6h4v4H6zM6 6H4.5A1.5 1.5 0 1 1 6 4.5zM10 6V4.5A1.5 1.5 0 1 1 11.5 6zM10 10h1.5A1.5 1.5 0 1 1 10 11.5zM6 10v1.5A1.5 1.5 0 1 1 4.5 10z"/>',
+  moon: '<path d="M13.25 9.75A5.5 5.5 0 0 1 6.25 2.75a5.5 5.5 0 1 0 7 7z"/>',
+  zap: '<path d="M9 1.75L3.5 9h4l-.5 5.25L12.5 7h-4z"/>',
+  mail: '<rect x="1.75" y="3.25" width="12.5" height="9.5" rx="1.5"/><path d="M2.25 4.25L8 8.5l5.75-4.25"/>',
+  send2: '<path d="M14 2L7.25 8.75M14 2l-4.25 12-2.5-5.25L2 6.25z"/>',
+  hash: '<path d="M6.5 2.5L5 13.5M11 2.5L9.5 13.5M3 5.75h10.5M2.5 10.25H13"/>',
+  skip: '<circle cx="8" cy="8" r="5.75"/><path d="M5.5 8h5"/>',
+  diff: '<path d="M4.25 1.75h7.5a1 1 0 0 1 1 1v10.5a1 1 0 0 1-1 1h-7.5a1 1 0 0 1-1-1V2.75a1 1 0 0 1 1-1z"/><path d="M8 4.5v4M6 6.5h4M6 11h4"/>'
+});
+const ALIAS = {"fwd": "chev", "dots": "more", "sparkle": "bulb"};
+for (const [k, v] of Object.entries(ALIAS)) IC[k] = IC[v];
+const SF = {
+"chat": "bubble.left",
+"files": "list.bullet.indent",
+"gear": "gearshape",
+"play": "play",
+"stop": "stop",
+"check": "checkmark",
+"x": "xmark",
+"alert": "exclamationmark.triangle",
+"clock": "clock",
+"shield": "checkmark.shield",
+"branch": "arrow.triangle.branch",
+"coin": "dollarsign.circle",
+"layers": "square.2.layers.3d",
+"chev": "chevron.right",
+"chevd": "chevron.down",
+"plus": "plus",
+"pin": "pin",
+"book": "book",
+"phone": "iphone",
+"term": "terminal",
+"refresh": "arrow.clockwise",
+"undo": "arrow.uturn.backward",
+"eye": "eye",
+"code": "chevron.left.forwardslash.chevron.right",
+"ext": "arrow.up.right.square",
+"send": "arrow.up",
+"hour": "hourglass",
+"flask": "flask",
+"key": "key",
+"globe": "globe",
+"monitor": "desktopcomputer",
+"panel": "macwindow",
+"widen": "arrow.left.and.right",
+"narrow": "arrow.right.and.line.vertical.and.arrow.left",
+"info": "info.circle",
+"back": "chevron.backward",
+"file": "doc",
+"folder": "folder",
+"pause": "pause",
+"folderOpen": "folder.fill",
+"trash": "trash",
+"user": "person",
+"cpu": "cpu",
+"list": "list.bullet",
+"wand": "wand.and.stars",
+"lock": "lock",
+"more": "ellipsis",
+"menu": "line.3.horizontal",
+"flag": "flag",
+"box": "shippingbox",
+"bulb": "lightbulb",
+"swap": "arrow.left.arrow.right",
+"search": "magnifyingglass",
+"copy": "doc.on.doc",
+"edit": "pencil",
+"archive": "archivebox",
+"bot": "custom: tombolo.bot (set square face, exported from brand/)",
+"plug": "powerplug",
+"server": "server.rack",
+"side": "sidebar.left",
+"insp": "sidebar.right",
+"cmd": "command",
+"moon": "moon",
+"zap": "bolt",
+"mail": "envelope",
+"send2": "paperplane",
+"hash": "number",
+"diff": "plus.forwardslash.minus",
+"skip": "minus.circle",
+"fwd": "chevron.forward",
+"dots": "ellipsis",
+"sparkle": "lightbulb"
+};
 
 "use strict";
 /* data: language-neutral demo fixtures. Every visible string is an i18n key; every number names its source. */
@@ -1698,8 +1835,8 @@ function stepMark(st) {
   if (st === "ok") return icon("check", "s");
   if (st === "fail") return icon("x", "s");
   if (st === "stop") return icon("stop", "s");
-  if (st === "go") return `<svg class="i s spin" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.5" opacity=".25"/><path d="M12 4.5a7.5 7.5 0 0 1 0 15" stroke-width="2.4"/></svg>`;
-  return `<svg class="i s" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/></svg>`;
+  if (st === "go") return `<svg class="i s spin" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5" opacity=".25"/><path d="M8 2.5a5.5 5.5 0 0 1 0 11" stroke-width="2"/></svg>`;
+  return `<svg class="i s" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/></svg>`;
 }
 function steps(keys, states, o = {}) {
   const ss = keys.map((k, i) => (states && states[i]) || "ok"), d = ss.filter(s => s === "ok").length;
@@ -1909,7 +2046,7 @@ function changeCard(tid) {
       ${s === "commonMain" ? eaBlock(tid) : ""}</div>`;
   };
   const swift = tid === "t16" ? `<div class="swift"><h4>${icon("phone", "s")}${t("swiftApi")}</h4><pre>${SWIFT16.map(l => l.startsWith("+") ? `<span class="a">${esc(l)}</span>` : esc(l)).join("\n")}</pre><p class="fn">${t("swiftNote")}</p></div>` : "";
-  return `<section class="card chg" data-chg="${tid}"><div class="card-h chg-h">${icon("layers")}<b>${t(files.length === 1 ? "changedN1" : "changedN", {n: files.length})}</b><span class="plus">+${A}</span>${D ? `<span class="minus">−${D}</span>` : ""}
+  return `<section class="card chg" data-chg="${tid}"><div class="card-h chg-h">${icon("diff")}<b>${t(files.length === 1 ? "changedN1" : "changedN", {n: files.length})}</b><span class="plus">+${A}</span>${D ? `<span class="minus">−${D}</span>` : ""}
       <span class="meta">${src(t("idxEA", {e: KC.index.expectActual, a: KC.index.actuals}), "srcIdx", {sha: KC.sha})}</span>
       <span class="end"><button class="btn sm danger" data-act="undoall" data-t="${tid}">${icon("undo", "s")}${t("undoAll")}</button><button class="btn sm" data-act="keepall" data-t="${tid}">${t("keepAll")}</button><button class="btn sm primary" data-act="review" data-t="${tid}">${icon("eye", "s")}${t("review")}</button></span></div>
     ${sets.map(group).join("")}${swift}</section>`;
@@ -1939,27 +2076,6 @@ function notIdxCard(name) {
    the Cmd/Ctrl+K palette and sidebar search helpers (F10), message actions (F5), the mascot slot (F11). */
 
 /* ---------- icons added in v3.1 (24px grid, 1.6 stroke like the rest) ---------- */
-Object.assign(IC, Object.fromEntries(Object.entries({
-  search: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
-  more: '<circle cx="5.5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="18.5" cy="12" r="1.2"/>',
-  copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8"/>',
-  edit: '<path d="M4 20h4L19.5 8.5a2.1 2.1 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
-  pin: '<path d="M9 4h6l-1 6 3 3v1H7v-1l3-3z"/><path d="M12 14v6"/>',
-  archive: '<rect x="3.5" y="4.5" width="17" height="4" rx="1"/><path d="M5 8.5V19h14V8.5M10 12h4"/>',
-  trash: '<path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13"/>',
-  bot: '<rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 8V5M9.5 13v1.5M14.5 13v1.5"/><circle cx="12" cy="4" r="1"/>',
-  plug: '<path d="M9 3v5M15 3v5M6.5 8h11v3a5.5 5.5 0 0 1-11 0zM12 16.5V21"/>',
-  server: '<rect x="4" y="4.5" width="16" height="6" rx="1.5"/><rect x="4" y="13.5" width="16" height="6" rx="1.5"/><path d="M7.5 7.5h.01M7.5 16.5h.01"/>',
-  term: '<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M7 9.5l3 2.5-3 2.5M12.5 15h4.5"/>',
-  back: '<path d="M14.5 6l-6 6 6 6"/>', fwd: '<path d="M9.5 6l6 6-6 6"/>',
-  side: '<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M9.5 4.5v15"/>',
-  insp: '<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M14.5 4.5v15"/>',
-  cmd: '<path d="M9 9V6.5A2.5 2.5 0 1 0 6.5 9H9zm0 0v6m0-6h6m-6 6H6.5A2.5 2.5 0 1 0 9 17.5zm6-6V6.5A2.5 2.5 0 1 1 17.5 9H15zm0 0v6m0 0h2.5a2.5 2.5 0 1 1-2.5 2.5z"/>',
-  moon: '<path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5z"/>',
-  dots: '<circle cx="6" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18" cy="12" r="1.3"/>',
-  zap: '<path d="M13 3L5 13.5h6L10 21l8-10.5h-6z"/>', mail: '<rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="M4 7l8 6 8-6"/>',
-  send2: '<path d="M4 12l16-7-6 16-3-7z"/>', hash: '<path d="M9 4L7 20M17 4l-2 16M4.5 9h16M3.5 15h16"/>'
-}).filter(([k]) => !IC[k])));
 
 /* ---------- the mascot slot (F11): one symbol, a state mark with a word beside it where space allows ---------- */
 const BOT_ICON = {idle: "moon", thinking: "dots", working: "play", waiting: "clock", blocked: "x", done: "check"};
@@ -2458,7 +2574,7 @@ function mact(i, kind) {
 function reasonBlock(turn) {
   if (!turn.reason || P.reasoning === "hidden") return "";
   const r = turn.reason;
-  return `<details class="reason"${P.reasoning === "expanded" ? " open" : ""}><summary>${icon("chev", "s chev")}${icon("sparkle", "s")}<span>${t("reasonSum", {s: r.s, tok: kTok(r.tok / 1000)})}</span></summary>
+  return `<details class="reason"${P.reasoning === "expanded" ? " open" : ""}><summary>${icon("chev", "s chev")}${icon("bulb", "s")}<span>${t("reasonSum", {s: r.s, tok: kTok(r.tok / 1000)})}</span></summary>
     <div class="reason-b"><p class="reason-l">${t("reasonLabel")}</p>${paras(t(r.k))}</div></details>`;
 }
 function renderTurn(th, turn, i) {
@@ -2496,10 +2612,10 @@ function renderTurn(th, turn, i) {
     <div class="actions"><button class="btn" data-act="settings" data-sec="budget">${t("changeBudget")}</button></div></div></section>`);
   if (turn.run) parts.push(runCard(turn.run, {run: turn.runData, live: turn.liveState, reveal: turn.reveal}));
   if (turn.fail) parts.push(failCard());
-  if (turn.checks) parts.push(`<ul class="checks">${turn.checks.map(k => k[0] === "-" ? `<li class="na">${icon("info", "s")}<span>${md(t(k.slice(1)))}</span></li>` : `<li>${icon("check", "s")}<span>${md(t(k))}</span></li>`).join("")}</ul>`);
+  if (turn.checks) parts.push(`<ul class="checks">${turn.checks.map(k => k[0] === "-" ? `<li class="na">${icon("skip", "s")}<span>${md(t(k.slice(1)))}</span></li>` : `<li>${icon("check", "s")}<span>${md(t(k))}</span></li>`).join("")}</ul>`);
   if (turn.review) parts.push(`<div class="actions"><button class="btn" data-act="review" data-t="${th.id}">${icon("eye", "s")}${t("reviewChanges")}</button></div>`);
   if (turn.ask) parts.push(`<p class="ask">${tm(turn.ask)}</p><div class="chips"><button class="chip" data-act="ask" data-q="${esc(t("t15_r1"))}">${t("t15_r1")}</button><button class="chip" data-act="ask" data-q="${esc(t("t15_r2"))}">${t("t15_r2")}</button></div>`);
-  if (turn.typing) parts.push(`<div class="typing" role="status" aria-label="${esc(t("thinking"))}"><i></i><i></i><i></i><span>${t("thinking")}</span></div>`);
+  if (turn.typing) parts.push(typingHtml());
   const meta = applied(turn);
   if (meta) parts.push(`<div class="tmeta">${meta}</div>`);
   /* stage V (F20): the model, time, grounding and cost of a turn show on hover or focus */
@@ -2632,6 +2748,8 @@ function runPlan(turn, done) {
   S.planT = setTimeout(step, 1500);
 }
 /* ---------- /btw side chat (stage V, F29): a side question on the right with the main chat's context; the main chat does not change ---------- */
+/* stage V (F38): the working indicator is the mascot, blinking slowly; three dots when the mascot is off */
+const typingHtml = () => `<div class="typing" role="status" aria-label="${esc(t("thinking"))}">${P.mascot ? mascotSlot("xs") : "<i></i><i></i><i></i>"}<span>${t("thinking")}</span></div>`;
 /* Markup safety: every dynamic string here (the user's question, the chat title, the canned answers) passes through esc() or md(), and md() escapes before it adds <code> and <b>, so innerHTML only ever receives escaped text. */
 function openBtw(q) {
   const th = thread(S.cur), id = th ? th.id : null;
@@ -2663,7 +2781,7 @@ function btwPane() {
   const b = S.btw, th = thread(b.th), who = th ? agentName(th) : t("agentName"), c = th ? title(th) : t("newChat");
   const turn = x => x.u != null
     ? `<div class="turn u"><span class="sr">${esc(t("speaker", {who: t("you")}))}</span><div class="ub"><div class="ut">${esc(x.u)}</div></div></div>`
-    : `<div class="turn a"><span class="sr">${esc(t("speaker", {who}))}</span>${x.typing ? `<div class="typing" role="status" aria-label="${esc(t("thinking"))}"><i></i><i></i><i></i><span>${t("thinking")}</span></div>` : x.html}</div>`;
+    : `<div class="turn a"><span class="sr">${esc(t("speaker", {who}))}</span>${x.typing ? typingHtml() : x.html}</div>`;
   return `<div class="rhead btw-h"><h2 class="btw-t">${icon("chat", "s")}<span>${t("btwTitle")}</span></h2><button class="ib" data-act="btwclose" aria-label="${esc(t("btwClose"))}" data-tip="${esc(t("btwClose"))} (Esc)">${icon("x", "s")}</button></div>
     <div class="pane btw" id="btwpane"><p class="btw-ctx">${md(t("btwCtx", {c: "**" + c.replace(/\*/g, "") + "**"}))}</p>${b.turns.length ? "" : `<p class="btw-ctx">${md(t("btwEmpty"))}</p>`}
     <div class="btw-tx" id="btwTx">${b.turns.map(turn).join("")}</div>
@@ -2798,7 +2916,7 @@ function showInspector(tab) {
 function flash(id) { const r = $("#" + id); if (r) { r.scrollIntoView({block: "center"}); r.classList.add("flash"); } }
 
 /* ---------- inspector tabs (F7) ---------- */
-const RTABS = [["changes", "swap"], ["files", "files"], ["tasks", "list"], ["browser", "globe"], ["device", "phone"]];
+const RTABS = [["changes", "diff"], ["files", "folder"], ["tasks", "list"], ["browser", "globe"], ["device", "phone"]];
 function changeSets() {
   const out = [];
   S.threads.forEach(th => th.turns.forEach(x => { if (x.chg && !out.some(o => o.tid === x.chg)) out.push({tid: x.chg, th}); }));
@@ -3200,7 +3318,7 @@ function revFile(f, idx, split) {
 }
 function reviewPane() {
   const fs = revFiles();
-  if (!fs.length) return `<div class="empty-s">${icon("swap")}<b>${t("chgNone")}</b><p>${t("chgNoneHelp")}</p></div>`;
+  if (!fs.length) return `<div class="empty-s">${icon("diff")}<b>${t("chgNone")}</b><p>${t("chgNoneHelp")}</p></div>`;
   const A = fs.reduce((a, f) => a + f.add, 0), D = fs.reduce((a, f) => a + f.del, 0), nv = fs.filter(f => S.rev.viewed[revKey(f)]).length;
   const wide = revWide(), split = !!P.diffSplit && wide, tid = fs[0].tid;
   return `<div class="rev" id="rev">
@@ -3789,7 +3907,7 @@ function renderWin() {
 function renderSetup() {
   const need = (ic, cls, k, st) => `<div class="need">${icon(ic, cls)}<b>${t(k)}</b>${st}<p>${md(t(k + "_why"))}</p></div>`;
   const ok = `<span class="st ok">${icon("check", "s")}${t("found")}</span>`, opt = `<span class="st q">${t("optional")}</span>`;
-  $("#main").innerHTML = `<div class="page"><div class="page-in"><header class="setup-h">${MARK("")}<div><h1>${t("setupTitle")}</h1><p class="lede">${t("setupLede")}</p></div></header>
+  $("#main").innerHTML = `<div class="page"><div class="page-in"><header class="setup-h">${P.mascot ? mascotSlot("lg") : MARK("")}<div><h1>${t("setupTitle")}</h1><p class="lede">${t("setupLede")}</p></div></header>
     <h2>${t("setupTools")}</h2><div class="panel">${need("check", "ok", "su_xcode", ok)}${need("check", "ok", "su_sdk", ok)}${need("check", "ok", "su_jdk", ok)}</div>
     <h2>${t("setupPerms")}</h2><div class="panel">${need("monitor", "wa", "su_screen", `<button class="btn sm" data-act="grant">${t("grant")}</button>`)}${need("info", "no", "su_ax", opt)}</div>
     <h2>${t("setupNever")}</h2><div class="panel">${need("lock", "ok", "su_nocreds", ok)}${need("key", "ok", "su_keys", ok)}${need("term", "ok", "su_acp", ok)}</div>

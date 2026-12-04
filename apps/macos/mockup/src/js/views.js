@@ -262,7 +262,7 @@ function renderWin() {
 function renderSetup() {
   const need = (ic, cls, k, st) => `<div class="need">${icon(ic, cls)}<b>${t(k)}</b>${st}<p>${md(t(k + "_why"))}</p></div>`;
   const ok = `<span class="st ok">${icon("check", "s")}${t("found")}</span>`, opt = `<span class="st q">${t("optional")}</span>`;
-  $("#main").innerHTML = `<div class="page"><div class="page-in"><header class="setup-h">${MARK("")}<div><h1>${t("setupTitle")}</h1><p class="lede">${t("setupLede")}</p></div></header>
+  $("#main").innerHTML = `<div class="page"><div class="page-in"><header class="setup-h">${P.mascot ? mascotSlot("lg") : MARK("")}<div><h1>${t("setupTitle")}</h1><p class="lede">${t("setupLede")}</p></div></header>
     <h2>${t("setupTools")}</h2><div class="panel">${need("check", "ok", "su_xcode", ok)}${need("check", "ok", "su_sdk", ok)}${need("check", "ok", "su_jdk", ok)}</div>
     <h2>${t("setupPerms")}</h2><div class="panel">${need("monitor", "wa", "su_screen", `<button class="btn sm" data-act="grant">${t("grant")}</button>`)}${need("info", "no", "su_ax", opt)}</div>
     <h2>${t("setupNever")}</h2><div class="panel">${need("lock", "ok", "su_nocreds", ok)}${need("key", "ok", "su_keys", ok)}${need("term", "ok", "su_acp", ok)}</div>

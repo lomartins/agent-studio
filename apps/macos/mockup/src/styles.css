@@ -26,7 +26,7 @@ a{color:var(--accent-ink);text-underline-offset:3px}
 code,.mono{font-family:var(--mono);font-size:12px}
 p{margin:0}
 h1,h2,h3,h4{margin:0;text-wrap:balance}
-svg.i{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+svg.i{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 svg.i.s{width:14px;height:14px}
 .sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .muted{color:var(--ink-2)}.meta{color:var(--ink-3);font-size:12px}
@@ -1311,3 +1311,8 @@ html[data-prose=sans] .soul p,html[data-prose=sans] .soul li{font-family:var(--s
 .btw-ctx b{font-weight:500;color:var(--ink)}
 .btw-cb{display:flex;gap:8px;align-items:flex-end}
 .btw-cb textarea{flex:1;min-width:0;border:0;background:none;resize:none;font:inherit;font-size:14px;line-height:1.45;color:var(--ink);outline:none}
+.typing{align-items:center;gap:8px}
+.typing>span{font-size:13px;color:var(--ink-2)}
+.typing .mascot{animation:mblink 1.6s steps(1,end) infinite}
+@keyframes mblink{50%{opacity:.45}}
+@media (prefers-reduced-motion:reduce){.typing .mascot{animation:none}}
