@@ -60,8 +60,19 @@ function applied(turn) {
 /* tool calls (F5): one compact row each (verb, target, status, duration) that expands to what the call saw */
 const TOOL_IC = {read: "file", search: "search", edit: "edit", run: "term"};
 const allFiles = (ns = KC.tree, out = []) => { ns.forEach(n => (n.k ? allFiles(n.k, out) : out.push(n.p))); return out; };
+/* stage V (F23): activity reads as one muted line per group ("Edited 3 files", "Ran 4 commands") that opens to its calls */
+const ACT_KEY = {read: "actRead", search: "actSearch", edit: "actEdit", run: "actRun"};
 function toolRows(rows) {
-  return `<div class="tools">${rows.map(([v, target, st, s, out]) => {
+  const groups = [];
+  rows.forEach(r => { const g = groups[groups.length - 1]; if (g && g.v === r[0]) g.rows.push(r); else groups.push({v: r[0], rows: [r]}); });
+  return `<div class="acts">${groups.map(g => {
+    const n = g.v === "edit" ? g.rows.reduce((a, r) => a + (r[1][0] === "@" ? changeSet(r[1].slice(1)).length : 1), 0) : g.rows.length;
+    const bad = g.rows.find(r => r[2] === "fail") || g.rows.find(r => r[2] === "wait");
+    const st = bad ? `<span class="ts ${bad[2]}">${icon(bad[2] === "fail" ? "x" : "clock", "s")}${t("ts_" + bad[2])}</span>` : "";
+    return `<details class="act"><summary>${icon(TOOL_IC[g.v] || "term", "s")}<span>${t(ACT_KEY[g.v] + (n === 1 ? "1" : "N"), {n})}</span>${st}${icon("chev", "s chev")}</summary><div class="tools">${g.rows.map(toolRow).join("")}</div></details>`;
+  }).join("")}</div>`;
+}
+function toolRow([v, target, st, s, out]) {
     const set = target[0] === "@" ? changeSet(target.slice(1)) : null, tid = set ? target.slice(1) : null;
     const isPath = !set && v !== "run" && v !== "search";
     let label = set ? t(set.length === 1 ? "filesN1" : "filesN", {n: set.length}) : isPath ? short(target) : target, body;
@@ -72,7 +83,6 @@ function toolRows(rows) {
       body = d ? `<p><code>${esc(short(d.path))}:${d.line}</code></p><pre>${esc(d.sig)}</pre>` : hits.length ? `<ul class="tfiles">${hits.map(p => `<li><button class="lnk" data-act="open" data-path="${esc(p)}" data-tip="${esc(p)}">${pathHtml(p)}</button></li>`).join("")}</ul>` : `<p>${md(t("toolNoMatch", {q: target}))}</p>`;
     } else body = `<pre>$ ${esc(target)}${out ? "\n" + esc(out.join("\n")) : ""}</pre>${st === "wait" ? `<p>${t("toolWaitHelp")}</p>` : ""}`;
     return `<details class="tool"><summary>${icon(TOOL_IC[v] || "term", "s")}<span class="tv">${t("tv_" + v)}</span><code class="tt">${esc(label)}</code><span class="ts ${st}">${icon(st === "ok" ? "check" : st === "fail" ? "x" : st === "wait" ? "clock" : "info", "s")}${t("ts_" + st)}</span><span class="td">${s != null ? src(secs(s), "srcDemoTime") : src("-", "srcNoTime")}</span>${icon("chevd", "s cd")}</summary><div class="tool-o">${body}</div></details>`;
-  }).join("")}</div>`;
 }
 function dur(s) { return s < 60 ? t("durS", {s}) : t("durMS", {m: Math.floor(s / 60), s: s % 60}); }
 function foot(th, f, lead = "") {
@@ -181,6 +191,15 @@ function runCard(id, o = {}) {
   const r = o.run || RUNS[id];
   const plats = ["android", "ios"].filter(p => r[p] !== "none");
   const title = plats.length === 2 ? t("runBothTitle") : t("runOneTitle", {p: plats[0] === "ios" ? "iOS" : "Android"});
+  const going = o.live && plats.some(p => o.live[p] && !o.live[p].done);
+  if (!going) {
+    /* stage V (F25): a finished run is one quiet line that opens to its phases; only its screenshots stay as cards, since you can open them */
+    const fail = plats.some(p => r[p] === "fail"), ran = plats.length === 2 ? t("ranBoth") : t("ranOne", {p: plats[0] === "ios" ? "iOS" : "Android"});
+    const st = fail ? `<span class="ts fail">${icon("x", "s")}${t("rFail")}</span>` : `<span class="ts ok">${icon("check", "s")}${t("rOk")}</span>`;
+    const shots = plats.filter(p => r[p] === "ok").map(p => { const d = devOf(p, S.dev[p]);
+      return `<button class="shotc${o.reveal ? " reveal" : ""}" data-act="shotopen" aria-label="${esc(t("shotOf", {d: d.name}) + ". " + t("openDevice"))}" data-tip="${esc(t("openDevice"))}"><span class="shot"><span class="scr" role="img" aria-label="${esc(t("shotOf", {d: d.name}))}">${scaled(p, d.id, 72, {room: r.room, hl: r.room})}</span></span><span class="shotn">${esc(d.name)}</span></button>`; }).join("");
+    return `<div class="runl" data-run="${id}"><details class="act"><summary>${icon("phone", "s")}<span>${ran}${r.at ? " · " + t("atTime", {t: r.at}) : ""}</span>${st}${icon("chev", "s chev")}</summary><div class="runcard runcard-b">${plats.map(p => platRow(p, r[p], {room: r.room})).join("")}</div></details>${shots ? `<div class="shots">${shots}</div>` : ""}</div>`;
+  }
   return `<section class="card runcard" data-run="${id}"><div class="card-h">${icon("phone")}<b>${title}</b><span class="meta">${r.at ? t("atTime", {t: r.at}) : ""}</span><span class="end"><span class="meta">${t("demoReplay")}</span></span></div>
     ${plats.map(p => platRow(p, r[p], {room: r.room, live: o.live && o.live[p], reveal: o.reveal})).join("")}</section>`;
 }

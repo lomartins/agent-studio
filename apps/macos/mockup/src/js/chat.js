@@ -13,6 +13,9 @@ S.aps.ap17.deadline = Date.now() + model("Codex").hook * 1000;
 const thread = id => S.threads.find(x => x.id === id);
 const title = th => th.title != null ? th.title : t(th.id + "_title");
 const BADGE = {running: "clock", input: "chat", approval: "shield", done: "check", answered: "check", stopped: "stop", new: "plus"};
+/* stage V (F20): a chat row names its status only when the chat needs you; model, cost and time sit in its tooltip */
+const ATTN = ["running", "input", "approval"];
+const rowTip = (th, sp) => [t("b_" + th.st), th.model, sp != null ? usd(sp) : model(th.model).g === "acp" ? t("notMetered") : "", th.when].filter(Boolean).join(" · ");
 const badge = st => `<span class="badge ${st}">${icon(BADGE[st] || "info", "s")}${t("b_" + st)}</span>`;
 function threadSpend(th) {
   let c = 0, metered = model(th.model).g === "api" && model(th.model).p;
@@ -34,7 +37,7 @@ function threadText(th) {
 function renderSide() {
   const el = $("#side");
   el.innerHTML = `<nav class="areas" aria-label="${esc(t("areas"))}"><div class="seg">${[["chat", "chat", "chats", 1], ["agent", "book", "v_agent", 2], ["bots", "bot", "v_bots", 3]].map(([v, ic, k, n]) => `<button data-act="view" data-v="${v}" aria-current="${!S.page && S.view === v ? "page" : "false"}" aria-keyshortcuts="Meta+${n}" data-tip="${esc(t(k))} (⌘${n})">${icon(ic, "s")}<span>${esc(t(k))}</span></button>`).join("")}</div></nav><div class="side-h"><h2 class="sr">${t("chats")}</h2>${menuTrig("project", `${icon("folder", "s")}<b>kotlinconf-app</b>`, {cls: "proj", label: t("projMenu") + ": kotlinconf-app", tip: t("projHelp")})}<button class="btn sm newchat" data-act="newchat" data-tip="${esc(t("newChat"))}">${icon("plus", "s")}${t("newChat")}</button></div>
-    <div class="search" role="search"><label class="sr" for="q">${t("searchChats")}</label>${icon("search", "s")}<input id="q" type="search" placeholder="${esc(t("searchPh"))}" value="${esc(S.q)}" autocomplete="off" spellcheck="false"><kbd class="kbd" aria-hidden="true">/</kbd></div>
+    <div class="search" role="search"><label class="sr" for="q">${t("searchChats")}</label>${icon("search", "s")}<input id="q" type="search" placeholder="${esc(t("searchPh"))}" value="${esc(S.q)}" autocomplete="off" spellcheck="false"></div>
     <div id="chatlist" class="chatlist"></div>`;
   renderChatList();
 }
@@ -50,8 +53,7 @@ function renderChatList() {
     const cur = th.id === S.cur;
     const body = S.renaming === th.id
       ? `<input class="ren" id="ren" value="${esc(ti)}" aria-label="${esc(t("renameChat"))}">`
-      : `<button class="chat" data-act="thread" data-id="${th.id}" ${cur ? 'aria-current="true"' : ""}><span class="tt">${th.pinned ? icon("pin", "s pin") : ""}${q ? markText(ti, q) : esc(ti)}</span><span class="when">${th.when}</span>
-        <span class="sub">${badge(th.st)}<span class="mdl">${esc(th.model)}</span>${sp != null ? `<span class="cst">${usd(sp)}</span>` : model(th.model).g === "acp" ? `<span class="cst na" data-tip="${esc(t("notMetered"))}"><span aria-hidden="true">-</span><span class="sr">${t("notMetered")}</span></span>` : ""}</span>${snip ? `<span class="snip">${snip}</span>` : ""}</button>`;
+      : `<button class="chat" data-act="thread" data-id="${th.id}" ${cur ? 'aria-current="true"' : ""} data-tip="${esc(rowTip(th, sp))}"><span class="tt">${th.pinned ? icon("pin", "s pin") : ""}${q ? markText(ti, q) : esc(ti)}</span>${ATTN.includes(th.st) ? `<span class="sub">${badge(th.st)}</span>` : `<span class="sr">${esc(t("b_" + th.st))}</span>`}${snip ? `<span class="snip">${snip}</span>` : ""}</button>`;
     return `<li class="crow${cur ? " cur" : ""}">${body}<button class="more" data-menu="chat" data-id="${th.id}" aria-haspopup="menu" aria-expanded="false" aria-label="${esc(t("chatActions", {n: ti}))}" data-tip="${esc(t("moreActions"))}">${icon("more", "s")}</button></li>`;
   };
   const pinned = hits.filter(th => th.pinned), rest = hits.filter(th => !th.pinned);
@@ -66,7 +68,7 @@ function renderChatList() {
   }
   box.innerHTML = html;
   // a title cut by the row width gets the whole title as its tooltip
-  $$(".chat .tt", box).forEach(e => { if (e.scrollWidth > e.clientWidth + 1) e.parentElement.dataset.tip = e.textContent; });
+  $$(".chat .tt", box).forEach(e => { if (e.scrollWidth > e.clientWidth + 1) e.parentElement.dataset.tip = e.textContent + "\n" + e.parentElement.dataset.tip; });
   const ren = $("#ren");
   if (ren) {
     ren.focus(); ren.select();
@@ -127,7 +129,7 @@ function renderTurn(th, turn, i) {
       } else if (r === i) ck = `<div class="ckpt">${icon("undo", "s")}<span>${t("restoredHere")}</span><button class="btn sm" data-act="unrestore">${t("undoRestore")}</button></div>`;
       else ck = `<div class="ckpt">${icon("flag", "s")}<span>${t("checkpoint")}</span><button class="btn ghost sm" data-act="ckpt" data-i="${i}">${t("restoreHere")}</button></div>`;
     }
-    return `<div class="turn u" data-i="${i}"><span class="sr">${esc(t("speaker", {who: t("you")}))}</span><div class="ub"><span class="pm" aria-hidden="true">›</span><div class="ut">${paras(text)}</div></div>
+    return `<div class="turn u" data-i="${i}"><span class="sr">${esc(t("speaker", {who: t("you")}))}</span><div class="ub"><div class="ut">${paras(text)}</div></div>
       <div class="tfoot"><span>${turn.time || th.when}</span>${mact(i, "u")}</div>${ck}</div>`;
   }
   const parts = [reasonBlock(turn)];
@@ -153,9 +155,10 @@ function renderTurn(th, turn, i) {
   if (turn.review) parts.push(`<div class="actions"><button class="btn" data-act="review" data-t="${th.id}">${icon("eye", "s")}${t("reviewChanges")}</button></div>`);
   if (turn.ask) parts.push(`<p class="ask">${tm(turn.ask)}</p><div class="chips"><button class="chip" data-act="ask" data-q="${esc(t("t15_r1"))}">${t("t15_r1")}</button><button class="chip" data-act="ask" data-q="${esc(t("t15_r2"))}">${t("t15_r2")}</button></div>`);
   if (turn.typing) parts.push(`<div class="typing" role="status" aria-label="${esc(t("thinking"))}"><i></i><i></i><i></i><span>${t("thinking")}</span></div>`);
-  const meta = (turn.grounded ? grounded() : "") + applied(turn);
+  const meta = applied(turn);
   if (meta) parts.push(`<div class="tmeta">${meta}</div>`);
-  const who = `<span class="mdl">${icon("cpu", "s")}${esc(th.model)}</span><span>${turn.time || th.when}</span>`;
+  /* stage V (F20): the model, time, grounding and cost of a turn show on hover or focus */
+  const who = `<span class="mdl">${icon("cpu", "s")}${esc(th.model)}</span><span>${turn.time || th.when}</span>${turn.grounded ? grounded() : ""}`;
   const f = turn.foot ? foot(th, turn.foot, who) : `<div class="foot">${who}</div>`;
   return `<div class="turn a" data-i="${i}"><span class="sr">${esc(t("speaker", {who: agentName(th)}))}</span>${parts.join("")}${turn.typing ? "" : `<div class="tfoot">${f}${mact(i, "a")}</div>`}</div>`;
 }
@@ -185,7 +188,7 @@ function envelope() {
   const per = (k * 1000 * (0.09 * m.p[0] + 0.91 * m.p[2]) + 700 * m.p[1]) / 1e6, cap = 80;
   const lo = per * 3, li = per * 8, hiRaw = per * cap, hi = P.budgetOn ? Math.min(hiRaw, P.budget) : hiRaw;
   const v = {m: m.id, k: kTok(k), n: cap};
-  return {cls: "", block: false, html: `${icon("coin", "s")}<span class="lbl">${t("estLabel")}</span>
+  return {cls: "", block: false, est: {lo, li, hi}, html: `${icon("coin", "s")}<span class="lbl">${t("estLabel")}</span>
     <span>${t("estMin")} ${src("<b>" + usd(lo) + "</b>", "srcEnv", v)}</span><span>${t("likely")} ${src("<b>" + usd(li) + "</b>", "srcEnv", v)}</span><span>${t("estMax")} ${src("<b>" + usd(hi) + "</b>", "srcEnv", v)}</span>
     <span>${P.budgetOn ? md(t("budgetStop", {b: usd(P.budget, 2)})) : `<b class="warn-t">${t("budgetOffWarn")}</b>`}</span>
     <span class="basis">${md(t("estBasis", v))} ${t("estAssume")}</span>`};
@@ -197,15 +200,15 @@ function composer() {
     ? `<button class="btn" data-act="stop">${icon("stop", "s")}<span class="slbl">${t("stop")}</span></button><button class="btn primary" data-act="send" id="sendBtn">${icon("send", "s")}<span class="slbl">${t("queue")}</span></button>`
     : `<button class="btn primary" data-act="send" id="sendBtn" ${e.block || !(S.draft || "").trim() ? "disabled" : ""} data-tip="${esc(e.block ? t("sendBlocked") : t("sendHint"))}">${icon("send", "s")}<span class="slbl">${t("send")}</span></button>`;
   return `<div class="composer"><div class="composer-in">
-    <div class="env ${e.cls}" id="envelope" aria-live="polite">${e.html}</div>
+    ${e.block ? `<div class="env ${e.cls}" id="envelope" aria-live="polite">${e.html}</div>` : ""}
     <div class="cbox"><label class="sr" for="input">${t("inputLabel")}</label><textarea id="input" rows="2" placeholder="${esc(t(running ? "phQueue" : "phAsk"))}">${esc(S.draft || "")}</textarea>
       <div class="strip" role="toolbar" aria-label="${esc(t("composerStrip"))}">
-        ${menuTrig("model", `${icon("cpu", "s")}<span class="lbl">${t("modelLbl")}</span><b>${esc(m.id)}</b>`, {id: "modelBtn", tip: t("modelPicker")})}
-        ${menuTrig("perm", `${icon("shield", "s")}<span class="lbl">${t("permLbl")}</span><b>${t("perm_" + S.perm)}</b>`, {tip: t("permHelp")})}
-        ${menuTrig("branch", `${icon("branch", "s")}<span class="lbl">${t("branchLbl")}</span><b>${esc(S.branch)}</b>`, {tip: t("branchHelp"), data: 'data-from="composer"'})}
+        ${menuTrig("model", `${icon("cpu", "s")}<b>${esc(m.id)}</b>`, {id: "modelBtn", tip: t("modelPicker"), label: t("modelLbl") + ": " + m.id})}
+        ${menuTrig("perm", `${icon("shield", "s")}<b>${t("perm_" + S.perm)}</b>`, {tip: t("permHelp"), label: t("permLbl") + ": " + t("perm_" + S.perm)})}
+        ${menuTrig("branch", `${icon("branch", "s")}<b>${esc(S.branch)}</b>`, {tip: t("branchHelp"), data: 'data-from="composer"', label: t("branchLbl") + ": " + S.branch})}
         <span class="grow"></span>${send}
       </div></div>
-    <p class="hint"><span><kbd class="kbd">Enter</kbd> ${t("kSend")}</span><span><kbd class="kbd">Shift+Enter</kbd> ${t("kLine")}</span><span><kbd class="kbd">⌘K</kbd> ${t("kPalette")}</span>${e.block ? `<span class="err-t">${t("sendBlocked")}</span>` : ""}</p>
+    ${e.block ? `<p class="hint"><span class="err-t">${t("sendBlocked")}</span></p>` : ""}
   </div></div>`;
 }
 function bindComposer() {

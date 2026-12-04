@@ -40,8 +40,8 @@ function renderStatus() {
   keepFocus(document.activeElement, () => {
     $("#status").innerHTML = `${ctxMeter()}
       ${S.live ? `<span class="slanes" role="status" aria-label="${esc(t("sbRun"))}">${S.live.plats.map(lane).join("")}</span>` : ""}<span class="sp"></span>
-      <button class="sbot" data-act="view" data-v="bots" data-tip="${esc(t("sbBotsTip"))}">${P.mascot ? mascotSlot("xs", mood) : icon(BOT_ICON[mood], "s")}<span>${t("sbAgent")} <b>${t("bs_" + mood)}</b></span><span class="dim">· ${t(active === 1 ? "sbBots1" : "sbBotsN", {n: active})}</span></button>
-      <span class="demo" id="demoLabel" tabindex="0" data-tip="${esc(t("demoHelp"))}">${t("demoShort")}</span><button class="gchip" id="gchip" data-act="gpop" aria-haspopup="dialog" aria-expanded="false" data-tip="${esc("Kotlin " + v.kotlin + " · CMP " + v["compose-multiplatform"] + " · " + t("idxFrom", {sha: KC.sha}))}">${icon("layers", "s")}<span>Kotlin <b>${esc(v.kotlin)}</b><span class="cmp"> · CMP <b>${esc(v["compose-multiplatform"])}</b></span></span><span class="long"> · <b>${KC.index.libraries}</b> ${t("libraries")}</span></button>
+      <button class="sbot" data-act="view" data-v="bots" data-tip="${esc(t("sbAgent") + " " + t("bs_" + mood) + ". " + t("sbBotsTip"))}">${P.mascot ? mascotSlot("xs", mood) : icon(BOT_ICON[mood], "s")}<span>${t(active === 1 ? "sbBots1" : "sbBotsN", {n: active})}</span></button>
+      <span class="demo" id="demoLabel" tabindex="0" data-tip="${esc(t("demoHelp"))}">${t("demoShort")}</span><button class="gchip" id="gchip" data-act="gpop" aria-haspopup="dialog" aria-expanded="false" aria-label="${esc("Kotlin " + v.kotlin + " · CMP " + v["compose-multiplatform"] + " · " + t("idxFrom", {sha: KC.sha}))}" data-tip="${esc("Kotlin " + v.kotlin + " · CMP " + v["compose-multiplatform"] + " · " + t("idxFrom", {sha: KC.sha}))}">${icon("layers", "s")}</button>
       <button class="cost${warn ? " warn" : ""}" id="costBtn" data-act="costpop" aria-haspopup="dialog" aria-expanded="false" data-tip="${esc(t("costTip"))}">${warn ? icon("alert", "s") : ""}<span>${md(t("sbChat", {s: mine == null ? "-" : usd(mine)}))}</span><span>${md(t("sbToday", {s: usd(today), l: usd(P.dayLimit, 0)}))}</span>${warn ? `<span class="warn-t">${t("costWarn", {p: pc})}</span>` : ""}</button>`;
   });
 }
@@ -192,10 +192,11 @@ function costPop(btn) {
   closePops();
   const th = thread(S.cur), by = {};
   S.threads.forEach(x => { const c = threadSpend(x); if (c) by[x.model] = (by[x.model] || 0) + c; });
-  const today = Object.values(by).reduce((a, c) => a + c, 0), mine = th ? threadSpend(th) : null, q = document.createElement("div");
+  const today = Object.values(by).reduce((a, c) => a + c, 0), mine = th ? threadSpend(th) : null, q = document.createElement("div"), e = envelope();
   q.className = "pop cpop"; q.id = "costpop"; q.setAttribute("role", "dialog"); q.setAttribute("aria-label", t("costTitle"));
   q.innerHTML = `<h3>${t("costTitle")}</h3><dl>
     <dt>${t("costChat")}</dt><dd>${mine == null ? t("costNa") : usd(mine)}${th && th.rounds ? " · " + esc(t("roundsOf", {u: th.rounds[0], n: th.rounds[1]})) : ""}</dd>
+    ${e.est ? `<dt>${t("costNext")}</dt><dd>${t("costNextV", {li: usd(e.est.li), lo: usd(e.est.lo), hi: usd(e.est.hi)})}</dd>` : ""}
     <dt>${t("costToday")}</dt><dd>${usd(today)} ${t("costOfLimit", {l: usd(P.dayLimit, 0), p: Math.round(today / P.dayLimit * 100)})}</dd>
     ${Object.entries(by).sort((a, c) => c[1] - a[1]).map(([m, c]) => `<dt class="sub">${esc(m)}</dt><dd class="sub">${usd(c)}</dd>`).join("")}
     <dt>${t("costStop")}</dt><dd>${P.budgetOn ? usd(P.budget, 2) : t("off")}</dd></dl>
@@ -323,6 +324,7 @@ function onClick(e) {
     ask: () => { S.draft = b.dataset.q; refreshComposer(); const i = $("#input"); if (i) i.focus(); },
     model: () => setPref("model", v), pref: () => setPref(b.dataset.k, v),
     gpop: () => gPop(b), costpop: () => costPop(b),
+    shotopen: () => { S.rtab = "device"; if (!inspOpen()) { setCol("right", null, false); savePrefs(); renderTop(); } renderRight(); const tb = $("#rt-device"); if (tb) tb.focus(); },
     view: () => goView(v), spane: () => { S.spane = v; renderWin(); }, closewin: closeWin, sidetoggle: () => { togglePanel("side"); renderTop(); },
     settings: () => openSettings(b.dataset.sec), setup: () => { S.page = "setup"; S.mpane = "main"; renderAll(); }, closepage: () => { S.page = null; renderAll(); },
     goto: () => { const s = $("#sec-" + v); if (s) { s.scrollIntoView({block: "start"}); s.focus({preventScroll: true}); } },
