@@ -102,7 +102,7 @@ MENUS.mb_view = () => ({label: t("mb_view"), cls: "mbm", groups: [
 MENUS.mb_chat = () => {
   const th = thread(S.cur), ap = pendingAp();
   return {label: t("mb_chat"), cls: "mbm", groups: [
-    {items: [mitem("mi_send", "↩", () => send(), {disabled: !th || !(S.draft || "").trim()}), mitem("mi_stop", "⌘.", stopRun, {disabled: !S.live})]},
+    {items: [mitem("mi_send", "↩", () => send(), {disabled: !th || !(S.draft || "").trim()}), mitem("mi_stop", "⌘.", stopRun, {disabled: !S.live}), mitem("mi_btw", "", () => openBtw(""))]},
     {items: [mitem("mi_allow", "Y", () => decide(ap, "once"), {disabled: !ap}), mitem("mi_deny", "N", () => decide(ap, "deny"), {disabled: !ap})]},
     {items: th ? [mitem(th.pinned ? "mi_unpin" : "mi_pin", "", () => chatAction(th.id, "pin")), mitem(th.archived ? "mi_unarchive" : "mi_archive", "", () => chatAction(th.id, "archive")),
       mitem("mi_delete", "", () => chatAction(th.id, "delete"), {danger: true})] : []},

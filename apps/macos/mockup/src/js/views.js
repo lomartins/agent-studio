@@ -57,6 +57,7 @@ function renderMbar() {
 function renderRight() {
   const el = $("#right");
   if (!insMode()) { $("#app").classList.remove("code", "rev"); el.innerHTML = ""; return; }
+  if (S.btw) { $("#app").classList.remove("code", "rev"); keepFocus(document.activeElement, () => { el.innerHTML = btwPane(); bindBtw(); }); return; }  /* F29 */
   if (S.rtab !== "changes" || railMode()) S.rev.wide = false;
   const rv = revWide(); $("#app").classList.toggle("code", !!S.code.cur || rv); $("#app").classList.toggle("rev", rv);  /* F31: the review opens wide beside the chat */
   if (S.code.cur) { el.innerHTML = codeView(); bindCode(); return; }
@@ -309,7 +310,7 @@ function onClick(e) {
     thread: () => openThread(b.dataset.id),
     newchat: () => { newChat(); S.view = "chat"; S.page = null; S.mpane = "main"; renderAll(); const i = $("#input"); if (i) i.focus(); },
     dir: () => { S.open[b.dataset.path] = !S.open[b.dataset.path]; renderFilesList(); const n = $(`[data-act=dir][data-path="${CSS.escape(b.dataset.path)}"]`); if (n) n.focus(); },
-    open: () => openFile(b.dataset.path, b.dataset.t, b.dataset.line), review: () => { S.rev.wide = innerWidth >= 720; showInspector("changes"); }, golive: () => goLive(),
+    open: () => openFile(b.dataset.path, b.dataset.t, b.dataset.line), review: () => { S.rev.wide = innerWidth >= 720; showInspector("changes"); }, golive: () => goLive(), btwclose: () => closeBtw(), btwsend: () => { const ta = $("#btwIn"); if (ta) { btwAsk(ta.value); const n = $("#btwIn"); if (n) n.focus(); } },
     ctab: () => openFile(b.dataset.path, b.dataset.t || null), cclose: () => { S.code.tabs = S.code.tabs.filter(x => x.p !== b.dataset.path); if (!S.code.tabs.length) return closeCode(); const n = S.code.tabs[S.code.tabs.length - 1]; openFile(n.p, n.tid); },
     cback: closeCode, nextfile: () => { const f = changeSet(S.code.tid), i = f.findIndex(x => x.p === S.code.cur); openFile(f[(i + 1) % f.length].p, S.code.tid); },
     keep: () => mark(b.dataset.t, [b.dataset.path], "kept"), revert: () => mark(b.dataset.t, [b.dataset.path], "reverted"),

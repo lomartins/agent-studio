@@ -1301,3 +1301,13 @@ html[data-prose=sans] .soul p,html[data-prose=sans] .soul li{font-family:var(--s
 .spct,.runcard .pct{font-variant-numeric:tabular-nums}
 .status .spct,.runcard .pct{color:var(--ink);font-weight:600}
 .runcard .plat.noshot{grid-template-columns:minmax(0,1fr)}
+.btw-h{justify-content:space-between}
+.btw-t{display:inline-flex;align-items:center;gap:8px;margin:0;font-size:13px;font-weight:600}
+.pane.btw{display:flex;flex-direction:column;gap:8px;min-height:0;height:100%}
+.btw-ctx{margin:0;font-size:13px;line-height:1.4;color:var(--ink-2)}
+.btw-tx{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:16px;padding:8px 0}
+.btw-tx .turn.a{font-size:15px}
+.btw-tx code{overflow-wrap:anywhere}
+.btw-ctx b{font-weight:500;color:var(--ink)}
+.btw-cb{display:flex;gap:8px;align-items:flex-end}
+.btw-cb textarea{flex:1;min-width:0;border:0;background:none;resize:none;font:inherit;font-size:14px;line-height:1.45;color:var(--ink);outline:none}

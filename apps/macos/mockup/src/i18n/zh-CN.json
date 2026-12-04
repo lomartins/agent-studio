@@ -954,5 +954,15 @@
 "t12_p1": "在 iPhone 15 Pro 上构建并启动",
 "t12_p2": "在 Pixel 8 上构建并启动",
 "t12_p3": "截取两个屏幕",
-"sbRunPct": "运行 {p}%"
+"sbRunPct": "运行 {p}%",
+"btwTitle": "旁聊",
+"btwClose": "关闭旁聊",
+"btwCtx": "与“{c}”共享上下文，主对话不会改变。",
+"btwLabel": "旁支问题",
+"btwPh": "提一个旁支问题",
+"btwEmpty": "在这里提问不会打断主对话。在主输入框输入 /btw 也会打开这里。",
+"btwA_geo": "在 Android 上，房间会变成 `geo:0,0?q=` 链接，任何地图应用都能打开；在 iOS 上会变成 `geo-navigation:///place?address=` 链接。两者都来自公共代码中的同一个房间名。",
+"btwA_ea": "`expect` 在 commonMain 中声明 API，每个平台的 source set 提供 `actual`。在这次修改中，公共代码调用 `MapHandler`，Android、iOS 和 JVM 文件各自打开自己的地图链接。",
+"btwA_gen": "演示：这里的旁聊回答是固定的。在应用中，智能体会基于“{c}”的上下文回答，主对话保持不变。",
+"mi_btw": "旁支问题…"
 }

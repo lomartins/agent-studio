@@ -255,6 +255,7 @@ function kindOf(q) {
 function now() { const d = new Date(); return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); }
 function send(text) {
   const q = (text != null ? text : S.draft || "").trim();
+  if (text == null && /^\/btw\b/i.test(q)) { S.draft = ""; refreshComposer(); return openBtw(q.replace(/^\/btw\b\s*/i, "")); }  /* stage V (F29) */
   if (!q && (text != null || !S.quotes.length)) return;
   if (envelope().block) { toast(t("sendBlocked")); return; }
   let th = thread(S.cur);
@@ -289,6 +290,53 @@ function runPlan(turn, done) {
     if (turn.planLive) S.planT = setTimeout(step, 1500); else done();
   };
   S.planT = setTimeout(step, 1500);
+}
+/* ---------- /btw side chat (stage V, F29): a side question on the right with the main chat's context; the main chat does not change ---------- */
+/* Markup safety: every dynamic string here (the user's question, the chat title, the canned answers) passes through esc() or md(), and md() escapes before it adds <code> and <b>, so innerHTML only ever receives escaped text. */
+function openBtw(q) {
+  const th = thread(S.cur), id = th ? th.id : null;
+  if (!S.btw || S.btw.th !== id) S.btw = {th: id, turns: [], draft: "", prev: P.rightOff, prevM: S.mpane, prevI: S.insp};
+  showInspector();
+  if (q && q.trim()) btwAsk(q); else { const i = $("#btwIn"); if (i) i.focus(); }
+}
+function closeBtw() {
+  const b = S.btw; if (!b) return;
+  S.btw = null;
+  if (b.prev && !P.rightOff) { P.rightOff = true; savePrefs(); layout(); }
+  S.mpane = b.prevM; S.insp = b.prevI;
+  renderAll();
+  const i = $("#input"); if (i) i.focus();
+}
+function btwAsk(q) {
+  const b = S.btw; if (!b || !(q || "").trim()) return;
+  const a = {typing: true};
+  b.turns.push({u: q.trim()}, a); b.draft = "";
+  renderRight();
+  setTimeout(() => { delete a.typing; a.html = btwAnswer(q, b); if (S.btw === b) renderRight(); }, reduced() ? 50 : 900);
+}
+function btwAnswer(q, b) {
+  const s = q.toLowerCase(), th = thread(b.th);
+  const k = /(geo|url|scheme|esquema|link|enlace|链接)/.test(s) ? "btwA_geo" : /(expect|actual)/.test(s) ? "btwA_ea" : "btwA_gen";
+  return `<p>${md(t(k, {c: th ? title(th) : t("newChat")}))}</p>`;
+}
+function btwPane() {
+  const b = S.btw, th = thread(b.th), who = th ? agentName(th) : t("agentName"), c = th ? title(th) : t("newChat");
+  const turn = x => x.u != null
+    ? `<div class="turn u"><span class="sr">${esc(t("speaker", {who: t("you")}))}</span><div class="ub"><div class="ut">${esc(x.u)}</div></div></div>`
+    : `<div class="turn a"><span class="sr">${esc(t("speaker", {who}))}</span>${x.typing ? `<div class="typing" role="status" aria-label="${esc(t("thinking"))}"><i></i><i></i><i></i><span>${t("thinking")}</span></div>` : x.html}</div>`;
+  return `<div class="rhead btw-h"><h2 class="btw-t">${icon("chat", "s")}<span>${t("btwTitle")}</span></h2><button class="ib" data-act="btwclose" aria-label="${esc(t("btwClose"))}" data-tip="${esc(t("btwClose"))} (Esc)">${icon("x", "s")}</button></div>
+    <div class="pane btw" id="btwpane"><p class="btw-ctx">${md(t("btwCtx", {c: "**" + c.replace(/\*/g, "") + "**"}))}</p>${b.turns.length ? "" : `<p class="btw-ctx">${md(t("btwEmpty"))}</p>`}
+    <div class="btw-tx" id="btwTx">${b.turns.map(turn).join("")}</div>
+    <div class="btw-cb cbox"><label class="sr" for="btwIn">${t("btwLabel")}</label><textarea id="btwIn" rows="2" placeholder="${esc(t("btwPh"))}">${esc(b.draft || "")}</textarea><button class="btn primary sm" data-act="btwsend" id="btwSend" ${(b.draft || "").trim() ? "" : "disabled"} aria-label="${esc(t("send"))}" data-tip="${esc(t("send"))} (↩)">${icon("send", "s")}</button></div></div>`;
+}
+function bindBtw() {
+  const ta = $("#btwIn"), x = $("#btwTx"); if (x) x.scrollTop = x.scrollHeight;
+  if (!ta) return;
+  ta.addEventListener("input", () => { if (S.btw) S.btw.draft = ta.value; const s = $("#btwSend"); if (s) s.disabled = !ta.value.trim(); });
+  ta.addEventListener("keydown", e => {
+    if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); e.stopPropagation(); btwAsk(ta.value); const n = $("#btwIn"); if (n) n.focus(); }
+    else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); closeBtw(); }
+  });
 }
 /* stage V (F28): the statusline progress takes you to the run card */
 function goLive() {

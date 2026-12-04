@@ -954,5 +954,15 @@
 "t12_p1": "Compilar y abrir en el iPhone 15 Pro",
 "t12_p2": "Compilar y abrir en el Pixel 8",
 "t12_p3": "Capturar las dos pantallas",
-"sbRunPct": "Ejecución {p}%"
+"sbRunPct": "Ejecución {p}%",
+"btwTitle": "Chat paralelo",
+"btwClose": "Cerrar el chat paralelo",
+"btwCtx": "Mismo contexto que “{c}”. El chat principal no cambia.",
+"btwLabel": "Pregunta paralela",
+"btwPh": "Haz una pregunta paralela",
+"btwEmpty": "Pregunta aquí sin desviar el chat principal. Escribir /btw en el cuadro principal también abre este chat.",
+"btwA_geo": "En Android la sala se convierte en un enlace `geo:0,0?q=`, que cualquier app de mapas puede abrir. En iOS se convierte en un enlace `geo-navigation:///place?address=`. Los dos salen del mismo nombre de sala en el código común.",
+"btwA_ea": "`expect` declara una API en commonMain y cada source set de plataforma aporta el `actual`. En este cambio el código común llama a `MapHandler`, y los archivos de Android, iOS y JVM abren cada uno su enlace de mapas.",
+"btwA_gen": "Demo: aquí las respuestas paralelas son fijas. En la app el agente responde con el contexto de “{c}”, y el chat principal queda como está.",
+"mi_btw": "Pregunta paralela…"
 }

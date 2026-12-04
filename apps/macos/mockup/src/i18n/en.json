@@ -954,5 +954,15 @@
 "t12_p1": "Build and launch on the iPhone 15 Pro",
 "t12_p2": "Build and launch on the Pixel 8",
 "t12_p3": "Capture both screens",
-"sbRunPct": "Run {p}%"
+"sbRunPct": "Run {p}%",
+"btwTitle": "Side chat",
+"btwClose": "Close the side chat",
+"btwCtx": "Same context as “{c}”. The main chat does not change.",
+"btwLabel": "Side question",
+"btwPh": "Ask a side question",
+"btwEmpty": "Ask here without derailing the main chat. Typing /btw in the main box opens this too.",
+"btwA_geo": "On Android the room becomes a `geo:0,0?q=` link, which any maps app can open. On iOS it becomes a `geo-navigation:///place?address=` link. Both come from the same room name in common code.",
+"btwA_ea": "`expect` declares an API in commonMain and each platform source set provides the `actual`. In this change the shared code calls `MapHandler`, and the Android, iOS and JVM files each open their own maps link.",
+"btwA_gen": "Demo: side answers here are fixed. In the app the agent answers with the context of “{c}”, and the main chat stays as it is.",
+"mi_btw": "Side Question…"
 }
