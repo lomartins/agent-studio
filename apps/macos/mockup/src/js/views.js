@@ -1,5 +1,5 @@
 "use strict";
-/* views: shell (top bar, rail, status bar, pane bar), inspector frame, device pane, code view, settings, setup,
+/* views: shell (toolbar, status bar, pane bar; the menu bar and windows are in hig.js), inspector frame, device pane, code view, settings, setup,
    events and init. Inspector tabs, the Agent and Bots areas, the top-bar menus and the palette sources live in
    areas.js. Every string interpolated into markup passes through esc() or md() (which escapes first), so user text
    cannot inject HTML. */
@@ -13,28 +13,21 @@ function toggleInsp() {
   togglePanel("right");
 }
 function renderTop() {
-  const v = KC.index.versions, tk = tgtKey();
-  const ib = (attrs, ic, lbl, cls = "") => `<button class="ib${cls}" ${attrs} aria-label="${esc(lbl)}" data-tip="${esc(lbl)}">${icon(ic)}</button>`;
-  const mi = (menu, ic, lbl) => ib(`data-menu="${menu}" aria-haspopup="menu" aria-expanded="false"`, ic, lbl);
+  const v = KC.index.versions, tk = tgtKey(), th = thread(S.cur);
+  const ib = (attrs, ic, lbl, cls = "", icls = "") => `<button class="ib${cls}" ${attrs} aria-label="${esc(lbl)}" data-tip="${esc(lbl)}">${icon(ic, icls)}</button>`;
+  /* HIG round (R04, R05): title = area, subtitle = chat; centre = project, branch, Kotlin; trailing = Run, search, inspector */
+  const area = t(S.view === "agent" ? "v_agent" : S.view === "bots" ? "v_bots" : "chats"), sub = !S.page && S.view === "chat" && th ? title(th) : "";
   $("#top").innerHTML = `<div class="lights" aria-hidden="true"><i></i><i></i><i></i></div>
-    <div class="brand">${MARK("")}<span>Tombolo</span></div>
-    ${menuTrig("project", `${icon("folder", "s")}<b>kotlinconf-app</b>`, {cls: "proj", label: t("projMenu") + ": kotlinconf-app", tip: t("projHelp")})}
+    ${ib(`id="sideToggle" data-act="sidetoggle" aria-pressed="${sideOpen()}"`, "insp", t(sideOpen() ? "mi_hideSide" : "mi_showSide") + " (⌃⌘S)", " hide-m", "fx")}
+    <div class="ttl"><span class="ttl-a">${esc(area)}</span>${sub ? `<span class="ttl-s">${esc(sub)}</span>` : ""}</div>
+    <div class="tgrp">${menuTrig("project", `${icon("folder", "s")}<b>kotlinconf-app</b>`, {cls: "proj", label: t("projMenu") + ": kotlinconf-app", tip: t("projHelp")})}
     ${menuTrig("branch", `${icon("branch", "s")}<span class="mono">${esc(S.branch)}</span>`, {cls: "brn", label: t("branchLbl") + ": " + S.branch, tip: t("branchLbl")})}
-    <button class="gchip" id="gchip" data-act="gpop" aria-haspopup="dialog" aria-expanded="false" data-tip="${esc("Kotlin " + v.kotlin + " · CMP " + v["compose-multiplatform"] + " · " + t("idxFrom", {sha: KC.sha}))}">${icon("layers", "s")}<span>Kotlin <b>${esc(v.kotlin)}</b><span class="cmp"> · CMP <b>${esc(v["compose-multiplatform"])}</b></span></span><span class="long"> · <b>${KC.index.libraries}</b> ${t("libraries")}</span></button>
-    <button class="cmdk" data-ui="palette" aria-keyshortcuts="Meta+K Control+K" aria-label="${esc(t("cmdkPh"))}" data-tip="${esc(t("cmdkTip"))}">${icon("search", "s")}<span class="ph">${t("cmdkPh")}</span><kbd class="kbd" aria-hidden="true">⌘K</kbd></button>
-    <div class="end"><span class="demo" id="demoLabel" tabindex="0" data-tip="${esc(t("demoHelp"))}">${t("demoShort")}</span>
-      <div class="runsplit"><button class="runb" id="runBtn" data-act="run" ${S.live ? "disabled" : ""} data-tip="${esc(t("runHelp"))}">${icon("play", "s")}<span>${t("run")}</span></button>${menuTrig("target", `<span>${esc(t("tgt_" + tk))}</span>`, {cls: "runt", label: t("tgtH") + ": " + t("tgt_" + tk)})}</div>
-      ${mi("theme", "moon", t("theme"))}${mi("lang", "globe", t("language"))}
-      ${ib(`id="inspToggle" data-act="insp" aria-pressed="${inspOpen()}"`, "insp", t("inspector") + " (⌘/Ctrl+Shift+B)")}
-      ${ib(`data-act="settings"`, "gear", t("settings") + " (⌘/Ctrl+,)", " only-m")}</div>`;
-}
-function renderRail() {
-  const cur = v => !S.page && S.view === v;
-  const b = (attrs, ic, lbl, on) => `<button ${attrs}${on != null ? ` aria-current="${on ? "page" : "false"}"` : ""} aria-label="${esc(lbl)}" data-tip="${esc(lbl)}">${icon(ic)}</button>`;
-  $("#rail").innerHTML = b(`data-act="view" data-v="chat"`, "chat", t("v_chat"), cur("chat")) + b(`data-act="view" data-v="agent"`, "book", t("v_agent"), cur("agent"))
-    + b(`data-act="view" data-v="bots"`, "bot", t("v_bots"), cur("bots")) + `<span class="sp"></span>`
-    + b(`data-menu="demo" aria-haspopup="menu" aria-expanded="false"`, "wand", t("demoStates"))
-    + b(`data-act="setup"`, "box", t("setup"), S.page === "setup") + b(`data-act="settings"`, "gear", t("settings") + " (⌘/Ctrl+,)", S.page === "settings");
+    <button class="gchip" id="gchip" data-act="gpop" aria-haspopup="dialog" aria-expanded="false" data-tip="${esc("Kotlin " + v.kotlin + " · CMP " + v["compose-multiplatform"] + " · " + t("idxFrom", {sha: KC.sha}))}">${icon("layers", "s")}<span>Kotlin <b>${esc(v.kotlin)}</b><span class="cmp"> · CMP <b>${esc(v["compose-multiplatform"])}</b></span></span><span class="long"> · <b>${KC.index.libraries}</b> ${t("libraries")}</span></button></div>
+    <div class="end"><span class="demo only-m" data-tip="${esc(t("demoHelp"))}">${t("demoShort")}</span>
+      <div class="runsplit"><button class="runb" id="runBtn" data-act="run" ${S.live ? "disabled" : ""} data-tip="${esc(t("runHelp"))} (⌘R)">${icon("play", "s")}<span>${t("run")}</span></button>${menuTrig("target", `<span>${esc(t("tgt_" + tk))}</span>`, {cls: "runt", label: t("tgtH") + ": " + t("tgt_" + tk)})}</div>
+      ${ib(`data-ui="palette" aria-keyshortcuts="Meta+K Control+K"`, "search", t("cmdkPh") + " (⌘K)", " cmdk")}
+      ${ib(`id="inspToggle" data-act="insp" aria-pressed="${inspOpen()}"`, "insp", t(inspOpen() ? "mi_hideInsp" : "mi_showInsp") + " (⌥⌘I)")}
+      ${ib(`data-act="settings"`, "gear", t("settings") + " (⌘,)", " only-m")}</div>`;
 }
 /* status bar: context meter, rounds, spend, the run lanes while a run is live, the agent's state and the bots */
 function renderStatus() {
@@ -50,7 +43,7 @@ function renderStatus() {
       <span>${icon("coin", "s")}${t("sbCost")} ${src("<b>" + usd(spent) + "</b>", "srcSpent")}</span>
       ${S.live ? `<span class="slanes" role="status" aria-label="${esc(t("sbRun"))}">${S.live.plats.map(lane).join("")}</span>` : ""}<span class="sp"></span>
       <button class="sbot" data-act="view" data-v="bots" data-tip="${esc(t("sbBotsTip"))}">${P.mascot ? mascotSlot("xs", mood) : icon(BOT_ICON[mood], "s")}<span>${t("sbAgent")} <b>${t("bs_" + mood)}</b></span><span class="dim">· ${t(active === 1 ? "sbBots1" : "sbBotsN", {n: active})}</span></button>
-      <span>${t("sbSha")} <b class="mono">${KC.sha}</b></span>`;
+      <span class="demo" id="demoLabel" tabindex="0" data-tip="${esc(t("demoHelp"))}">${t("demoShort")}</span><span>${t("sbSha")} <b class="mono">${KC.sha}</b></span>`;
   });
 }
 /* the 390 layout: one pane at a time, switched from the bottom bar */
@@ -66,7 +59,7 @@ function renderRight() {
   const el = $("#right");
   $("#app").classList.toggle("code", !!S.code.cur);
   if (S.code.cur) { el.innerHTML = codeView(); bindCode(); return; }
-  el.innerHTML = `<div class="rhead">${inspTabs()}<button class="ib hide-m" data-act="insp" aria-label="${esc(t("inspHide"))}" data-tip="${esc(t("inspHide"))} (⌘/Ctrl+Shift+B)">${icon("insp", "s")}</button></div>
+  el.innerHTML = `<div class="rhead">${inspTabs()}<button class="ib hide-m" data-act="insp" aria-label="${esc(t("inspHide"))}" data-tip="${esc(t("inspHide"))} (⌥⌘I)">${icon("insp", "s")}</button></div>
     <div class="pane" id="rpane" role="tabpanel" aria-labelledby="rt-${S.rtab}">${inspPane()}</div>`;
   if (S.rtab === "files") renderFilesList();
 }
@@ -194,39 +187,50 @@ function gPop(btn) {
 }
 
 
-/* ---------- settings (a page; Budget first) ---------- */
+/* ---------- Settings: its own window, a toolbar of panes, the title names the pane (HIG round, R08) ---------- */
 const SETS = ["budget", "models", "approvals", "chat", "appearance", "about"];
-function renderSettings() {
+const SET_IC = {budget: "coin", models: "layers", approvals: "lock", chat: "chat", appearance: "moon", about: "info"};
+function settingsPane(s) {
   const grp = g => MODELS.filter(m => m.g === g).map(m => `<button class="mrow" role="radio" aria-checked="${P.model === m.id}" data-act="model" data-v="${esc(m.id)}"><span class="rd"></span><b>${esc(m.id)}${m.g === "local" ? ` <span class="loc">${t("localOnly")}</span>` : ""}</b><span class="pr">${esc(priceLine(m))}</span><small>${esc(m.g === "api" ? t("runsCloud", {v: m.vendor}) : m.g === "local" ? t("runsLocal", {a: m.vendor}) : t("runsAcp", {v: m.vendor}) + (m.id === "Claude Agent" ? " · " + t("claudeSignin") : ""))}</small></button>`).join("");
   const allow = P.allow.length ? P.allow.map((a, i) => `<div class="allow"><span><code>${esc(a)}</code><small>${t("allowScope", {repo: "kotlinconf-app"})}</small></span><button class="btn sm danger" data-act="revoke" data-i="${i}">${t("revoke")}</button></div>`).join("") : `<p class="note">${t("noAllow")}</p>`;
   const spend = S.threads.filter(th => th.turns.length).map(th => { const sp = threadSpend(th); return `<tr><td><button class="lnk" data-act="thread" data-id="${th.id}">${esc(title(th))}</button></td><td class="nw">${esc(th.model)}</td><td class="n">${th.rounds ? th.rounds[0] + "/" + th.rounds[1] : "-"}</td><td class="n">${sp != null ? usd(sp) : esc(t("notMetered"))}</td><td>${badge(th.st)}</td></tr>`; }).join("");
   const radios = (k, opts, lbl, pre) => `<div class="seg" role="radiogroup" aria-labelledby="${lbl}">${opts.map(o => `<button role="radio" aria-checked="${P[k] === o}" tabindex="${P[k] === o ? 0 : -1}" data-act="pref" data-k="${k}" data-v="${o}">${t(pre + o)}</button>`).join("")}</div>`;
   const sw = (on, act, lbl, help) => `<div class="toggle" role="switch" tabindex="0" aria-checked="${on}" data-act="${act}"><span>${lbl}<small>${help}</small></span><i class="sw"></i></div>`;
   const roles = ["fast", "balanced", "hard"].map(r => `<label>${t("role_" + r)}<select class="sel" data-act="role" data-v="${r}">${MODELS.filter(m => m.g !== "acp").map(m => `<option ${P.roles[r] === m.id ? "selected" : ""}>${esc(m.id)}</option>`).join("")}</select><small>${t("role_" + r + "_use")}</small></label>`).join("");
-  $("#main").innerHTML = `<div class="page" id="settingsPage"><div class="page-in"><header class="page-h row2"><h1 class="grow">${t("settings")}</h1><button class="btn" data-act="closepage">${t("done")} <kbd class="kbd">Esc</kbd></button></header>
-    <nav class="setnav" aria-label="${esc(t("settingsNav"))}">${SETS.map(s => `<button class="chip" data-act="goto" data-v="${s}">${t("sec_" + s)}</button>`).join("")}</nav>
-    <section aria-labelledby="sec-budget"><h2 id="sec-budget" tabindex="-1">${t("sec_budget")}</h2>
+  const look = `<div class="panel">${[["appearance", ["system", "light", "dark"], "ap"], ["frame", ["system", "theme"], "fr"], ["material", ["translucent", "opaque"], "mat"]].map(([k, o, p], j) => `<div class="setrow${j ? " mt8" : ""}"><span id="lbl-${p}"><b>${t(p + "H")}</b><small>${t(p + "Help")}</small></span>${radios(k, o, "lbl-" + p, p + "_")}</div>`).join("")}</div>`;
+  const panes = {
+    budget: `<section aria-labelledby="sec-budget"><h2 id="sec-budget" tabindex="-1">${t("sec_budget")}</h2>
       <div class="panel">${sw(P.budgetOn, "budgeton", t("budgetOn"), t("budgetHelp"))}
         <div class="row2 mt8"><span>${t("budgetPerRun")}</span><div class="stepper"><button data-act="bstep" data-v="-0.5" aria-label="${esc(t("less"))}" ${P.budgetOn ? "" : "disabled"}>−</button><output aria-live="polite">${usd(P.budget, 2)}</output><button data-act="bstep" data-v="0.5" aria-label="${esc(t("more"))}" ${P.budgetOn ? "" : "disabled"}>+</button></div></div></div>
       <div class="panel"><b>${t("roundsH")}</b><p class="note mt4">${t("roundsNote")}</p></div>
-      <h3 class="subh">${t("spendH")}</h3><div class="tblw"><table class="t"><thead><tr><th>${t("chat")}</th><th>${t("modelLbl")}</th><th class="n">${t("rounds")}</th><th class="n">${t("spent")}</th><th>${t("state")}</th></tr></thead><tbody>${spend}</tbody></table></div></section>
-    <section aria-labelledby="sec-models"><h2 id="sec-models" tabindex="-1">${t("sec_models")}</h2>
+      <h3 class="subh">${t("spendH")}</h3><div class="tblw"><table class="t"><thead><tr><th>${t("chat")}</th><th>${t("modelLbl")}</th><th class="n">${t("rounds")}</th><th class="n">${t("spent")}</th><th>${t("state")}</th></tr></thead><tbody>${spend}</tbody></table></div></section>`,
+    models: `<section aria-labelledby="sec-models"><h2 id="sec-models" tabindex="-1">${t("sec_models")}</h2>
       <div class="mgroup"><h3>${icon("globe", "s")}${t("gApi")}</h3><p>${t("gApiNote")}</p>${grp("api")}
         <div class="panel"><b>${t("keysH")}</b><p class="note">${t("keysNote")}</p>${["Anthropic", "OpenAI", "Google"].map(v => `<div class="keyrow"><label for="k-${v}">${v}</label><input class="inp mono" id="k-${v}" type="password" autocomplete="off" placeholder="${esc(t("keyPh"))}"><button class="btn sm" data-act="testmodel" data-v="${v}">${t("testModel")}</button></div>`).join("")}<p class="note mt8" id="testOut" aria-live="polite"></p></div></div>
       <div class="mgroup"><h3>${icon("monitor", "s")}${t("gLocal")}</h3><p>${t("gLocalNote")}</p>${grp("local")}</div>
       <div class="mgroup"><h3>${icon("term", "s")}${t("gAcp")}</h3><p>${t("acpNote")}</p>${grp("acp")}</div>
       <div class="panel"><b>${t("rolesH")}</b><div class="roles mt8">${roles}</div></div>
-      <p class="fn">${t("pricesFrom")}</p></section>
-    <section aria-labelledby="sec-approvals"><h2 id="sec-approvals" tabindex="-1">${t("sec_approvals")}</h2><div class="panel"><p class="note mb8">${t("approvalsNote")}</p>${allow}</div></section>
-    <section aria-labelledby="sec-chat"><h2 id="sec-chat" tabindex="-1">${t("sec_chat")}</h2>
+      <p class="fn">${t("pricesFrom")}</p></section>`,
+    approvals: `<section aria-labelledby="sec-approvals"><h2 id="sec-approvals" tabindex="-1">${t("sec_approvals")}</h2><div class="panel"><p class="note mb8">${t("approvalsNote")}</p>${allow}</div></section>`,
+    chat: `<section aria-labelledby="sec-chat"><h2 id="sec-chat" tabindex="-1">${t("sec_chat")}</h2>
       <div class="panel"><div class="setrow"><span id="lbl-reasoning"><b>${t("reasonPref")}</b><small>${t("reasonPrefHelp")}</small></span>${radios("reasoning", ["hidden", "collapsed", "expanded"], "lbl-reasoning", "rsn_")}</div>
-        ${sw(P.codeInChat, "codeinchat", t("codeInChat"), t("codeInChatHelp"))}</div></section>
-    <section aria-labelledby="sec-appearance"><h2 id="sec-appearance" tabindex="-1">${t("sec_appearance")}</h2>
-      <div class="panel"><b id="lbl-theme">${t("theme")}</b><div class="themes mt8" role="radiogroup" aria-labelledby="lbl-theme">${THEMES.map(x => `<button class="th" role="radio" aria-checked="${P.theme === x}" tabindex="${P.theme === x ? 0 : -1}" data-act="theme" data-v="${x}"><span class="pv" data-theme="${x}"><i></i><span></span></span><b>${esc(t("th_" + x))}</b></button>`).join("")}</div></div>
+        ${sw(P.codeInChat, "codeinchat", t("codeInChat"), t("codeInChatHelp"))}</div></section>`,
+    appearance: `<section aria-labelledby="sec-appearance"><h2 id="sec-appearance" tabindex="-1">${t("sec_appearance")}</h2>
+      ${look}<div class="panel"><b id="lbl-theme">${t("edThemeH")}</b><p class="note mt4">${t("edThemeHelp")}</p><div class="themes mt8" role="radiogroup" aria-labelledby="lbl-theme">${["auto", ...THEMES].map(x => `<button class="th" role="radio" aria-checked="${P.theme === x}" tabindex="${P.theme === x ? 0 : -1}" data-act="theme" data-v="${x}"><span class="pv" data-theme="${x === "auto" ? themeNow() : x}"><i></i><span></span></span><b>${esc(t("th_" + x))}</b></button>`).join("")}</div></div>
       <div class="panel"><b id="lbl-lang">${t("language")}</b><div class="langs mt8" role="radiogroup" aria-labelledby="lbl-lang">${LANGS.map(l => `<button class="lang" role="radio" lang="${l[0]}" aria-checked="${P.lang === l[0]}" tabindex="${P.lang === l[0] ? 0 : -1}" data-act="lang" data-v="${l[0]}">${esc(l[1])}<small>${esc(l[2])}</small></button>`).join("")}</div><p class="note mt8">${t("langNote")}</p></div>
-      <div class="panel">${sw(P.mascot, "mascot", t("mascotToggle"), t("mascotHelp"))}</div></section>
-    <section aria-labelledby="sec-about"><h2 id="sec-about" tabindex="-1">${t("sec_about")}</h2><div class="panel about">${MARK("")}<div><b>Tombolo</b><p class="note">${t("aboutVer")}</p><p class="note">${t("aboutData")}</p><div class="actions"><button class="btn sm" data-act="setup">${t("runSetup")}</button><button class="btn sm danger" data-act="reset">${t("resetPrefs")}</button></div></div></div></section>
-  </div></div>`;
+      <div class="panel">${sw(P.mascot, "mascot", t("mascotToggle"), t("mascotHelp"))}</div></section>`,
+    about: `<section aria-labelledby="sec-about"><h2 id="sec-about" tabindex="-1">${t("sec_about")}</h2><div class="panel about">${MARK("")}<div><b>Tombolo</b><p class="note">${t("aboutVer")}</p><p class="note">${t("aboutData")}</p><div class="actions"><button class="btn sm" data-act="setup">${t("runSetup")}</button><button class="btn sm danger" data-act="reset">${t("resetPrefs")}</button></div></div></div></section>`};
+  return panes[s] || panes.budget;
+}
+function settingsWin() {
+  const s = SETS.includes(S.spane) ? S.spane : (S.spane = "budget");
+  const bar = `<div class="swin-bar" role="tablist" aria-label="${esc(t("settingsNav"))}">${SETS.map(x => `<button role="tab" id="sp-${x}" aria-selected="${s === x}" tabindex="${s === x ? 0 : -1}" aria-controls="swin-p" data-act="spane" data-v="${x}">${icon(SET_IC[x])}<span>${t("sec_" + x)}</span></button>`).join("")}</div>`;
+  return winFrame(t("sec_" + s), bar, `<div class="swin-b page" id="swin-p" role="tabpanel" aria-labelledby="sp-${s}"><div class="page-in">${settingsPane(s)}</div></div>`);
+}
+function renderWin() {
+  const w = $("#swin"); if (!w) return;
+  w.hidden = !S.win; w.classList.toggle("keys", S.win === "keys");
+  w.innerHTML = S.win === "settings" ? settingsWin() : S.win === "keys" ? keysWin() : "";
 }
 /* ---------- setup (install flow) ---------- */
 function renderSetup() {
@@ -241,12 +245,12 @@ function renderSetup() {
 
 /* ---------- prefs, render ---------- */
 function applyPrefs() {
-  document.documentElement.dataset.theme = P.theme;
+  const de = document.documentElement;  /* content theme; chrome follows the system appearance (hig.js) */
+  de.dataset.theme = themeNow(); de.dataset.appearance = sysDark() ? "dark" : "light"; de.dataset.frame = P.frame; de.dataset.material = P.material;
   document.documentElement.lang = P.lang;
   document.title = "Tombolo · " + t("demo");
 }
 function renderMain() {
-  if (S.page === "settings") return renderSettings();
   if (S.page === "setup") return renderSetup();
   if (S.view === "agent") return renderAgent();
   if (S.view === "bots") return renderBots();
@@ -254,7 +258,7 @@ function renderMain() {
 }
 function renderAll() {
   const sc = $("#tx") ? $("#tx").scrollTop : null;
-  applyPrefs(); layout(); renderTop(); renderRail(); renderSide(); renderMain(); renderRight(); renderStatus(); renderMbar();
+  applyPrefs(); layout(); renderMenubar(); renderTop(); renderSide(); renderMain(); renderRight(); renderStatus(); renderMbar(); renderWin(); applyInactive();
   const app = $("#app"); app.dataset.mpane = S.mpane; app.classList.toggle("insp", S.insp);
   if (sc != null && $("#tx")) $("#tx").scrollTop = sc;
 }
@@ -298,7 +302,7 @@ function onClick(e) {
     ask: () => { S.draft = b.dataset.q; refreshComposer(); const i = $("#input"); if (i) i.focus(); },
     model: () => setPref("model", v), pref: () => setPref(b.dataset.k, v),
     gpop: () => gPop(b),
-    view: () => { if (v === "chat" && S.view === "chat" && !S.page && b.closest("#rail") && innerWidth >= 720) { togglePanel("side"); return; } goView(v); },
+    view: () => goView(v), spane: () => { S.spane = v; renderWin(); }, closewin: closeWin, sidetoggle: () => { togglePanel("side"); renderTop(); },
     settings: () => openSettings(b.dataset.sec), setup: () => { S.page = "setup"; S.mpane = "main"; renderAll(); }, closepage: () => { S.page = null; renderAll(); },
     goto: () => { const s = $("#sec-" + v); if (s) { s.scrollIntoView({block: "start"}); s.focus({preventScroll: true}); } },
     theme: () => setPref("theme", v), lang: () => setPref("lang", v), mascot: () => setPref("mascot", !P.mascot),
@@ -314,7 +318,14 @@ function onClick(e) {
     mpane: () => { if (v === "side" || v === "right") S.mpane = v; else { S.view = v === "main" ? "chat" : v; S.page = null; S.mpane = "main"; } renderAll(); }};
   if (go[a]) { e.preventDefault(); keepFocus(b, go[a]); }
 }
-function mark(tid, paths, st) { S.chg[tid] = S.chg[tid] || {}; paths.forEach(p => (S.chg[tid][p] = st)); renderAll(); }
+function mark(tid, paths, st) {
+  const go = () => { S.chg[tid] = S.chg[tid] || {}; paths.forEach(p => (S.chg[tid][p] = st)); };
+  if (st !== "reverted") { go(); renderAll(); return; }
+  /* a revert is undoable from Edit > Undo, Cmd+Z and the toast, so it needs no alert (HIG round, R12) */
+  const step = undoable(t(paths.length === 1 ? "u_revertFile" : "u_revertAll"), go);
+  renderAll();
+  toastUndo(paths.length === 1 ? t("reverted1", {n: short(paths[0])}) : t("revertedN", {n: paths.length}), () => undoStep(step));
+}
 function decide(id, v) {
   const a = S.aps[id]; if (a.state !== "pending") return;
   a.state = v === "deny" ? "deny" : v === "once" ? "once" : "always";
@@ -323,7 +334,7 @@ function decide(id, v) {
   if (th) { th.st = v === "deny" ? "stopped" : "done"; th.turns.push({a: v === "deny" ? "apToldDeny" : "apToldAllow", time: now(), foot: {s: 1, files: 0, tok: [0, 0, 0]}}); }
   renderAll();
 }
-function openSettings(sec) { S.page = "settings"; S.mpane = "main"; renderAll(); const s = sec && $("#sec-" + sec); if (s) { s.scrollIntoView({block: "start"}); s.focus({preventScroll: true}); } }
+function openSettings(sec) { openWin("settings", sec); }
 function demoState(k) {
   closePops();
   if (k === "timeout") { S.aps.ap17.deadline = Date.now(); S.cur = "t17"; S.view = "chat"; S.page = null; tickApprovals(); renderAll(); }
@@ -352,6 +363,7 @@ function onKey(e) {
   if ((e.metaKey || e.ctrlKey) && e.key === ",") { e.preventDefault(); openSettings(); return; }
   if (e.key === "Escape") {
     if ($(".pop,.qd")) { const g = $("#gpop") && $("#gchip"); closePops(); if (g) g.focus(); return; }
+    if (S.win) { closeWin(); return; }
     if (S.code.cur) { closeCode(); return; }
     if (S.page) { S.page = null; renderAll(); return; }
     if (S.insp && $("#app").classList.contains("drawer")) { S.insp = false; renderAll(); const tg = $("#inspToggle"); if (tg) tg.focus(); return; }

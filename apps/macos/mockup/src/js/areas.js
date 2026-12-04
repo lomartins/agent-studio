@@ -206,13 +206,13 @@ function paletteItems() {
   const cmd = (id, ic, run, kbd) => out.push({group: "commands", label: t("cmd_" + id), icon: ic, kbd, top: true, run});
   cmd("newchat", "plus", () => { newChat(); S.view = "chat"; S.page = null; S.mpane = "main"; renderAll(); const i = $("#input"); if (i) i.focus(); });
   cmd("run", "play", () => startRun());
-  cmd("side", "side", () => togglePanel("side"), "⌘/Ctrl+B");
-  cmd("insp", "insp", () => togglePanel("right"), "⌘/Ctrl+Shift+B");
+  cmd("side", "side", () => togglePanel("side"), "⌃⌘S");
+  cmd("insp", "insp", () => togglePanel("right"), "⌥⌘I");
   cmd("search", "search", () => { S.view = "chat"; S.page = null; renderAll(); const q = $("#q"); if (q) q.focus(); }, "/");
   cmd("reason", "sparkle", () => { setPref("reasoning", P.reasoning === "hidden" ? "collapsed" : "hidden"); toast(t("reasonSet", {v: t("rsn_" + P.reasoning)})); });
   cmd("agent", "book", () => goView("agent"));
   cmd("bots", "bot", () => goView("bots"));
-  cmd("settings", "gear", () => openSettings(), "⌘/Ctrl+,");
+  cmd("settings", "gear", () => openSettings(), "⌘,");
   S.threads.filter(th => !th.archived && th.turns.length).forEach((th, i) => out.push({group: "chats", label: title(th), sub: th.model + " · " + th.when, icon: "chat", top: i < 4, run: () => openThread(th.id)}));
   allFiles().forEach(p => out.push({group: "files", label: short(p), sub: dirOf(p), icon: "file", run: () => openFile(p)}));
   TASKS.forEach(g => g.k.forEach(k => out.push({group: "tasks", label: g.m + ":" + k, sub: t("taskRunSub"), icon: "play", run: () => { showInspector("tasks"); runTask(g.m + ":" + k); }})));
@@ -233,7 +233,7 @@ MENUS.target = () => {
     {items: [{label: t("tgtDevices"), icon: "phone", run: () => showInspector("device")}]}]};
 };
 MENUS.theme = () => ({label: t("theme"), groups: [{head: t("theme"), items: THEMES.map(x => ({label: t("th_" + x), checked: P.theme === x, run: () => setPref("theme", x)}))},
-  {items: [{label: t("allSettings"), icon: "gear", kbd: "⌘/Ctrl+,", run: () => openSettings("appearance")}]}]});
+  {items: [{label: t("allSettings"), icon: "gear", kbd: "⌘,", run: () => openSettings("appearance")}]}]});
 MENUS.lang = () => ({label: t("language"), groups: [{head: t("language"), items: LANGS.map(l => ({label: l[1], sub: l[2], checked: P.lang === l[0], run: () => setPref("lang", l[0])}))}]});
 MENUS.demo = () => ({label: t("demoStates"), groups: [{head: t("demoStates"), note: t("demoStatesNote"), items: ["timeout", "noprice", "empty", "oom", "reset"].map(k => ({label: t("dm_" + k), icon: "chev", run: () => demoState(k)}))}]});
 

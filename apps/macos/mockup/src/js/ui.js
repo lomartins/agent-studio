@@ -64,13 +64,21 @@ function placeNear(el, trig, gap = 4) {
   if (left + w > innerWidth - 8) left = Math.max(8, r.right - w);
   el.style.left = Math.round(left) + "px"; el.style.top = Math.round(top) + "px";
 }
-function openMenu(trig, focus = "checked") {
+/* o.name opens a context menu (R09) for an element that is not the menu's trigger; o.at places it at the pointer and o.ret
+   takes the focus back on close */
+function placeAt(el, x, y) {
+  const w = el.offsetWidth, hgt = el.offsetHeight;
+  el.style.left = Math.round(Math.max(8, Math.min(x, innerWidth - w - 8))) + "px";
+  el.style.top = Math.round(y + hgt > innerHeight - 8 ? Math.max(8, y - hgt) : y) + "px";
+}
+function openMenu(trig, focus = "checked", o = {}) {
   closeMenu(false); hideTip();
-  const def = MENUS[trig.dataset.menu]; if (!def) return;
+  const name = o.name || trig.dataset.menu, real = trig.dataset.menu === name;
+  const def = MENUS[name]; if (!def) return;
   const m = def(trig), run = [];
   const el = document.createElement("div");
-  el.className = "menu" + (m.wide ? " wide" : ""); el.id = "menu"; el.setAttribute("role", "menu"); el.setAttribute("aria-label", m.label || "");
-  if (trig.id) el.setAttribute("aria-labelledby", trig.id);
+  el.className = "menu" + (m.wide ? " wide" : "") + (m.cls ? " " + m.cls : ""); el.id = "menu"; el.setAttribute("role", "menu"); el.setAttribute("aria-label", m.label || "");
+  if (trig.id && real) el.setAttribute("aria-labelledby", trig.id);
   let k = 0;
   const item = it => {
     const i = k++; run[i] = it;
@@ -82,10 +90,11 @@ function openMenu(trig, focus = "checked") {
     + `<div role="group"${g.head ? ` aria-label="${esc(g.head)}"` : ""}>${g.head ? `<div class="mh" aria-hidden="true">${esc(g.head)}${g.note ? `<small>${esc(g.note)}</small>` : ""}</div>` : ""}${g.items.map(item).join("")}</div>`).join("")
     + (m.foot ? `<p class="mfoot">${esc(m.foot)}</p>` : "");
   document.body.appendChild(el);
-  trig.scrollIntoView({block: "nearest", inline: "nearest", behavior: "instant"});  /* ends a smooth scroll still bringing the trigger in */
-  placeNear(el, trig);
-  MENU = {el, trig, run, at: performance.now(), key: menuKey(trig)};
-  trig.setAttribute("aria-expanded", "true");
+  if (!o.at) trig.scrollIntoView({block: "nearest", inline: "nearest", behavior: "instant"});  /* ends a smooth scroll still bringing the trigger in */
+  if (o.at) placeAt(el, o.at.x, o.at.y); else placeNear(el, trig, trig.closest("#menubar") ? 2 : 4);
+  MENU = {el, trig, run, at: performance.now(), key: menuKey(trig), ret: o.ret || null, real};
+  if (real) trig.setAttribute("aria-expanded", "true");
+  if (o.ret) o.ret.classList.add("ctx-on");
   el.addEventListener("pointermove", e => { const b = e.target.closest("[data-mi]"); if (b && document.activeElement !== b) b.focus({preventScroll: true}); });
   const items = menuItems();
   const target = focus === "last" ? items[items.length - 1] : focus === "first" ? items[0] : (el.querySelector('[aria-checked="true"]') || items[0]);
@@ -98,13 +107,14 @@ function refocusTrig(key, trig) {
 }
 function closeMenu(ret = true) {
   if (!MENU) return;
-  const {el, trig, key} = MENU; MENU = null; el.remove();
-  if (document.contains(trig)) trig.setAttribute("aria-expanded", "false");
-  if (ret) refocusTrig(key, trig);
+  const {el, trig, key, real} = MENU, back = MENU.ret; MENU = null; el.remove();
+  if (back) back.classList.remove("ctx-on");
+  if (real && document.contains(trig)) trig.setAttribute("aria-expanded", "false");
+  if (ret) refocusTrig(key, back && document.contains(back) ? back : trig);
 }
 function pickMenu(i) {
   if (!MENU) return;
-  const it = MENU.run[i], {trig, key} = MENU;
+  const it = MENU.run[i], {key} = MENU, trig = MENU.ret && document.contains(MENU.ret) ? MENU.ret : MENU.trig;
   if (!it || it.disabled) return;
   closeMenu(false);
   if (it.run) it.run();
@@ -162,7 +172,7 @@ document.addEventListener("scroll", e => {
 
 /* ---------- column splitters (F6) ---------- */
 const COL = {side: {min: 220, max: 440, def: 280, w: "sideW", off: "sideOff"}, right: {min: 300, max: 640, def: 360, w: "rightW", off: "rightOff"}};
-const MAIN_MIN = 480, RAIL = 52, COLLAPSE_PAST = 48;
+const MAIN_MIN = 480, RAIL = 0, COLLAPSE_PAST = 48;  /* RAIL: the 52 px icon rail is gone (HIG round, R03) */
 const clampW = (c, v) => Math.min(c.max, Math.max(c.min, Math.round(v)));
 function layout() {
   const app = $("#app"); if (!app) return;
@@ -373,7 +383,6 @@ document.addEventListener("keydown", e => {
   if (trig && ["Enter", " ", "ArrowDown", "ArrowUp"].includes(e.key)) { e.preventDefault(); e.stopPropagation(); openMenu(trig, e.key === "ArrowUp" ? "last" : "checked"); return; }
   const typing = e.target.closest && e.target.closest("input,textarea,select,[contenteditable]");
   if ((e.metaKey || e.ctrlKey) && !e.altKey && e.key.toLowerCase() === "k") { e.preventDefault(); e.stopPropagation(); openPalette(); return; }
-  if ((e.metaKey || e.ctrlKey) && !e.altKey && e.key.toLowerCase() === "b") { e.preventDefault(); e.stopPropagation(); togglePanel(e.shiftKey ? "right" : "side"); return; }
   if (e.key === "/" && !typing && !e.metaKey && !e.ctrlKey) { const q = $("#q"); if (q) { e.preventDefault(); e.stopPropagation(); q.focus(); q.select(); } return; }
   if (e.key === "F2" && !typing) { const b = e.target.closest && e.target.closest('[data-act="thread"]'); if (b) { e.preventDefault(); chatAction(b.dataset.id, "rename"); } }
   if (e.key === "Escape" && e.target.id === "q" && S.q) { e.preventDefault(); e.stopPropagation(); S.q = ""; e.target.value = ""; renderChatList(); }

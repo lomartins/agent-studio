@@ -33,7 +33,7 @@ function threadText(th) {
 }
 function renderSide() {
   const el = $("#side");
-  el.innerHTML = `<div class="side-h"><h2>${t("chats")}</h2><button class="btn sm newchat" data-act="newchat" data-tip="${esc(t("newChat"))}">${icon("plus", "s")}${t("newChat")}</button></div>
+  el.innerHTML = `<nav class="areas" aria-label="${esc(t("areas"))}"><div class="seg">${[["chat", "chat", "chats", 1], ["agent", "book", "v_agent", 2], ["bots", "bot", "v_bots", 3]].map(([v, ic, k, n]) => `<button data-act="view" data-v="${v}" aria-current="${!S.page && S.view === v ? "page" : "false"}" aria-keyshortcuts="Meta+${n}" data-tip="${esc(t(k))} (⌘${n})">${icon(ic, "s")}<span>${esc(t(k))}</span></button>`).join("")}</div></nav><div class="side-h"><h2>${t("chats")}</h2><button class="btn sm newchat" data-act="newchat" data-tip="${esc(t("newChat"))}">${icon("plus", "s")}${t("newChat")}</button></div>
     <div class="search" role="search"><label class="sr" for="q">${t("searchChats")}</label>${icon("search", "s")}<input id="q" type="search" placeholder="${esc(t("searchPh"))}" value="${esc(S.q)}" autocomplete="off" spellcheck="false"><kbd class="kbd" aria-hidden="true">/</kbd></div>
     <div id="chatlist" class="chatlist"></div>`;
   renderChatList();
@@ -79,20 +79,24 @@ function chatAction(id, act) {
   const th = thread(id); if (!th) return;
   const i = S.threads.indexOf(th);
   if (act === "rename") { S.renaming = id; renderChatList(); return; }
-  if (act === "pin") { th.pinned = !th.pinned; toast(t(th.pinned ? "pinnedOk" : "unpinnedOk")); }
+  if (act === "pin") { undoable(t(th.pinned ? "mi_unpin" : "u_pin"), () => { th.pinned = !th.pinned; }); toast(t(th.pinned ? "pinnedOk" : "unpinnedOk")); }
   if (act === "dup") {
     const c = JSON.parse(JSON.stringify(th)); c.id = "d" + Date.now(); c.title = t("copyOf", {n: title(th)}); c.pinned = false; c.archived = false; c.when = now();
     S.threads.splice(i, 0, c); S.cur = c.id; toast(t("dupOk"));
   }
   if (act === "archive") {
-    th.archived = !th.archived;
-    if (th.archived && S.cur === id) { const nx = S.threads.find(x => !x.archived); S.cur = nx ? nx.id : null; }
+    undoable(t(th.archived ? "mi_unarchive" : "u_archive"), () => {
+      th.archived = !th.archived;
+      if (th.archived && S.cur === id) { const nx = S.threads.find(x => !x.archived); S.cur = nx ? nx.id : null; }
+    });
     toast(t(th.archived ? "archivedOk" : "unarchivedOk"));
   }
   if (act === "delete") {
-    S.threads.splice(i, 1);
-    if (S.cur === id) { const nx = S.threads.find(x => !x.archived); S.cur = nx ? nx.id : null; }
-    toastUndo(t("deletedOk", {n: title(th)}), () => { S.threads.splice(i, 0, th); S.cur = th.id; renderAll(); });
+    const step = undoable(t("u_delete"), () => {
+      S.threads.splice(i, 1);
+      if (S.cur === id) { const nx = S.threads.find(x => !x.archived); S.cur = nx ? nx.id : null; }
+    });
+    toastUndo(t("deletedOk", {n: title(th)}), () => undoStep(step));
   }
   renderAll();
 }

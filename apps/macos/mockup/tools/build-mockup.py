@@ -11,7 +11,7 @@ import json, pathlib, re, sys, urllib.parse
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / "src"
 LANGS = ["pt-BR", "en", "es", "zh-CN"]
-JS = ["core", "data", "cards", "ui", "chat", "areas", "views"]
+JS = ["core", "data", "cards", "ui", "chat", "areas", "hig", "views"]
 
 
 def inline_json(obj):
