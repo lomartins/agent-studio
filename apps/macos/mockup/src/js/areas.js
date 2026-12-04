@@ -31,6 +31,13 @@ function inspTabs() {
     return `<button role="tab" id="rt-${id}" aria-controls="rpane" aria-selected="${on}" tabindex="${on ? 0 : -1}" data-act="rtab" data-v="${id}" data-tip="${esc(t("rt_" + id))}">${icon(ic, "s")}<span class="rl">${t("rt_" + id)}</span>${n ? `<span class="cnt">${n}</span>` : ""}</button>`;
   }).join("")}</div>`;
 }
+/* stage V (F22): the collapsed inspector, a rail of vertical labels like a tab strip turned on its side */
+function inspRail() {
+  return `<div class="rrail" role="toolbar" aria-orientation="vertical" aria-label="${esc(t("inspector"))}">${RTABS.map(([id, ic]) => {
+    const n = id === "changes" ? mineCount() : 0;
+    return `<button data-act="rtab" data-v="${id}" aria-label="${esc(t("rt_" + id) + (n ? " (" + n + ")" : ""))}" data-tip="${esc(t("rt_" + id))}">${icon(ic, "s")}<span class="rl">${t("rt_" + id)}</span>${n ? `<span class="cnt">${n}</span>` : ""}</button>`;
+  }).join("")}</div>`;
+}
 function inspPane() {
   if (S.rtab === "files") return filesPane();
   if (S.rtab === "tasks") return tasksPane();
@@ -193,11 +200,17 @@ function renderBots() {
 }
 
 /* ---------- status-bar context meter (F7): the estimate's parts; base prompt dominates ---------- */
+/* stage V (F19): tokens in the window now: the base prompt plus what one call of the chat carries (its last turn's input over its rounds) */
+function ctxUsed(th) {
+  let k = ctxK(); const last = th && [...th.turns].reverse().find(x => x.foot);
+  if (last) k += (last.foot.tok[0] + last.foot.tok[1]) / 1000 / Math.max(1, (th.rounds || [1])[0]);
+  return k;
+}
 function ctxMeter() {
-  const ni = S.rules.filter(r => r.on).length, ns = S.skills.filter(s => s.on).length, k = ctxK();
-  const parts = [[12, "m0"], [ni * 0.1, "m1"], [ns * 0.2, "m2"]];
+  const ni = S.rules.filter(r => r.on).length, ns = S.skills.filter(s => s.on).length, th = thread(S.cur);
+  const used = kTok(ctxUsed(th)), max = kMax(ctxMax(th ? th.model : P.model));
   const tip = t("ctxTip", {b: kTok(12), ni, i: kTok(ni * 0.1), ns, s: kTok(ns * 0.2)});
-  return `<button class="ctxm" data-act="view" data-v="agent" aria-label="${esc(t("sbCtx") + " " + kTok(k) + ". " + tip)}" data-tip="${esc(tip)}"><span>${t("sbCtx")}</span><span class="meter" aria-hidden="true">${parts.map(([v, c]) => `<i class="${c}" style="flex:${Math.max(0.04, v / k).toFixed(3)}"></i>`).join("")}</span><b>${kTok(k)}</b></button>`;
+  return `<button class="ctxm" data-act="view" data-v="agent" aria-label="${esc(t("sbCtx") + " " + used + " / " + max + ". " + tip)}" data-tip="${esc(tip)}"><span>${t("sbCtx")}</span><b>${used}</b><span class="dim">/ ${max}</span></button>`;
 }
 
 /* ---------- palette sources (F10) ---------- */

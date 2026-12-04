@@ -834,5 +834,18 @@
 "sc_menubar": "聚焦菜单栏",
 "sc_ctx": "聚焦项目的上下文菜单",
 "sc_areas": "对话、代理、机器人",
-"sc_ap": "允许一次或拒绝待处理的审批"
+"sc_ap": "允许一次或拒绝待处理的审批",
+"sbChat": "本对话 **{s}**",
+"sbToday": "今天 **{s}** / {l}",
+"costTip": "本对话和今天的花费。点击查看详情。",
+"costTitle": "花费",
+"costChat": "本对话",
+"costToday": "今天",
+"costOfLimit": "/ {l}（{p}%）",
+"costWarn": "已用今日限额的 {p}%",
+"costStop": "每个对话的上限",
+"costNa": "不计量",
+"costEdit": "更改限额",
+"dayLimit": "每日限额",
+"dayLimitHelp": "达到每日限额的 80% 时，状态栏会显示一个低调的提醒。"
 }

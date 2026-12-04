@@ -834,5 +834,18 @@
 "sc_menubar": "Enfocar la barra de menús",
 "sc_ctx": "Menú contextual del elemento enfocado",
 "sc_areas": "Chats, Agente, Bots",
-"sc_ap": "Permitir una vez o denegar una aprobación pendiente"
+"sc_ap": "Permitir una vez o denegar una aprobación pendiente",
+"sbChat": "Este chat **{s}**",
+"sbToday": "Hoy **{s}** de {l}",
+"costTip": "Lo que este chat y el día de hoy han gastado. Haz clic para ver detalles.",
+"costTitle": "Gastos",
+"costChat": "Este chat",
+"costToday": "Hoy",
+"costOfLimit": "de {l} ({p} %)",
+"costWarn": "{p} % del límite de hoy",
+"costStop": "Cada chat se detiene en",
+"costNa": "Sin medición",
+"costEdit": "Cambiar límites",
+"dayLimit": "Límite diario",
+"dayLimitHelp": "Al llegar al 80 por ciento del límite diario aparece un aviso discreto en la línea de estado."
 }

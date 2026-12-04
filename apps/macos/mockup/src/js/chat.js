@@ -33,7 +33,7 @@ function threadText(th) {
 }
 function renderSide() {
   const el = $("#side");
-  el.innerHTML = `<nav class="areas" aria-label="${esc(t("areas"))}"><div class="seg">${[["chat", "chat", "chats", 1], ["agent", "book", "v_agent", 2], ["bots", "bot", "v_bots", 3]].map(([v, ic, k, n]) => `<button data-act="view" data-v="${v}" aria-current="${!S.page && S.view === v ? "page" : "false"}" aria-keyshortcuts="Meta+${n}" data-tip="${esc(t(k))} (⌘${n})">${icon(ic, "s")}<span>${esc(t(k))}</span></button>`).join("")}</div></nav><div class="side-h"><h2>${t("chats")}</h2><button class="btn sm newchat" data-act="newchat" data-tip="${esc(t("newChat"))}">${icon("plus", "s")}${t("newChat")}</button></div>
+  el.innerHTML = `<nav class="areas" aria-label="${esc(t("areas"))}"><div class="seg">${[["chat", "chat", "chats", 1], ["agent", "book", "v_agent", 2], ["bots", "bot", "v_bots", 3]].map(([v, ic, k, n]) => `<button data-act="view" data-v="${v}" aria-current="${!S.page && S.view === v ? "page" : "false"}" aria-keyshortcuts="Meta+${n}" data-tip="${esc(t(k))} (⌘${n})">${icon(ic, "s")}<span>${esc(t(k))}</span></button>`).join("")}</div></nav><div class="side-h"><h2 class="sr">${t("chats")}</h2>${menuTrig("project", `${icon("folder", "s")}<b>kotlinconf-app</b>`, {cls: "proj", label: t("projMenu") + ": kotlinconf-app", tip: t("projHelp")})}<button class="btn sm newchat" data-act="newchat" data-tip="${esc(t("newChat"))}">${icon("plus", "s")}${t("newChat")}</button></div>
     <div class="search" role="search"><label class="sr" for="q">${t("searchChats")}</label>${icon("search", "s")}<input id="q" type="search" placeholder="${esc(t("searchPh"))}" value="${esc(S.q)}" autocomplete="off" spellcheck="false"><kbd class="kbd" aria-hidden="true">/</kbd></div>
     <div id="chatlist" class="chatlist"></div>`;
   renderChatList();
@@ -164,10 +164,7 @@ function renderChat() {
   if (!th) { main.innerHTML = emptyChat(); return; }
   const r = S.restored[th.id];
   const turns = th.turns.map((x, i) => (r != null && i > r) ? "" : renderTurn(th, x, i)).join("");
-  const seq = /^t\d+$/.test(th.id) ? "#" + th.id.slice(1) : "";
-  main.innerHTML = `<header class="conv-h"><h1>${esc(title(th))}</h1>${seq ? `<span class="seq">${seq}</span>` : ""}${badge(th.st)}<span class="end"><span class="meta${th.rounds ? " rnd" : ""}">${th.rounds ? t("roundsOf", {u: th.rounds[0], n: th.rounds[1]}) : esc(t("estSubShort"))}</span>
-      <button class="ibtn" data-menu="chat" data-id="${th.id}" data-from="head" aria-haspopup="menu" aria-expanded="false" aria-label="${esc(t("chatActions", {n: title(th)}))}" data-tip="${esc(t("chatMenuTip"))}">${icon("more")}</button></span></header>
-    <div class="tx" id="tx" aria-live="polite"><div class="tx-in">${th.turns.length ? turns : emptyThread()}</div></div>${composer()}`;
+  main.innerHTML = `<div class="tx" id="tx" aria-live="polite"><div class="tx-in">${th.turns.length ? turns : emptyThread()}</div></div>${composer()}`;
   bindComposer();
 }
 function emptyThread() {
@@ -206,7 +203,6 @@ function composer() {
         ${menuTrig("model", `${icon("cpu", "s")}<span class="lbl">${t("modelLbl")}</span><b>${esc(m.id)}</b>`, {id: "modelBtn", tip: t("modelPicker")})}
         ${menuTrig("perm", `${icon("shield", "s")}<span class="lbl">${t("permLbl")}</span><b>${t("perm_" + S.perm)}</b>`, {tip: t("permHelp")})}
         ${menuTrig("branch", `${icon("branch", "s")}<span class="lbl">${t("branchLbl")}</span><b>${esc(S.branch)}</b>`, {tip: t("branchHelp"), data: 'data-from="composer"'})}
-        <button class="sbtn" data-act="settings" data-sec="budget" data-tip="${esc(t("budgetTip"))}">${icon("coin", "s")}<span class="lbl keep">${t("budgetLbl")}</span><b>${P.budgetOn ? usd(P.budget, 2) : t("off")}</b></button>
         <span class="grow"></span>${send}
       </div></div>
     <p class="hint"><span><kbd class="kbd">Enter</kbd> ${t("kSend")}</span><span><kbd class="kbd">Shift+Enter</kbd> ${t("kLine")}</span><span><kbd class="kbd">⌘K</kbd> ${t("kPalette")}</span>${e.block ? `<span class="err-t">${t("sendBlocked")}</span>` : ""}</p>
@@ -237,7 +233,7 @@ MENUS.perm = () => ({label: t("permLbl"), groups: [{items: PERMS.map(p => ({labe
 MENUS.branch = () => ({label: t("branchLbl"), groups: [
   {head: t("branchLocal"), items: BRANCHES.map(b => ({label: b.n, mono: true, tag: b.demo ? t("demoTag") : "", sub: b.demo ? t(b.k) : t("branchMainSub", {sha: KC.sha}), checked: S.branch === b.n, run: () => { S.branch = b.n; renderAll(); toast(t("branchSet", {v: b.n})); }}))},
   {items: [{label: t("branchNew"), icon: "plus", sub: t("branchNewSub"), run: () => { const th = thread(S.cur), n = "agent/" + (th ? th.id : "new"); if (!BRANCHES.some(b => b.n === n)) BRANCHES.push({n, demo: true, k: "branchNewDemo"}); S.branch = n; renderAll(); toast(t("branchSet", {v: n})); }}]}]});
-function closePops() { closeMenu(false); $$(".pop,.qd").forEach(p => p.remove()); $$('.gchip[aria-expanded="true"]').forEach(b => b.setAttribute("aria-expanded", "false")); }
+function closePops() { closeMenu(false); $$(".pop,.qd").forEach(p => p.remove()); $$('.gchip[aria-expanded="true"],#costBtn[aria-expanded="true"]').forEach(b => b.setAttribute("aria-expanded", "false")); }
 
 /* ---------- replies ---------- */
 function kindOf(q) {

@@ -6,7 +6,7 @@
 /* Tombolo prototype v3. Layout, components and states; colours come only from themes.css tokens. */
 *,*::before,*::after{box-sizing:border-box}
 :root{--hdr-h:52px;--mb-h:32px;--tl-close:#FF5F57;--tl-min:#FEBC2E;--tl-zoom:#28C840;--sans:"Instrument Sans",-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI","Adwaita Sans","Noto Sans",Roboto,"Helvetica Neue",Arial,"PingFang SC","Hiragino Sans GB","Noto Sans CJK SC","Noto Sans SC","Microsoft YaHei",sans-serif;
---serif:"Literata","New York",Georgia,"Noto Serif","Noto Serif CJK SC",serif;--mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono","Noto Sans Mono CJK SC",monospace;--r1:4px;--r:6px;--r2:8px;--r3:10px;--edge:var(--line);--ease:cubic-bezier(.2,.8,.2,1);--ease-io:cubic-bezier(.4,0,.2,1);--dur-1:120ms;--dur-2:180ms;--dur-3:240ms;--bubble-align:start}
+--serif:"Literata","New York",Georgia,"Noto Serif","Noto Serif CJK SC",serif;--mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono","Noto Sans Mono CJK SC",monospace;--r1:4px;--r:6px;--r2:8px;--r3:10px;--edge:var(--line);--ease:cubic-bezier(.2,.8,.2,1);--ease-io:cubic-bezier(.4,0,.2,1);--dur-1:120ms;--dur-2:180ms;--dur-3:240ms;--bubble-align:end}
 @media (prefers-contrast:more){:root{--edge:var(--div)}}
 html,body{height:100%;margin:0;overflow:clip}
 b,strong{font-weight:600}
@@ -33,7 +33,7 @@ svg.i.s{width:14px;height:14px}
 [hidden]{display:none!important}
 
 /* ---------- window ---------- */
-#app{height:calc(100vh - var(--mb-h));height:calc(100dvh - var(--mb-h));display:grid;grid-template-columns:var(--side-w,280px) minmax(0,1fr) var(--right-w,360px);position:relative;grid-template-rows:52px minmax(0,1fr) 28px;
+#app{height:calc(100vh - var(--mb-h));height:calc(100dvh - var(--mb-h));display:grid;grid-template-columns:var(--side-w,280px) minmax(0,1fr) var(--right-w,360px);position:relative;grid-template-rows:40px minmax(0,1fr) 24px;
 grid-template-areas:"top top top" "side main right" "status status status"}
 #app.code{--right:minmax(560px,52%);grid-template-columns:0 minmax(0,1fr) var(--right)}
 #app.code .side{display:none}
@@ -52,7 +52,7 @@ grid-template-areas:"top top top" "side main right" "status status status"}
 .gchip{display:inline-flex;align-items:center;gap:8px;height:26px;padding:0 12px;border:1px solid var(--line-2);border-radius:999px;background:var(--surface-2);font:500 12px/1.4 var(--sans);color:var(--ink-2);white-space:nowrap}
 .gchip b{color:var(--ink);font-weight:600;font-family:var(--mono)}.gchip:hover{border-color:var(--accent);color:var(--ink)}
 .gchip svg{color:var(--accent-ink)}
-.top .end{display:flex;align-items:center;gap:8px}
+.top .end{display:flex;align-items:center;gap:8px;margin-left:auto}
 .demo{font-size:12px;color:var(--warn-ink);background:var(--warn-soft);border:1px solid color-mix(in srgb,var(--warn) 45%,transparent);padding:1px 8px;border-radius:999px;white-space:nowrap}
 .ib{width:32px;height:32px;display:inline-grid;place-items:center;border-radius:var(--r);color:var(--ink-2)}
 .ib:hover{background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--ink)}
@@ -676,7 +676,7 @@ mark{background:var(--warn-soft);color:var(--ink);border-radius:4px;box-shadow:i
 .split:focus-visible{outline-offset:-2px}
 .split:focus-visible::after{background:var(--focus)}
 body.dragging,body.dragging *{cursor:col-resize!important;user-select:none}
-#app.side-off .side,#app.right-off .right{display:none}
+#app.side-off .side{display:none}
 #app.code .split{display:none}
 
 /* ---------- v3.1: transcript turns (F5) and reasoning (F4) ---------- */
@@ -996,8 +996,10 @@ html[data-frame=system][data-material=opaque] :is(.menubar,.top,.side,#app:not(.
 .mbt.app{font-weight:600}
 .mbt:hover{background:var(--hover)}.mbt[aria-expanded=true]{background:var(--sel)}
 /* toolbar: area title and chat subtitle, three groups, borderless symbol buttons */
-.top .ttl{display:flex;flex-direction:column;justify-content:center;min-width:0;max-width:280px;line-height:1.4}
-.ttl-a{font-size:13px;font-weight:600;white-space:nowrap;color:var(--ink)}
+.top .ttl{display:flex;align-items:center;min-width:0;max-width:min(560px,50%);line-height:1.4}
+.ttl-a{display:inline-flex;align-items:center;gap:4px;min-width:0;height:28px;padding:0 8px;border-radius:var(--r);font-size:13px;font-weight:600;white-space:nowrap;color:var(--ink)}
+.ttl-a .tt{overflow:hidden;text-overflow:ellipsis}.ttl-a svg{flex:none;color:var(--ink-2)}
+button.ttl-a:hover,button.ttl-a[aria-expanded=true]{background:var(--hover)}
 .ttl-s{font-size:12px;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .top .tgrp{display:flex;align-items:center;gap:8px;min-width:0}
 .top .end{margin-left:auto}
@@ -1045,7 +1047,7 @@ html[data-frame=system] .swin{background:var(--sys-mat);box-shadow:var(--sys-sha
 /* HIG round, vision pass 1: the title starts where the content column starts; the centre group sits in the free space;
    toolbar pop-up buttons are borderless; the Settings window sizes to its pane and casts a window shadow */
 .top .lead{display:flex;align-items:center;gap:12px;min-width:0}
-@media (min-width:720px){.top .lead{flex:0 1 auto;width:calc(var(--side-w,280px) - 4px);min-width:max-content}}
+@media (min-width:720px){.top .lead{flex:0 1 auto;width:calc(var(--side-w,248px) - 20px);min-width:max-content}}
 .top .tgrp{margin-left:auto}
 .top .tgrp :is(.proj,.brn){border-color:transparent;background:none;box-shadow:none;border-radius:6px;height:32px}
 .top .tgrp :is(.proj,.brn):hover{background:var(--hover)}
@@ -1076,3 +1078,20 @@ html.inactive .rhead .tabs button[aria-selected=true] svg.i{color:var(--sys-ink-
 /* P1, C13 (R13): Run is the only prominent toolbar item; the sidebar and inspector toggles show their state
    with the system's quiet selected fill, not the accent (F1: one accent for primary actions and selection) */
 html[data-frame=system] #top .ib[aria-pressed=true]{background:var(--sys-selq);color:var(--sys-ink)}
+/* ---------- stage V: S2 window top, widths and the statusline (F21, F22, F26) ---------- */
+.side-h .proj{margin-left:-8px;min-width:0;height:32px;color:var(--on-side-2);font-size:13px}
+.side-h .proj b{color:var(--on-side);font-weight:600;overflow:hidden;text-overflow:ellipsis}
+.side-h .proj:hover,.side-h .proj[aria-expanded=true]{background:var(--side-hi)}
+.side-h .newchat{margin-left:auto;flex:none}
+.rrail{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 0;min-height:0;overflow:hidden}
+.rrail button{writing-mode:vertical-rl;display:flex;align-items:center;gap:8px;width:28px;padding:12px 0;border-radius:var(--r);color:var(--on-side-2);font-size:12px;font-weight:500;line-height:1.4;white-space:nowrap}
+.rrail button:hover{background:var(--side-hi);color:var(--on-side)}
+.rrail button svg{flex:none}
+.rrail .cnt{writing-mode:horizontal-tb}
+.ctxm .dim{color:var(--ink-2)}
+.status .cost{display:inline-flex;align-items:center;gap:12px;height:24px;padding:0 8px;border-radius:var(--r);color:var(--ink-2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.status .cost:hover,.status .cost[aria-expanded=true]{background:var(--hover);color:var(--ink)}
+.status .cost b{color:var(--ink);font-weight:600}
+.status .cost.warn svg,.status .cost .warn-t{color:var(--warn-ink)}
+.pop dt.sub,.pop dd.sub{color:var(--ink-2);font-size:12px}.pop dt.sub{padding-left:12px}
+.pacts{display:flex;justify-content:flex-end;padding:4px 8px 8px}

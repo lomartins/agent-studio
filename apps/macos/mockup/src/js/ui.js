@@ -171,9 +171,11 @@ document.addEventListener("scroll", e => {
 }, true);
 
 /* ---------- column splitters (F6) ---------- */
-const COL = {side: {min: 220, max: 440, def: 280, w: "sideW", off: "sideOff"}, right: {min: 300, max: 640, def: 360, w: "rightW", off: "rightOff"}};
-const MAIN_MIN = 480, RAIL = 0, COLLAPSE_PAST = 48;  /* RAIL: the 52 px icon rail is gone (HIG round, R03) */
+/* stage V (F22): a narrow sidebar and an inspector that rests as a 32 px rail, so the chat takes the free space */
+const COL = {side: {min: 200, max: 360, def: 248, w: "sideW", off: "sideOff"}, right: {min: 320, max: 560, def: 400, w: "rightW", off: "rightOff"}};
+const MAIN_MIN = 480, RAIL = 0, RRAIL = 32, COLLAPSE_PAST = 48;  /* RAIL: the 52 px icon rail is gone (HIG round, R03) */
 const clampW = (c, v) => Math.min(c.max, Math.max(c.min, Math.round(v)));
+const railMode = () => innerWidth >= 720 && innerWidth >= RAIL + COL.side.min + MAIN_MIN + COL.right.min && P.rightOff;
 function layout() {
   const app = $("#app"); if (!app) return;
   const vw = innerWidth, desk = vw >= 720, wide = vw >= RAIL + COL.side.min + MAIN_MIN + COL.right.min;
@@ -185,8 +187,10 @@ function layout() {
     if (sw + rw > avail && sw) sw = Math.max(COL.side.min, avail - rw);
     if (sw > avail) sw = Math.max(0, Math.min(sw, vw - RAIL - 400));
   }
+  const rail = railMode(); if (rail) rw = RRAIL;
   app.style.setProperty("--side-w", sw + "px"); app.style.setProperty("--right-w", rw + "px");
-  app.classList.toggle("side-off", desk && !sw); app.classList.toggle("right-off", desk && wide && !rw);
+  app.classList.toggle("side-off", desk && !sw); app.classList.toggle("right-off", rail);
+  if (app.dataset.rail !== String(rail)) { const was = app.dataset.rail; app.dataset.rail = rail; if (was != null && $("#right").childElementCount) renderRight(); }
   app.classList.toggle("drawer", desk && !wide);
   [["splitSide", COL.side, sw], ["splitRight", COL.right, rw]].forEach(([id, c, w]) => {
     const h = $("#" + id); if (!h) return;

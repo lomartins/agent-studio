@@ -10,7 +10,7 @@ const LANGS = [["pt-BR", "Português", "Brasil"], ["en", "English", "US"], ["es"
 const PREF_KEY = "kmpstudio.prefs.v4", PREF_V3 = "kmpstudio.prefs.v3";
 const THEMES = ["studio-dark", "studio-light", "github-dark", "github-light", "dracula", "nord", "one-dark", "solarized-dark", "tokyo-night", "catppuccin-mocha"];
 const DEF = {model: "Sonnet 5.5", theme: "auto", appearance: "system", frame: "theme", material: "translucent", lang: "pt-BR", mascot: true, budgetOn: true, budget: 2, allow: ["./gradlew :app:shared:*"],
-  reasoning: "hidden", sideW: 280, rightW: 360, sideOff: false, rightOff: false, onePlatform: false, platform: "both", iosMode: "live", roles: {fast: "Haiku 5.5", balanced: "Sonnet 5.5", hard: "Opus 5.5"}, codeInChat: false};
+  reasoning: "hidden", sideW: 248, rightW: 400, sideOff: false, rightOff: true, dayLimit: 20, onePlatform: false, platform: "both", iosMode: "live", roles: {fast: "Haiku 5.5", balanced: "Sonnet 5.5", hard: "Opus 5.5"}, codeInChat: false};
 function loadPrefs() {
   let p = null;
   try { p = JSON.parse(localStorage.getItem(PREF_KEY) || "null"); } catch (e) { p = null; }
@@ -63,7 +63,7 @@ const src = (text, key, v) => `<span data-src tabindex="0" title="${esc(t(key, v
 
 /* ---------- models, prices (verify/pricing-landscape.md:13-15, 56, 90), groups ---------- */
 const MODELS = [
-  {id: "Haiku 5.5", g: "api", vendor: "Anthropic", p: [0.10, 0.50, 0.01]},
+  {id: "Haiku 5.5", g: "api", vendor: "Anthropic", p: [0.10, 0.50, 0.01], ctx: 500},
   {id: "Sonnet 5.5", g: "api", vendor: "Anthropic", p: [2, 10, 0.10]},
   {id: "Opus 5.5", g: "api", vendor: "Anthropic", p: [4, 20, 0.20]},
   {id: "GPT 6.1 Sol", g: "api", vendor: "OpenAI", p: null},
@@ -76,6 +76,9 @@ const MODELS = [
   {id: "Gemini CLI", g: "acp", vendor: "Google", hook: 110},
   {id: "OpenCode", g: "acp", vendor: "OpenCode", hook: 110}];
 const model = id => MODELS.find(m => m.id === id) || MODELS[1];
+/* stage V (F19): real context windows, in thousands of tokens: Haiku 500k, local models 128k, the rest 1M */
+const ctxMax = id => model(id).ctx || (model(id).g === "local" ? 128 : 1000);
+const kMax = k => k >= 1000 ? num(k / 1000, 0) + "M" : num(k, 0) + "k";
 /* cost of one turn from its token counts: [input, cache read, output] */
 function costOf(mid, tok) { const m = model(mid); return m.p ? (tok[0] * m.p[0] + tok[1] * m.p[2] + tok[2] * m.p[1]) / 1e6 : null; }
 const priceLine = m => m.g === "api" ? (m.p ? t("mPrice", {i: usd(m.p[0], 2), o: usd(m.p[1], 2), c: usd(m.p[2], 2)}) : t("mNoPrice")) : m.g === "local" ? t("estLocalShort") : t("estSubShort");

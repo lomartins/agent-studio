@@ -834,5 +834,18 @@
 "sc_menubar": "Focus the menu bar",
 "sc_ctx": "Context menu of the focused item",
 "sc_areas": "Chats, Agent, Bots",
-"sc_ap": "Allow once or deny a waiting approval"
+"sc_ap": "Allow once or deny a waiting approval",
+"sbChat": "This chat **{s}**",
+"sbToday": "Today **{s}** of {l}",
+"costTip": "What this chat and today have spent. Click for details.",
+"costTitle": "Spending",
+"costChat": "This chat",
+"costToday": "Today",
+"costOfLimit": "of {l} ({p}%)",
+"costWarn": "{p}% of today's limit",
+"costStop": "Each chat stops at",
+"costNa": "Not metered",
+"costEdit": "Change limits",
+"dayLimit": "Daily limit",
+"dayLimitHelp": "A quiet warning shows in the status line at 80 percent of the daily limit."
 }

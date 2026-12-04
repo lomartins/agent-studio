@@ -834,5 +834,18 @@
 "sc_menubar": "Focar a barra de menus",
 "sc_ctx": "Menu de contexto do item focado",
 "sc_areas": "Conversas, Agente, Bots",
-"sc_ap": "Permitir uma vez ou negar uma aprovação pendente"
+"sc_ap": "Permitir uma vez ou negar uma aprovação pendente",
+"sbChat": "Esta conversa **{s}**",
+"sbToday": "Hoje **{s}** de {l}",
+"costTip": "Quanto esta conversa e o dia de hoje já gastaram. Clique para ver detalhes.",
+"costTitle": "Gastos",
+"costChat": "Esta conversa",
+"costToday": "Hoje",
+"costOfLimit": "de {l} ({p}%)",
+"costWarn": "{p}% do limite de hoje",
+"costStop": "Cada conversa para em",
+"costNa": "Sem medição",
+"costEdit": "Alterar limites",
+"dayLimit": "Limite diário",
+"dayLimitHelp": "Um aviso discreto aparece na linha de status ao chegar a 80 por cento do limite diário."
 }

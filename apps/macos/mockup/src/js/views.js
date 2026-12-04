@@ -13,37 +13,36 @@ function toggleInsp() {
   togglePanel("right");
 }
 function renderTop() {
-  const v = KC.index.versions, tk = tgtKey(), th = thread(S.cur);
+  const tk = tgtKey(), th = thread(S.cur);
   const ib = (attrs, ic, lbl, cls = "", icls = "") => `<button class="ib${cls}" ${attrs} aria-label="${esc(lbl)}" data-tip="${esc(lbl)}">${icon(ic, icls)}</button>`;
-  /* HIG round (R04, R05): title = area, subtitle = chat; centre = project, branch, Kotlin; trailing = Run, search, inspector */
-  const area = t(S.view === "agent" ? "v_agent" : S.view === "bots" ? "v_bots" : "chats"), sub = !S.page && S.view === "chat" && th ? title(th) : "";
+  /* stage V (F21): one row. The chat title sits beside the traffic lights and opens the chat menu; Run, search and the inspector at the right */
+  const area = t(S.view === "agent" ? "v_agent" : S.view === "bots" ? "v_bots" : "chats"), inChat = !S.page && S.view === "chat" && th;
+  const ttl = inChat ? `<button class="ttl-a" data-menu="chat" data-id="${th.id}" data-from="head" aria-haspopup="menu" aria-expanded="false" aria-label="${esc(t("chatActions", {n: title(th)}))}" data-tip="${esc(t("chatMenuTip"))}"><span class="tt">${esc(title(th))}</span>${icon("chevd", "s")}</button>` : `<span class="ttl-a"><span class="tt">${esc(area)}</span></span>`;
   $("#top").innerHTML = `<div class="lead"><div class="lights" aria-hidden="true"><i></i><i></i><i></i></div>
     ${ib(`id="sideToggle" data-act="sidetoggle" aria-pressed="${sideOpen()}"`, "insp", t(sideOpen() ? "mi_hideSide" : "mi_showSide") + " (⌃⌘S)", " hide-m", "fx")}</div>
-    <div class="ttl"><span class="ttl-a">${esc(area)}</span>${sub ? `<span class="ttl-s">${esc(sub)}</span>` : ""}</div>
-    <div class="tgrp">${menuTrig("project", `${icon("folder", "s")}<b>kotlinconf-app</b>`, {cls: "proj", label: t("projMenu") + ": kotlinconf-app", tip: t("projHelp")})}
-    ${menuTrig("branch", `${icon("branch", "s")}<span class="mono">${esc(S.branch)}</span>`, {cls: "brn", label: t("branchLbl") + ": " + S.branch, tip: t("branchLbl")})}
-    <button class="gchip only-m" id="gchipM" data-act="gpop" aria-haspopup="dialog" aria-expanded="false" data-tip="${esc("Kotlin " + v.kotlin + " · CMP " + v["compose-multiplatform"] + " · " + t("idxFrom", {sha: KC.sha}))}">${icon("layers", "s")}<span>Kotlin <b>${esc(v.kotlin)}</b><span class="cmp"> · CMP <b>${esc(v["compose-multiplatform"])}</b></span></span><span class="long"> · <b>${KC.index.libraries}</b> ${t("libraries")}</span></button></div>
+    <div class="ttl">${ttl}</div>
     <div class="end"><span class="demo only-m" data-tip="${esc(t("demoHelp"))}">${t("demoShort")}</span>
-      <div class="runsplit"><button class="runb" id="runBtn" data-act="run" ${S.live ? "disabled" : ""} data-tip="${esc(t("runHelp"))} (⌘R)">${icon("play", "s")}<span>${t("run")}</span></button>${menuTrig("target", `<span>${esc(t("tgt_" + tk))}</span>`, {cls: "runt", label: t("tgtH") + ": " + t("tgt_" + tk)})}</div>
+      <div class="runsplit"><button class="runb" id="runBtn" data-act="run" aria-keyshortcuts="Meta+R" ${S.live ? "disabled" : ""} data-tip="${esc(t("runHelp"))} (⌘R)">${icon("play", "s")}<span>${t("run")}</span></button>${menuTrig("target", `<span>${esc(t("tgt_" + tk))}</span>`, {cls: "runt", label: t("tgtH") + ": " + t("tgt_" + tk)})}</div>
       ${ib(`data-ui="palette" aria-keyshortcuts="Meta+K Control+K"`, "search", t("cmdkPh") + " (⌘K)", " cmdk")}
       ${ib(`id="inspToggle" data-act="insp" aria-pressed="${inspOpen()}"`, "insp", t(inspOpen() ? "mi_hideInsp" : "mi_showInsp") + " (⌥⌘I)")}
       ${ib(`data-act="settings"`, "gear", t("settings") + " (⌘,)", " only-m")}</div>`;
 }
 /* status bar: context meter, rounds, spend, the run lanes while a run is live, the agent's state and the bots */
 function renderStatus() {
-  const v = KC.index.versions, th = thread(S.cur), spent = S.threads.reduce((a, x) => a + (threadSpend(x) || 0), 0);
+  const v = KC.index.versions, th = thread(S.cur), today = S.threads.reduce((a, x) => a + (threadSpend(x) || 0), 0), mine = th ? threadSpend(th) : null;
   const active = BOTS.filter(b => !b.paused && !["idle", "done"].includes(b.state)).length, mood = S.mood || "idle";
+  const pc = Math.round(today / P.dayLimit * 100), warn = pc >= 80;
   const lane = p => {
     const L = S.live.turn.liveState && S.live.turn.liveState[p], i = L ? L.i : 0;
     return `<span class="slane"><b>${p === "ios" ? "iOS" : "Android"}</b><span class="segs" aria-hidden="true">${PHASES.map((x, j) => `<i class="${j < i ? "ok" : j === i ? "go" : ""}"></i>`).join("")}</span><span>${L && L.done ? t("bs_done") : t("ph_" + PHASES[Math.min(i, PHASES.length - 1)])}</span></span>`;
   };
+  /* stage V (F26, F19): a statusline in the Claude Code manner. Left: context used over the real window. Right: what this chat and today spent, against the limit */
   keepFocus(document.activeElement, () => {
     $("#status").innerHTML = `${ctxMeter()}
-      <span>${icon("refresh", "s")}${th && th.rounds ? md(t("roundsOf", {u: "**" + th.rounds[0] + "**", n: th.rounds[1]})) : t("sbRounds") + " <b>-</b>"}</span>
-      <span>${icon("coin", "s")}${t("sbCost")} ${src("<b>" + usd(spent) + "</b>", "srcSpent")}</span>
       ${S.live ? `<span class="slanes" role="status" aria-label="${esc(t("sbRun"))}">${S.live.plats.map(lane).join("")}</span>` : ""}<span class="sp"></span>
       <button class="sbot" data-act="view" data-v="bots" data-tip="${esc(t("sbBotsTip"))}">${P.mascot ? mascotSlot("xs", mood) : icon(BOT_ICON[mood], "s")}<span>${t("sbAgent")} <b>${t("bs_" + mood)}</b></span><span class="dim">· ${t(active === 1 ? "sbBots1" : "sbBotsN", {n: active})}</span></button>
-      <span class="demo" id="demoLabel" tabindex="0" data-tip="${esc(t("demoHelp"))}">${t("demoShort")}</span><button class="gchip" id="gchip" data-act="gpop" aria-haspopup="dialog" aria-expanded="false" data-tip="${esc("Kotlin " + v.kotlin + " · CMP " + v["compose-multiplatform"] + " · " + t("idxFrom", {sha: KC.sha}))}">${icon("layers", "s")}<span>Kotlin <b>${esc(v.kotlin)}</b><span class="cmp"> · CMP <b>${esc(v["compose-multiplatform"])}</b></span></span><span class="long"> · <b>${KC.index.libraries}</b> ${t("libraries")}</span></button><span>${t("sbSha")} <b class="mono">${KC.sha}</b></span>`;
+      <span class="demo" id="demoLabel" tabindex="0" data-tip="${esc(t("demoHelp"))}">${t("demoShort")}</span><button class="gchip" id="gchip" data-act="gpop" aria-haspopup="dialog" aria-expanded="false" data-tip="${esc("Kotlin " + v.kotlin + " · CMP " + v["compose-multiplatform"] + " · " + t("idxFrom", {sha: KC.sha}))}">${icon("layers", "s")}<span>Kotlin <b>${esc(v.kotlin)}</b><span class="cmp"> · CMP <b>${esc(v["compose-multiplatform"])}</b></span></span><span class="long"> · <b>${KC.index.libraries}</b> ${t("libraries")}</span></button>
+      <button class="cost${warn ? " warn" : ""}" id="costBtn" data-act="costpop" aria-haspopup="dialog" aria-expanded="false" data-tip="${esc(t("costTip"))}">${warn ? icon("alert", "s") : ""}<span>${md(t("sbChat", {s: mine == null ? "-" : usd(mine)}))}</span><span>${md(t("sbToday", {s: usd(today), l: usd(P.dayLimit, 0)}))}</span>${warn ? `<span class="warn-t">${t("costWarn", {p: pc})}</span>` : ""}</button>`;
   });
 }
 /* the 390 layout: one pane at a time, switched from the bottom bar */
@@ -59,6 +58,7 @@ function renderRight() {
   const el = $("#right");
   $("#app").classList.toggle("code", !!S.code.cur);
   if (S.code.cur) { el.innerHTML = codeView(); bindCode(); return; }
+  if (railMode()) { el.innerHTML = inspRail(); return; }
   el.innerHTML = `<div class="rhead">${inspTabs()}<button class="ib hide-m" data-act="insp" aria-label="${esc(t("inspHide"))}" data-tip="${esc(t("inspHide"))} (⌥⌘I)">${icon("insp", "s")}</button></div>
     <div class="pane" id="rpane" role="tabpanel" aria-labelledby="rt-${S.rtab}">${inspPane()}</div>`;
   if (S.rtab === "files") renderFilesList();
@@ -186,6 +186,25 @@ function gPop(btn) {
   btn.setAttribute("aria-expanded", "true");
 }
 
+/* stage V (F26): the cost details live in a popover off the status line */
+function costPop(btn) {
+  if (btn.getAttribute("aria-expanded") === "true") { closePops(); return; }
+  closePops();
+  const th = thread(S.cur), by = {};
+  S.threads.forEach(x => { const c = threadSpend(x); if (c) by[x.model] = (by[x.model] || 0) + c; });
+  const today = Object.values(by).reduce((a, c) => a + c, 0), mine = th ? threadSpend(th) : null, q = document.createElement("div");
+  q.className = "pop cpop"; q.id = "costpop"; q.setAttribute("role", "dialog"); q.setAttribute("aria-label", t("costTitle"));
+  q.innerHTML = `<h3>${t("costTitle")}</h3><dl>
+    <dt>${t("costChat")}</dt><dd>${mine == null ? t("costNa") : usd(mine)}${th && th.rounds ? " · " + esc(t("roundsOf", {u: th.rounds[0], n: th.rounds[1]})) : ""}</dd>
+    <dt>${t("costToday")}</dt><dd>${usd(today)} ${t("costOfLimit", {l: usd(P.dayLimit, 0), p: Math.round(today / P.dayLimit * 100)})}</dd>
+    ${Object.entries(by).sort((a, c) => c[1] - a[1]).map(([m, c]) => `<dt class="sub">${esc(m)}</dt><dd class="sub">${usd(c)}</dd>`).join("")}
+    <dt>${t("costStop")}</dt><dd>${P.budgetOn ? usd(P.budget, 2) : t("off")}</dd></dl>
+    <div class="pacts"><button class="btn sm" data-act="settings" data-sec="budget">${t("costEdit")}</button></div>`;
+  document.body.appendChild(q);
+  const r = btn.getBoundingClientRect();
+  q.style.left = Math.max(8, Math.min(r.right - q.offsetWidth, innerWidth - q.offsetWidth - 8)) + "px"; q.style.top = Math.max(8, r.top - q.offsetHeight - 8) + "px";
+  btn.setAttribute("aria-expanded", "true");
+}
 
 /* ---------- Settings: its own window, a toolbar of panes, the title names the pane (HIG round, R08) ---------- */
 const SETS = ["budget", "models", "approvals", "chat", "appearance", "about"];
@@ -201,7 +220,8 @@ function settingsPane(s) {
   const panes = {
     budget: `<section aria-labelledby="sec-budget"><h2 id="sec-budget" tabindex="-1">${t("sec_budget")}</h2>
       <div class="panel">${sw(P.budgetOn, "budgeton", t("budgetOn"), t("budgetHelp"))}
-        <div class="row2 mt8"><span>${t("budgetPerRun")}</span><div class="stepper"><button data-act="bstep" data-v="-0.5" aria-label="${esc(t("less"))}" ${P.budgetOn ? "" : "disabled"}>−</button><output aria-live="polite">${usd(P.budget, 2)}</output><button data-act="bstep" data-v="0.5" aria-label="${esc(t("more"))}" ${P.budgetOn ? "" : "disabled"}>+</button></div></div></div>
+        <div class="row2 mt8"><span>${t("budgetPerRun")}</span><div class="stepper"><button data-act="bstep" data-v="-0.5" aria-label="${esc(t("less"))}" ${P.budgetOn ? "" : "disabled"}>−</button><output aria-live="polite">${usd(P.budget, 2)}</output><button data-act="bstep" data-v="0.5" aria-label="${esc(t("more"))}" ${P.budgetOn ? "" : "disabled"}>+</button></div></div>
+        <div class="row2 mt8"><span>${t("dayLimit")}</span><div class="stepper"><button data-act="dstep" data-v="-5" aria-label="${esc(t("less"))}">−</button><output aria-live="polite">${usd(P.dayLimit, 0)}</output><button data-act="dstep" data-v="5" aria-label="${esc(t("more"))}">+</button></div></div><p class="note mt4">${t("dayLimitHelp")}</p></div>
       <div class="panel"><b>${t("roundsH")}</b><p class="note mt4">${t("roundsNote")}</p></div>
       <h3 class="subh">${t("spendH")}</h3><div class="tblw"><table class="t"><thead><tr><th>${t("chat")}</th><th>${t("modelLbl")}</th><th class="n">${t("rounds")}</th><th class="n">${t("spent")}</th><th>${t("state")}</th></tr></thead><tbody>${spend}</tbody></table></div></section>`,
     models: `<section aria-labelledby="sec-models"><h2 id="sec-models" tabindex="-1">${t("sec_models")}</h2>
@@ -302,16 +322,16 @@ function onClick(e) {
     run: () => startRun(), stop: stopRun, retry: retryRun, send: () => send(),
     ask: () => { S.draft = b.dataset.q; refreshComposer(); const i = $("#input"); if (i) i.focus(); },
     model: () => setPref("model", v), pref: () => setPref(b.dataset.k, v),
-    gpop: () => gPop(b),
+    gpop: () => gPop(b), costpop: () => costPop(b),
     view: () => goView(v), spane: () => { S.spane = v; renderWin(); }, closewin: closeWin, sidetoggle: () => { togglePanel("side"); renderTop(); },
     settings: () => openSettings(b.dataset.sec), setup: () => { S.page = "setup"; S.mpane = "main"; renderAll(); }, closepage: () => { S.page = null; renderAll(); },
     goto: () => { const s = $("#sec-" + v); if (s) { s.scrollIntoView({block: "start"}); s.focus({preventScroll: true}); } },
     theme: () => setPref("theme", v), lang: () => setPref("lang", v), mascot: () => setPref("mascot", !P.mascot),
-    budgeton: () => setPref("budgetOn", !P.budgetOn), bstep: () => setPref("budget", Math.min(50, Math.max(0.5, P.budget + +v))),
+    budgeton: () => setPref("budgetOn", !P.budgetOn), bstep: () => setPref("budget", Math.min(50, Math.max(0.5, P.budget + +v))), dstep: () => setPref("dayLimit", Math.min(500, Math.max(5, P.dayLimit + +v))),
     revoke: () => { P.allow.splice(+b.dataset.i, 1); savePrefs(); renderAll(); toast(t("revoked")); },
     reset: () => { try { localStorage.removeItem(PREF_KEY); } catch (er) { /* storage may be blocked; prefs reset in memory */ } Object.assign(P, JSON.parse(JSON.stringify(DEF))); savePrefs(); renderAll(); toast(t("resetDone")); },
     testmodel: () => { const i = $("#k-" + v), o = $("#testOut"); if (!i.value.trim()) { i.setAttribute("aria-invalid", "true"); o.innerHTML = `<span class="err">${esc(t("keyMissing", {v}))}</span>`; i.focus(); return; } i.removeAttribute("aria-invalid"); o.innerHTML = `<span class="okmsg">${esc(t("testOk", {v}))}</span>`; },
-    rtab: () => { S.rtab = v; renderRight(); }, atab: () => { S.atab = v; renderAgent(); }, insp: toggleInsp,
+    rtab: () => { S.rtab = v; if (railMode()) { setCol("right", null, false); savePrefs(); renderTop(); } renderRight(); const tb = $("#rt-" + v); if (tb && b.closest(".rrail")) tb.focus(); }, atab: () => { S.atab = v; renderAgent(); }, insp: toggleInsp,
     plat: () => { S.devPlat = v; renderRight(); }, iosmode: () => setPref("iosMode", v), job: runJob, jobcancel: () => { clearTimeout(S.jt); S.job = null; S.screen = "app"; renderRight(); },
     fav: () => { S.fav = !S.fav; renderRight(); }, day: () => { S.day = (S.day + 1) % SCHED.length; renderRight(); },
     oneplat: () => { P.onePlatform = !P.onePlatform; P.platform = S.devPlat; savePrefs(); renderAll(); }, codeinchat: () => setPref("codeInChat", !P.codeInChat),
