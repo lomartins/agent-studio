@@ -1,82 +1,144 @@
-# Observabilidade: o que sabemos quando um processo desaparece?
+# Diagnóstico de crashes e erros de apps Android e iOS
 
-Um worker pode gravar o resultado e cair antes de responder. Também pode sair com código zero sem gravar nada. No contrato proposto para o Tombolo, o supervisor atesta a saída do processo; o recibo durável da operação atesta o resultado. Na falta de recibo, mostrar «resultado desconhecido», não «falhou, tente outra vez».
+**Qual falha desta versão do app merece investigação primeiro, e que evidência falta para agir?** Essa é a pergunta do Tombolo. O dispositivo observa, o SDK registra o que foi instrumentado e o provedor reúne o que recebeu. O Tombolo analisa evidência autorizada; não monitora a si mesmo nem ganha acesso a um app por conhecer seu pacote ou bundle ID.
 
-## Quem consegue observar o quê
+**Recomendação:** começar com importação local de um resumo sanitizado, sem conta. Para produção, aproveitar a fonte que o time já tem. Preferir Crashlytics quando a pergunta for «qual falha se repetiu nesta build?»; escolher Datadog Mobile RUM com Error Tracking quando for importante relacionar erro, tela e requisição. Antes de adicionar um SDK, verificar se os dados da loja já respondem à pergunta. Nenhum conector, SDK ou caso de teste foi implementado ou executado para este estudo. Documentação primária consultada em 04/12/2026.
 
-Matriz de **instrumentação proposta**, não de suporte certificado. O sensor indicado é quem tem condições de testemunhar o evento. «Sem observador» é um resultado válido. Em POSIX, APIs como `subprocess` distinguem retorno normal de sinal; em Windows, o status pode conter o valor de uma exceção não tratada. Não interpretar o mesmo inteiro do mesmo jeito nos três sistemas. [D13](fontes.md#d13) · [D14](fontes.md#d14)
+## Três entradas, três limites
 
-| SO e superfície | Crash nativo | Exceção JS | Saída / sinal | OOM / kill | Hang / timeout | Falha recuperável |
-|---|---|---|---|---|---|---|
-| macOS · CLI | Relatório compatível com o binário; CLI efêmera pode não voltar | Só se hospeda JS; tratar na fronteira | Chamador guarda status e sinal separadamente | Sem evidência do SO, causa desconhecida | Chamador com prazo; CLI solta sem testemunha | Código estável + orientação no terminal |
-| Windows · CLI | Captura de exceção nativa em binário instrumentado | Idem, só no runtime JS | Pai espera o término e lê status Win32 | Encerramento forçado não identifica OOM | Prazo no chamador, inclusive se a saída de texto continua | Categoria estável; nunca analisar texto localizado |
-| Linux · CLI | Repórter de sinal fatal se instalado no binário | Só se houver JS | Pai lê saída ou sinal, não deduz causa pelo código do shell | SIGKILL isolado não prova OOM | Prazo externo, não timer no processo travado | Retorno tipado e ação local |
-| macOS · supervisor / worker | Repórter em cada binário; pai sobrevive ao filho | Adaptador só no filho JS | Pai registra o fim do filho; se o pai sumir, reconciliar na retomada | Sem evidência atribuível, «interrompido» | Heartbeat do worker + prazo monotônico do pai | Erro de tarefa por IPC; worker pode continuar |
-| Windows · supervisor / worker | Captura no filho; status e recibo independentes | Adaptador no filho JS | Espera pelo handle do processo; não converter status em sinal POSIX | Distinguir ordem de parada emitida pelo pai de causa desconhecida | Vigia externo; parar a árvore sob controle do supervisor | Classificar resposta do worker antes de decidir retry |
-| Linux · supervisor / worker | Handler no filho; pai registra o desaparecimento | Adaptador no filho JS | Status observado pelo pai, inclusive sem resposta IPC | `memory.events`/`oom_kill` é contador de grupo; só atribuir com isolamento e correlação [D15](fontes.md#d15) | Pulso ausente é suspeita; guardar prazo e decisão do vigia | Falha transitória não precisa reiniciar o worker |
-| macOS · desktop | App Apple: crash + dSYM; host e helper são distintos | Renderer Electron ou WKWebView no Tauri | Supervisor ou reconciliação no próximo início | Razão de perda do renderer quando disponível; não vale para o app inteiro | Pulso do loop da UI observado fora da UI | Mensagem local; trabalho pode sobreviver à janela |
-| Windows · desktop | Exceção no host nativo; preservar vínculo com PDB | Renderer Electron ou WebView2 no Tauri | Observar separadamente host, UI e sidecar | Usar razão explícita; não converter saída anormal em OOM | Vigiar resposta da UI sem confundir com trabalho lento | Permitir reabrir a janela sem reenfileirar a tarefa |
-| Linux · desktop | Sinal no host nativo + símbolos do ELF correto | Renderer Electron ou WebKitGTK no Tauri | Registrar qual processo caiu, não só a janela | Motivo do renderer ou evidência isolada do SO | Separar UI travada, worker vivo e host suspenso | Erro de operação não equivale a crash do host |
-
-**Distinções por runtime.** Electron distingue, por exemplo, `crashed`, `killed`, `oom` e `memory-eviction` no término do renderer; o último é prevenção, não OOM consumado. Tauri usa um core Rust e webviews do SO; o diagrama oficial mostra troca de eventos/comandos com cada webview. Um erro JS não diagnostica a morte do core nem de um sidecar. [D7](fontes.md#d7) · [D8](fontes.md#d8)
-
-Em Compose Desktop/JVM, distinguir exceção de tarefa, exceção não tratada de thread, `OutOfMemoryError` da VM e falha nativa de VM/JNI. Proposta nos três SOs: capturar categoria na fronteira da tarefa, observar saída da VM pelo pai e, só sob diagnóstico separado, cruzar módulo JNI e símbolos nativos. O relatório fatal do HotSpot pode conter argumentos e variáveis de ambiente: não anexar. KMP é uma estrutura de projeto, não um único runtime de crash; separar adaptador JVM, Kotlin/Native e Apple conforme o binário efetivamente distribuído. [D11](fontes.md#d11) · [D24](fontes.md#d24)
-
-## Escolha do instrumento
-
-| Opção | Cobertura documentada e uso plausível | Onde parar |
+| Entrada | Quem produz e quem autoriza | O que o Tombolo deve aceitar |
 |---|---|---|
-| Datadog | Em C/C++, sinais fatais não tratados no macOS/Linux e exceções estruturadas no Windows; o relatório local segue no próximo lançamento. Electron 39+ nos três SOs: SDK no main para erros não tratados/crashes; Browser SDK no renderer para JS. Agrupamento no Error Tracking. [D17](fontes.md#d17) · [D18](fontes.md#d18) · [D26](fontes.md#d26) | CLI de uso único pode nunca reenviar. O guia Electron avisa que há caminhos locais não reescritos e eventos de crash nativo que o filtro não descarta. O SDK KMP citado cobre Android/iOS, não Compose Desktop. Não iniciar captura automática se ela não puder respeitar a política. [D18](fontes.md#d18) · [D20](fontes.md#d20) · [D19](fontes.md#d19) |
-| Firebase Crashlytics | Para app Apple, o guia trata macOS explicitamente e explica o upload de dSYM. Há também guia web para **erros**, em preview, com plano Blaze. [D16](fontes.md#d16) · [D25](fontes.md#d25) | Isso não certifica CLI macOS, worker separado, JVM desktop, host Tauri nem Electron completo. Na lista funcional do SDK Firebase C++ desktop, Crashlytics não aparece; é um fluxo beta de desenvolvimento, não uma promessa de crash nativo Windows/Linux. [D4](fontes.md#d4) |
-| OpenTelemetry | Instrumentação para operações conhecidas; SDK Java emite métricas, logs e traces. Propagação relaciona processos; Collector recebe, processa e exporta. Fila persistente é configurável; fila cheia ou retry esgotado pode perder dados. [D5](fontes.md#d5) · [D21](fontes.md#d21) · [D9](fontes.md#d9) | Não é repórter universal de crashes, simbolicador nem painel. Um processo morto não finaliza seu próprio span com garantia. Proposta: eventos mínimos do supervisor primeiro; exportação OTLP opcional depois. |
-| Sentry | O projeto Native lista backend Crashpad em macOS, Windows e Linux. Há SDK específico para Electron (main e renderers) e SDK Java aplicável a Kotlin/JVM. O serviço documenta dSYM, PE/PDB e ELF para simbolicação. [D6](fontes.md#d6) · [D27](fontes.md#d27) · [D24](fontes.md#d24) · [D22](fontes.md#d22) | Minidump pode conter memória; não vai no canal padrão. Java não garante captura de crash JNI. Estes guias não certificam integração ponta a ponta de Tauri ou distribuição Kotlin/Native; validar host, sidecar e motor web separadamente. |
+| QA local, build própria | A equipe de desenvolvimento escolhe o dispositivo de teste e o app. No Android, Logcat mostra a exceção e a pilha durante a sessão.[1] No iOS, o sistema produz o relatório; o Xcode permite consultar diagnósticos de um dispositivo autorizado.[9] | Um caso por vez, identificando build e origem: emulador/simulador ou dispositivo físico. Usar o simulador para triagem de código; não tratá-lo como prova de pressão de memória ou comportamento da frota. |
+| Importação manual | O responsável pelo app seleciona o artefato e o sanitiza na origem. Ter um arquivo não concede permissão de consultar o aparelho ou a conta que o gerou. | Prévia local dos campos permitidos. Um resumo pode comprovar uma ocorrência, mas não prevalência; sem denominador, não calcular taxa. Sem build, não tentar adivinhar símbolos. |
+| Produção | O dono instrumenta o app distribuído ou concede leitura dos dados que a loja/provedor já coletou. MetricKit entrega ao próprio app; não entrega ao Tombolo por conta própria.[12] | Dataset ou API somente leitura, restritos ao app autorizado. Mostrar período realmente disponível, lacunas e fonte. Sem autorização: «fonte não conectada», nunca «zero falhas». |
 
-**Decisão proposta:** para investigar «o worker desta versão parou de confirmar resultados», basta o journal local com resultados e tempos. Só pilotar um repórter nativo quando a pergunta passar a ser «qual módulo desta build caiu?» e os símbolos e o consentimento estiverem resolvidos. Escolher um dono da captura nativa por processo.
+**Android em QA.** Em API 30+, o app pode consultar `getHistoricalProcessExitReasons` para seu UID; o histórico é circular e limitado. Outro UID exige permissão privilegiada, fora do escopo.[3]
+`ApplicationExitInfo.getTraceInputStream()` pode trazer o trace de ANR e, desde API 31, o tombstone protobuf de `REASON_CRASH_NATIVE`; pode retornar nulo. Um trace pode ser de ANR anterior que se recuperou, não do término atual.[2]
+Cruzar razão, processo, build e intervalo. Não solicitar privilégios extras nem assumir acesso a diretórios de traces ou tombstones do sistema.
 
-## Do evento à investigação: caminho proposto
+**iOS em QA.** Começar pela build reproduzida no Xcode; guardar a distinção entre exceção vista no depurador e relatório de término do sistema. Em iOS 15+, relatórios de crash podem ser lidos no formato JSON `.ips`.[35]
+Usar o relatório do app no dispositivo de QA, inclusive quando faltar no Organizer. Jetsam identifica a vítima sob pressão de memória e não traz pilhas de threads; watchdog tem motivo de término próprio. Não inferir nenhum dos dois só porque o app sumiu.[9][10][36]
 
-```text
-CLI / worker / host / renderer → classificador local → histórico da execução
-supervisor → estado do filho ──────────────────────┘             │
-                                       consentimento + lista permitida
-                                                                ↓
-                              fila limitada → lote → dedup por ID → painel
-CI de release → cofre restrito de símbolos → diagnóstico separado e autorizado
-```
+## Matriz de sinais: o que permite afirmar
 
-- **Correlação.** Ao admitir a ocorrência, criar `run_id` aleatório e efêmero; cada tentativa ganha `attempt_id`. Passar IDs ao filho por IPC tipado. Pai e filho relatam observações diferentes da mesma tentativa: não somá-las como dois crashes. Só o supervisor reconciliado marca o estado terminal; um worker que cai depois do commit não invalida o recibo. Se o supervisor cair, no próximo início verificar recibos e posse antes de classificar os registros abertos.
-- **Lista permitida antes de gravar ou exportar.** Versão e build de distribuição, família do SO, arquitetura, papel do processo, fase, classe de erro fechada, tipo de término, duração em faixa e IDs aleatórios por execução/evento. Bloquear campos desconhecidos, texto livre e atributos automáticos do SDK. Não incluir prompts, argumentos, código, caminhos, URLs de trabalho, nomes, PII, chaves, stdout/stderr, dumps ou stacks brutas. Hash de um caminho não o torna um identificador aceitável. Sem identificador permanente de pessoa ou máquina. Evitar logs de IP no ingresso; se a coleta não puder cumprir a política anunciada, manter a exportação desligada.
-- **Offline e retirada de consentimento.** Histórico operacional local não é a fila de exportação. Esta só recebe eventos permitidos após opt-in; usar armazenamento protegido, limite por idade e bytes e descarte contabilizado. Remover só depois de confirmação do lote; reconectar com backoff e aleatoriedade. O servidor insere por `event_id` único: se a confirmação se perder, o mesmo evento não altera a contagem. Revogação interrompe envio e apaga pendências, sem transformar o histórico anterior em lote retroativo. A CLI não espera rede para sair.
-- **Simbolicação fora do canal padrão.** CI arquiva símbolos do binário exato: UUID/dSYM no macOS, identificação do PDB correspondente no Windows, build ID e debug ELF no Linux; bundles JS e mapas separados por build e processo. Manter mapas com fonte incorporada e símbolos em cofre de acesso restrito, nunca em evento. [D22](fontes.md#d22) · [D18](fontes.md#d18) Proposta: resolver localmente ou em ambiente restrito, descartar caminhos e retornar só módulo permitido e categoria. Se faltar correspondência, marcar «sem símbolos», não usar os da versão mais próxima. Se o SDK só funcionar enviando memória bruta, não ativá-lo no fluxo padrão. Diagnóstico assistido requer política distinta, prévia legível, destino, prazo de exclusão e autorização específica; opt-in não libera anexos brutos automaticamente.
-- **Duas chaves, dois problemas.** `event_id` elimina retransmissões. Uma assinatura de problema agrupa eventos legítimos por família de erro, papel e local lógico predefinido; se houver símbolo autorizado, usar identificador de frame sanitizado. Manter versão como dimensão para detectar regressão sem fragmentar a mesma família. Nunca deduplicar duas execuções distintas só porque caíram no mesmo ponto.
+«Não coberto» significa que esta rota não sustenta a conclusão, não que o erro seja impossível. **Evento** descreve uma ocorrência; **taxa/contador** não identifica sozinho uma pessoa, sessão ou stack; **indício** não deve virar causa confirmada.
 
-### Duas interfaces, não dois painéis iguais
+### Android
 
-| Pergunta de operação | Visão mínima e decisão |
+| Fonte | Fatal / não fatal | ANR ou pausa | OOM / término do SO | Rede e desempenho |
+|---|---|---|---|---|
+| QA: Logcat e histórico do SO | Exceção não tratada ou crash nativo com relato correspondente; exceção capturada só se registrada. | Razão ANR e trace, se ainda disponível. Uma UI lenta não prova ANR.[1][2] | `OutOfMemoryError` observado é falha de alocação da VM; `REASON_LOW_MEMORY` é morte pelo sistema. Nem todo aparelho distingue LMK de `SIGKILL`; sinal isolado não fecha causa.[2] | Só as medições da build de teste, não tráfego da frota. |
+| Play Console / Android vitals | Taxas de crash; issues agrupadas e relatos recebidos. O filtro admite `NON_FATAL`, não significa captura de toda exceção tratada do app.[5][7] | Taxa de ANR e recorte percebido pelo usuário; manter o denominador de usuários do Play.[6] | Taxa de LMK percebido pelo usuário; não é lista de OOM por sessão.[8] | Métricas específicas, como início lento; não é histórico de requisições.[5] |
+| Crashlytics | Kotlin/Java: fatal automático e `recordException` para tratado. C/C++ via integração NDK e símbolos próprios.[16][18] | ANRs em Android 11+, enviados na próxima abertura. Play e Crashlytics podem divergir mesmo na mesma versão.[20] | Um OOM com exceção registrada não cobre kills sem evento; não inferir LMK pela ausência de crash. | Exceção de rede pode ser registrada; não é duração de todas as requisições.[16] |
+| Datadog RUM / Error Tracking | SDK Android para Kotlin/Java; erro tratado via `addError`. Crash C/C++ requer módulo NDK habilitado.[24][46] | ANR fatal via histórico em API 30+ na reabertura; abaixo disso, o SDK pode sinalizar bloqueio, não confirmar ANR fatal. A configuração de não fatais varia pela API.[24] | Usar a evidência do SO para LMK; erro de memória ou sessão interrompida não bastam. | Recursos instrumentados trazem duração e status; relacionar à view somente se registrada.[37] |
+| Sentry / OpenTelemetry | Sentry Android tem SDK Java/Kotlin e integração NDK; símbolos são necessários para resolver frames nativos.[30][39] | Sentry usa vigia abaixo do Android 11 e histórico do SO a partir do 11. O agente OTel Android tem instrumentação de ANR e exceções não tratadas; um span não é um laudo de término do SO.[44][33] | Sem razão oficial, manter «indeterminado». | Sentry ou spans OTel para operações instrumentadas; não pressupor que todos os requests foram observados.[30][33] |
+
+### iOS
+
+| Fonte | Fatal / não fatal | Hang / watchdog | OOM / jetsam | Rede e desempenho |
+|---|---|---|---|---|
+| Dispositivo próprio / Xcode | Relatório `.ips` do processo; erro Swift tratado ou `NSError` não é automaticamente um crash.[35][17] | Hang pode recuperar. Watchdog confirmado requer motivo de término no relatório do sistema.[36] | Jetsam: localizar o processo encerrado e a razão; sem backtrace da thread culpada.[10] | Instrumentação de QA descreve apenas a sessão local. |
+| Xcode Organizer / App Store Connect | Crashes compartilhados da App Store e crashes do TestFlight; não é feed de erros tratados.[9] | Organizer agrega hangs de amostra estatística; taxa de hang mede tempo sem resposta, não contagem de ANRs. O Crashes Organizer não inclui relatórios de watchdog.[15][9] | Jetsam também fica fora do Crashes Organizer.[9] | Métricas de energia/performance por app/build e logs de assinaturas disponíveis; não são spans de cada requisição.[13] |
+| MetricKit no app | Diagnóstico de crash quando entregue ao app; não é logger de erros de negócio.[12] | Diagnósticos de hang e contagem de saídas por watchdog; contador não identifica qual sessão sofreu o término.[15][40] | Contador de saídas por limite de memória não substitui relatório jetsam individual.[40][10] | Métricas do período anterior, não um trace de rede por chamada.[12] |
+| Crashlytics | SDK Apple para Swift/Obj-C; crash automático, e erro não fatal registrado explicitamente com `record(error:)` / `recordError:`.[17] | Não atribuir hang ou watchdog só com esse feed de exceções. | Não converter ausência de crash em jetsam. | Registrar erro tratado não produz um histórico de latência HTTP.[17] |
+| Datadog RUM / Error Tracking | Crash reporting iOS, exemplos Swift/Obj-C, erros tratados via monitor RUM; as APIs Obj-C de RUM estão em `DatadogRUM`.[25][29][47] | Hang por limiar configurável, inclusive recuperado; watchdog opcional inferido na abertura seguinte por exclusão de outras causas. Não rotular como laudo Apple.[25] | Pressão ou aviso de memória é indício; não identifica a vítima de jetsam. | Recursos RUM com status e duração; a cobertura depende do que foi instrumentado e retido.[38][42] |
+| Sentry / OpenTelemetry | Sentry Apple coleta erros e crashes; para Swift, OTel oferece telemetria de operações, não equivalência ao crash reporter Apple.[31][34] | Sentry documenta hangs e inferência de watchdog para o app em primeiro plano.[31][45] | Inferência do SDK não substitui a razão do sistema. | Usar spans para latência de operações conhecidas, com um backend para consulta.[34] |
+
+**Nota KMP.** A build Android pode combinar Kotlin/JVM e bibliotecas C/C++; a de iOS requer símbolos do binário Apple e dos frameworks afetados. Não reutilizar `mapping.txt` no iOS. O Datadog documenta SDK KMP para os dois alvos e exige Kotlin 2.0.20+ se o crash tracking iOS estiver habilitado.[26] Para Crashlytics, o suporte confirmado aqui é o dos SDKs por plataforma, não um contrato único para exceções do `commonMain`.[16][17] Validar o limite Kotlin/Native ↔ Swift numa build de distribuição antes de anunciar cobertura do código compartilhado.
+
+## Produção: onde ler e quão recente é a resposta
+
+| Fonte | Superfície de leitura autorizada | O que mostrar ao analista |
+|---|---|---|
+| Crashlytics | REST **v1alpha**: `projects.apps.events.list` é paginado e admite `readMask`; `issues.get` consulta uma issue conhecida e `reports.get` retorna resultados calculados. Não supor `issues.list` nem usar endpoints de escrita.[21][22] | Filtro de eventos entre agora e 90 dias atrás; relatório pode agregar por hora, dia ou intervalo inteiro. Resolução horária não é SLA de entrega. Um não fatal pode aguardar nova abertura.[22][43][16] |
+| Crashlytics → BigQuery | Alternativa analítica: o dono habilita a exportação; o leitor consulta uma tabela ou, preferencialmente, uma view sanitizada via SQL. **Não é a API de issues**, nem ativar exportação concede acesso ao dataset.[23] | Lote diário; primeira carga pode levar até 48 h. Streaming opcional quase em tempo real, indisponível no Spark e no sandbox; tabela realtime sem backfill. Não somar lote e streaming sem deduplicar.[23] |
+| Datadog | Ingestão com SDK/client token não é consulta. `POST /api/v2/rum/events/search` pesquisa eventos com paginação e permissão `rum_apps_read`. `POST /api/v2/error-tracking/issues/search` pesquisa grupos; OAuth `error_tracking_read`, até 100 issues por estado.[27][28] | Só dados ingeridos. Crashes Android anteriores à inicialização, sem view elegível ou fora da amostra podem não aparecer.[24] Retenção padrão de produção: erros/views/sessões 30 dias, recursos/long tasks 15 dias. Um crash ainda pode existir sem seu contexto de rede.[42] |
+| Play Developer Reporting API | `v1beta1`: consultar `crashRateMetricSet` / `anrRateMetricSet`; `errorIssues:search` para grupos, `errorReports:search` para relatos recebidos. Não confundir consulta de taxa com amostra individual.[5][7] | População que permite coleta; a taxa usa usuários distintos. Ler `freshnessInfo` da granularidade suportada antes de comparar janelas; não presumir que a hora corrente esteja completa.[4][6] |
+| Apple | Organizer é interface de análise, não API para espelhar. App Store Connect oferece métricas por app/build, assinaturas por build e logs anonimizados de uma assinatura. Há leitura específica do crash log de uma submissão de feedback TestFlight; não generalizar para todo `.ips` de produção.[9][13][41] | Crashes App Store dependem de compartilhamento; no TestFlight o compartilhamento de crashes é automático. Para métricas de produção, a Apple orienta esperar alguns dias; cada métrica tem limiar de uso. «Amostra insuficiente» é diferente de zero.[9][14] |
+| MetricKit | Framework local, sem endpoint remoto universal de leitura. Se o app optar por encaminhar resumos, o leitor precisa de uma exportação ou backend do dono.[12] | Métricas das últimas 24 h, no máximo uma entrega diária ao app; em iOS 15+, diagnósticos chegam imediatamente **ao app**, não ao painel remoto.[12] |
+| Sentry / OpenTelemetry | Sentry permite listar eventos vinculados a uma issue, com credencial de leitura; o DSN do SDK não é a autorização do leitor.[32] OTel exporta sinais ao destino configurado: a consulta, retenção e disponibilidade dependem desse backend, não do protocolo OTLP.[33][34] | Indicar se o registro é evento, issue ou span e a última janela lida. Não oferecer histórico completo sem conhecer retenção, filtros e amostragem. |
+
+Em qualquer integração proposta, separar **hora da ocorrência**, **último dado disponível** e **hora da consulta**. Se a fonte não declarar atraso ou cobertura, mostrar «desconhecido». Não comparar taxa por usuários Play com taxa por sessões RUM nem completar lacunas de uma com a outra.
+
+## Do relato à decisão
+
+1. **Conferir a build antes de resolver frames.** Android JVM: `mapping.txt` do R8 daquela variante/release. NDK: ELF com símbolos da biblioteca e ABI certas, com GNU build ID correspondente. iOS: dSYM por imagem (app ou framework), UUID igual ao do binário distribuído. Versão comercial igual não basta.[19][18][11] Proposta: arquivar no CI de release com acesso restrito; se faltar o artefato ou o identificador divergir, manter «sem símbolos» e indicar qual pedir. Não usar a build vizinha nem incluir símbolos no evento.
+2. **Separar repetição de retransmissão.** Proposta: deduplicar por fonte + app + ID de evento. Agrupar por plataforma, classe/motivo, módulo e primeiro frame útil sanitizado, preservando a issue original. Build é dimensão de regressão, não prova de que dois eventos são iguais. Reagrupar de forma reversível depois da simbolicação. Se não houver ID comum entre provedores, sinalizar associação provável e não somar os totais.
+3. **Correlacionar sem identificar pessoas.** Se necessário, aceitar um ID aleatório efêmero por operação e apenas nomes de rota predefinidos. Vincular erro e recurso da mesma sessão autorizada; proximidade temporal isolada não prova causalidade. Sem ID compatível, manter os relatos separados. Nunca correlacionar por e-mail, conta, IP ou ID de publicidade.
+
+### Uma lista e um detalhe, não sete dashboards
+
+**Lista proposta:** fixar app e plataforma; filtros principais de versão, build e SO, depois período, ambiente e fonte. Priorizar regressão na release atual com impacto observado, acima de fatal antigo isolado. Mostrar tipo, afetados ou ocorrências (com unidade), taxa só com denominador compatível, tendência e atualização. Amostra pequena ganha aviso, não pontuação alta por uma variação percentual isolada.
+
+**Detalhe sob demanda:** responder «o que foi observado?», «o que falta?» e «qual o próximo passo?». Mostrar origem, confiança (confirmado / indício), primeira e última build afetada, frames permitidos e estado dos símbolos. Exemplo fictício: **“Travamento no início · iOS · indício do SDK. Falta o motivo de término do sistema. Próximo passo: conferir o relatório da mesma build em um dispositivo de QA.”** Não exibir stack bruta, abrir tela de fornecedor sem permissão nem sugerir correção automática sem evidência.
+
+### Contrato de privacidade proposto
+
+- Lista permitida antes da persistência ou saída: fonte, classe fechada, plataforma, versão/build, SO, ABI, módulo/frame aprovado, janela temporal e contadores. Sanitizar no dispositivo de origem, inclusive atributos automáticos e erros aninhados; campo desconhecido é rejeitado. Se o SDK não permitir cumprir essa política, não habilitar sua coleta.
+- Não devem sair do dispositivo pelo fluxo: logcat integral, `.ips`/tombstone bruto, dumps de memória, stdout, texto livre, caminhos locais, telas, replay, conteúdo digitado, URLs completas/query strings, headers, cookies, tokens, corpos HTTP, localização precisa ou identificadores de pessoa/dispositivo. Hash de PII não a torna aceitável. Para fontes já instrumentadas, restringir a leitura na origem a uma projeção sanitizada; sem projeção segura, manter importação manual.
+- RBAC por app, ambiente e finalidade: analista lê resumos; responsável por release gere mapas/símbolos; administrador concede e revoga conectores. SDK só com identificador/token de **ingestão** previsto para cliente. Credenciais de consulta, chaves privadas Apple e segredos de serviço ficam no cofre do conector em backend autorizado (ou chaveiro local para OAuth individual). Nunca no app distribuído, frontend, Markdown, Git ou logs. Limitar escopo e retenção, registrar acesso sem payload, revogar e expirar caches; compartilhar o resumo exige prévia e decisão separadas.
+
+## MVP e validação futura
+
+**Primeira entrega proposta:** somente importação manual, local e sem rede de resumos Android/iOS com esquema fechado; lista filtrável, detalhe, estado de simbolicação e indicação de evidência ausente. Sem scraping, instalação automática de SDK, upload ou busca em dispositivo alheio. **Segunda entrega:** pilotar um único leitor autorizado escolhido pela pergunta da equipe, somente após validar escopo, amostra, atraso, orçamento e revogação. Não exigir conta para o MVP.
+
+| Caso inteiramente sintético, ainda não executado | Critério de aceite futuro |
 |---|---|
-| Piorou após a atualização? | Comparar resultados por build, SO e papel, com denominador de tentativas observadas no mesmo grupo. Exibir volume, cobertura opt-in e perdas da fila; ausência de eventos não significa zero falhas. |
-| Quem caiu primeiro? | Abrir um `run_id`: planejado, admitido, início do worker, último progresso, sinal/status observado, recibo e aviso. Distinguir instante observado de ordem causal; filtrar tentativas da mesma execução. |
-| É falha recorrente ou reenvio? | Agrupar por assinatura; contar eventos distintos, tentativas e execuções afetadas separadamente. Mostrar primeira/última build afetada e quantas ocorrências ficaram sem símbolos. |
-| O sistema está travado ou sem executor? | Separar atraso antes de adquirir trabalho de duração depois de adquirido, heartbeat do supervisor de progresso útil do worker, e pendência de aprovação de timeout. Medir idade do item mais antigo e perdas por quota. |
+| Duas releases Android com a mesma versão visível, mappings diferentes; biblioteca NDK de outra ABI | Resolver apenas a combinação exata; identificar o mapping ou build ID que falta. |
+| Um ANR recuperado com trace antigo, seguido de término por sinal; um erro HTTP tratado | Não promover trace antigo a causa da morte, não chamar o sinal de OOM e não contar HTTP tratado como fatal. |
+| iOS: hang recuperado, watchdog inferido e jetsam documentado; dSYM de UUID divergente | Três diagnósticos distintos; só o artefato do SO confirma a razão. Não inventar stack para jetsam nem simbolicar com UUID errado. |
+| Evento reenviado, grupo com ocorrências distintas e taxa Play em janela ainda incompleta | Remover apenas a retransmissão; contar ocorrências válidas e adiar comparação da taxa até a janela fechar. |
+| Importação sem build; provedor revogado; sessão amostrada sem recurso retido | Exibir respectivamente «build ausente», «sem acesso» e «contexto indisponível», nunca taxa zero ou atribuição de culpa à rede. |
+| Marcadores fictícios de e-mail, token e URL aninhados; tentativa de leitura de outro projeto | Rejeitar dados fora do esquema antes de salvar; negar consulta cruzada sem expor o conteúdo. |
 
-**Para a pessoa**, a mensagem deve dizer o que aconteceu, o que se sabe sobre o efeito e qual ação é segura. Exemplo: «O executor foi interrompido antes de confirmar o envio. Confira o destino antes de tentar de novo.» Ações: **Ver execução** e **Conferir resultado**. Mostrar **Tentar novamente** apenas quando o efeito não ocorreu ou é idempotente. Em «Detalhes», mostrar versão, etapa, categoria, estado do recibo e referência curta; «Copiar diagnóstico» abre prévia sanitizada. Copiar, enviar e permitir coleta futura são decisões separadas. Falhar no envio do diagnóstico não invalida o resultado do trabalho.
+[Voltar ao dossiê](README.md) · [Guia das fontes](fontes.md#fontes-mobile)
 
-### Orçamento e avisos antes de ativar
+## Sources
 
-Projetar a partir de medições de um piloto sintético: execuções × tentativas × eventos por tentativa × tamanho sanitizado; acrescentar índices, retenção, armazenamento de símbolos e saída de rede. Calcular o cenário normal **e** uma margem explícita para tempestade de retries ou regressão de release; não há taxa ou preço medido neste estudo. Acordar teto por período e reserva antes do piloto; avisar o responsável ao entrar na reserva, limitar anexos e amostragem de sucessos antes do teto e suspender exportação ao atingi-lo. Manter contadores locais de perda. Não usar IDs por run como rótulos de métricas de alta cardinalidade. A cobrança do fornecedor de diagnóstico e o orçamento de inferência dos bots são controles distintos.
-
-### Critérios de aceite propostos, não executados
-
-Usar destinos em memória, relógio controlado e marcadores fictícios. Repetir por SO, arquitetura e runtime que se pretenda anunciar; falta de bancada é «não validado», não aprovação por analogia.
-
-| Injeção sintética | O que verificar |
-|---|---|
-| Simular término nativo, exceção JS e erro recuperável em processos distintos | A matriz identifica a testemunha correta. Erro tratado não vira crash, renderer perdido não encerra artificialmente o worker. |
-| Simular saída zero sem recibo, saída não zero, kill externo e marca inequívoca de OOM | Status e causa permanecem separados. Sem evidência atribuível, causa desconhecida; sem recibo, resultado não confirmado. |
-| Parar o heartbeat; congelar apenas a UI; simular suspensão do host | Tempo excedido não é rotulado como crash; a retomada não cria execução duplicada. |
-| Derrubar o supervisor antes/depois do recibo e reiniciar | No primeiro caso há reconciliação; no segundo o resultado durável prevalece. |
-| Simular rede ausente, confirmação perdida, disco cheio e retirada de opt-in | A tarefa termina localmente; reenvio não duplica evento; limite gera contador de perda; revogação elimina pendências. |
-| Inserir marcadores fictícios de prompt, argumento, caminho, segredo, e-mail e código em erro aninhado | Nenhum marcador aparece no journal diagnóstico, na fila, na prévia ou no lote serializado; campo fora da lista é rejeitado mesmo em caso de erro do filtro. |
-| Usar símbolo de outra build e multiplicar falhas além da reserva | Evento fica sem simbolicação; aviso de orçamento aparece antes do bloqueio. Nenhum envio real é necessário para aceitar o teste. |
-
-[Voltar à síntese](README.md) · [Contrato de uma ocorrência agendada](bots-agendamento.md)
+[1] https://developer.android.com/studio/debug/logcat.md.txt — Logcat em QA
+[2] https://developer.android.com/reference/android/app/ApplicationExitInfo?hl=en — Motivos e traces de saída
+[3] https://developer.android.com/reference/android/app/ActivityManager?hl=en — Histórico de saída por pacote
+[4] https://developer.android.com/google/play/vitals.md.txt — Android vitals: população
+[5] https://developers.google.com/play/developer/reporting/reference/rest — Play: Reporting API
+[6] https://developers.google.com/play/developer/reporting/metricset-intro — Play: taxas e atualização
+[7] https://developers.google.com/play/developer/reporting/reference/rest/v1beta1/vitals.errors.reports/search — Play: filtros de relatos
+[8] https://developer.android.com/google/play/vitals/lmk.md.txt — Play: low memory killers
+[9] https://developer.apple.com/documentation/xcode/acquiring-crash-reports-and-diagnostic-logs.md — Apple: obtenção de relatórios
+[10] https://developer.apple.com/documentation/xcode/identifying-high-memory-use-with-jetsam-event-reports.md — Apple: jetsam
+[11] https://developer.apple.com/documentation/xcode/adding-identifiable-symbol-names-to-a-crash-report.md — Apple: simbolicação
+[12] https://developer.apple.com/documentation/metrickit.md — Apple: MetricKit
+[13] https://developer.apple.com/documentation/appstoreconnectapi/power-and-performance-metrics-and-logs.md — Apple: métricas e assinaturas
+[14] https://developer.apple.com/documentation/appstoreconnectapi/retrieve-power-and-performance-metrics-and-log-insights.md — Apple: disponibilidade dos diagnósticos
+[15] https://developer.apple.com/documentation/xcode/analyzing-responsiveness-issues-in-your-shipping-app.md — Apple: responsividade
+[16] https://firebase.google.com/docs/crashlytics/android/customize-crash-reports.md — Crashlytics: Android
+[17] https://firebase.google.com/docs/crashlytics/ios/customize-crash-reports.md — Crashlytics: iOS
+[18] https://firebase.google.com/docs/crashlytics/ndk-reports.md — Crashlytics: NDK
+[19] https://firebase.google.com/docs/crashlytics/android/get-deobfuscated-reports.md — Crashlytics: Android ofuscado
+[20] https://firebase.google.com/docs/crashlytics/troubleshooting.md?platform=android — Crashlytics: ANR e cobertura
+[21] https://firebase.google.com/docs/reference/crashlytics/rest — Crashlytics: leitura REST
+[22] https://firebase.google.com/docs/reference/crashlytics/rest/v1alpha/projects.apps.events/list — Crashlytics: eventos e janela
+[23] https://firebase.google.com/docs/crashlytics/bigquery-export.md — Crashlytics: exportação BigQuery
+[24] https://docs.datadoghq.com/error_tracking/frontend/mobile/android.md — Datadog: erros Android
+[25] https://docs.datadoghq.com/error_tracking/frontend/mobile/ios.md — Datadog: erros iOS
+[26] https://docs.datadoghq.com/real_user_monitoring/application_monitoring/kotlin_multiplatform/setup.md — Datadog: SDK KMP
+[27] https://docs.datadoghq.com/api/latest/rum/search-rum-events.md — Datadog: eventos RUM
+[28] https://docs.datadoghq.com/api/latest/error-tracking/search-error-tracking-issues.md — Datadog: issues
+[29] https://docs.datadoghq.com/real_user_monitoring/guide/mobile-sdk-upgrade.md — Datadog: instrumentação mobile
+[30] https://docs.sentry.io/platforms/android — Sentry: Android
+[31] https://docs.sentry.io/platforms/apple/guides/ios — Sentry: iOS
+[32] https://docs.sentry.io/api/events/list-an-issues-events.md — Sentry: consulta por issue
+[33] https://opentelemetry.io/docs/platforms/client-apps/android — OpenTelemetry: Android
+[34] https://opentelemetry.io/docs/languages/swift — OpenTelemetry: Swift
+[35] https://developer.apple.com/documentation/xcode/interpreting-the-json-format-of-a-crash-report.md — Apple: JSON .ips
+[36] https://developer.apple.com/documentation/xcode/addressing-watchdog-terminations.md — Apple: watchdog
+[37] https://docs.datadoghq.com/real_user_monitoring/android/data_collected.md — Datadog: dados Android
+[38] https://docs.datadoghq.com/real_user_monitoring/ios/data_collected.md — Datadog: dados iOS
+[39] https://docs.sentry.io/platforms/android/configuration/using-ndk — Sentry: NDK
+[40] https://developer.apple.com/documentation/metrickit/mxforegroundexitdata.md — MetricKit: contadores de saída
+[41] https://developer.apple.com/documentation/appstoreconnectapi/beta-feedback-crash-submissions.md — App Store Connect: feedback beta
+[42] https://docs.datadoghq.com/data_security/real_user_monitoring.md — Datadog: retenção RUM
+[43] https://firebase.google.com/docs/reference/crashlytics/rest/v1alpha/projects.apps.reports/get — Crashlytics: relatórios calculados
+[44] https://docs.sentry.io/platforms/android/configuration/app-not-respond.md — Sentry: ANR
+[45] https://docs.sentry.io/platforms/apple/guides/ios/configuration/watchdog-terminations.md — Sentry: watchdog
+[46] https://docs.datadoghq.com/real_user_monitoring/application_monitoring/android/advanced_configuration.md — Datadog: erros tratados Android
+[47] https://docs.datadoghq.com/real_user_monitoring/application_monitoring/ios/advanced_configuration.md — Datadog: erros tratados iOS

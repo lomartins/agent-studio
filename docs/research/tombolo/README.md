@@ -1,21 +1,12 @@
-# Tombolo: bots agendados e diagnóstico de falhas
+# Tombolo: bots agendados e diagnóstico de apps mobile
 
-**Recomendação:** começar com um executor local que registra o que aconteceu e sabe quando não deve tentar de novo. Adiar executor remoto e telemetria externa. O primeiro critério de qualidade não é receber um push às 8h; é conseguir explicar, ao reabrir o computador às 10h, se a tarefa rodou, foi pulada ou ainda exige uma decisão.
+Este dossiê apoia duas decisões independentes. Para agendar um bot, importa saber se a tarefa ocorreu e se é seguro repeti-la. Para investigar um app Android ou iOS, importa saber qual falha afetou qual build e que evidência sustenta a conclusão.
 
-## O que muda a decisão
-
-- **Agendar não garante executar.** Grok documenta uma conversa por execução e avisos opcionais. ChatGPT Tasks permite gerenciar tarefas sem que toda execução publique uma atualização. No Codex, trabalho agendado que depende de arquivos locais requer computador ligado e app aberto. Exibir o local de execução antes de salvar a regra. [Comparação e fontes](bots-agendamento.md)
-- **Retomar não é repetir tudo.** Hermes e OpenClaw têm decisões explícitas em código para ocorrências perdidas. No Tombolo, um resumo ainda útil pode condensar atrasos; um lembrete vencido deve expirar com explicação. Se um envio pode ter ocorrido, conferir o destino antes de repetir. [Código e contrato de recuperação](bots-agendamento.md#o-que-o-código-aberto-permite-conferir)
-- **Processo encerrado não é resultado confirmado.** O pai observa a saída do worker; só um recibo da operação confirma o efeito. Se caiu o renderer, pode bastar reabrir a janela. O painel de engenharia precisa da sequência causal; a pessoa precisa saber o próximo passo seguro. [Matriz por SO e processo](observabilidade.md)
-
-## Sequência de adoção proposta
-
-| Etapa | Entrega mínima | Condição para avançar |
+| Pergunta | Começar por | Primeira entrega proposta |
 |---|---|---|
-| 1. Execução local manual | Identidade da execução, recibo, histórico e mensagem acionável; rede dispensável para diagnóstico | Fechar a UI não repete trabalho; saída sem recibo não aparece como sucesso. |
-| 2. Agenda local | Fuso, prévia, política de atraso, limite de concorrência e orçamento | Simular suspensão, mudança de horário e dois workers sem efeito duplicado. |
-| 3. Ações com efeito | Aprovação com prazo e escopo, cancelamento, reconciliação e aviso separado | Perder a confirmação de envio não causa um segundo envio; cancelar não promete desfazer. |
-| 4. Diagnóstico opcional | Eventos sanitizados, fila limitada e diagnóstico por build/processo | Inspecionar lote sintético e retirada de consentimento. Só então avaliar um repórter por runtime. |
-| 5. Executor remoto, se necessário | Permissões e dados explicitamente distintos dos do laptop | Demonstrar a retomada com indisponibilidade de cada lado, custo limitado e acesso revogável. |
+| Como agendar sem perder ou duplicar trabalho? | [Bots e agendamento](bots-agendamento.md): produtos comparados, retomada após suspensão, recibos e política de atraso. | Executor local com histórico e recibo; depois agenda com fuso, limites e aprovação para efeitos externos. |
+| O que quebrou nesta versão do app e qual o próximo passo? | [Diagnóstico de crashes e erros de apps Android e iOS](observabilidade.md): sinais por plataforma, Crashlytics versus Datadog, fontes das lojas, leitura autorizada e limites. | Importação local de um resumo sanitizado, lista por impacto e detalhe com evidência ou lacuna. Só depois avaliar um conector de produção para o app autorizado. |
 
-**Como ler:** «documentado» descreve uma superfície pública; «código» identifica uma revisão e linhas; «inferência» interpreta a evidência; «proposta» e seus critérios de aceite não são recursos ou testes já realizados. Consulta em 04/12/2026, sem contas de produto, alterações no app ou envio de telemetria. [Fontes e trilha de evidência](fontes.md).
+O segundo capítulo trata do **aplicativo que a pessoa analisa**, não de instrumentar o Tombolo. Um relato local ajuda a investigar uma ocorrência; não mede sozinho incidência em produção. As propostas de interface e os casos sintéticos são critérios futuros, não recursos entregues nem testes já executados.
+
+[Fontes e trilha de evidência](fontes.md) · Consulta documental pública em 04/12/2026, sem acesso a apps privados ou contas de observabilidade.

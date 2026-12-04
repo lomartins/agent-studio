@@ -2,6 +2,21 @@
 
 Consulta pública em 04/12/2026. Cada ID remete ao trecho usado, não a uma recomendação do fornecedor. Links de código apontam à revisão lida; os guias vivos podem mudar. Para os artigos, o DOI identifica a publicação e o link abre o texto integral. As decisões e ensaios propostos nos capítulos não são resultados medidos.
 
+## Fontes mobile
+
+Consulta em 04/12/2026. O [estudo de diagnóstico mobile](observabilidade.md) cita as referências numeradas no ponto de uso e traz o índice completo. A tabela abaixo destaca os limites que mais mudam uma decisão de produto.
+
+| Pergunta | Onde conferir | Evidência que limita a conclusão |
+|---|---|---|
+| Posso recuperar a causa no Android? | [ApplicationExitInfo](https://developer.android.com/reference/android/app/ApplicationExitInfo?hl=en) · [ActivityManager](https://developer.android.com/reference/android/app/ActivityManager?hl=en) | Histórico do UID e buffers limitados. O trace pode pertencer a um ANR anterior; um tombstone pode não estar mais disponível. |
+| Onde termina o alcance das lojas? | [Atualização dos metric sets](https://developers.google.com/play/developer/reporting/metricset-intro) · [Diagnósticos por assinatura](https://developer.apple.com/documentation/appstoreconnectapi/power-and-performance-metrics-and-logs.md) · [Feedback TestFlight](https://developer.apple.com/documentation/appstoreconnectapi/beta-feedback-crash-submissions.md) | Play expõe o último período disponível por granularidade. A Apple distingue métricas agregadas, logs de assinatura e logs ligados a feedback beta. |
+| Tenho um indício ou um diagnóstico do SO? | [Crashes Organizer](https://developer.apple.com/documentation/xcode/acquiring-crash-reports-and-diagnostic-logs.md) · [Jetsam](https://developer.apple.com/documentation/xcode/identifying-high-memory-use-with-jetsam-event-reports.md) · [MetricKit](https://developer.apple.com/documentation/metrickit.md) | O Organizer não entrega todos os tipos de término; jetsam não tem backtrace e MetricKit entrega ao app, com cadências distintas para métrica e diagnóstico. |
+| Como ler Crashlytics sem confundir SDK e exportação? | [Referência REST](https://firebase.google.com/docs/reference/crashlytics/rest) · [Listagem de eventos](https://firebase.google.com/docs/reference/crashlytics/rest/v1alpha/projects.apps.events/list) · [Exportação BigQuery](https://firebase.google.com/docs/crashlytics/bigquery-export.md) | A REST v1alpha oferece eventos e relatórios. A tabela SQL tem configuração, relógio e permissões próprios. |
+| Que parte do contexto RUM pode faltar? | [Android](https://docs.datadoghq.com/error_tracking/frontend/mobile/android.md) · [iOS](https://docs.datadoghq.com/error_tracking/frontend/mobile/ios.md) · [Pesquisa RUM](https://docs.datadoghq.com/api/latest/rum/search-rum-events.md) · [Retenção](https://docs.datadoghq.com/data_security/real_user_monitoring.md) | Uma sessão não amostrada pode ocultar o crash. Watchdog no iOS é inferido. Recursos HTTP podem expirar antes do erro. |
+| Quando considerar alternativas? | [Sentry: eventos por issue](https://docs.sentry.io/api/events/list-an-issues-events.md) · [OpenTelemetry Android](https://opentelemetry.io/docs/platforms/client-apps/android) · [OpenTelemetry Swift](https://opentelemetry.io/docs/languages/swift) | Sentry oferece leitura de eventos; OpenTelemetry oferece instrumentação. Escolher e autorizar o backend de consulta é uma decisão separada. |
+
+As fontes P/H/C/R/A abaixo pertencem ao estudo de bots e mantêm seus IDs. As referências D foram preservadas como histórico do estudo anterior; não são a base para inferir suporte mobile.
+
 ## Produtos e contratos públicos
 
 ### P1
