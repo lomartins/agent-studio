@@ -45,7 +45,7 @@
 
 <details><summary>What the prototype shows</summary>
 
-*The prototype of Tombolo, the app the study describes (mascot: i Esquadro): one self-contained HTML file, Studio Dark theme, pt-BR. Open [`apps/macos/mockup/index.html`](apps/macos/mockup/index.html) in any browser, or [try it online](https://lomartins.github.io/agent-studio/mockup.html). Conversations and the project explorer are separate panes; a device panel previews the app on iPhone and Android frames with a build, install and launch flow; Settings switch model, nine themes (Dracula, Nord, One Dark, GitHub, Solarized, Tokyo Night and more), language (pt-BR, en, es) and the mascot.*
+*The prototype of Tombolo, the app the study describes (mascot: i Esquadro): one self-contained HTML file, shown here in pt-BR with the dark system appearance and the Studio Dark editor theme. Open [`apps/macos/mockup/index.html`](apps/macos/mockup/index.html) in any browser, or [try it online](https://lomartins.github.io/agent-studio/mockup.html). The window follows Apple's HIG for macOS: an emulated menu bar with the standard shortcuts, a toolbar titled by area, one sidebar for chats, agent and bots, an inspector whose device panel previews the app on iPhone and Android frames with a build, install and launch flow, and Settings in its own window (⌘,). The window chrome uses the system material in light or dark; ten editor themes (Dracula, Nord, One Dark, GitHub, Solarized, Tokyo Night and more) paint the content; four languages (pt-BR, en, es, zh-CN).*
 
 </details>
 
