@@ -72,11 +72,15 @@ Object.assign(IC, {
   send2: '<path d="M14 2L7.25 8.75M14 2l-4.25 12-2.5-5.25L2 6.25z"/>',
   hash: '<path d="M6.5 2.5L5 13.5M11 2.5L9.5 13.5M3 5.75h10.5M2.5 10.25H13"/>',
   skip: '<circle cx="8" cy="8" r="5.75"/><path d="M5.5 8h5"/>',
-  diff: '<path d="M4.25 1.75h7.5a1 1 0 0 1 1 1v10.5a1 1 0 0 1-1 1h-7.5a1 1 0 0 1-1-1V2.75a1 1 0 0 1 1-1z"/><path d="M8 4.5v4M6 6.5h4M6 11h4"/>'
+  diff: '<path d="M4.25 1.75h7.5a1 1 0 0 1 1 1v10.5a1 1 0 0 1-1 1h-7.5a1 1 0 0 1-1-1V2.75a1 1 0 0 1 1-1z"/><path d="M8 4.5v4M6 6.5h4M6 11h4"/>',
+  layout: '<rect x="1.75" y="2.75" width="12.5" height="10.5" rx="2"/><path d="M5.5 2.75v10.5M10.5 2.75v10.5"/>',
+  grip: '<path d="M6 4h.01M10 4h.01M6 8h.01M10 8h.01M6 12h.01M10 12h.01"/>'
 });
 const ALIAS = {"fwd": "chev", "dots": "more", "sparkle": "bulb"};
 for (const [k, v] of Object.entries(ALIAS)) IC[k] = IC[v];
 const SF = {
+"layout": "rectangle.split.3x1",
+"grip": "line.3.horizontal",
 "chat": "bubble.left",
 "files": "list.bullet.indent",
 "gear": "gearshape",

@@ -10,7 +10,8 @@ const LANGS = [["pt-BR", "Português", "Brasil"], ["en", "English", "US"], ["es"
 const PREF_KEY = "kmpstudio.prefs.v4", PREF_V3 = "kmpstudio.prefs.v3";
 const THEMES = ["studio-dark", "studio-light", "github-dark", "github-light", "dracula", "nord", "one-dark", "solarized-dark", "tokyo-night", "catppuccin-mocha"];
 const DEF = {diffSplit: false, model: "Sonnet 5.5", theme: "auto", appearance: "system", frame: "theme", material: "translucent", lang: "pt-BR", mascot: true, budgetOn: true, budget: 2, allow: ["./gradlew :app:shared:*"],
-  reasoning: "hidden", sideW: 248, rightW: 400, sideOff: false, rightOff: true, dayLimit: 20, onePlatform: false, platform: "both", iosMode: "live", roles: {fast: "Haiku 5.5", balanced: "Sonnet 5.5", hard: "Opus 5.5"}, codeInChat: false};
+  reasoning: "hidden", sideW: 248, rightW: 400, sideOff: false, rightOff: true, dayLimit: 20, onePlatform: false, platform: "both", iosMode: "live", roles: {fast: "Haiku 5.5", balanced: "Sonnet 5.5", hard: "Opus 5.5"}, codeInChat: false,
+  lmode: "advanced", swap: false, rail: true, layouts: []};  /* stage V (F35): interface mode, sides swapped, inspector rail, saved layouts */
 function loadPrefs() {
   let p = null;
   try { p = JSON.parse(localStorage.getItem(PREF_KEY) || "null"); } catch (e) { p = null; }
@@ -24,9 +25,10 @@ function loadPrefs() {
   const o = Object.assign({}, DEF, p, {roles: Object.assign({}, DEF.roles, p.roles || {})});
   if (o.theme !== "auto" && !THEMES.includes(o.theme)) o.theme = DEF.theme;
   [["reasoning", ["hidden", "collapsed", "expanded"]], ["platform", ["both", "android", "ios"]], ["iosMode", ["live", "window"]],
-   ["appearance", ["system", "light", "dark"]], ["frame", ["system", "theme"]], ["material", ["translucent", "opaque"]]]
+   ["appearance", ["system", "light", "dark"]], ["frame", ["system", "theme"]], ["material", ["translucent", "opaque"]], ["lmode", ["simple", "advanced"]]]
     .forEach(([k, ok]) => { if (!ok.includes(o[k])) o[k] = DEF[k]; });
-  ["mascot", "budgetOn", "sideOff", "rightOff", "onePlatform", "codeInChat"].forEach(k => { if (typeof o[k] !== "boolean") o[k] = DEF[k]; });
+  ["mascot", "budgetOn", "sideOff", "rightOff", "onePlatform", "codeInChat", "swap", "rail"].forEach(k => { if (typeof o[k] !== "boolean") o[k] = DEF[k]; });
+  o.layouts = Array.isArray(o.layouts) ? o.layouts.filter(x => x && typeof x.name === "string" && x.c && typeof x.c === "object").slice(-6) : [];
   if (!LANGS.some(l => l[0] === o.lang)) o.lang = DEF.lang;
   if (!MODELS.some(m => m.id === o.model)) o.model = DEF.model;
   if (!Array.isArray(o.allow)) o.allow = DEF.allow.slice();

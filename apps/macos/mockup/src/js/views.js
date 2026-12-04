@@ -24,7 +24,7 @@ function renderTop() {
     <div class="end"><span class="demo only-m" data-tip="${esc(t("demoHelp"))}">${t("demoShort")}</span>
       <div class="runsplit"><button class="runb" id="runBtn" data-act="run" aria-keyshortcuts="Meta+R" ${S.live ? "disabled" : ""} data-tip="${esc(t("runHelp"))} (⌘R)">${icon("play", "s")}<span>${t("run")}</span></button>${menuTrig("target", `<span>${esc(t("tgt_" + tk))}</span>`, {cls: "runt", label: t("tgtH") + ": " + t("tgt_" + tk)})}</div>
       ${ib(`data-ui="palette" aria-keyshortcuts="Meta+K Control+K"`, "search", t("cmdkPh") + " (⌘K)", " cmdk")}
-      ${!insMode() ? "" : ib(`id="inspToggle" data-act="insp" aria-pressed="${inspOpen()}"`, "insp", t(inspOpen() ? "mi_hideInsp" : "mi_showInsp") + " (⌥⌘I)")}
+      ${!insMode() || (simpleUI() && !inspOpen()) ? "" : ib(`id="inspToggle" data-act="insp" aria-pressed="${inspOpen()}"`, "insp", t(inspOpen() ? "mi_hideInsp" : "mi_showInsp") + " (⌥⌘I)")}
       ${ib(`data-act="settings"`, "gear", t("settings") + " (⌘,)", " only-m")}</div>`;
 }
 /* status bar: context meter, rounds, spend, the run lanes while a run is live, the agent's state and the bots */
@@ -254,8 +254,8 @@ function settingsWin() {
 }
 function renderWin() {
   const w = $("#swin"); if (!w) return;
-  w.hidden = !S.win; w.classList.toggle("keys", S.win === "keys");
-  w.innerHTML = S.win === "settings" ? settingsWin() : S.win === "keys" ? keysWin() : "";
+  w.hidden = !S.win; w.classList.toggle("keys", S.win === "keys"); w.classList.toggle("lay", S.win === "layouts");
+  keepFocus(document.activeElement, () => { w.innerHTML = S.win === "settings" ? settingsWin() : S.win === "keys" ? keysWin() : S.win === "layouts" ? layoutsWin() : ""; });
   applyInactive();
 }
 /* ---------- setup (install flow) ---------- */

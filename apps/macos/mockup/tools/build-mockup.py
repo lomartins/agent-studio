@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Assemble apps/macos/mockup/index.html from src/ (one self-contained file, no network).
 
-Inputs: src/shell.html, src/themes.css, src/styles.css, src/js/{core,data,cards,ui,chat,areas,review,hig,views}.js,
+Inputs: src/shell.html, src/themes.css, src/styles.css, src/js/{core,icons,data,cards,ui,chat,areas,review,hig,layouts,views}.js,
 src/brand/{logo,mascot}.svg (the one logo and the one mascot: favicon and <symbol>s; F11 swaps these two files),
 src/i18n/{pt-BR,en,es,zh-CN}.json, src/kc-data.json (written by tools/embed-kotlinconf.py).
 Prints key coverage per language; exits 1 if pt-BR, en or es miss a key that en defines.
@@ -11,7 +11,7 @@ import base64, json, pathlib, re, sys, urllib.parse
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / "src"
 LANGS = ["pt-BR", "en", "es", "zh-CN"]
-JS = ["core", "icons", "data", "cards", "ui", "chat", "areas", "review", "hig", "views"]
+JS = ["core", "icons", "data", "cards", "ui", "chat", "areas", "review", "hig", "layouts", "views"]
 
 
 def inline_json(obj):

@@ -97,6 +97,8 @@ MENUS.mb_edit = () => {
 MENUS.mb_view = () => ({label: t("mb_view"), cls: "mbm", groups: [
   {items: [mitem(sideOpen() ? "mi_hideSide" : "mi_showSide", "⌃⌘S", () => togglePanel("side")), mitem(inspOpen() ? "mi_hideInsp" : "mi_showInsp", "⌥⌘I", toggleInsp)]},
   {head: t("areas"), items: [["chat", "chats", "⌘1"], ["agent", "v_agent", "⌘2"], ["bots", "v_bots", "⌘3"]].map(([v, k, kb]) => ({label: t(k), kbd: kb, checked: !S.page && S.view === v, run: () => goView(v)}))},
+  {head: t("lay_title"), items: [...LAYOUTS.map(l => ({label: t("lay_" + l.id), checked: layMatch(l.c), run: () => applyLayout(l.c, t("lay_" + l.id))})),
+    {label: t("mi_simple"), checked: simpleUI(), run: () => setLmode(simpleUI() ? "advanced" : "simple")}, mitem("mi_layouts", "⌃⌘L", () => openWin("layouts"), {keepFocus: true})]},
   {head: t("mi_editorTheme"), items: ["auto", ...THEMES].map(x => ({label: t("th_" + x), checked: P.theme === x, run: () => setPref("theme", x)}))},
   {items: [mitem(document.fullscreenElement ? "mi_exitFullScreen" : "mi_fullScreen", "⌃⌘F", toggleFull)]}]});
 MENUS.mb_chat = () => {
@@ -121,7 +123,7 @@ MENUS.mb_window = () => {
   return {label: t("mb_window"), cls: "mbm", groups: [
     {items: [mitem("mi_minimize", "⌘M"), mitem("mi_zoom", ""), mitem("mi_front", "")]},
     {items: [{label: "Tombolo · " + (th ? title(th) : t("chats")), checked: !S.win, run: () => { if (S.win) closeWin(); }},
-      ...(S.win ? [{label: S.win === "keys" ? t("mi_shortcuts") : t("settings"), checked: true, run: focusWin, keepFocus: true}] : [])]}]};
+      ...(S.win ? [{label: S.win === "keys" ? t("mi_shortcuts") : S.win === "layouts" ? t("lay_title") : t("settings"), checked: true, run: focusWin, keepFocus: true}] : [])]}]};
 };
 MENUS.mb_help = () => ({label: t("mb_help"), cls: "mbm", groups: [{items: [
   mitem("mi_help", "⌘?", () => openWin("keys"), {keepFocus: true}), mitem("mi_shortcuts", "", () => openWin("keys"), {keepFocus: true}), mitem("mi_notes", "")]}]});
@@ -183,6 +185,7 @@ document.addEventListener("keydown", e => {
   const cmd = e.metaKey || e.ctrlKey, c = e.code, plain = cmd && !e.altKey && !e.shiftKey;
   if (e.ctrlKey && e.metaKey && !e.altKey && c === "KeyS") return kHit(e, () => togglePanel("side"));
   if (e.ctrlKey && e.metaKey && !e.altKey && c === "KeyF") return kHit(e, toggleFull);
+  if (e.ctrlKey && e.metaKey && !e.altKey && c === "KeyL") return kHit(e, () => (S.win === "layouts" ? closeWin() : openWin("layouts")));
   if (cmd && e.altKey && !e.shiftKey && c === "KeyI") return kHit(e, toggleInsp);
   if (cmd && e.altKey && !e.shiftKey && c === "KeyF") return kHit(e, focusSearch);
   if (e.ctrlKey && !e.metaKey && e.key === "F2") return kHit(e, focusMenubar);
@@ -218,7 +221,7 @@ function winFrame(ttl, bar, body) {
 }
 function keysWin() {
   const rows = [["⌘,", t("mi_settings")], ["⌘N", t("mi_newChat")], ["⌘K", t("mi_palette")], ["⌥⌘F  /", t("mi_searchChats")],
-    ["⌃⌘S", t("mi_showSide") + " · " + t("mi_hideSide")], ["⌥⌘I", t("mi_showInsp") + " · " + t("mi_hideInsp")], ["⌘1  ⌘2  ⌘3", t("sc_areas")],
+    ["⌃⌘S", t("mi_showSide") + " · " + t("mi_hideSide")], ["⌥⌘I", t("mi_showInsp") + " · " + t("mi_hideInsp")], ["⌃⌘L", t("lay_title")], ["⌘1  ⌘2  ⌘3", t("sc_areas")],
     ["⌘R", t("mi_run")], ["⌘.", t("mi_stop")], ["⌘Z  ⇧⌘Z", t("mi_undo") + " · " + t("mi_redo")], ["↩", t("mi_send")], ["Y  N", t("sc_ap")],
     ["F2", t("mi_rename")], ["⇧F10", t("sc_ctx")], ["⌃F2", t("sc_menubar")], ["⌃⌘F", t("mi_fullScreen")], ["⌘?", t("mi_help")]];
   return winFrame(t("mi_shortcuts"), "", `<div class="swin-b"><table class="t keys"><thead><tr><th>${t("scH")}</th><th>${t("scDo")}</th></tr></thead><tbody>${rows.map(([k, d]) => `<tr><td><kbd class="kbd">${esc(k)}</kbd></td><td>${esc(d)}</td></tr>`).join("")}</tbody></table><p class="note mt8">${t("scNote")}</p></div>`);

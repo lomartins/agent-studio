@@ -265,6 +265,8 @@ function paletteItems() {
   cmd("run", "play", () => startRun());
   cmd("side", "side", () => togglePanel("side"), "⌃⌘S");
   cmd("insp", "insp", () => togglePanel("right"), "⌥⌘I");
+  cmd("layouts", "layout", () => openWin("layouts"), "⌃⌘L");
+  LAYOUTS.forEach(l => out.push({group: "commands", label: t("lay_use", {n: t("lay_" + l.id)}), icon: "layout", run: () => applyLayout(l.c, t("lay_" + l.id))}));
   cmd("search", "search", () => { S.view = "chat"; S.page = null; renderAll(); const q = $("#q"); if (q) q.focus(); }, "/");
   cmd("reason", "sparkle", () => { setPref("reasoning", P.reasoning === "hidden" ? "collapsed" : "hidden"); toast(t("reasonSet", {v: t("rsn_" + P.reasoning)})); });
   cmd("agent", "book", () => goView("agent"));

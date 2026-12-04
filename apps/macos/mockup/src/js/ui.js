@@ -167,9 +167,10 @@ function layout() {
     if (sw + rw > avail && sw) sw = Math.max(COL.side.min, avail - rw);
     if (sw > avail) sw = Math.max(0, Math.min(sw, vw - RAIL - 400));
   }
-  const rail = railMode(); if (rail) rw = RRAIL;
+  const rail = railMode() && P.rail && !simpleUI(); if (rail) rw = RRAIL;  /* F35: Focus and Simple drop the rail too */
   app.style.setProperty("--side-w", sw + "px"); app.style.setProperty("--right-w", rw + "px");
   app.classList.toggle("side-off", desk && !sw); app.classList.toggle("right-off", rail); app.classList.toggle("no-insp", !insMode());
+  app.classList.toggle("insp-off", desk && wide && !rw); app.classList.toggle("swap", desk && !!P.swap); app.classList.toggle("simple", simpleUI());
   if (app.dataset.rail !== String(rail)) { const was = app.dataset.rail; app.dataset.rail = rail; if (was != null && $("#right").childElementCount) renderRight(); }
   app.classList.toggle("drawer", desk && !wide);
   [["splitSide", COL.side, sw], ["splitRight", COL.right, rw]].forEach(([id, c, w]) => {
@@ -192,13 +193,13 @@ function initSplitters() {
     h.id = id; h.className = "split"; h.tabIndex = 0;
     Object.entries({role: "separator", "aria-orientation": "vertical", "aria-controls": ctl, "aria-label": t(lbl), "aria-valuemin": c.min, "aria-valuemax": c.max, "data-tip": t("splitTip")}).forEach(([k, v]) => h.setAttribute(k, v));
     app.appendChild(h);
-    const sign = name === "side" ? 1 : -1;
+    const sign = () => (name === "side") !== !!P.swap ? 1 : -1;  /* F35: with the sides swapped the handles pull the other way */
     h.addEventListener("pointerdown", e => {
       if (e.button !== 0) return;
       e.preventDefault(); h.setPointerCapture(e.pointerId); h.focus({preventScroll: true});
       const r = app.getBoundingClientRect(); document.body.classList.add("dragging");
       const move = ev => {
-        const raw = name === "side" ? ev.clientX - r.left - RAIL : r.right - ev.clientX;
+        const raw = sign() > 0 ? ev.clientX - r.left - RAIL : r.right - ev.clientX;
         if (raw < c.min - COLLAPSE_PAST) setCol(name, null, true); else setCol(name, raw, false);
       };
       const up = () => { h.removeEventListener("pointermove", move); h.removeEventListener("pointerup", up); h.removeEventListener("pointercancel", up); document.body.classList.remove("dragging"); savePrefs(); };
@@ -208,7 +209,7 @@ function initSplitters() {
     h.addEventListener("keydown", e => {
       const cur = P[c.off] ? 0 : clampW(c, P[c.w]), step = e.shiftKey ? 32 : 8;
       let w = null;
-      if (e.key === "ArrowRight") w = cur + sign * step; else if (e.key === "ArrowLeft") w = cur - sign * step;
+      if (e.key === "ArrowRight") w = cur + sign() * step; else if (e.key === "ArrowLeft") w = cur - sign() * step;
       else if (e.key === "Home") w = c.min; else if (e.key === "End") w = c.max;
       else if (e.key === "Enter") { e.preventDefault(); setCol(name, null, !P[c.off]); savePrefs(); return; }
       else return;
